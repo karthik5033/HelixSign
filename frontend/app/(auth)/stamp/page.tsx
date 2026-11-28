@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useRef } from "react";
+import React, { useState, useRef, useEffect } from "react";
 import Link from "next/link";
 import {
   Dna,
@@ -58,11 +58,23 @@ export default function StampPage() {
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const [sequenceInput, setSequenceInput] = useState<string>(
-    construct.originalSequence || BENCHMARK_PRESETS[0].sequence
+    construct.originalSequence || ""
   );
   const [geneName, setGeneName] = useState<string>(
-    construct.geneName || BENCHMARK_PRESETS[0].gene
+    construct.geneName || ""
   );
+  const [isEditingSeq, setIsEditingSeq] = useState<boolean>(
+    Boolean(construct.originalSequence)
+  );
+  const [simStep, setSimStep] = useState<number>(0);
+
+  useEffect(() => {
+    if (sequenceInput.length > 0 || isEditingSeq) return;
+    const timer = setInterval(() => {
+      setSimStep((prev) => (prev + 1) % 3);
+    }, 1800);
+    return () => clearInterval(timer);
+  }, [sequenceInput, isEditingSeq]);
   const [ownerName, setOwnerName] = useState<string>(
     construct.owner || "ApexBio Laboratory"
   );
@@ -235,25 +247,130 @@ export default function StampPage() {
             </div>
           </CardHeader>
           <CardContent className="pt-4 space-y-4">
-            <textarea
-              value={sequenceInput}
-              onChange={(e) => setSequenceInput(e.target.value)}
-              rows={8}
-              spellCheck={false}
-              placeholder="ATGCCG..."
-              className="w-full rounded-lg border border-[#e5e7eb] bg-[#fafafa] p-3 font-mono text-xs text-[#171717] focus:outline-none focus:ring-1 focus:ring-[#171717] leading-relaxed"
-            />
+            {!isEditingSeq && sequenceInput.length === 0 ? (
+              <div className="rounded-lg border border-dashed border-[#e5e7eb] bg-[#fafafa] p-5 space-y-4">
+                <div className="text-center space-y-1">
+                  <p className="text-sm font-medium text-[#171717]">
+                    Upload your FASTA file, pick a sample gene, or paste DNA
+                  </p>
+                  <p className="text-xs text-[#6b7280]">
+                    Your sequence stays private and is watermarked without changing any amino acids.
+                  </p>
+                </div>
+
+                {/* Live Workflow Simulation Inside Box */}
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                  {[
+                    {
+                      step: "01",
+                      title: "Input CDS",
+                      sample: "5' ATG ACC GAG CTG ... 3'",
+                    },
+                    {
+                      step: "02",
+                      title: "Embed ID",
+                      sample: "GAG → GAA (Glu unchanged)",
+                    },
+                    {
+                      step: "03",
+                      title: "Proof Ready",
+                      sample: "100% Protein • RS(16,8)",
+                    },
+                  ].map((item, idx) => {
+                    const active = simStep === idx;
+                    return (
+                      <div
+                        key={item.step}
+                        className={`p-3 rounded-lg border transition-colors duration-150 ${
+                          active
+                            ? "border-[#e87a64] bg-[#ffffff]"
+                            : "border-[#e5e7eb] bg-[#ffffff]/60"
+                        }`}
+                      >
+                        <div className="flex items-center justify-between text-[10px] font-mono">
+                          <span className={active ? "text-[#e87a64] font-semibold" : "text-[#6b7280]"}>
+                            STEP {item.step}
+                          </span>
+                          <span className={active ? "text-[#171717] font-medium" : "text-[#9ca3af]"}>
+                            {item.title}
+                          </span>
+                        </div>
+                        <div className="mt-1.5 font-mono text-[11px] text-[#171717] truncate">
+                          {item.sample}
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+
+                <div className="flex flex-wrap items-center justify-center gap-2 pt-1">
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => fileInputRef.current?.click()}
+                    className="gap-1.5 text-xs bg-[#ffffff]"
+                  >
+                    <Upload className="w-3.5 h-3.5" strokeWidth={1.5} />
+                    Upload FASTA
+                  </Button>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => setIsSampleModalOpen(true)}
+                    className="gap-1.5 text-xs bg-[#ffffff]"
+                  >
+                    <FolderOpen className="w-3.5 h-3.5" strokeWidth={1.5} />
+                    Sample Genes (10)
+                  </Button>
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => setIsEditingSeq(true)}
+                    className="text-xs text-[#6b7280] hover:text-[#171717]"
+                  >
+                    Or paste sequence manually
+                  </Button>
+                </div>
+              </div>
+            ) : (
+              <textarea
+                value={sequenceInput}
+                onChange={(e) => setSequenceInput(e.target.value)}
+                rows={8}
+                spellCheck={false}
+                placeholder="Paste A/C/G/T coding sequence (multiple of 3 bases)..."
+                className="w-full rounded-lg border border-[#e5e7eb] bg-[#fafafa] p-3 font-mono text-xs text-[#171717] focus:outline-none focus:ring-1 focus:ring-[#171717] leading-relaxed"
+              />
+            )}
 
             <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-mono text-[#6b7280]">
               <span>
                 Length: <strong className="text-[#171717]">{cleanSeq.length.toLocaleString()} bp</strong> ({codonCount} codons)
               </span>
               <span>
-                Reading Frame: <strong className="text-[#171717]">{isInFrame ? "In-frame (mod 3 = 0)" : "Invalid length"}</strong>
+                Reading Frame:{" "}
+                <strong className="text-[#171717]">
+                  {cleanSeq.length === 0 ? "Awaiting sequence" : isInFrame ? "In-frame (mod 3 = 0)" : "Invalid length"}
+                </strong>
               </span>
-              <span>
-                GC: <strong className="text-[#171717]">{liveGc.toFixed(1)}%</strong>
-              </span>
+              <div className="flex items-center gap-3">
+                <span>
+                  GC: <strong className="text-[#171717]">{liveGc.toFixed(1)}%</strong>
+                </span>
+                {(sequenceInput.length > 0 || isEditingSeq) && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSequenceInput("");
+                      setGeneName("");
+                      setIsEditingSeq(false);
+                    }}
+                    className="text-[11px] text-[#6b7280] hover:text-[#171717] underline cursor-pointer"
+                  >
+                    Clear
+                  </button>
+                )}
+              </div>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 border-t border-[#e5e7eb]">
