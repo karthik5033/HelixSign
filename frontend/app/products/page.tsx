@@ -2,7 +2,18 @@
 
 import React from "react";
 import Link from "next/link";
-import { Dna, Image as ImageIcon, ArrowRight, Volume2, FileText } from "lucide-react";
+import {
+  Dna,
+  Image as ImageIcon,
+  ArrowRight,
+  Volume2,
+  FileText,
+  Clock,
+  Video,
+  Box,
+  Cpu,
+  FlaskConical,
+} from "lucide-react";
 import { AppLogo } from "@/components/ui/AppLogo";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
@@ -126,9 +137,9 @@ export default function ProductsPage() {
               </CardHeader>
               <CardContent className="pt-4">
                 <Link href="/audio-stego">
-                  <Button variant="outline" className="w-full text-xs h-9 gap-2">
+                  <Button variant="outline" className="w-full text-xs h-9 gap-2 whitespace-nowrap shrink-0">
                     Open Audio Studio (Beta)
-                    <ArrowRight className="w-3.5 h-3.5" strokeWidth={1.5} />
+                    <ArrowRight className="w-3.5 h-3.5 shrink-0" strokeWidth={1.5} />
                   </Button>
                 </Link>
               </CardContent>
@@ -151,13 +162,93 @@ export default function ProductsPage() {
               </CardHeader>
               <CardContent className="pt-4">
                 <Link href="/pdf-stego">
-                  <Button variant="outline" className="w-full text-xs h-9 gap-2">
+                  <Button variant="outline" className="w-full text-xs h-9 gap-2 whitespace-nowrap shrink-0">
                     Open PDF &amp; Doc Studio (Beta)
-                    <ArrowRight className="w-3.5 h-3.5" strokeWidth={1.5} />
+                    <ArrowRight className="w-3.5 h-3.5 shrink-0" strokeWidth={1.5} />
                   </Button>
                 </Link>
               </CardContent>
             </Card>
+          </div>
+        </div>
+
+        {/* Coming Soon Section */}
+        <div className="pt-4 border-t border-[#e5e7eb] space-y-4">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-2">
+              <Clock className="w-4 h-4 text-[#e87a64]" strokeWidth={1.75} />
+              <h2 className="text-base font-semibold text-[#171717]">New Products Coming Soon</h2>
+            </div>
+            <span className="text-[11px] font-mono text-[#6b7280]">Roadmap · Q3–Q4</span>
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="p-4 rounded-xl border border-[#e5e7eb] bg-[#fafafa] flex items-start justify-between gap-3">
+              <div className="flex items-start gap-3">
+                <div className="w-9 h-9 rounded-lg border border-[#e5e7eb] bg-[#ffffff] flex items-center justify-center shrink-0">
+                  <Video className="w-4 h-4 text-[#6b7280]" strokeWidth={1.5} />
+                </div>
+                <div>
+                  <p className="text-sm font-medium text-[#171717]">Video Stream Watermarking</p>
+                  <p className="text-xs text-[#6b7280] mt-1 leading-relaxed">
+                    Frame-resilient temporal watermarking for MP4/H.264 lab recordings and microscopy captures.
+                  </p>
+                </div>
+              </div>
+              <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-[#ffffff] text-[#6b7280] border border-[#e5e7eb] whitespace-nowrap shrink-0">
+                Coming Soon
+              </span>
+            </div>
+
+            <div className="p-4 rounded-xl border border-[#e5e7eb] bg-[#fafafa] flex items-start justify-between gap-3">
+              <div className="flex items-start gap-3">
+                <div className="w-9 h-9 rounded-lg border border-[#e5e7eb] bg-[#ffffff] flex items-center justify-center shrink-0">
+                  <FlaskConical className="w-4 h-4 text-[#6b7280]" strokeWidth={1.5} />
+                </div>
+                <div>
+                  <p className="text-sm font-medium text-[#171717]">CRISPR &amp; RNA Construct Tagging</p>
+                  <p className="text-xs text-[#6b7280] mt-1 leading-relaxed">
+                    Non-coding UTR and guide-RNA provenance barcoding with secondary-structure preservation.
+                  </p>
+                </div>
+              </div>
+              <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-[#ffffff] text-[#6b7280] border border-[#e5e7eb] whitespace-nowrap shrink-0">
+                Coming Soon
+              </span>
+            </div>
+
+            <div className="p-4 rounded-xl border border-[#e5e7eb] bg-[#fafafa] flex items-start justify-between gap-3">
+              <div className="flex items-start gap-3">
+                <div className="w-9 h-9 rounded-lg border border-[#e5e7eb] bg-[#ffffff] flex items-center justify-center shrink-0">
+                  <Box className="w-4 h-4 text-[#6b7280]" strokeWidth={1.5} />
+                </div>
+                <div>
+                  <p className="text-sm font-medium text-[#171717]">3D Mesh &amp; Protein PDB Provenance</p>
+                  <p className="text-xs text-[#6b7280] mt-1 leading-relaxed">
+                    Imperceptible coordinate-level watermarking for PDB/mmCIF structures and CAD models.
+                  </p>
+                </div>
+              </div>
+              <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-[#ffffff] text-[#6b7280] border border-[#e5e7eb] whitespace-nowrap shrink-0">
+                Coming Soon
+              </span>
+            </div>
+
+            <div className="p-4 rounded-xl border border-[#e5e7eb] bg-[#fafafa] flex items-start justify-between gap-3">
+              <div className="flex items-start gap-3">
+                <div className="w-9 h-9 rounded-lg border border-[#e5e7eb] bg-[#ffffff] flex items-center justify-center shrink-0">
+                  <Cpu className="w-4 h-4 text-[#6b7280]" strokeWidth={1.5} />
+                </div>
+                <div>
+                  <p className="text-sm font-medium text-[#171717]">AI Model Weights Fingerprinting</p>
+                  <p className="text-xs text-[#6b7280] mt-1 leading-relaxed">
+                    Cryptographic tensor-layer ownership signatures for safetensors &amp; ONNX bio-models.
+                  </p>
+                </div>
+              </div>
+              <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-[#ffffff] text-[#6b7280] border border-[#e5e7eb] whitespace-nowrap shrink-0">
+                Coming Soon
+              </span>
+            </div>
           </div>
         </div>
       </main>
