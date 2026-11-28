@@ -74,32 +74,32 @@ function ProofPreviewSimulation() {
 
   const stageMeta = [
     {
-      label: "1. Read Codons",
-      desc: "Gene is read in 3-letter codons from 5' to 3'.",
+      label: "1. Read",
+      desc: "Gene is read in 3-letter codons (5' → 3').",
     },
     {
-      label: "2. Swap Wobble Base",
-      desc: "3rd base at keyed carrier codons is edited to store your ID.",
+      label: "2. Embed",
+      desc: "3rd wobble base at carrier codons stores your ID.",
     },
     {
-      label: "3. Same Protein",
-      desc: "Every edited codon still translates to the exact same amino acid.",
+      label: "3. Verify",
+      desc: "Translated amino acids remain 100% identical.",
     },
   ];
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-3">
       {/* Top Preview Header + Stage Selector */}
-      <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-[#e5e7eb]">
-        <div>
+      <div className="flex items-start justify-between gap-2 pb-2.5 border-b border-[#e5e7eb]">
+        <div className="min-w-0">
           <span className="text-xs font-semibold text-[#171717] block">
             Example Strand Simulation
           </span>
-          <span className="text-[11px] text-[#6b7280]">
+          <span className="text-[11px] text-[#6b7280] block min-h-[16px]">
             {stageMeta[stage].desc}
           </span>
         </div>
-        <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-[#f4f4f5] text-[#6b7280] border border-[#e5e7eb]">
+        <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-[#f4f4f5] text-[#6b7280] border border-[#e5e7eb] shrink-0">
           Preview
         </span>
       </div>
@@ -407,7 +407,7 @@ export default function StampPage() {
       </div>
 
       {/* Input Grid */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         {/* Left: Sequence & Metadata */}
         <Card className="lg:col-span-7">
           <CardHeader className="pb-3 border-b border-[#e5e7eb] flex flex-row items-center justify-between gap-2">
