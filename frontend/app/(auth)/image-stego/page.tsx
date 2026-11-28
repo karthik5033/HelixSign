@@ -38,11 +38,16 @@ interface PixelMetrics {
   width: number;
   height: number;
   mse: number;
+  rmse: number;
   psnr: number;
+  snr: number;
+  ssim: number;
   modifiedChannelsPct: number;
-  rMse: number;
-  gMse: number;
-  bMse: number;
+  modifiedPixels: number;
+  totalPixels: number;
+  rModified: number;
+  gModified: number;
+  bModified: number;
 }
 
 async function computeSha256(buffer: ArrayBuffer): Promise<string> {
@@ -320,8 +325,19 @@ function ImageStegoContent() {
       let sumSqR = 0;
       let sumSqG = 0;
       let sumSqB = 0;
-      let modifiedChannels = 0;
+      let rModified = 0;
+      let gModified = 0;
+      let bModified = 0;
+      let modifiedPixels = 0;
       const totalPixels = W * H;
+
+      // Luminance accumulators for true global SSIM & SNR
+      let sumX = 0;
+      let sumY = 0;
+      let sumX2 = 0;
+      let sumY2 = 0;
+      let sumXY = 0;
+      let signalPower = 0;
 
       const diffCanvas = diffCanvasRef.current;
       let diffImg: ImageData | null = null;
@@ -333,25 +349,69 @@ function ImageStegoContent() {
 
       for (let p = 0; p < totalPixels; p++) {
         const idx = p * 4;
-        const dr = stegoData[idx] - origData[idx];
-        const dg = stegoData[idx + 1] - origData[idx + 1];
-        const db = stegoData[idx + 2] - origData[idx + 2];
+        const r0 = origData[idx];
+        const g0 = origData[idx + 1];
+        const b0 = origData[idx + 2];
+        const r1 = stegoData[idx];
+        const g1 = stegoData[idx + 1];
+        const b1 = stegoData[idx + 2];
+
+        const dr = r1 - r0;
+        const dg = g1 - g0;
+        const db = b1 - b0;
 
         sumSqR += dr * dr;
         sumSqG += dg * dg;
         sumSqB += db * db;
+        signalPower += r0 * r0 + g0 * g0 + b0 * b0;
 
-        if (dr !== 0) modifiedChannels++;
-        if (dg !== 0) modifiedChannels++;
-        if (db !== 0) modifiedChannels++;
+        let changedCh = 0;
+        if (dr !== 0) {
+          rModified++;
+          changedCh++;
+        }
+        if (dg !== 0) {
+          gModified++;
+          changedCh++;
+        }
+        if (db !== 0) {
+          bModified++;
+          changedCh++;
+        }
+        if (changedCh > 0) modifiedPixels++;
+
+        const lumX = 0.299 * r0 + 0.587 * g0 + 0.114 * b0;
+        const lumY = 0.299 * r1 + 0.587 * g1 + 0.114 * b1;
+        sumX += lumX;
+        sumY += lumY;
+        sumX2 += lumX * lumX;
+        sumY2 += lumY * lumY;
+        sumXY += lumX * lumY;
 
         if (diffImg) {
-          // Amplify pixel delta x64 on clean white background (coral highlight where edited)
-          const mag = Math.min(255, (Math.abs(dr) + Math.abs(dg) + Math.abs(db)) * 48);
-          diffImg.data[idx] = mag > 0 ? 232 : 250;
-          diffImg.data[idx + 1] = mag > 0 ? Math.max(80, 122 - Math.floor(mag * 0.2)) : 250;
-          diffImg.data[idx + 2] = mag > 0 ? Math.max(70, 100 - Math.floor(mag * 0.2)) : 250;
-          diffImg.data[idx + 3] = 255;
+          if (changedCh === 0) {
+            // Soft 14% ghost of original luminance on clean white so spatial context is visible
+            const ghost = Math.round(248 - (255 - lumX) * 0.14);
+            diffImg.data[idx] = ghost;
+            diffImg.data[idx + 1] = ghost;
+            diffImg.data[idx + 2] = ghost;
+            diffImg.data[idx + 3] = 255;
+          } else if (changedCh === 1) {
+            diffImg.data[idx] = 244;
+            diffImg.data[idx + 1] = 162;
+            diffImg.data[idx + 2] = 146;
+            diffImg.data[idx + 3] = 255;
+          } else if (changedCh === 2) {
+            diffImg.data[idx] = 232;
+            diffImg.data[idx + 1] = 122;
+            diffImg.data[idx + 2] = 100;
+            diffImg.data[idx + 3] = 255;
+          } else {
+            diffImg.data[idx] = 23;
+            diffImg.data[idx + 1] = 23;
+            diffImg.data[idx + 2] = 23;
+            diffImg.data[idx + 3] = 255;
+          }
         }
       }
 
@@ -360,17 +420,37 @@ function ImageStegoContent() {
       }
 
       const mse = (sumSqR + sumSqG + sumSqB) / (totalPixels * 3);
-      const psnr = mse === 0 ? 99.9 : 10 * Math.log10((255 * 255) / mse);
+      const rmse = Math.sqrt(mse);
+      const psnr = mse === 0 ? 99.99 : 10 * Math.log10((255 * 255) / mse);
+      const meanSignal = signalPower / (totalPixels * 3);
+      const snr = mse === 0 ? 99.99 : 10 * Math.log10(Math.max(1, meanSignal) / mse);
+
+      // Wang et al. SSIM over image luminance
+      const muX = sumX / totalPixels;
+      const muY = sumY / totalPixels;
+      const varX = Math.max(0, sumX2 / totalPixels - muX * muX);
+      const varY = Math.max(0, sumY2 / totalPixels - muY * muY);
+      const covXY = sumXY / totalPixels - muX * muY;
+      const C1 = (0.01 * 255) ** 2;
+      const C2 = (0.03 * 255) ** 2;
+      const ssim =
+        ((2 * muX * muY + C1) * (2 * covXY + C2)) /
+        ((muX * muX + muY * muY + C1) * (varX + varY + C2));
 
       setPixelMetrics({
         width: W,
         height: H,
         mse,
+        rmse,
         psnr,
-        modifiedChannelsPct: (modifiedChannels / (totalPixels * 3)) * 100,
-        rMse: sumSqR / totalPixels,
-        gMse: sumSqG / totalPixels,
-        bMse: sumSqB / totalPixels,
+        snr,
+        ssim: Math.min(1, Math.max(0, ssim)),
+        modifiedChannelsPct: ((rModified + gModified + bModified) / (totalPixels * 3)) * 100,
+        modifiedPixels,
+        totalPixels,
+        rModified,
+        gModified,
+        bModified,
       });
 
       // Run Center Crop Survival Test
@@ -387,20 +467,23 @@ function ImageStegoContent() {
       cCtx.drawImage(stegoCanvas, startX, startY, cropW, cropH, 0, 0, cropW, cropH);
 
       try {
-        const recovered = await extractCropResilientTiles(
-          cCanvas,
-          password || "HelixSign-QuantumBio-2026-MasterKey"
-        );
+        const recovered =
+          embedMode === "image_crop_tiles"
+            ? await extractCropResilientTiles(cCanvas, password || "HelixSign-QuantumBio-2026-MasterKey")
+            : await extractImageLsb(cCanvas, password || "HelixSign-QuantumBio-2026-MasterKey");
         setCropTestResult({
           survived: true,
-          croppedDims: `${cropW}×${cropH} px (${cropKeepPct}% area retained)`,
+          croppedDims: `${cropW}×${cropH} px @ (${startX},${startY})`,
           recoveredMessage: recovered.message,
         });
       } catch (err: any) {
         setCropTestResult({
           survived: false,
-          croppedDims: `${cropW}×${cropH} px (${cropKeepPct}% area retained)`,
-          error: err?.message || "Crop-resilient tiles not found (use Crop-Resilient Tiling mode to survive cropping).",
+          croppedDims: `${cropW}×${cropH} px @ (${startX},${startY})`,
+          error:
+            embedMode === "image_lsb"
+              ? "Pixel LSB header at (0,0) was removed by center crop. Switch to Crop-Resilient Tiling to survive cropping."
+              : err?.message || "Crop-resilient tile not recovered at this crop ratio.",
         });
       }
     } finally {
@@ -775,32 +858,34 @@ function ImageStegoContent() {
                 <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
                   <Card>
                     <CardContent className="p-4">
-                      <span className="text-xs text-[#6b7280] block">PSNR (Perceptual Quality)</span>
+                      <span className="text-xs text-[#6b7280] block">PSNR / SNR</span>
                       <span className="text-2xl font-semibold font-mono text-[#171717] mt-1 block">
                         {pixelMetrics.psnr.toFixed(2)} dB
                       </span>
-                      <span className="text-[11px] text-[#6b7280] block mt-0.5">&gt; 40 dB = visually identical</span>
+                      <span className="text-[11px] font-mono text-[#6b7280] block mt-0.5">
+                        SNR: {pixelMetrics.snr.toFixed(2)} dB (&gt; 40 dB lossless)
+                      </span>
                     </CardContent>
                   </Card>
                   <Card>
                     <CardContent className="p-4">
-                      <span className="text-xs text-[#6b7280] block">Mean Squared Error (MSE)</span>
+                      <span className="text-xs text-[#6b7280] block">Structural Similarity (SSIM)</span>
                       <span className="text-2xl font-semibold font-mono text-[#171717] mt-1 block">
-                        {pixelMetrics.mse.toFixed(4)}
+                        {pixelMetrics.ssim.toFixed(6)}
                       </span>
-                      <span className="text-[11px] text-[#6b7280] block mt-0.5">
-                        R:{pixelMetrics.rMse.toFixed(2)} G:{pixelMetrics.gMse.toFixed(2)} B:{pixelMetrics.bMse.toFixed(2)}
+                      <span className="text-[11px] font-mono text-[#6b7280] block mt-0.5">
+                        RMSE: {pixelMetrics.rmse.toFixed(4)} · MSE: {pixelMetrics.mse.toFixed(4)}
                       </span>
                     </CardContent>
                   </Card>
                   <Card>
                     <CardContent className="p-4">
-                      <span className="text-xs text-[#6b7280] block">Modified RGB Channels</span>
+                      <span className="text-xs text-[#6b7280] block">Modified Pixels</span>
                       <span className="text-2xl font-semibold font-mono text-[#e87a64] mt-1 block">
-                        {pixelMetrics.modifiedChannelsPct.toFixed(2)}%
+                        {((pixelMetrics.modifiedPixels / pixelMetrics.totalPixels) * 100).toFixed(2)}%
                       </span>
-                      <span className="text-[11px] text-[#6b7280] block mt-0.5">
-                        {pixelMetrics.width}×{pixelMetrics.height} px
+                      <span className="text-[11px] font-mono text-[#6b7280] block mt-0.5">
+                        {pixelMetrics.modifiedPixels.toLocaleString()} / {pixelMetrics.totalPixels.toLocaleString()} px
                       </span>
                     </CardContent>
                   </Card>
@@ -822,16 +907,34 @@ function ImageStegoContent() {
                 {/* Amplified Pixel Difference Map */}
                 <Card className="lg:col-span-6">
                   <CardHeader className="pb-3 border-b border-[#e5e7eb]">
-                    <CardTitle className="text-sm">Amplified Pixel Diff Map (×48 Gain)</CardTitle>
+                    <CardTitle className="text-sm">Spatial LSB Residual Heatmap</CardTitle>
                     <CardDescription className="text-xs">
-                      Coral pixels show exact spatial locations modified by the steganographic encoder.
+                      Highlights exact pixels modified by ±1 LSB over a 14% ghost of the original image.
                     </CardDescription>
                   </CardHeader>
-                  <CardContent className="pt-4">
+                  <CardContent className="pt-4 space-y-3">
                     <canvas
                       ref={diffCanvasRef}
                       className="w-full max-h-64 object-contain rounded-lg border border-[#e5e7eb] bg-[#fafafa]"
                     />
+                    {pixelMetrics && (
+                      <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono text-[#6b7280] pt-1">
+                        <div className="flex items-center gap-3">
+                          <span className="flex items-center gap-1">
+                            <span className="w-2.5 h-2.5 rounded-xs bg-[#f4a292] inline-block" /> 1ch
+                          </span>
+                          <span className="flex items-center gap-1">
+                            <span className="w-2.5 h-2.5 rounded-xs bg-[#e87a64] inline-block" /> 2ch
+                          </span>
+                          <span className="flex items-center gap-1">
+                            <span className="w-2.5 h-2.5 rounded-xs bg-[#171717] inline-block" /> 3ch
+                          </span>
+                        </div>
+                        <span>
+                          R:{pixelMetrics.rModified.toLocaleString()} · G:{pixelMetrics.gModified.toLocaleString()} · B:{pixelMetrics.bModified.toLocaleString()}
+                        </span>
+                      </div>
+                    )}
                   </CardContent>
                 </Card>
 
@@ -843,18 +946,18 @@ function ImageStegoContent() {
                       Live Center-Crop Recovery Test
                     </CardTitle>
                     <CardDescription className="text-xs">
-                      Crops the watermarked image and tests if the encrypted payload is still recoverable.
+                      Crops the watermarked image and verifies AES-256-GCM tag recovery from the retained region.
                     </CardDescription>
                   </CardHeader>
                   <CardContent className="pt-4 space-y-4">
-                    <div className="flex items-center justify-between gap-2">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
                       <span className="text-xs text-[#6b7280]">Retained Image Area:</span>
                       <div className="flex gap-1.5">
                         {[75, 50, 25].map((pct) => (
                           <button
                             key={pct}
                             onClick={() => setCropKeepPct(pct)}
-                            className={`px-2.5 py-1 rounded-md border text-xs font-mono cursor-pointer ${
+                            className={`px-2.5 py-1 rounded-md border text-xs font-mono cursor-pointer whitespace-nowrap ${
                               cropKeepPct === pct
                                 ? "border-[#171717] bg-[#171717] text-[#ffffff]"
                                 : "border-[#e5e7eb] bg-[#fafafa] text-[#6b7280]"
@@ -864,7 +967,7 @@ function ImageStegoContent() {
                           </button>
                         ))}
                       </div>
-                      <Button variant="outline" size="sm" onClick={runPixelAndCropAnalysis} disabled={isRunningAnalysis} className="text-xs gap-1">
+                      <Button variant="outline" size="sm" onClick={runPixelAndCropAnalysis} disabled={isRunningAnalysis} className="text-xs gap-1 whitespace-nowrap shrink-0">
                         <RefreshCw className={`w-3 h-3 ${isRunningAnalysis ? "animate-spin" : ""}`} />
                         Re-test
                       </Button>
@@ -876,24 +979,24 @@ function ImageStegoContent() {
                     />
 
                     {cropTestResult && (
-                      <div className="p-3 rounded-lg border border-[#e5e7eb] bg-[#fafafa] text-xs space-y-1">
-                        <div className="flex justify-between">
-                          <span className="text-[#6b7280]">Cropped Dimensions</span>
-                          <span className="font-mono text-[#171717]">{cropTestResult.croppedDims}</span>
+                      <div className="p-3 rounded-lg border border-[#e5e7eb] bg-[#fafafa] text-xs space-y-1.5">
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="text-[#6b7280]">Cropped Region</span>
+                          <span className="font-mono text-[#171717] whitespace-nowrap">{cropTestResult.croppedDims}</span>
                         </div>
-                        <div className="flex justify-between">
-                          <span className="text-[#6b7280]">Watermark Recovery</span>
-                          <span className={`font-mono font-semibold ${cropTestResult.survived ? "text-[#e87a64]" : "text-[#171717]"}`}>
-                            {cropTestResult.survived ? "Recovered 100%" : "Not Recovered"}
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="text-[#6b7280]">AES-GCM Auth Tag</span>
+                          <span className={`font-mono font-semibold whitespace-nowrap ${cropTestResult.survived ? "text-[#e87a64]" : "text-[#171717]"}`}>
+                            {cropTestResult.survived ? "Verified · 100% Recovered" : "Not Recovered"}
                           </span>
                         </div>
                         {cropTestResult.recoveredMessage && (
-                          <p className="font-mono text-[11px] text-[#171717] pt-1 border-t border-[#e5e7eb] truncate">
+                          <p className="font-mono text-[11px] text-[#171717] pt-1.5 border-t border-[#e5e7eb] break-words">
                             Decoded: {cropTestResult.recoveredMessage}
                           </p>
                         )}
                         {cropTestResult.error && (
-                          <p className="text-[11px] text-[#6b7280] pt-1 border-t border-[#e5e7eb]">
+                          <p className="text-[11px] text-[#6b7280] pt-1.5 border-t border-[#e5e7eb]">
                             {cropTestResult.error}
                           </p>
                         )}
