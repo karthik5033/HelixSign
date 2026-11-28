@@ -508,34 +508,36 @@ export default function StampPage() {
                 </div>
 
                 {/* Math Behind This Stamp */}
-                <div className="p-3.5 rounded-lg border border-[#e5e7eb] bg-[#fafafa] space-y-2 text-[11px] font-mono">
-                  <div className="font-sans font-semibold text-xs text-[#171717]">
+                <div className="rounded-lg border border-[#e5e7eb] bg-[#fafafa] overflow-hidden">
+                  <div className="px-3.5 py-2 border-b border-[#e5e7eb] bg-[#ffffff] text-xs font-semibold text-[#171717]">
                     Math Behind This Stamp
                   </div>
-                  <div className="flex justify-between gap-2 text-[#6b7280]">
-                    <span>ECC Codeword (RS 16,8 GF 2^8):</span>
-                    <span className="text-[#171717] font-medium">
-                      {construct.stampResult.stats.capacityUsed} / {construct.stampResult.stats.capacityTotal} bits (t = 4 errors)
-                    </span>
-                  </div>
-                  <div className="flex justify-between gap-2 text-[#6b7280]">
-                    <span>HKDF-SHA256 Carrier Density:</span>
-                    <span className="text-[#171717] font-medium">
-                      {construct.mutations.length} / {codonCount} codons (
-                      {((construct.mutations.length / Math.max(1, codonCount)) * 100).toFixed(1)}%)
-                    </span>
-                  </div>
-                  <div className="flex justify-between gap-2 text-[#6b7280]">
-                    <span>GC Shift (|GC_after - GC_before|):</span>
-                    <span className="text-[#171717] font-medium">
-                      {Math.abs(construct.gcContent - construct.stampResult.stats.gcBefore).toFixed(2)}%
-                    </span>
-                  </div>
-                  <div className="flex justify-between gap-2 text-[#6b7280]">
-                    <span>Translation Invariance:</span>
-                    <span className="text-[#e87a64] font-semibold">
-                      {codonCount} codons → 0 aa mismatches
-                    </span>
+                  <div className="divide-y divide-[#e5e7eb] text-[11px] font-mono">
+                    <div className="px-3.5 py-2 flex items-center justify-between gap-3">
+                      <span className="text-[#6b7280] shrink-0">ECC (RS 16,8 GF 2^8)</span>
+                      <span className="text-[#171717] font-medium text-right whitespace-nowrap">
+                        {construct.stampResult.stats.capacityUsed} / {construct.stampResult.stats.capacityTotal} bits (t=4)
+                      </span>
+                    </div>
+                    <div className="px-3.5 py-2 flex items-center justify-between gap-3">
+                      <span className="text-[#6b7280] shrink-0">Carrier Density</span>
+                      <span className="text-[#171717] font-medium text-right whitespace-nowrap">
+                        {construct.mutations.length} / {codonCount} (
+                        {((construct.mutations.length / Math.max(1, codonCount)) * 100).toFixed(1)}%)
+                      </span>
+                    </div>
+                    <div className="px-3.5 py-2 flex items-center justify-between gap-3">
+                      <span className="text-[#6b7280] shrink-0">GC Shift (ΔGC)</span>
+                      <span className="text-[#171717] font-medium text-right whitespace-nowrap">
+                        {Math.abs(construct.gcContent - construct.stampResult.stats.gcBefore).toFixed(2)}%
+                      </span>
+                    </div>
+                    <div className="px-3.5 py-2 flex items-center justify-between gap-3">
+                      <span className="text-[#6b7280] shrink-0">Translation</span>
+                      <span className="text-[#e87a64] font-semibold text-right whitespace-nowrap">
+                        {codonCount} codons → 0 aa changes
+                      </span>
+                    </div>
                   </div>
                 </div>
 
