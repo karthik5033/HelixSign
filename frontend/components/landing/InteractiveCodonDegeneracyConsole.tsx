@@ -177,15 +177,17 @@ export const CARRIER_LOCI_SAMPLE: CarrierLocus[] = [
 ];
 
 type TargetKey =
- | "yeast"
- | "ecoli"
- | "hkdf"
- | "rs"
- | "envelope"
- | "vectors"
- | "row_loc28"
- | "row_loc58"
- | "row_loc14";
+  | "yeast"
+  | "human"
+  | "ecoli"
+  | "hkdf"
+  | "rs"
+  | "envelope"
+  | "mmd"
+  | "vectors"
+  | "row_loc28"
+  | "row_loc58"
+  | "row_loc14";
 
 interface DemoAction {
  target: TargetKey;
@@ -198,219 +200,229 @@ interface DemoAction {
 export function InteractiveCodonDegeneracyConsole() {
  const containerRef = useRef<HTMLDivElement>(null);
 
- // Target element refs for animated cursor targeting
- const targetRefs = useRef<Record<TargetKey, HTMLElement | null>>({
- yeast: null,
- ecoli: null,
- hkdf: null,
- rs: null,
- envelope: null,
- vectors: null,
- row_loc28: null,
- row_loc58: null,
- row_loc14: null,
- });
+  // Target element refs for animated cursor targeting
+  const targetRefs = useRef<Record<TargetKey, HTMLElement | null>>({
+    yeast: null,
+    human: null,
+    ecoli: null,
+    hkdf: null,
+    rs: null,
+    envelope: null,
+    mmd: null,
+    vectors: null,
+    row_loc28: null,
+    row_loc58: null,
+    row_loc14: null,
+  });
 
- // State
- const [selectedHostOrganism, setSelectedHostOrganism] = useState<"ecoli" | "yeast" | "human">("ecoli");
- const [activeEccEngine, setActiveEccEngine] = useState<"rs" | "hkdf">("rs");
- const [selectedDbTab, setSelectedDbTab] = useState<"tables" | "docs" | "vectors">("tables");
- const [selectedRow, setSelectedRow] = useState<number>(0);
- const [isAutoDemoRunning, setIsAutoDemoRunning] = useState<boolean>(true);
- const [isUserHovering, setIsUserHovering] = useState<boolean>(false);
+  // State
+  const [selectedHostOrganism, setSelectedHostOrganism] = useState<"ecoli" | "yeast" | "human">("ecoli");
+  const [activeEccEngine, setActiveEccEngine] = useState<"rs" | "hkdf">("rs");
+  const [selectedDbTab, setSelectedDbTab] = useState<"tables" | "docs" | "vectors">("tables");
+  const [selectedRow, setSelectedRow] = useState<number>(0);
+  const [isAutoDemoRunning, setIsAutoDemoRunning] = useState<boolean>(true);
+  const [isUserHovering, setIsUserHovering] = useState<boolean>(false);
 
- // Animated cursor visual state
- const [cursorPos, setCursorPos] = useState<{ x: number; y: number }>({ x: 320, y: 180 });
- const [cursorVisible, setCursorVisible] = useState<boolean>(false);
- const [isClicking, setIsClicking] = useState<boolean>(false);
- const [cursorLabel, setCursorLabel] = useState<string>("Analyzing codon space");
- const [clickRipple, setClickRipple] = useState<{ x: number; y: number; id: number } | null>(null);
+  // Animated cursor visual state
+  const [cursorPos, setCursorPos] = useState<{ x: number; y: number }>({ x: 320, y: 180 });
+  const [cursorVisible, setCursorVisible] = useState<boolean>(true);
+  const [isClicking, setIsClicking] = useState<boolean>(false);
+  const [cursorLabel, setCursorLabel] = useState<string>("Analyzing codon space");
 
- // Ref to track if user took over
- const userInteractedTimeoutRef = useRef<NodeJS.Timeout | null>(null);
- const currentStepIndexRef = useRef<number>(0);
- const animationTimerRef = useRef<NodeJS.Timeout | null>(null);
+  // Track all active timeouts so none leak or vanish
+  const userInteractedTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const currentStepIndexRef = useRef<number>(0);
+  const timersRef = useRef<ReturnType<typeof setTimeout>[]>([]);
 
- const currentOrganism = ORGANISM_PROFILES[selectedHostOrganism];
- const activeLocus = CARRIER_LOCI_SAMPLE[selectedRow] || CARRIER_LOCI_SAMPLE[0];
+  const clearAllTimers = useCallback(() => {
+    timersRef.current.forEach((t) => clearTimeout(t));
+    timersRef.current = [];
+  }, []);
 
- // Helper to set element ref
- const registerTarget = (key: TargetKey) => (el: HTMLElement | null) => {
- targetRefs.current[key] = el;
- };
+  const scheduleTimer = useCallback((fn: () => void, ms: number) => {
+    const id = setTimeout(fn, ms);
+    timersRef.current.push(id);
+    return id;
+  }, []);
 
- // Trigger click ripple effect
- const triggerRippleAt = useCallback((x: number, y: number) => {
- setClickRipple({ x, y, id: Date.now() });
- setTimeout(() => {
- setClickRipple((prev) => (prev?.id === prev?.id ? null : prev));
- }, 600);
- }, []);
+  const currentOrganism = ORGANISM_PROFILES[selectedHostOrganism];
+  const activeLocus = CARRIER_LOCI_SAMPLE[selectedRow] || CARRIER_LOCI_SAMPLE[0];
 
- // Logical guided actions sequence
- const actionsSequenceRef = useRef<DemoAction[]>([]);
- actionsSequenceRef.current = [
-      {
-        target: "yeast",
-        label: "Evaluate Yeast S288C Codec",
-        narrative: "Testing host adaptation envelope in S. cerevisiae (Table 1)",
-        execute: () => setSelectedHostOrganism("yeast"),
-        dwell: 3000,
-      },
-      {
-        target: "ecoli",
-        label: "Restore E. coli K-12 Optimization",
-        narrative: "Enforcing strict translation kinetics (w_i ≥ 0.85, Table 11)",
-        execute: () => setSelectedHostOrganism("ecoli"),
-        dwell: 3000,
-      },
-      {
-        target: "hkdf",
-        label: "Engage HKDF PRNG Dispersion",
-        narrative: "Permuting 64 carrier loci via RFC 5869 cryptographic salt",
-        execute: () => setActiveEccEngine("hkdf"),
-        dwell: 2800,
-      },
-      {
-        target: "rs",
-        label: "Switch to Reed-Solomon RS(16,8)",
-        narrative: "Galois Field GF(2⁸) systematic parity protection (t = 4)",
-        execute: () => setActiveEccEngine("rs"),
-        dwell: 2800,
-      },
-      {
-        target: "envelope",
-        label: "Inspect Adaptiveness Trajectory",
-        narrative: "Checking synonymous codon viability against the w_i = 0.85 threshold",
-        execute: () => setSelectedDbTab("docs"),
-        dwell: 3400,
-      },
-      {
-        target: "vectors",
-        label: "Return to Carrier Codon Ledger",
-        narrative: "Opening synonymous substitution vectors table",
-        execute: () => setSelectedDbTab("tables"),
-        dwell: 2400,
-      },
-      {
-        target: "row_loc28",
-        label: "Verify Locus #28 (CTG → CTA, Leu)",
-        narrative: "Inspecting 6-fold Leucine synonymous wobble at 84 bp",
-        execute: () => setSelectedRow(1),
-        dwell: 3000,
-      },
-      {
-        target: "row_loc58",
-        label: "Verify Locus #58 (GCG → GCA, Ala)",
-        narrative: "Inspecting Alanine GC-neutral wobble transition at 174 bp",
-        execute: () => setSelectedRow(3),
-        dwell: 3000,
-      },
-      {
-        target: "row_loc14",
-        label: "Inspect Locus #14 (GAG → GAA, Glu)",
-        narrative: "Verifying Glu (E) third wobble base synonymous invariance",
-        execute: () => setSelectedRow(0),
-        dwell: 3000,
-      },
- ];
+  // Helper to set element ref
+  const registerTarget = (key: TargetKey) => (el: HTMLElement | null) => {
+    targetRefs.current[key] = el;
+  };
 
- // Move cursor to target and click
- const executeStep = useCallback((stepIdx: number) => {
- if (!containerRef.current) return;
- const action = actionsSequenceRef.current[stepIdx];
- if (!action) return;
+  // Complete 11-step guided walkthrough across both cards
+  const actionsSequenceRef = useRef<DemoAction[]>([]);
+  actionsSequenceRef.current = [
+    {
+      target: "yeast",
+      label: "Evaluate Yeast S288C Codec",
+      narrative: "Testing host adaptation envelope in S. cerevisiae (Table 1)",
+      execute: () => setSelectedHostOrganism("yeast"),
+      dwell: 2600,
+    },
+    {
+      target: "human",
+      label: "Evaluate Human HeLa Codec",
+      narrative: "Mapping mammalian codon degeneracy & mRNA fold ΔG",
+      execute: () => setSelectedHostOrganism("human"),
+      dwell: 2600,
+    },
+    {
+      target: "ecoli",
+      label: "Restore E. coli K-12 Optimization",
+      narrative: "Enforcing strict translation kinetics (w_i ≥ 0.85, Table 11)",
+      execute: () => setSelectedHostOrganism("ecoli"),
+      dwell: 2600,
+    },
+    {
+      target: "hkdf",
+      label: "Engage HKDF PRNG Dispersion",
+      narrative: "Permuting 64 carrier loci via RFC 5869 cryptographic salt",
+      execute: () => setActiveEccEngine("hkdf"),
+      dwell: 2400,
+    },
+    {
+      target: "rs",
+      label: "Switch to Reed-Solomon RS(16,8)",
+      narrative: "Galois Field GF(2⁸) systematic parity protection (t = 4)",
+      execute: () => setActiveEccEngine("rs"),
+      dwell: 2400,
+    },
+    {
+      target: "envelope",
+      label: "Inspect Adaptiveness Trajectory",
+      narrative: "Checking synonymous codon viability against the w_i = 0.85 threshold",
+      execute: () => setSelectedDbTab("docs"),
+      dwell: 3000,
+    },
+    {
+      target: "mmd",
+      label: "Check Pairwise k-mer MMD",
+      narrative: "Comparing k-mer divergence distance against wildtype DNA",
+      execute: () => setSelectedDbTab("vectors"),
+      dwell: 3000,
+    },
+    {
+      target: "vectors",
+      label: "Return to Carrier Codon Ledger",
+      narrative: "Opening synonymous substitution vectors table",
+      execute: () => setSelectedDbTab("tables"),
+      dwell: 2000,
+    },
+    {
+      target: "row_loc28",
+      label: "Verify Locus #28 (CTG → CTA, Leu)",
+      narrative: "Inspecting 6-fold Leucine synonymous wobble at 84 bp",
+      execute: () => setSelectedRow(1),
+      dwell: 2600,
+    },
+    {
+      target: "row_loc58",
+      label: "Verify Locus #58 (GCG → GCA, Ala)",
+      narrative: "Inspecting Alanine GC-neutral wobble transition at 174 bp",
+      execute: () => setSelectedRow(3),
+      dwell: 2600,
+    },
+    {
+      target: "row_loc14",
+      label: "Inspect Locus #14 (GAG → GAA, Glu)",
+      narrative: "Verifying Glu (E) third wobble base synonymous invariance",
+      execute: () => setSelectedRow(0),
+      dwell: 2600,
+    },
+  ];
 
- const targetEl = targetRefs.current[action.target];
- if (!targetEl) {
- // Element not rendered (e.g. inside hidden tab), advance to next step
- currentStepIndexRef.current = (stepIdx + 1) % actionsSequenceRef.current.length;
- animationTimerRef.current = setTimeout(() => {
- executeStep(currentStepIndexRef.current);
- }, 500);
- return;
- }
+  // Move cursor to target and click without ever losing the timer chain
+  const executeStep = useCallback(
+    (stepIdx: number) => {
+      if (!containerRef.current) {
+        scheduleTimer(() => executeStep(stepIdx), 300);
+        return;
+      }
+      const seq = actionsSequenceRef.current;
+      const action = seq[stepIdx % seq.length];
+      if (!action) return;
 
- const containerRect = containerRef.current.getBoundingClientRect();
- const targetRect = targetEl.getBoundingClientRect();
+      const targetEl = targetRefs.current[action.target];
+      if (!targetEl) {
+        // Retry briefly if tab is still mounting, else advance cleanly
+        scheduleTimer(() => {
+          const retryEl = targetRefs.current[action.target];
+          if (!retryEl) {
+            currentStepIndexRef.current = (stepIdx + 1) % seq.length;
+            executeStep(currentStepIndexRef.current);
+          } else {
+            executeStep(stepIdx);
+          }
+        }, 250);
+        return;
+      }
 
- // Target center coordinates relative to container
- const x = targetRect.left - containerRect.left + targetRect.width / 2;
- const y = targetRect.top - containerRect.top + targetRect.height / 2;
+      const containerRect = containerRef.current.getBoundingClientRect();
+      const targetRect = targetEl.getBoundingClientRect();
 
-      // Slow, smooth glide to target (1350ms)
+      const x = targetRect.left - containerRect.left + targetRect.width / 2;
+      const y = targetRect.top - containerRect.top + targetRect.height / 2;
+
       setCursorPos({ x, y });
       setCursorLabel(action.label);
       setCursorVisible(true);
 
-      // After glide finishes, perform a gentle click press
-      const clickTimer = setTimeout(() => {
+      // Perform gentle click after 1350ms glide finishes
+      scheduleTimer(() => {
         setIsClicking(true);
-
-        // Execute state change
         action.execute();
 
-        // Release click smoothly
-        const releaseTimer = setTimeout(() => {
+        scheduleTimer(() => {
           setIsClicking(false);
-        }, 260);
+        }, 240);
 
-        // Dwell on target so the user can inspect the resulting change
-        const dwellTimer = setTimeout(() => {
-          currentStepIndexRef.current = (stepIdx + 1) % actionsSequenceRef.current.length;
+        scheduleTimer(() => {
+          currentStepIndexRef.current = (stepIdx + 1) % seq.length;
           executeStep(currentStepIndexRef.current);
         }, action.dwell);
-
-        return () => {
-          clearTimeout(releaseTimer);
-          clearTimeout(dwellTimer);
-        };
       }, 1350);
+    },
+    [scheduleTimer]
+  );
 
-      return () => clearTimeout(clickTimer);
-    }, []);
+  // Main automated loop
+  useEffect(() => {
+    clearAllTimers();
+    if (!isAutoDemoRunning || isUserHovering) {
+      setCursorVisible(false);
+      return;
+    }
 
- // Main automated loop
- useEffect(() => {
- if (!isAutoDemoRunning || isUserHovering) {
- setCursorVisible(false);
- if (animationTimerRef.current) clearTimeout(animationTimerRef.current);
- return;
- }
+    setCursorVisible(true);
+    scheduleTimer(() => {
+      executeStep(currentStepIndexRef.current);
+    }, 800);
 
- // Start with a gentle 1.2s delay
- const initialDelay = setTimeout(() => {
- executeStep(currentStepIndexRef.current);
- }, 1200);
+    return () => {
+      clearAllTimers();
+    };
+  }, [isAutoDemoRunning, isUserHovering, executeStep, clearAllTimers, scheduleTimer]);
 
- return () => {
- clearTimeout(initialDelay);
- if (animationTimerRef.current) clearTimeout(animationTimerRef.current);
- };
- }, [isAutoDemoRunning, isUserHovering, executeStep]);
+  // Only pause briefly when the user actively clicks inside the console
+  const handleUserInteraction = () => {
+    setIsUserHovering(true);
+    setCursorVisible(false);
+    if (userInteractedTimeoutRef.current) clearTimeout(userInteractedTimeoutRef.current);
+    userInteractedTimeoutRef.current = setTimeout(() => {
+      setIsUserHovering(false);
+    }, 3000);
+  };
 
- // Handle user hover/interaction handover
- const handlePointerEnter = () => {
- setIsUserHovering(true);
- setCursorVisible(false);
- if (userInteractedTimeoutRef.current) clearTimeout(userInteractedTimeoutRef.current);
- };
-
- const handlePointerLeave = () => {
- // 3.5-second inactivity delay before resuming guided demonstration
- if (userInteractedTimeoutRef.current) clearTimeout(userInteractedTimeoutRef.current);
- userInteractedTimeoutRef.current = setTimeout(() => {
- setIsUserHovering(false);
- }, 3500);
- };
-
- return (
- <div
- ref={containerRef}
- onPointerEnter={handlePointerEnter}
- onPointerLeave={handlePointerLeave}
- className="relative text-left"
- >
+  return (
+    <div
+      ref={containerRef}
+      onPointerDown={handleUserInteraction}
+      className="relative text-left"
+    >
       {/* Animated Virtual Mouse Cursor */}
       <div
         className={`pointer-events-none absolute z-50 transition-opacity duration-500 ${
@@ -528,6 +540,7 @@ export function InteractiveCodonDegeneracyConsole() {
  </button>
 
  <button
+ ref={registerTarget("human")}
  onClick={() => setSelectedHostOrganism("human")}
  className={`px-2 py-0.5 rounded transition-all cursor-pointer font-medium ${
  selectedHostOrganism === "human"
@@ -821,6 +834,7 @@ export function InteractiveCodonDegeneracyConsole() {
  </button>
 
  <button
+ ref={registerTarget("mmd")}
  onClick={() => setSelectedDbTab("vectors")}
  className={`flex items-center gap-1.5 px-3 py-1 rounded-md text-[11px] font-medium transition-all cursor-pointer ${
  selectedDbTab === "vectors"
