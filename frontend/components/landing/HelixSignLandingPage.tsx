@@ -1500,27 +1500,6 @@ export default function HelixSignLandingPage() {
  <p className="text-xs text-[#6b7280]">Why watermarked synthetic DNA gets blocked by gene foundries, and how HelixSign makes it mathematically invisible.</p>
  </div>
  </div>
-
- {/* Story Chapters Navigation (No Wrapping) */}
- <div className="flex flex-wrap items-center gap-1.5 p-1 rounded-lg bg-[#fafafa] border border-[#e5e7eb] shrink-0">
- {[
- { id: 0, title: "1. The Synthesis Veto" },
- { id: 1, title: "2. WGAN-GP Antidote" },
- { id: 2, title: "3. Silent Provenance" },
- ].map((ch) => (
- <button
- key={ch.id}
- onClick={() => setSelectedStoryChapter(ch.id)}
- className={`px-3 py-1.5 rounded-md text-[11px] font-mono whitespace-nowrap shrink-0 transition-all duration-200 cursor-pointer ${
- selectedStoryChapter === ch.id
- ? "bg-[#171717] text-white font-semibold shadow-sm"
- : "text-[#6b7280] hover:text-[#171717]"
- }`}
- >
- {ch.title}
- </button>
- ))}
- </div>
  </div>
 
  {/* 3-Step Visual Story Progress Strip */}
@@ -1676,7 +1655,7 @@ export default function HelixSignLandingPage() {
  <ShieldCheck className="w-4 h-4" />
  </div>
  <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-[#fafafa] border border-[#e5e7eb] text-[#6b7280]">
- FOUNDY READY
+ FOUNDRY READY
  </span>
  </div>
  <h4 className="mt-3 text-[#171717] font-bold text-base">Biosecurity Screening Dispatcher</h4>
