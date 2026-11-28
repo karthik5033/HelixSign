@@ -444,38 +444,67 @@ export default function StampPage() {
             ) : (
               <>
                 <div className="grid grid-cols-2 gap-3">
-                  <div className="p-3 rounded-lg border border-[#e5e7eb] bg-[#fafafa]">
-                    <span className="text-[11px] text-[#6b7280] block">Protein Identity</span>
-                    <span className="text-lg font-semibold font-mono text-[#171717]">
-                      {construct.peptideIdentity.toFixed(1)}%
-                    </span>
-                    <span className="text-[11px] text-[#6b7280] block">0 amino acid changes</span>
-                  </div>
-                  <div className="p-3 rounded-lg border border-[#e5e7eb] bg-[#fafafa]">
-                    <span className="text-[11px] text-[#6b7280] block">Codon Adaptation (CAI)</span>
-                    <span className="text-lg font-semibold font-mono text-[#171717]">
-                      {construct.caiScore.toFixed(3)}
-                    </span>
-                    <span className="text-[11px] text-[#6b7280] block">Host Table 11</span>
-                  </div>
-                  <div className="p-3 rounded-lg border border-[#e5e7eb] bg-[#fafafa]">
-                    <span className="text-[11px] text-[#6b7280] block">GC Content</span>
-                    <span className="text-lg font-semibold font-mono text-[#171717]">
-                      {construct.gcContent.toFixed(1)}%
-                    </span>
-                    <span className="text-[11px] text-[#6b7280] block">
-                      Before: {construct.stampResult.stats.gcBefore.toFixed(1)}%
-                    </span>
-                  </div>
-                  <div className="p-3 rounded-lg border border-[#e5e7eb] bg-[#fafafa]">
-                    <span className="text-[11px] text-[#6b7280] block">Carrier Codons</span>
-                    <span className="text-lg font-semibold font-mono text-[#171717]">
-                      {construct.mutations.length}
-                    </span>
-                    <span className="text-[11px] text-[#6b7280] block">
-                      Max homopolymer: {construct.stampResult.stats.longestHomopolymer} bp
-                    </span>
-                  </div>
+                  {[
+                    {
+                      label: "Protein Identity",
+                      value: `${construct.peptideIdentity.toFixed(1)}%`,
+                      sub: "0 amino acid changes",
+                      align: "left-0",
+                      plainTitle: "Same Protein Guaranteed",
+                      plainDesc:
+                        "Your gene still makes the exact same protein. None of the amino acids changed, so the organism works identically.",
+                    },
+                    {
+                      label: "Codon Adaptation (CAI)",
+                      value: construct.caiScore.toFixed(3),
+                      sub: "Host Table 11",
+                      align: "right-0",
+                      plainTitle: "Naturalness for Host Cell",
+                      plainDesc:
+                        "Shows how natural the edited DNA letters look to the host cell. Closer to 1.000 means healthy, normal protein expression.",
+                    },
+                    {
+                      label: "GC Content",
+                      value: `${construct.gcContent.toFixed(1)}%`,
+                      sub: `Before: ${construct.stampResult.stats.gcBefore.toFixed(1)}%`,
+                      align: "left-0",
+                      plainTitle: "DNA Stability & Printability",
+                      plainDesc:
+                        "The share of G and C bases in your DNA. Keeping this balanced ensures DNA synthesis machines can build your gene cleanly.",
+                    },
+                    {
+                      label: "Carrier Codons",
+                      value: String(construct.mutations.length),
+                      sub: `Max homopolymer: ${construct.stampResult.stats.longestHomopolymer} bp`,
+                      align: "right-0",
+                      plainTitle: "Hidden Watermark Slots",
+                      plainDesc:
+                        "How many redundant DNA codons were tweaked to hide your lab ID and error-correction bits, plus the longest repeated base run.",
+                    },
+                  ].map((metric) => (
+                    <div
+                      key={metric.label}
+                      className="group relative p-3 rounded-lg border border-[#e5e7eb] bg-[#fafafa] hover:border-[#171717] transition-colors duration-150 cursor-help"
+                    >
+                      <span className="text-[11px] text-[#6b7280] block">{metric.label}</span>
+                      <span className="text-lg font-semibold font-mono text-[#171717]">
+                        {metric.value}
+                      </span>
+                      <span className="text-[11px] text-[#6b7280] block">{metric.sub}</span>
+
+                      {/* Smooth, viewport-safe hover explanation */}
+                      <div
+                        className={`pointer-events-none opacity-0 group-hover:opacity-100 transition-opacity duration-150 absolute bottom-full mb-2 ${metric.align} w-60 max-w-[calc(100vw-3rem)] z-30 rounded-lg border border-[#e5e7eb] bg-[#ffffff] p-3 shadow-sm`}
+                      >
+                        <div className="text-xs font-semibold text-[#171717]">
+                          {metric.plainTitle}
+                        </div>
+                        <p className="mt-1 text-[11px] leading-relaxed text-[#6b7280]">
+                          {metric.plainDesc}
+                        </p>
+                      </div>
+                    </div>
+                  ))}
                 </div>
 
                 {/* Math Behind This Stamp */}
