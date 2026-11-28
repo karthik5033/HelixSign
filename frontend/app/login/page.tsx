@@ -13,7 +13,6 @@ import {
   Lock,
   Mail,
   ShieldCheck,
-  Sparkles,
 } from "lucide-react";
 import { AppLogo } from "@/components/ui/AppLogo";
 import { Button } from "@/components/ui/button";
@@ -71,10 +70,6 @@ export default function LoginPage() {
             <div className="absolute inset-0 bg-gradient-to-r from-[#fafafa]/95 via-[#fafafa]/78 to-[#fafafa]/25 pointer-events-none" />
 
             <div className="relative z-10 space-y-4 max-w-md">
-              <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#fdf2f0]/95 border border-[#e87a64]/30 text-[11px] font-medium text-[#e87a64]">
-                <Sparkles className="w-3 h-3" strokeWidth={1.75} />
-                HelixSign Provenance Suite
-              </div>
               <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight text-[#171717] leading-tight">
                 One workspace for biological &amp; media provenance.
               </h1>
