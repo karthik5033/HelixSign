@@ -228,6 +228,7 @@ export function InteractiveCodonDegeneracyConsole() {
   const [cursorVisible, setCursorVisible] = useState<boolean>(true);
   const [isClicking, setIsClicking] = useState<boolean>(false);
   const [cursorLabel, setCursorLabel] = useState<string>("Analyzing codon space");
+  const [cursorNarrative, setCursorNarrative] = useState<string>("Inspecting synonymous codon capacity");
 
   // Track all active timeouts so none leak or vanish
   const userInteractedTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -369,6 +370,7 @@ export function InteractiveCodonDegeneracyConsole() {
 
       setCursorPos({ x, y });
       setCursorLabel(action.label);
+      setCursorNarrative(action.narrative);
       setCursorVisible(true);
 
       // Perform gentle click after 1350ms glide finishes
@@ -457,32 +459,33 @@ export function InteractiveCodonDegeneracyConsole() {
             </svg>
           </div>
 
-          {/* Action Context Tooltip Pill */}
-          <div className="ml-2 mt-3 px-2.5 py-1 rounded-md bg-[#171717]/95 text-[#ffffff] text-[10px] font-mono whitespace-nowrap shadow-md flex items-center gap-1.5 border border-[#262626]">
-            <span className="w-1.5 h-1.5 rounded-sm bg-[#f97316]" />
-            <span className="font-medium tracking-wide">{cursorLabel}</span>
+          {/* Crisp White Action Description Popup */}
+          <div className="ml-2 mt-3 px-3 py-2 rounded-lg bg-[#ffffff] border border-[#e5e7eb] text-[#171717] shadow-md max-w-[230px]">
+            <div className="flex items-center gap-1.5 text-[10px] font-semibold leading-tight">
+              <span className="w-1.5 h-1.5 rounded-full bg-[#f97316] shrink-0" />
+              <span>{cursorLabel}</span>
+            </div>
+            <p className="text-[10px] text-[#6b7280] mt-0.5 leading-snug">
+              {cursorNarrative}
+            </p>
           </div>
         </div>
       </div>
 
- {/* Auto-Pilot Mode Ribbon Header */}
- <div className="flex items-center justify-between pb-3 mb-4 border-b border-border/40 text-xs font-mono">
- <div className="flex items-center gap-2 text-[#6b7280]">
- <Sparkles className="w-4 h-4 text-primary" />
- <span className="text-[#171717] font-semibold">Active Demonstration:</span>
- <span className="text-[#6b7280] hidden sm:inline">
- Synonymous Codon Modulation &amp; Cryptographic Store
- </span>
- </div>
+      {/* Subtle Header Bar */}
+      <div className="flex items-center justify-between pb-3 mb-4 border-b border-[#e5e7eb] text-xs">
+        <span className="text-[#6b7280] font-medium">
+          Synonymous Codon Modulation &amp; Cryptographic Store
+        </span>
 
- <button
- onClick={() => setIsAutoDemoRunning((prev) => !prev)}
- className={`flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[11px] font-mono border transition-all cursor-pointer ${
- isAutoDemoRunning
- ? "border-[#f97316] bg-[#fff7ed] text-primary hover:bg-[#fff7ed]"
- : "border-border bg-secondary/50 text-muted-foreground hover:text-foreground"
- }`}
- title={isAutoDemoRunning ? "Pause guided automation" : "Resume guided automation"}
+        <button
+          onClick={() => setIsAutoDemoRunning((prev) => !prev)}
+          className={`flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[11px] font-mono border transition-all cursor-pointer whitespace-nowrap shrink-0 ${
+            isAutoDemoRunning
+              ? "border-[#e5e7eb] bg-[#ffffff] text-[#171717] hover:bg-[#fafafa]"
+              : "border-[#e5e7eb] bg-[#fafafa] text-[#6b7280] hover:text-[#171717]"
+          }`}
+          title={isAutoDemoRunning ? "Pause walkthrough" : "Resume walkthrough"}
  >
  {isAutoDemoRunning ? (
  <>
@@ -591,45 +594,45 @@ export function InteractiveCodonDegeneracyConsole() {
  </div>
  </div>
 
- {/* 4-fold */}
- <div>
- <div className="flex justify-between text-[#171717] mb-1">
- <span className="flex items-center gap-1.5">
- <span className="w-2 h-2 rounded-full bg-[#f4f4f5]" />
- <span className="font-semibold text-[#171717]">4-fold Degenerate</span>
- <span className="text-[#6b7280]">(Val, Ala, Thr, Pro, Gly)</span>
- </span>
- <span className="text-[#6b7280] font-bold">
- {currentOrganism.bars.fourFold.bits} • {currentOrganism.bars.fourFold.codons}
- </span>
- </div>
- <div className="h-2 w-full bg-[#fafafa] rounded-full overflow-hidden border border-[#e5e7eb]">
- <div
- className="h-full bg-[#f4f4f5] rounded-full transition-all duration-700 ease-out"
- style={{ width: currentOrganism.bars.fourFold.width }}
- />
- </div>
- </div>
+              {/* 4-fold */}
+              <div>
+                <div className="flex justify-between text-[#171717] mb-1">
+                  <span className="flex items-center gap-1.5">
+                    <span className="w-2 h-2 rounded-full bg-[#171717]" />
+                    <span className="font-semibold text-[#171717]">4-fold Degenerate</span>
+                    <span className="text-[#6b7280]">(Val, Ala, Thr, Pro, Gly)</span>
+                  </span>
+                  <span className="text-[#6b7280] font-bold">
+                    {currentOrganism.bars.fourFold.bits} • {currentOrganism.bars.fourFold.codons}
+                  </span>
+                </div>
+                <div className="h-2 w-full bg-[#fafafa] rounded-full overflow-hidden border border-[#e5e7eb]">
+                  <div
+                    className="h-full bg-[#171717] rounded-full transition-all duration-700 ease-out"
+                    style={{ width: currentOrganism.bars.fourFold.width }}
+                  />
+                </div>
+              </div>
 
- {/* 2-fold */}
- <div>
- <div className="flex justify-between text-[#171717] mb-1">
- <span className="flex items-center gap-1.5">
- <span className="w-2 h-2 rounded-full bg-[#f4f4f5]" />
- <span className="font-semibold text-[#171717]">2-fold Degenerate</span>
- <span className="text-[#6b7280]">(Glu, Asp, Lys, Gln, Asn)</span>
- </span>
- <span className="text-[#6b7280] font-bold">
- {currentOrganism.bars.twoFold.bits} • {currentOrganism.bars.twoFold.codons}
- </span>
- </div>
- <div className="h-2 w-full bg-[#fafafa] rounded-full overflow-hidden border border-[#e5e7eb]">
- <div
- className="h-full bg-[#f4f4f5] rounded-full transition-all duration-700 ease-out"
- style={{ width: currentOrganism.bars.twoFold.width }}
- />
- </div>
- </div>
+              {/* 2-fold */}
+              <div>
+                <div className="flex justify-between text-[#171717] mb-1">
+                  <span className="flex items-center gap-1.5">
+                    <span className="w-2 h-2 rounded-full bg-[#9ca3af]" />
+                    <span className="font-semibold text-[#171717]">2-fold Degenerate</span>
+                    <span className="text-[#6b7280]">(Glu, Asp, Lys, Gln, Asn)</span>
+                  </span>
+                  <span className="text-[#6b7280] font-bold">
+                    {currentOrganism.bars.twoFold.bits} • {currentOrganism.bars.twoFold.codons}
+                  </span>
+                </div>
+                <div className="h-2 w-full bg-[#fafafa] rounded-full overflow-hidden border border-[#e5e7eb]">
+                  <div
+                    className="h-full bg-[#9ca3af] rounded-full transition-all duration-700 ease-out"
+                    style={{ width: currentOrganism.bars.twoFold.width }}
+                  />
+                </div>
+              </div>
  </div>
 
  {/* 3 Real-time Statistics KPI Blocks */}
@@ -802,8 +805,8 @@ export function InteractiveCodonDegeneracyConsole() {
 
  {/* Format Tabs Bar */}
  <div className="mt-5 flex flex-wrap items-center justify-between gap-2">
- <span className="text-[10px] font-mono tracking-wider text-[#6b7280] uppercase">
- ACTIVE RECOVERY TELEMETRY
+ <span className="text-[11px] font-medium text-[#6b7280]">
+ Codon &amp; Stealth Inspector
  </span>
 
  <div className="inline-flex rounded-lg border border-[#e5e7eb] bg-[#ffffff] p-1 font-mono">
@@ -1023,16 +1026,16 @@ export function InteractiveCodonDegeneracyConsole() {
  <div className="p-1.5 text-[#6b7280] font-bold">Naive Tag</div>
 
  <div className="p-1.5 text-[#6b7280] font-bold text-left">Wildtype</div>
- <div className="p-1.5 rounded bg-[#fafafa] border border-[#e5e7eb] text-[#6b7280]">0.000</div>
- <div className="p-1.5 rounded bg-[#ffffff] text-orange-300">0.002</div>
- <div className="p-1.5 rounded bg-[#f4f4f5] text-orange-200">0.001</div>
- <div className="p-1.5 rounded bg-[#fff7ed] text-[#f97316] font-bold">0.820</div>
+ <div className="p-1.5 rounded bg-[#fafafa] border border-[#e5e7eb] text-[#171717]">0.000</div>
+ <div className="p-1.5 rounded bg-[#ffffff] border border-[#e5e7eb] text-[#f97316] font-semibold">0.002</div>
+ <div className="p-1.5 rounded bg-[#ffffff] border border-[#e5e7eb] text-[#171717]">0.001</div>
+ <div className="p-1.5 rounded bg-[#fff7ed] border border-[#f97316]/30 text-[#f97316] font-bold">0.820</div>
 
  <div className="p-1.5 text-[#6b7280] font-bold text-left">Stamped</div>
- <div className="p-1.5 rounded bg-[#ffffff] text-orange-300">0.002</div>
- <div className="p-1.5 rounded bg-[#fafafa] border border-[#e5e7eb] text-[#6b7280]">0.000</div>
- <div className="p-1.5 rounded bg-[#ffffff] text-orange-300">0.001</div>
- <div className="p-1.5 rounded bg-[#fff7ed] text-[#f97316] font-bold">0.818</div>
+ <div className="p-1.5 rounded bg-[#ffffff] border border-[#e5e7eb] text-[#f97316] font-semibold">0.002</div>
+ <div className="p-1.5 rounded bg-[#fafafa] border border-[#e5e7eb] text-[#171717]">0.000</div>
+ <div className="p-1.5 rounded bg-[#ffffff] border border-[#e5e7eb] text-[#171717]">0.001</div>
+ <div className="p-1.5 rounded bg-[#fff7ed] border border-[#f97316]/30 text-[#f97316] font-bold">0.818</div>
  </div>
  </div>
  )}
