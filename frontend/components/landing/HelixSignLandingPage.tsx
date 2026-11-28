@@ -767,15 +767,15 @@ export default function HelixSignLandingPage() {
  <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
  <Link
  href="/login"
- className="bg-[#171717] hover:bg-[#262626] text-white font-medium px-5 py-2.5 rounded-lg transition-colors duration-150 text-sm"
+ className="bg-[#171717] hover:bg-[#262626] text-white font-medium px-5 py-2.5 rounded-lg transition-colors duration-150 text-sm whitespace-nowrap"
  >
- Sign In &amp; Explore Products
+ Explore Products
  </Link>
  <Link
- href="/stamp"
- className="bg-[#ffffff] hover:bg-[#fafafa] border border-[#e5e7eb] text-[#171717] font-medium px-5 py-2.5 rounded-lg transition-colors duration-150 text-sm"
+ href="/docs"
+ className="bg-[#ffffff] hover:bg-[#fafafa] border border-[#e5e7eb] text-[#171717] font-medium px-5 py-2.5 rounded-lg transition-colors duration-150 text-sm whitespace-nowrap"
  >
- Watermark DNA
+ View Docs
  </Link>
  </div>
 
