@@ -148,11 +148,11 @@ function ProofPreviewSimulation() {
       <div className="flex items-center justify-center gap-2 text-[11px] font-mono">
         <ArrowDown
           className={`w-3.5 h-3.5 transition-colors duration-500 ease-in-out ${
-            stage >= 1 ? "text-[#e87a64]" : "text-[#d4d4d8]"
+            stage >= 1 ? "text-[#171717]" : "text-[#d4d4d8]"
           }`}
           strokeWidth={1.75}
         />
-        <span className={`transition-colors duration-500 ease-in-out ${stage >= 1 ? "text-[#e87a64] font-medium" : "text-[#9ca3af]"}`}>
+        <span className={`transition-colors duration-500 ease-in-out ${stage >= 1 ? "text-[#171717] font-medium" : "text-[#9ca3af]"}`}>
           RS(16,8) + Keyed Wobble Edit
         </span>
       </div>
@@ -160,12 +160,12 @@ function ProofPreviewSimulation() {
       {/* Row 2: Watermarked DNA Strand + Inline Explanation Below */}
       <div
         className={`p-3 rounded-lg border transition-colors duration-500 ease-in-out space-y-2 ${
-          stage === 1 ? "border-[#e87a64] bg-[#ffffff]" : "border-[#e5e7eb] bg-[#fafafa]"
+          stage === 1 ? "border-[#171717] bg-[#ffffff]" : "border-[#e5e7eb] bg-[#fafafa]"
         }`}
       >
         <div className="flex items-center justify-between text-[11px]">
           <span className="font-medium text-[#171717]">Watermarked DNA (5&apos; → 3&apos;)</span>
-          <span className="font-mono text-[#e87a64]">3 carrier edits</span>
+          <span className="font-mono text-[#171717] font-medium">3 carrier edits</span>
         </div>
         <div className="grid grid-cols-5 gap-1.5">
           {EXAMPLE_STRAND_CODONS.map((c, idx) => {
@@ -175,7 +175,7 @@ function ProofPreviewSimulation() {
                 key={idx}
                 className={`py-2 px-1 rounded-md border text-center font-mono transition-colors duration-500 ease-in-out ${
                   edited
-                    ? "border-[#e87a64] bg-[#fdf2f0]"
+                    ? "border-[#171717] bg-[#f4f4f5]"
                     : "border-[#e5e7eb] bg-[#ffffff]"
                 }`}
               >
@@ -184,7 +184,7 @@ function ProofPreviewSimulation() {
                   {c.isCarrier ? (
                     <>
                       {c.st.slice(0, 2)}
-                      <span className={edited ? "text-[#e87a64] underline" : ""}>
+                      <span className={edited ? "text-[#171717] underline" : ""}>
                         {c.st.slice(2)}
                       </span>
                     </>
@@ -204,9 +204,9 @@ function ProofPreviewSimulation() {
             stage === 1 ? "text-[#171717] font-medium" : "text-[#6b7280]"
           }`}
         >
-          Only the 3rd base changed: <span className="font-mono text-[#e87a64]">#2 GAG→GAA</span>,{" "}
-          <span className="font-mono text-[#e87a64]">#3 CTG→CTA</span>,{" "}
-          <span className="font-mono text-[#e87a64]">#4 GTG→GTA</span> (stores <span className="font-mono">0x7E, 0x3B, 0xA4</span>).
+          Only the 3rd base changed: <span className="font-mono text-[#171717] font-semibold">#2 GAG→GAA</span>,{" "}
+          <span className="font-mono text-[#171717] font-semibold">#3 CTG→CTA</span>,{" "}
+          <span className="font-mono text-[#171717] font-semibold">#4 GTG→GTA</span> (stores <span className="font-mono">0x7E, 0x3B, 0xA4</span>).
         </p>
       </div>
 
