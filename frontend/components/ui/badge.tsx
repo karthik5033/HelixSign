@@ -3,17 +3,17 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/lib/utils";
 
 const badgeVariants = cva(
-  "inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-semibold transition-colors focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2",
+  "inline-flex items-center rounded-md border px-2 py-0.5 text-xs font-medium transition-colors duration-150 focus:outline-none focus:ring-1 focus:ring-[#171717]",
   {
     variants: {
       variant: {
-        default: "border-transparent bg-primary text-primary-foreground hover:bg-primary/80",
-        secondary: "border-transparent bg-secondary text-secondary-foreground hover:bg-secondary/80",
-        destructive: "border-transparent bg-destructive text-destructive-foreground hover:bg-destructive/80",
-        outline: "text-foreground border-border",
-        success: "border border-zinc-700 bg-zinc-800/80 text-zinc-300",
-        warning: "border-transparent bg-amber-500/15 text-amber-500 border border-amber-500/20",
-        critical: "border-transparent bg-red-500/15 text-red-500 border border-red-500/20 animate-pulse",
+        default: "border-[#e5e7eb] bg-[#f4f4f5] text-[#171717]",
+        secondary: "border-[#e5e7eb] bg-[#fafafa] text-[#6b7280]",
+        destructive: "border-[#e5e7eb] bg-[#f4f4f5] text-[#171717]",
+        outline: "border-[#e5e7eb] bg-[#ffffff] text-[#6b7280]",
+        success: "border-[#e5e7eb] bg-[#fafafa] text-[#171717]",
+        warning: "border-[#e5e7eb] bg-[#fafafa] text-[#6b7280]",
+        critical: "border-[#e5e7eb] bg-[#f4f4f5] text-[#171717]",
       },
     },
     defaultVariants: {
@@ -31,4 +31,3 @@ function Badge({ className, variant, ...props }: BadgeProps) {
 }
 
 export { Badge, badgeVariants };
-

@@ -2,15 +2,7 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
-import {
-  Dna,
-  Sparkles,
-  ArrowRight,
-  Cpu,
-  RefreshCw,
-  Layers,
-  ShieldAlert,
-} from "lucide-react";
+import { Dna, RefreshCw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { useConstruct } from "@/lib/ConstructContext";
@@ -28,15 +20,14 @@ export function EmptyConstructState({
   title,
   description,
   icon: Icon = Dna,
-  suggestedAction = "Input or stamp a synthetic CDS sequence to compute live metrics.",
+  suggestedAction = "Stamp a coding sequence first, or load the E. coli lacZ reference gene.",
 }: EmptyConstructStateProps) {
   const { setStampedData } = useConstruct();
   const [isLoadingSample, setIsLoadingSample] = useState(false);
 
-  // Quick load standard benchmark sample (lacZ)
   const handleQuickLoadSample = async () => {
     setIsLoadingSample(true);
-    const preset = BENCHMARK_PRESETS[0]; // lacZ
+    const preset = BENCHMARK_PRESETS[0];
     try {
       const res = await stampConstruct({
         ownerName: "ApexBio Laboratory",
@@ -73,27 +64,27 @@ export function EmptyConstructState({
   };
 
   return (
-    <Card className="border border-dashed border-border/80 bg-card/60 shadow-sm max-w-3xl mx-auto my-8">
+    <Card className="border border-dashed border-[#e5e7eb] bg-[#ffffff] max-w-2xl mx-auto my-8">
       <CardContent className="pt-8 pb-8 px-6 text-center space-y-4">
-        <div className="w-14 h-14 rounded-2xl bg-primary/10 border border-primary/20 flex items-center justify-center mx-auto text-primary shadow-sm">
-          <Icon className="w-7 h-7 text-primary" />
+        <div className="w-12 h-12 rounded-xl bg-[#fafafa] border border-[#e5e7eb] flex items-center justify-center mx-auto text-[#171717]">
+          <Icon className="w-6 h-6 text-[#171717]" />
         </div>
 
         <div className="space-y-1.5 max-w-lg mx-auto">
-          <h2 className="text-lg font-bold text-foreground tracking-tight">{title}</h2>
-          <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed">
+          <h2 className="text-base font-semibold text-[#171717] tracking-tight">{title}</h2>
+          <p className="text-xs sm:text-sm text-[#6b7280] leading-relaxed">
             {description}
           </p>
-          <p className="text-xs font-mono text-primary font-medium pt-1">
+          <p className="text-xs font-mono text-[#e87a64] font-medium pt-1">
             {suggestedAction}
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center justify-center gap-3 pt-3">
-          <Link href="/input">
-            <Button className="bg-[#FF5500] hover:bg-[#e04b00] text-white font-semibold text-xs gap-2 h-9 px-4 cursor-pointer shadow-sm">
-              <Sparkles className="w-3.5 h-3.5" />
-              Go to Input Studio
+        <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
+          <Link href="/stamp">
+            <Button className="bg-[#171717] hover:bg-[#262626] text-[#ffffff] font-medium text-xs gap-2 h-9 px-4 cursor-pointer">
+              <Dna className="w-3.5 h-3.5" strokeWidth={1.5} />
+              Go to Stamp Sequence
             </Button>
           </Link>
 
@@ -101,18 +92,15 @@ export function EmptyConstructState({
             variant="outline"
             onClick={handleQuickLoadSample}
             disabled={isLoadingSample}
-            className="text-xs font-mono gap-2 h-9 px-4 cursor-pointer border-border hover:bg-muted"
+            className="text-xs font-mono gap-2 h-9 px-4 cursor-pointer border-[#e5e7eb] hover:bg-[#fafafa]"
           >
             {isLoadingSample ? (
               <>
-                <RefreshCw className="w-3.5 h-3.5 animate-spin" />
-                Stamping Reference Construct via ML...
+                <RefreshCw className="w-3.5 h-3.5 animate-spin" strokeWidth={1.5} />
+                Stamping Reference Gene...
               </>
             ) : (
-              <>
-                <Dna className="w-3.5 h-3.5 text-primary" />
-                Quick-Load &amp; Stamp lacZ Benchmark
-              </>
+              <>Load &amp; Stamp lacZ Reference</>
             )}
           </Button>
         </div>
@@ -120,4 +108,3 @@ export function EmptyConstructState({
     </Card>
   );
 }
-

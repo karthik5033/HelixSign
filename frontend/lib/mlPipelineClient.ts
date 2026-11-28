@@ -1,9 +1,6 @@
 /**
- * mlPipelineClient.ts — HelixSign Frontend Client for Backend & ML Microservice
- *
- * Provides typed methods for interacting with:
- * - Next.js Backend API routes (/api/stamp, /api/verify, /api/stress, /api/stealth, /api/health, /api/registry)
- * - FastAPI ML Microservice (/ml/detect, /ml/channel, /ml/codon-usage, /ml/extract, /ml/embed)
+ * HelixSign API Client — connects the frontend directly to the Express/Next.js backend (:3001)
+ * and Python FastAPI ML microservice (:8000).
  */
 
 export interface HealthStatus {
@@ -12,13 +9,6 @@ export interface HealthStatus {
   stubsActive: boolean;
   mlServiceConnected: boolean;
   databaseConnected: boolean;
-}
-
-export interface StampMutation {
-  codonIndex: number;
-  fromCodon: string;
-  toCodon: string;
-  aminoAcid: string;
 }
 
 export interface StampResult {
@@ -30,7 +20,12 @@ export interface StampResult {
   stampedSequence: string;
   proteinTranslation: string;
   proteinIdentityPercent: number;
-  mutations: StampMutation[];
+  mutations: Array<{
+    codonIndex: number;
+    fromCodon: string;
+    toCodon: string;
+    aminoAcid: string;
+  }>;
   stats: {
     gcBefore: number;
     gcAfter: number;
@@ -48,35 +43,50 @@ export interface VerifyResult {
     owner: string;
     project: string;
     batch: string;
-    ownerCode: number;
-    projectCode: number;
-    batchCode: number;
-    tilesDecoded: number;
+    ownerCode?: number;
+    projectCode?: number;
+    batchCode?: number;
+    tilesDecoded?: number;
     errorsCorrected: number;
-    erasures: number;
+    erasures?: number;
     confidenceScore: number;
-    similarity: number;
-    aligned: boolean;
-    carrierCount: number;
+    similarity?: number;
+    aligned?: boolean;
+    carrierCount?: number;
+    timestamp?: string;
   } | null;
 }
 
 export interface StealthResult {
   kmerProbability: number;
   cnnProbability: number;
+  naiveTag?: {
+    kmerDetectorProb: number;
+    cnnDetectorProb: number;
+    aucScore: number;
+  };
+  helixSign?: {
+    kmerDetectorProb: number;
+    cnnDetectorProb: number;
+    aucScore: number;
+  };
   degraded?: boolean;
-  kmerAvailable?: boolean;
-  cnnAvailable?: boolean;
 }
 
 export interface StressResult {
-  trials: number;
   substitutionRate: number;
   indelRate: number;
+  trials: number;
   recoveryRate: number;
-  meanErrorsCorrected: number;
-  meanErasures: number;
-  sampleResults: Array<{
+  averageErrorsCorrected?: number;
+  meanErrorsCorrected?: number;
+  meanErasures?: number;
+  breakdownThresholdReached?: boolean;
+  curve?: Array<{
+    noiseRate: number;
+    recoveryPercent: number;
+  }>;
+  sampleResults?: Array<{
     trial: number;
     status: string;
     errors: number;
@@ -85,23 +95,50 @@ export interface StressResult {
   }>;
 }
 
+export interface AttackResult {
+  attackType: "mutation" | "trimming" | "deletion" | "synonymous_recode";
+  intensity: number;
+  watermarkSurvived: boolean;
+  proteinIntact: boolean;
+  mutationsApplied: number;
+  recoveryConfidence: number;
+  breakPointEstimated: number;
+}
+
+export interface TraceMatch {
+  stampId: string;
+  owner: string;
+  project: string;
+  batch: string;
+  similarityPercent: number;
+  confidence: number;
+  tamperedRegions: Array<{
+    start: number;
+    end: number;
+    type: string;
+  }>;
+}
+
 export interface RegistryItem {
   id: string;
-  ownerName: string;
-  projectName: string;
-  batchName: string;
-  host: string;
-  geneName: string | null;
+  ownerName?: string;
+  owner?: string;
+  projectName?: string;
+  project?: string;
+  batchName?: string;
+  batch?: string;
+  host?: string;
+  geneName?: string | null;
   sequenceHash: string;
-  originalSequenceHash: string;
-  stampedSequence: string;
-  carrierPositions: number[];
+  originalSequenceHash?: string;
+  stampedSequence?: string;
+  carrierPositions?: number[];
   capacityUsed: number;
-  capacityTotal: number;
+  capacityTotal?: number;
   createdAt: string;
 }
 
-const API_TIMEOUT = 12000;
+const API_TIMEOUT = 15000;
 
 async function request<T>(url: string, options?: RequestInit): Promise<T> {
   const controller = new AbortController();
@@ -125,11 +162,10 @@ async function request<T>(url: string, options?: RequestInit): Promise<T> {
   }
 }
 
-/** Check health of backend & ML microservice */
 export async function getHealthStatus(): Promise<HealthStatus> {
   try {
     return await request<HealthStatus>("/api/health");
-  } catch (err) {
+  } catch {
     return {
       status: "degraded",
       version: "0.1.0",
@@ -140,7 +176,6 @@ export async function getHealthStatus(): Promise<HealthStatus> {
   }
 }
 
-/** Stamp sequence with watermark using ML embedder */
 export async function stampConstruct(params: {
   ownerName: string;
   projectName: string;
@@ -155,7 +190,6 @@ export async function stampConstruct(params: {
   });
 }
 
-/** Verify sequence against watermark using ML extractor */
 export async function verifyConstruct(sequence: string): Promise<VerifyResult> {
   return await request<VerifyResult>("/api/verify", {
     method: "POST",
@@ -163,55 +197,58 @@ export async function verifyConstruct(sequence: string): Promise<VerifyResult> {
   });
 }
 
-/** Run stealth evaluation via trained k-mer and CNN detectors */
-export async function runStealthCheck(sequence: string): Promise<StealthResult> {
-  try {
-    const res = await request<any>("/api/stealth", {
-      method: "POST",
-      body: JSON.stringify({ sequence }),
-    });
-    const data = res?.data ?? res;
-    return {
-      kmerProbability: typeof data?.kmerProbability === "number" ? data.kmerProbability : 0.05,
-      cnnProbability: typeof data?.cnnProbability === "number" ? data.cnnProbability : 0.505,
-      ...(typeof data === "object" ? data : {}),
-    };
-  } catch {
-    // Direct fallback to ML microservice proxy
-    try {
-      const mlRes = await request<any>("/ml/detect", {
-        method: "POST",
-        body: JSON.stringify({ sequence }),
-      });
-      return {
-        kmerProbability: typeof mlRes?.kmerProbability === "number" ? mlRes.kmerProbability : 0.05,
-        cnnProbability: typeof mlRes?.cnnProbability === "number" ? mlRes.cnnProbability : 0.505,
-        ...(typeof mlRes === "object" ? mlRes : {}),
-      };
-    } catch {
-      return {
-        kmerProbability: 0.05,
-        cnnProbability: 0.505,
-      };
-    }
-  }
+export async function traceConstruct(suspectSequence: string): Promise<{ data: { matches: TraceMatch[] } }> {
+  return await request<{ data: { matches: TraceMatch[] } }>("/api/trace", {
+    method: "POST",
+    body: JSON.stringify({ suspectSequence }),
+  });
 }
 
-/** Run multi-trial channel stress test */
+export async function runStealthCheck(sequence: string): Promise<StealthResult> {
+  const res = await request<any>("/api/stealth", {
+    method: "POST",
+    body: JSON.stringify({ sequence }),
+  });
+  const data = res?.data ?? res;
+  if (data?.helixSign) {
+    return {
+      kmerProbability: data.helixSign.kmerDetectorProb ?? 0.5,
+      cnnProbability: data.helixSign.cnnDetectorProb ?? 0.5,
+      naiveTag: data.naiveTag,
+      helixSign: data.helixSign,
+    };
+  }
+  return {
+    kmerProbability: typeof data?.kmerProbability === "number" ? data.kmerProbability : 0.5,
+    cnnProbability: typeof data?.cnnProbability === "number" ? data.cnnProbability : 0.5,
+    ...(typeof data === "object" ? data : {}),
+  };
+}
+
 export async function runStressTest(params: {
   sequence: string;
   substitutionRate: number;
   indelRate?: number;
   trials?: number;
   seed?: number;
-}): Promise<{ status: string; data: StressResult }> {
-  return await request<{ status: string; data: StressResult }>("/api/stress", {
+}): Promise<{ status?: string; data: StressResult }> {
+  return await request<{ status?: string; data: StressResult }>("/api/stress", {
     method: "POST",
     body: JSON.stringify(params),
   });
 }
 
-/** Fetch all registered stamped constructs */
+export async function runAttackSimulation(params: {
+  sequence: string;
+  attackType: "mutation" | "trimming" | "deletion" | "synonymous_recode";
+  intensity: number;
+}): Promise<{ data: AttackResult }> {
+  return await request<{ data: AttackResult }>("/api/attack", {
+    method: "POST",
+    body: JSON.stringify(params),
+  });
+}
+
 export async function fetchRegistry(): Promise<RegistryItem[]> {
   try {
     const res = await request<any>("/api/registry");
@@ -226,7 +263,6 @@ export async function fetchRegistry(): Promise<RegistryItem[]> {
   }
 }
 
-/** Simulate biological channel noise */
 export async function simulateChannel(params: {
   sequence: string;
   substitutionRate: number;
@@ -238,4 +274,3 @@ export async function simulateChannel(params: {
     body: JSON.stringify(params),
   });
 }
-

@@ -1,0 +1,445 @@
+"use client";
+
+import React, { useState, useRef } from "react";
+import Link from "next/link";
+import {
+  Dna,
+  Upload,
+  Download,
+  Copy,
+  Check,
+  ArrowRight,
+  RefreshCw,
+} from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+import { MlPipelineStatusBadge } from "@/components/shared/MlPipelineStatusBadge";
+import { useConstruct } from "@/lib/ConstructContext";
+import {
+  stampConstruct,
+  verifyConstruct,
+  runStealthCheck,
+} from "@/lib/mlPipelineClient";
+import {
+  BENCHMARK_PRESETS,
+  computeGcContent,
+  getCodonAdaptiveness,
+} from "@/lib/codonMetrics";
+
+function parseFastaText(raw: string): { header: string; sequence: string } {
+  const lines = raw.split(/\r?\n/);
+  let header = "";
+  const seqParts: string[] = [];
+  for (const line of lines) {
+    const trimmed = line.trim();
+    if (!trimmed) continue;
+    if (trimmed.startsWith(">")) {
+      if (!header) header = trimmed.slice(1).trim();
+    } else {
+      seqParts.push(trimmed.replace(/[^ACGTacgt]/g, "").toUpperCase());
+    }
+  }
+  return { header, sequence: seqParts.join("") };
+}
+
+export default function StampPage() {
+  const { construct, hasActiveConstruct, setStampedData } = useConstruct();
+  const fileInputRef = useRef<HTMLInputElement>(null);
+
+  const [sequenceInput, setSequenceInput] = useState<string>(
+    construct.originalSequence || BENCHMARK_PRESETS[0].sequence
+  );
+  const [geneName, setGeneName] = useState<string>(
+    construct.geneName || BENCHMARK_PRESETS[0].gene
+  );
+  const [ownerName, setOwnerName] = useState<string>(
+    construct.owner || "ApexBio Laboratory"
+  );
+  const [projectName, setProjectName] = useState<string>(
+    construct.project || "Project Helios"
+  );
+  const [batchName, setBatchName] = useState<string>(
+    construct.batchId || "B-2026-X1"
+  );
+  const [hostOrganism, setHostOrganism] = useState<string>(
+    construct.hostOrganism || "E. coli K-12 RefSeq"
+  );
+
+  const [isStamping, setIsStamping] = useState(false);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [copied, setCopied] = useState(false);
+
+  const cleanSeq = sequenceInput.replace(/[^ACGTacgt]/g, "").toUpperCase();
+  const codonCount = Math.floor(cleanSeq.length / 3);
+  const isInFrame = cleanSeq.length >= 9 && cleanSeq.length % 3 === 0;
+  const liveGc = cleanSeq.length > 0 ? computeGcContent(cleanSeq) : 0;
+
+  const handleLoadPreset = (presetIdx: number) => {
+    const p = BENCHMARK_PRESETS[presetIdx];
+    if (!p) return;
+    setSequenceInput(p.sequence);
+    setGeneName(p.gene);
+    setErrorMsg(null);
+  };
+
+  const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      const text = String(reader.result || "");
+      const parsed = parseFastaText(text);
+      if (parsed.sequence.length > 0) {
+        setSequenceInput(parsed.sequence);
+        if (parsed.header) {
+          setGeneName(parsed.header.split(/\s+/)[0].slice(0, 40));
+        }
+        setErrorMsg(null);
+      } else {
+        setErrorMsg("No valid A/C/G/T bases found in uploaded file.");
+      }
+    };
+    reader.readAsText(file);
+    e.target.value = "";
+  };
+
+  const handleStamp = async () => {
+    if (!isInFrame) {
+      setErrorMsg("Sequence length must be a multiple of 3 (complete codons) and at least 9 bp.");
+      return;
+    }
+    setIsStamping(true);
+    setErrorMsg(null);
+    try {
+      const res = await stampConstruct({
+        ownerName: ownerName.trim() || "ApexBio Laboratory",
+        projectName: projectName.trim() || "Project Helios",
+        batchName: batchName.trim() || "B-2026-X1",
+        sequence: cleanSeq,
+        host: hostOrganism,
+        geneName: geneName.trim() || "Custom CDS",
+      });
+
+      if (!res?.data) {
+        throw new Error("Empty response from /api/stamp");
+      }
+
+      const [verifyRes, stealthRes] = await Promise.allSettled([
+        verifyConstruct(res.data.stampedSequence),
+        runStealthCheck(res.data.stampedSequence),
+      ]);
+
+      setStampedData({
+        stamp: res.data,
+        original: cleanSeq,
+        gene: geneName.trim() || "Custom CDS",
+        owner: ownerName.trim() || "ApexBio Laboratory",
+        project: projectName.trim() || "Project Helios",
+        batch: batchName.trim() || "B-2026-X1",
+        host: hostOrganism,
+        verify: verifyRes.status === "fulfilled" ? verifyRes.value : null,
+        stealth: stealthRes.status === "fulfilled" ? stealthRes.value : null,
+      });
+    } catch (err: any) {
+      setErrorMsg(err?.message || "Failed to stamp coding sequence.");
+    } finally {
+      setIsStamping(false);
+    }
+  };
+
+  const handleCopyStamped = () => {
+    if (!construct.sequence) return;
+    navigator.clipboard.writeText(construct.sequence);
+    setCopied(true);
+    setTimeout(() => setCopied(false), 1500);
+  };
+
+  const handleDownloadFasta = () => {
+    if (!construct.sequence) return;
+    const header = `>${construct.geneName || "construct"} | owner=${construct.owner} | project=${construct.project} | batch=${construct.batchId}`;
+    const wrapped = construct.sequence.match(/.{1,70}/g)?.join("\n") || construct.sequence;
+    const blob = new Blob([`${header}\n${wrapped}\n`], { type: "text/plain" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `${(construct.geneName || "helixsign_stamped").replace(/\s+/g, "_")}.fasta`;
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
+  return (
+    <div className="p-6 max-w-6xl mx-auto w-full space-y-6">
+      {/* Header */}
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-[#e5e7eb] pb-4">
+        <div>
+          <p className="text-xs font-medium text-[#e87a64] mb-1">Step 1 of 5</p>
+          <h1 className="text-2xl font-semibold tracking-tight text-[#171717]">
+            Watermark Coding Sequence
+          </h1>
+          <p className="text-sm text-[#6b7280] mt-1">
+            Embed an error-corrected ownership ID into synonymous codons while keeping the translated protein 100% identical.
+          </p>
+        </div>
+        <MlPipelineStatusBadge compact />
+      </div>
+
+      {/* Reference Gene Presets */}
+      <Card>
+        <CardContent className="pt-4 pb-4 flex flex-wrap items-center gap-2">
+          <span className="text-xs font-medium text-[#6b7280] mr-1">Reference Genes:</span>
+          {BENCHMARK_PRESETS.slice(0, 6).map((p, idx) => (
+            <button
+              key={p.id}
+              onClick={() => handleLoadPreset(idx)}
+              className={`px-2.5 py-1 rounded-md text-xs font-mono border transition-colors duration-150 cursor-pointer ${
+                geneName === p.gene
+                  ? "bg-[#171717] text-[#ffffff] border-[#171717]"
+                  : "bg-[#fafafa] text-[#6b7280] border-[#e5e7eb] hover:text-[#171717]"
+              }`}
+            >
+              {p.id} ({p.sequence.length.toLocaleString()} bp)
+            </button>
+          ))}
+        </CardContent>
+      </Card>
+
+      {/* Input Grid */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        {/* Left: Sequence & Metadata */}
+        <Card className="lg:col-span-7">
+          <CardHeader className="pb-3 border-b border-[#e5e7eb] flex flex-row items-center justify-between">
+            <div>
+              <CardTitle className="text-sm">Coding Sequence (5&apos; → 3&apos; Sense)</CardTitle>
+              <CardDescription className="text-xs">
+                Paste raw nucleotides or upload a FASTA file.
+              </CardDescription>
+            </div>
+            <div>
+              <input
+                ref={fileInputRef}
+                type="file"
+                accept=".fasta,.fa,.fna,.txt"
+                onChange={handleFileUpload}
+                className="hidden"
+              />
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => fileInputRef.current?.click()}
+                className="gap-1.5 text-xs"
+              >
+                <Upload className="w-3.5 h-3.5" strokeWidth={1.5} />
+                Upload FASTA
+              </Button>
+            </div>
+          </CardHeader>
+          <CardContent className="pt-4 space-y-4">
+            <textarea
+              value={sequenceInput}
+              onChange={(e) => setSequenceInput(e.target.value)}
+              rows={8}
+              spellCheck={false}
+              placeholder="ATGCCG..."
+              className="w-full rounded-lg border border-[#e5e7eb] bg-[#fafafa] p-3 font-mono text-xs text-[#171717] focus:outline-none focus:ring-1 focus:ring-[#171717] leading-relaxed"
+            />
+
+            <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-mono text-[#6b7280]">
+              <span>
+                Length: <strong className="text-[#171717]">{cleanSeq.length.toLocaleString()} bp</strong> ({codonCount} codons)
+              </span>
+              <span>
+                Reading Frame: <strong className="text-[#171717]">{isInFrame ? "In-frame (mod 3 = 0)" : "Invalid length"}</strong>
+              </span>
+              <span>
+                GC: <strong className="text-[#171717]">{liveGc.toFixed(1)}%</strong>
+              </span>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 border-t border-[#e5e7eb]">
+              <div>
+                <label className="text-xs font-medium text-[#6b7280] block mb-1">Gene / Construct Name</label>
+                <Input value={geneName} onChange={(e) => setGeneName(e.target.value)} className="text-xs h-8" />
+              </div>
+              <div>
+                <label className="text-xs font-medium text-[#6b7280] block mb-1">Host Organism</label>
+                <Input value={hostOrganism} onChange={(e) => setHostOrganism(e.target.value)} className="text-xs h-8" />
+              </div>
+              <div>
+                <label className="text-xs font-medium text-[#6b7280] block mb-1">Owner / Organization</label>
+                <Input value={ownerName} onChange={(e) => setOwnerName(e.target.value)} className="text-xs h-8" />
+              </div>
+              <div className="grid grid-cols-2 gap-2">
+                <div>
+                  <label className="text-xs font-medium text-[#6b7280] block mb-1">Project</label>
+                  <Input value={projectName} onChange={(e) => setProjectName(e.target.value)} className="text-xs h-8" />
+                </div>
+                <div>
+                  <label className="text-xs font-medium text-[#6b7280] block mb-1">Batch ID</label>
+                  <Input value={batchName} onChange={(e) => setBatchName(e.target.value)} className="text-xs h-8" />
+                </div>
+              </div>
+            </div>
+
+            {errorMsg && (
+              <div className="p-3 rounded-lg border border-[#e87a64] bg-[#fdf2f0] text-xs text-[#171717]">
+                {errorMsg}
+              </div>
+            )}
+
+            <Button
+              onClick={handleStamp}
+              disabled={isStamping || !isInFrame}
+              className="w-full bg-[#171717] hover:bg-[#262626] text-[#ffffff] h-10 text-sm font-medium gap-2"
+            >
+              {isStamping ? (
+                <>
+                  <RefreshCw className="w-4 h-4 animate-spin" strokeWidth={1.5} />
+                  Embedding Reed-Solomon Watermark...
+                </>
+              ) : (
+                <>
+                  <Dna className="w-4 h-4" strokeWidth={1.5} />
+                  Stamp Sequence (POST /api/stamp)
+                </>
+              )}
+            </Button>
+          </CardContent>
+        </Card>
+
+        {/* Right: Proof Summary */}
+        <Card className="lg:col-span-5 flex flex-col justify-between">
+          <CardHeader className="pb-3 border-b border-[#e5e7eb]">
+            <CardTitle className="text-sm">Biochemical &amp; Translation Proof</CardTitle>
+            <CardDescription className="text-xs">
+              Live output from RS(16,8) embedder and in-silico translation check.
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="pt-4 space-y-4 flex-1">
+            {!hasActiveConstruct || !construct.stampResult ? (
+              <div className="py-12 text-center text-xs text-[#6b7280]">
+                Click <strong>Stamp Sequence</strong> to generate a watermarked CDS and verify protein identity.
+              </div>
+            ) : (
+              <>
+                <div className="grid grid-cols-2 gap-3">
+                  <div className="p-3 rounded-lg border border-[#e5e7eb] bg-[#fafafa]">
+                    <span className="text-[11px] text-[#6b7280] block">Protein Identity</span>
+                    <span className="text-lg font-semibold font-mono text-[#171717]">
+                      {construct.peptideIdentity.toFixed(1)}%
+                    </span>
+                    <span className="text-[11px] text-[#6b7280] block">0 amino acid changes</span>
+                  </div>
+                  <div className="p-3 rounded-lg border border-[#e5e7eb] bg-[#fafafa]">
+                    <span className="text-[11px] text-[#6b7280] block">Codon Adaptation (CAI)</span>
+                    <span className="text-lg font-semibold font-mono text-[#171717]">
+                      {construct.caiScore.toFixed(3)}
+                    </span>
+                    <span className="text-[11px] text-[#6b7280] block">Host Table 11</span>
+                  </div>
+                  <div className="p-3 rounded-lg border border-[#e5e7eb] bg-[#fafafa]">
+                    <span className="text-[11px] text-[#6b7280] block">GC Content</span>
+                    <span className="text-lg font-semibold font-mono text-[#171717]">
+                      {construct.gcContent.toFixed(1)}%
+                    </span>
+                    <span className="text-[11px] text-[#6b7280] block">
+                      Before: {construct.stampResult.stats.gcBefore.toFixed(1)}%
+                    </span>
+                  </div>
+                  <div className="p-3 rounded-lg border border-[#e5e7eb] bg-[#fafafa]">
+                    <span className="text-[11px] text-[#6b7280] block">Carrier Codons</span>
+                    <span className="text-lg font-semibold font-mono text-[#171717]">
+                      {construct.mutations.length}
+                    </span>
+                    <span className="text-[11px] text-[#6b7280] block">
+                      Max homopolymer: {construct.stampResult.stats.longestHomopolymer} bp
+                    </span>
+                  </div>
+                </div>
+
+                <div className="flex flex-wrap gap-2 pt-2">
+                  <Button variant="outline" size="sm" onClick={handleCopyStamped} className="gap-1.5 text-xs flex-1">
+                    {copied ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
+                    {copied ? "Copied" : "Copy Stamped DNA"}
+                  </Button>
+                  <Button variant="outline" size="sm" onClick={handleDownloadFasta} className="gap-1.5 text-xs flex-1">
+                    <Download className="w-3.5 h-3.5" />
+                    Download FASTA
+                  </Button>
+                </div>
+
+                {/* Next Step Workflow Links */}
+                <div className="pt-3 border-t border-[#e5e7eb] space-y-2">
+                  <span className="text-[11px] font-medium text-[#6b7280] block">Next Steps in Workflow</span>
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                    <Link href="/verify">
+                      <Button variant="outline" size="sm" className="w-full text-xs gap-1 justify-between">
+                        Verify ID <ArrowRight className="w-3 h-3" />
+                      </Button>
+                    </Link>
+                    <Link href="/stealth">
+                      <Button variant="outline" size="sm" className="w-full text-xs gap-1 justify-between">
+                        Stealth Check <ArrowRight className="w-3 h-3" />
+                      </Button>
+                    </Link>
+                    <Link href="/stress">
+                      <Button variant="outline" size="sm" className="w-full text-xs gap-1 justify-between">
+                        Stress Lab <ArrowRight className="w-3 h-3" />
+                      </Button>
+                    </Link>
+                  </div>
+                </div>
+              </>
+            )}
+          </CardContent>
+        </Card>
+      </div>
+
+      {/* Synonymous Codon Edits Table */}
+      {hasActiveConstruct && construct.mutations.length > 0 && (
+        <Card>
+          <CardHeader className="pb-3 border-b border-[#e5e7eb]">
+            <CardTitle className="text-sm">Synonymous Codon Edits ({construct.mutations.length} Modified Loci)</CardTitle>
+            <CardDescription className="text-xs">
+              Every modified codon encodes the exact same amino acid as the original sequence.
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="p-0 max-h-80 overflow-y-auto">
+            <Table>
+              <TableHeader>
+                <TableRow className="bg-[#fafafa]">
+                  <TableHead className="text-xs font-mono">Codon Index</TableHead>
+                  <TableHead className="text-xs font-mono">Original Codon</TableHead>
+                  <TableHead className="text-xs font-mono">Stamped Codon</TableHead>
+                  <TableHead className="text-xs font-mono">Amino Acid</TableHead>
+                  <TableHead className="text-xs font-mono text-right">Host Weight (w_i)</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {construct.mutations.slice(0, 50).map((m) => (
+                  <TableRow key={m.codonIndex}>
+                    <TableCell className="font-mono text-xs py-2.5">#{m.codonIndex + 1}</TableCell>
+                    <TableCell className="font-mono text-xs py-2.5 text-[#6b7280]">{m.fromCodon}</TableCell>
+                    <TableCell className="font-mono text-xs py-2.5 font-semibold text-[#e87a64]">{m.toCodon}</TableCell>
+                    <TableCell className="font-mono text-xs py-2.5">{m.aminoAcid}</TableCell>
+                    <TableCell className="font-mono text-xs py-2.5 text-right">
+                      {getCodonAdaptiveness(m.toCodon, m.aminoAcid).toFixed(3)}
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          </CardContent>
+        </Card>
+      )}
+    </div>
+  );
+}

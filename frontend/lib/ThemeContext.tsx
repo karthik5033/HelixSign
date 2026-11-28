@@ -2,7 +2,7 @@
 
 import React, { createContext, useContext, useEffect, useState } from "react";
 
-type Theme = "dark" | "light";
+type Theme = "light" | "dark";
 
 interface ThemeContextType {
   theme: Theme;
@@ -13,38 +13,31 @@ interface ThemeContextType {
 const ThemeContext = createContext<ThemeContextType | undefined>(undefined);
 
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
-  const [theme, setThemeState] = useState<Theme>("dark");
+  const [theme, setThemeState] = useState<Theme>("light");
 
   useEffect(() => {
-    const saved = (typeof window !== "undefined" ? localStorage.getItem("template_theme") : null) as Theme | null;
-    const initialTheme = saved || "dark";
-    setThemeState(initialTheme);
-    applyTheme(initialTheme);
+    setThemeState("light");
+    applyTheme();
   }, []);
 
-  const applyTheme = (t: Theme) => {
+  const applyTheme = () => {
     if (typeof document === "undefined") return;
     const root = document.documentElement;
-    if (t === "dark") {
-      root.classList.add("dark");
-      root.classList.remove("light");
-    } else {
-      root.classList.remove("dark");
-      root.classList.add("light");
-    }
+    root.classList.remove("dark");
+    root.classList.add("light");
   };
 
-  const setTheme = (t: Theme) => {
-    setThemeState(t);
+  const setTheme = () => {
+    setThemeState("light");
     if (typeof window !== "undefined") {
-      localStorage.setItem("template_theme", t);
+      localStorage.setItem("template_theme", "light");
     }
-    applyTheme(t);
+    applyTheme();
   };
 
   const toggleTheme = () => {
-    const next = theme === "dark" ? "light" : "dark";
-    setTheme(next);
+    setThemeState("light");
+    applyTheme();
   };
 
   return (
@@ -61,4 +54,3 @@ export function useTheme() {
   }
   return context;
 }
-

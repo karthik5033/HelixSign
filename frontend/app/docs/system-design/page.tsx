@@ -1,5 +1,5 @@
 import { redirect } from "next/navigation";
 
 export default function SystemDesignRedirect() {
-  redirect("/docs?topic=architecture");
+ redirect("/docs?topic=architecture");
 }

@@ -1,8 +1,7 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import { Badge } from "@/components/ui/badge";
-import { Activity, Cpu, CheckCircle2, AlertTriangle, ShieldCheck, Zap } from "lucide-react";
+import { ShieldCheck, Zap } from "lucide-react";
 import { getHealthStatus, HealthStatus } from "@/lib/mlPipelineClient";
 
 export function MlPipelineStatusBadge({ compact = false }: { compact?: boolean }) {
@@ -37,10 +36,9 @@ export function MlPipelineStatusBadge({ compact = false }: { compact?: boolean }
 
   if (compact) {
     return (
-      <div className="flex items-center gap-1.5 text-[11px] font-mono px-2 py-0.5 rounded-md border border-border/60 bg-muted/20">
-        <span className={`w-2 h-2 rounded-full ${isConnected ? "bg-emerald-500 animate-pulse" : "bg-amber-500"}`} />
-        <span className="text-muted-foreground">ML Engine:</span>
-        <span className={isConnected ? "text-emerald-400 font-semibold" : "text-amber-400 font-semibold"}>
+      <div className="flex items-center gap-1.5 text-[11px] font-mono px-2.5 py-1 rounded-md border border-[#e5e7eb] bg-[#fafafa] text-[#6b7280]">
+        <span>ML Engine:</span>
+        <span className="text-[#171717] font-medium">
           {loading ? "Checking..." : isConnected ? "Active (Port 8000)" : "Local Fallback"}
         </span>
       </div>
@@ -48,33 +46,24 @@ export function MlPipelineStatusBadge({ compact = false }: { compact?: boolean }
   }
 
   return (
-    <div className="flex items-center gap-2 p-2 rounded-lg border border-border/60 bg-card/60 backdrop-blur text-xs">
+    <div className="flex items-center gap-2 p-2 rounded-lg border border-[#e5e7eb] bg-[#ffffff] text-xs">
       <div className="flex items-center gap-1.5">
-        <span className={`w-2 h-2 rounded-full ${isConnected ? "bg-emerald-500 animate-pulse" : "bg-amber-500"}`} />
-        <span className="font-mono text-muted-foreground">FastAPI v{health?.version || "0.1.0"}:</span>
-        <Badge
-          variant="outline"
-          className={
-            isConnected
-              ? "bg-emerald-500/10 text-emerald-400 border-emerald-500/30 text-[10px]"
-              : "bg-amber-500/10 text-amber-400 border-amber-500/30 text-[10px]"
-          }
-        >
+        <span className="font-mono text-[#6b7280]">FastAPI v{health?.version || "0.1.0"}:</span>
+        <span className="inline-flex items-center rounded-md border border-[#e5e7eb] bg-[#fafafa] px-2 py-0.5 text-[10px] font-medium text-[#171717]">
           {loading ? "Connecting..." : isConnected ? "ML Service Online" : "Local Codec"}
-        </Badge>
+        </span>
       </div>
 
-      <div className="hidden sm:flex items-center gap-2 text-[11px] font-mono border-l border-border/40 pl-2">
-        <span className="text-muted-foreground flex items-center gap-1">
-          <ShieldCheck className="h-3 w-3 text-primary" />
-          Critic AUC: <strong className="text-foreground">0.505 (Chance)</strong>
+      <div className="hidden sm:flex items-center gap-2 text-[11px] font-mono border-l border-[#e5e7eb] pl-2">
+        <span className="text-[#6b7280] flex items-center gap-1">
+          <ShieldCheck className="h-3 w-3 text-[#171717]" strokeWidth={1.5} />
+          Critic AUC: <strong className="text-[#171717]">0.505 (Chance)</strong>
         </span>
-        <span className="text-muted-foreground flex items-center gap-1">
-          <Zap className="h-3 w-3 text-amber-400" />
-          RS(16,8): <strong className="text-foreground">GF(256)</strong>
+        <span className="text-[#6b7280] flex items-center gap-1">
+          <Zap className="h-3 w-3 text-[#e87a64]" strokeWidth={1.5} />
+          RS(16,8): <strong className="text-[#171717]">GF(256)</strong>
         </span>
       </div>
     </div>
   );
 }
-
