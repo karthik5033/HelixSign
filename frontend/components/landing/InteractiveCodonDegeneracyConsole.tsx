@@ -250,69 +250,69 @@ export function InteractiveCodonDegeneracyConsole() {
  // Logical guided actions sequence
  const actionsSequenceRef = useRef<DemoAction[]>([]);
  actionsSequenceRef.current = [
- {
- target: "yeast",
- label: "Evaluate Yeast S288C Codec",
- narrative: "Testing host adaptation envelope in S. cerevisiae (Table 1)",
- execute: () => setSelectedHostOrganism("yeast"),
- dwell: 2200,
- },
- {
- target: "ecoli",
- label: "Restore E. coli K-12 Optimization",
- narrative: "Enforcing strict translation kinetics (w_i ≥ 0.85, Table 11)",
- execute: () => setSelectedHostOrganism("ecoli"),
- dwell: 2200,
- },
- {
- target: "hkdf",
- label: "Engage HKDF PRNG Dispersion",
- narrative: "Permuting 64 carrier loci via RFC 5869 cryptographic salt",
- execute: () => setActiveEccEngine("hkdf"),
- dwell: 2000,
- },
- {
- target: "rs",
- label: "Switch to Reed-Solomon RS(16,8)",
- narrative: "Galois Field GF(2⁸) systematic parity protection (t = 4)",
- execute: () => setActiveEccEngine("rs"),
- dwell: 2000,
- },
- {
- target: "envelope",
- label: "Inspect Adaptiveness Trajectory",
- narrative: "Checking synonymous codon viability against the w_i = 0.85 threshold",
- execute: () => setSelectedDbTab("docs"),
- dwell: 2600,
- },
- {
- target: "vectors",
- label: "Return to Carrier Codon Ledger",
- narrative: "Opening synonymous substitution vectors table",
- execute: () => setSelectedDbTab("tables"),
- dwell: 1600,
- },
- {
- target: "row_loc28",
- label: "Verify Locus #28 (CTG → CTA, Leu)",
- narrative: "Inspecting 6-fold Leucine synonymous wobble at 84 bp",
- execute: () => setSelectedRow(1),
- dwell: 2400,
- },
- {
- target: "row_loc58",
- label: "Verify Locus #58 (GCG → GCA, Ala)",
- narrative: "Inspecting Alanine GC-neutral wobble transition at 174 bp",
- execute: () => setSelectedRow(3),
- dwell: 2400,
- },
- {
- target: "row_loc14",
- label: "Inspect Locus #14 (GAG → GAA, Glu)",
- narrative: "Verifying Glu (E) third wobble base synonymous invariance",
- execute: () => setSelectedRow(0),
- dwell: 2400,
- },
+      {
+        target: "yeast",
+        label: "Evaluate Yeast S288C Codec",
+        narrative: "Testing host adaptation envelope in S. cerevisiae (Table 1)",
+        execute: () => setSelectedHostOrganism("yeast"),
+        dwell: 3000,
+      },
+      {
+        target: "ecoli",
+        label: "Restore E. coli K-12 Optimization",
+        narrative: "Enforcing strict translation kinetics (w_i ≥ 0.85, Table 11)",
+        execute: () => setSelectedHostOrganism("ecoli"),
+        dwell: 3000,
+      },
+      {
+        target: "hkdf",
+        label: "Engage HKDF PRNG Dispersion",
+        narrative: "Permuting 64 carrier loci via RFC 5869 cryptographic salt",
+        execute: () => setActiveEccEngine("hkdf"),
+        dwell: 2800,
+      },
+      {
+        target: "rs",
+        label: "Switch to Reed-Solomon RS(16,8)",
+        narrative: "Galois Field GF(2⁸) systematic parity protection (t = 4)",
+        execute: () => setActiveEccEngine("rs"),
+        dwell: 2800,
+      },
+      {
+        target: "envelope",
+        label: "Inspect Adaptiveness Trajectory",
+        narrative: "Checking synonymous codon viability against the w_i = 0.85 threshold",
+        execute: () => setSelectedDbTab("docs"),
+        dwell: 3400,
+      },
+      {
+        target: "vectors",
+        label: "Return to Carrier Codon Ledger",
+        narrative: "Opening synonymous substitution vectors table",
+        execute: () => setSelectedDbTab("tables"),
+        dwell: 2400,
+      },
+      {
+        target: "row_loc28",
+        label: "Verify Locus #28 (CTG → CTA, Leu)",
+        narrative: "Inspecting 6-fold Leucine synonymous wobble at 84 bp",
+        execute: () => setSelectedRow(1),
+        dwell: 3000,
+      },
+      {
+        target: "row_loc58",
+        label: "Verify Locus #58 (GCG → GCA, Ala)",
+        narrative: "Inspecting Alanine GC-neutral wobble transition at 174 bp",
+        execute: () => setSelectedRow(3),
+        dwell: 3000,
+      },
+      {
+        target: "row_loc14",
+        label: "Inspect Locus #14 (GAG → GAA, Glu)",
+        narrative: "Verifying Glu (E) third wobble base synonymous invariance",
+        execute: () => setSelectedRow(0),
+        dwell: 3000,
+      },
  ];
 
  // Move cursor to target and click
@@ -338,38 +338,37 @@ export function InteractiveCodonDegeneracyConsole() {
  const x = targetRect.left - containerRect.left + targetRect.width / 2;
  const y = targetRect.top - containerRect.top + targetRect.height / 2;
 
- // Glide cursor to target
- setCursorPos({ x, y });
- setCursorLabel(action.label);
- setCursorVisible(true);
+      // Slow, smooth glide to target (1350ms)
+      setCursorPos({ x, y });
+      setCursorLabel(action.label);
+      setCursorVisible(true);
 
- // After glide finishes (600ms), perform the click gesture
- const clickTimer = setTimeout(() => {
- setIsClicking(true);
- triggerRippleAt(x, y);
+      // After glide finishes, perform a gentle click press
+      const clickTimer = setTimeout(() => {
+        setIsClicking(true);
 
- // Execute state change
- action.execute();
+        // Execute state change
+        action.execute();
 
- // Release click
- const releaseTimer = setTimeout(() => {
- setIsClicking(false);
- }, 200);
+        // Release click smoothly
+        const releaseTimer = setTimeout(() => {
+          setIsClicking(false);
+        }, 260);
 
- // Dwell on target so the user can inspect the resulting change
- const dwellTimer = setTimeout(() => {
- currentStepIndexRef.current = (stepIdx + 1) % actionsSequenceRef.current.length;
- executeStep(currentStepIndexRef.current);
- }, action.dwell);
+        // Dwell on target so the user can inspect the resulting change
+        const dwellTimer = setTimeout(() => {
+          currentStepIndexRef.current = (stepIdx + 1) % actionsSequenceRef.current.length;
+          executeStep(currentStepIndexRef.current);
+        }, action.dwell);
 
- return () => {
- clearTimeout(releaseTimer);
- clearTimeout(dwellTimer);
- };
- }, 650);
+        return () => {
+          clearTimeout(releaseTimer);
+          clearTimeout(dwellTimer);
+        };
+      }, 1350);
 
- return () => clearTimeout(clickTimer);
- }, [triggerRippleAt]);
+      return () => clearTimeout(clickTimer);
+    }, []);
 
  // Main automated loop
  useEffect(() => {
@@ -412,61 +411,47 @@ export function InteractiveCodonDegeneracyConsole() {
  onPointerLeave={handlePointerLeave}
  className="relative text-left"
  >
- {/* Animated Virtual Cursor */}
- <div
- className={`pointer-events-none absolute z-50 transition-opacity duration-300 ${
- cursorVisible && isAutoDemoRunning && !isUserHovering ? "opacity-100" : "opacity-0"
- }`}
- style={{
- transform: `translate3d(${cursorPos.x}px, ${cursorPos.y}px, 0)`,
- transition: "transform 650ms cubic-bezier(0.22, 1, 0.36, 1), opacity 300ms ease",
- left: 0,
- top: 0,
- }}
- >
- <div className="relative flex items-center">
- {/* OS Arrow Cursor */}
- <div
- className={`transition-transform duration-150 ${
- isClicking ? "scale-[0.80] translate-y-0.5" : "scale-100"
- }`}
- >
- <svg
- className="w-5 h-5 drop-shadow-sm filter"
- viewBox="0 0 24 24"
- fill="none"
- >
- <path
- d="M4 3L11 21L14 13L22 10L4 3Z"
- fill="#FFFFFF"
- stroke="#fafafa"
- strokeWidth="1.8"
- strokeLinejoin="round"
- />
- </svg>
- </div>
+      {/* Animated Virtual Mouse Cursor */}
+      <div
+        className={`pointer-events-none absolute z-50 transition-opacity duration-500 ${
+          cursorVisible && isAutoDemoRunning && !isUserHovering ? "opacity-100" : "opacity-0"
+        }`}
+        style={{
+          transform: `translate3d(${cursorPos.x}px, ${cursorPos.y}px, 0)`,
+          transition: "transform 1350ms cubic-bezier(0.25, 0.85, 0.35, 1), opacity 450ms ease",
+          left: 0,
+          top: 0,
+        }}
+      >
+        <div className="relative flex items-start">
+          {/* Proper OS Arrow Pointer (Dark fill + Crisp white outline) */}
+          <div
+            className={`transition-transform duration-200 ease-out origin-top-left ${
+              isClicking ? "scale-[0.86] translate-x-[1px] translate-y-[2px]" : "scale-100"
+            }`}
+          >
+            <svg
+              className="w-5 h-5 drop-shadow-[0_2px_6px_rgba(0,0,0,0.25)]"
+              viewBox="0 0 24 24"
+              fill="none"
+            >
+              <path
+                d="M4.5 2.5L19.5 11.5L12.5 13.8L9.2 20.5L4.5 2.5Z"
+                fill="#171717"
+                stroke="#ffffff"
+                strokeWidth="1.75"
+                strokeLinejoin="round"
+              />
+            </svg>
+          </div>
 
- {/* Action Context Tooltip Pill */}
- <div className="ml-2.5 px-2.5 py-1 rounded-full bg-[#ffffff] border border-[#e87a64] text-[10px] font-mono text-[#171717] whitespace-nowrap shadow-sm flex items-center gap-1.5 ">
- <span className="w-1.5 h-1.5 rounded-full bg-[#171717] " />
- <span className="font-semibold tracking-wide">{cursorLabel}</span>
- </div>
- </div>
- </div>
-
- {/* Click Ripple Indicator */}
- {clickRipple && (
- <span
- key={clickRipple.id}
- className="pointer-events-none absolute z-40 rounded-full border-2 border-[#e87a64] "
- style={{
- left: clickRipple.x - 14,
- top: clickRipple.y - 14,
- width: 28,
- height: 28,
- }}
- />
- )}
+          {/* Action Context Tooltip Pill */}
+          <div className="ml-2 mt-3 px-2.5 py-1 rounded-md bg-[#171717]/95 text-[#ffffff] text-[10px] font-mono whitespace-nowrap shadow-md flex items-center gap-1.5 border border-[#262626]">
+            <span className="w-1.5 h-1.5 rounded-sm bg-[#e87a64]" />
+            <span className="font-medium tracking-wide">{cursorLabel}</span>
+          </div>
+        </div>
+      </div>
 
  {/* Auto-Pilot Mode Ribbon Header */}
  <div className="flex items-center justify-between pb-3 mb-4 border-b border-border/40 text-xs font-mono">
@@ -568,8 +553,11 @@ export function InteractiveCodonDegeneracyConsole() {
  </span>
  </div>
 
- {/* 6-fold, 4-fold, 2-fold Degeneracy Bars */}
- <div className="space-y-3 font-mono text-[11px]">
+              {/* 6-fold, 4-fold, 2-fold Degeneracy Bars */}
+              <div
+                key={selectedHostOrganism}
+                className="space-y-3 font-mono text-[11px] animate-in fade-in slide-in-from-bottom-1 duration-500"
+              >
  {/* 6-fold */}
  <div>
  <div className="flex justify-between text-[#171717] mb-1">
@@ -870,9 +858,9 @@ export function InteractiveCodonDegeneracyConsole() {
  </div>
  </div>
 
- {/* TAB 1: CARRIER CODON VECTORS TABLE */}
- {selectedDbTab === "tables" && (
- <div className="overflow-x-auto">
+          {/* TAB 1: CARRIER CODON VECTORS TABLE */}
+          {selectedDbTab === "tables" && (
+            <div key="tab-tables" className="overflow-x-auto animate-in fade-in slide-in-from-bottom-2 duration-500">
  <table className="w-full text-left font-mono text-[11px]">
  <thead className="border-b border-[#e5e7eb] text-[#6b7280] bg-[#ffffff]">
  <tr>
@@ -940,9 +928,9 @@ export function InteractiveCodonDegeneracyConsole() {
  </div>
  )}
 
- {/* TAB 2: ADAPTIVENESS ENVELOPE */}
- {selectedDbTab === "docs" && (
- <div className="p-4 space-y-3 font-mono animate-in fade-in duration-300">
+          {/* TAB 2: ADAPTIVENESS ENVELOPE */}
+          {selectedDbTab === "docs" && (
+            <div key="tab-docs" className="p-4 space-y-3 font-mono animate-in fade-in slide-in-from-bottom-2 duration-500">
  <div className="flex items-center justify-between text-[11px]">
  <div className="flex items-center gap-3">
  <span className="flex items-center gap-1.5 text-[#6b7280]">
@@ -1005,9 +993,9 @@ export function InteractiveCodonDegeneracyConsole() {
  </div>
  )}
 
- {/* TAB 3: PAIRWISE K-MER MMD */}
- {selectedDbTab === "vectors" && (
- <div className="p-3.5 space-y-2.5 font-mono animate-in fade-in duration-300">
+          {/* TAB 3: PAIRWISE K-MER MMD */}
+          {selectedDbTab === "vectors" && (
+            <div key="tab-vectors" className="p-3.5 space-y-2.5 font-mono animate-in fade-in slide-in-from-bottom-2 duration-500">
  <div className="flex items-center justify-between text-[11px]">
  <span className="text-[#171717] font-semibold">Pairwise k-mer MMD Divergence Distance</span>
  <span className="text-[10px] text-[#171717] font-mono">p = 0.94 (Uniform)</span>
