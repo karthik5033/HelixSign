@@ -76,20 +76,14 @@ function ProofPreviewSimulation() {
     {
       label: "1. Read",
       desc: "Gene is read in 3-letter codons (5' → 3').",
-      chalkNote:
-        "→ Scanning #1–#5: Codons #2 (GAG), #3 (CTG), #4 (GTG) have spare 3rd-base slots.",
     },
     {
       label: "2. Embed",
       desc: "3rd wobble base at carrier codons stores your ID.",
-      chalkNote:
-        "✎ Edited 3rd base only: #2 GAG→GAA, #3 CTG→CTA, #4 GTG→GTA (stores 0x7E, 0x3B, 0xA4).",
     },
     {
       label: "3. Verify",
       desc: "Translated amino acids remain 100% identical.",
-      chalkNote:
-        "✓ Same protein! GAA=Glu, CTA=Leu, GTA=Val → Met-Glu-Leu-Val-Ala (0 changes).",
     },
   ];
 
@@ -128,28 +122,25 @@ function ProofPreviewSimulation() {
         ))}
       </div>
 
-      {/* Chalkboard Annotation Callout (only this card uses chalkboard font) */}
-      <div className="px-3.5 py-2.5 rounded-lg border border-[#e5e7eb] bg-[#fafafa] min-h-[54px] flex items-center">
-        <p className="font-chalk text-[13px] leading-snug text-[#171717] transition-opacity duration-500 ease-in-out">
-          {stageMeta[stage].chalkNote}
-        </p>
-      </div>
-
-      {/* Row 1: Original DNA Strand */}
-      <div className="p-3 rounded-lg border border-[#e5e7eb] bg-[#fafafa] space-y-2">
+      {/* Row 1: Original DNA Strand + Inline Explanation Below */}
+      <div
+        className={`p-3 rounded-lg border transition-colors duration-500 ease-in-out space-y-2 ${
+          stage === 0 ? "border-[#171717] bg-[#ffffff]" : "border-[#e5e7eb] bg-[#fafafa]"
+        }`}
+      >
         <div className="flex items-center justify-between text-[11px]">
           <span className="font-medium text-[#171717]">Original DNA (5&apos; → 3&apos;)</span>
           <span className="font-mono text-[#6b7280]">15 bp · 5 codons</span>
         </div>
         <div className="grid grid-cols-5 gap-1.5">
           {EXAMPLE_STRAND_CODONS.map((c, idx) => {
-            const highlight = stage >= 0 && c.isCarrier;
+            const highlight = stage === 0 && c.isCarrier;
             return (
               <div
                 key={idx}
                 className={`py-2 px-1 rounded-md border text-center font-mono transition-colors duration-500 ease-in-out ${
-                  stage === 0 && highlight
-                    ? "border-[#171717] bg-[#ffffff] text-[#171717]"
+                  highlight
+                    ? "border-[#171717] bg-[#fafafa] text-[#171717]"
                     : "border-[#e5e7eb] bg-[#ffffff] text-[#6b7280]"
                 }`}
               >
@@ -160,6 +151,14 @@ function ProofPreviewSimulation() {
             );
           })}
         </div>
+        <p
+          className={`text-[11px] leading-snug pt-1 transition-colors duration-500 ease-in-out ${
+            stage === 0 ? "text-[#171717] font-medium" : "text-[#6b7280]"
+          }`}
+        >
+          Codons <span className="font-mono">#2 (GAG)</span>, <span className="font-mono">#3 (CTG)</span>, and{" "}
+          <span className="font-mono">#4 (GTG)</span> have spare 3rd-base slots ready to hold data.
+        </p>
       </div>
 
       {/* Flow Arrow 1 -> 2 */}
@@ -175,10 +174,10 @@ function ProofPreviewSimulation() {
         </span>
       </div>
 
-      {/* Row 2: Watermarked DNA Strand */}
+      {/* Row 2: Watermarked DNA Strand + Inline Explanation Below */}
       <div
-        className={`p-3 rounded-lg border transition-colors duration-150 space-y-2 ${
-          stage >= 1 ? "border-[#e87a64] bg-[#ffffff]" : "border-[#e5e7eb] bg-[#fafafa]"
+        className={`p-3 rounded-lg border transition-colors duration-500 ease-in-out space-y-2 ${
+          stage === 1 ? "border-[#e87a64] bg-[#ffffff]" : "border-[#e5e7eb] bg-[#fafafa]"
         }`}
       >
         <div className="flex items-center justify-between text-[11px]">
@@ -191,12 +190,13 @@ function ProofPreviewSimulation() {
             return (
               <div
                 key={idx}
-                className={`py-2 px-1 rounded-md border text-center font-mono transition-colors duration-150 ${
+                className={`py-2 px-1 rounded-md border text-center font-mono transition-colors duration-500 ease-in-out ${
                   edited
                     ? "border-[#e87a64] bg-[#fdf2f0]"
-                    : "border-[#e5e7eb] bg-[#fafafa]"
+                    : "border-[#e5e7eb] bg-[#ffffff]"
                 }`}
               >
+                <div className="text-[9px] text-[#9ca3af] leading-none mb-1">#{idx + 1}</div>
                 <div className="text-xs font-semibold text-[#171717]">
                   {c.isCarrier ? (
                     <>
@@ -216,24 +216,33 @@ function ProofPreviewSimulation() {
             );
           })}
         </div>
+        <p
+          className={`text-[11px] leading-snug pt-1 transition-colors duration-500 ease-in-out ${
+            stage === 1 ? "text-[#171717] font-medium" : "text-[#6b7280]"
+          }`}
+        >
+          Only the 3rd base changed: <span className="font-mono text-[#e87a64]">#2 GAG→GAA</span>,{" "}
+          <span className="font-mono text-[#e87a64]">#3 CTG→CTA</span>,{" "}
+          <span className="font-mono text-[#e87a64]">#4 GTG→GTA</span> (stores <span className="font-mono">0x7E, 0x3B, 0xA4</span>).
+        </p>
       </div>
 
       {/* Flow Arrow 2 -> 3 */}
       <div className="flex items-center justify-center gap-2 text-[11px] font-mono">
         <ArrowDown
-          className={`w-3.5 h-3.5 transition-colors duration-150 ${
+          className={`w-3.5 h-3.5 transition-colors duration-500 ease-in-out ${
             stage === 2 ? "text-[#e87a64]" : "text-[#d4d4d8]"
           }`}
           strokeWidth={1.75}
         />
-        <span className={stage === 2 ? "text-[#171717] font-medium" : "text-[#9ca3af]"}>
+        <span className={`transition-colors duration-500 ease-in-out ${stage === 2 ? "text-[#171717] font-medium" : "text-[#9ca3af]"}`}>
           In-Silico Translation Check
         </span>
       </div>
 
-      {/* Row 3: Translated Protein Chain */}
+      {/* Row 3: Translated Protein Chain + Inline Explanation Below */}
       <div
-        className={`p-3 rounded-lg border transition-colors duration-150 space-y-2 ${
+        className={`p-3 rounded-lg border transition-colors duration-500 ease-in-out space-y-2 ${
           stage === 2 ? "border-[#171717] bg-[#ffffff]" : "border-[#e5e7eb] bg-[#fafafa]"
         }`}
       >
@@ -245,12 +254,24 @@ function ProofPreviewSimulation() {
           {EXAMPLE_STRAND_CODONS.map((c, idx) => (
             <div
               key={idx}
-              className="py-1.5 px-1 rounded-md border border-[#e5e7eb] bg-[#fafafa] text-center font-mono"
+              className={`py-1.5 px-1 rounded-md border text-center font-mono transition-colors duration-500 ease-in-out ${
+                stage === 2 && c.isCarrier
+                  ? "border-[#171717] bg-[#fafafa]"
+                  : "border-[#e5e7eb] bg-[#ffffff]"
+              }`}
             >
               <span className="text-xs font-semibold text-[#171717]">{c.aa}</span>
             </div>
           ))}
         </div>
+        <p
+          className={`text-[11px] leading-snug pt-1 transition-colors duration-500 ease-in-out ${
+            stage === 2 ? "text-[#171717] font-medium" : "text-[#6b7280]"
+          }`}
+        >
+          <span className="font-mono">GAA=Glu</span>, <span className="font-mono">CTA=Leu</span>,{" "}
+          <span className="font-mono">GTA=Val</span> → exact same <span className="font-mono">Met-Glu-Leu-Val-Ala</span> chain (0 changes).
+        </p>
       </div>
 
       <p className="text-[11px] text-center text-[#6b7280] pt-1">
