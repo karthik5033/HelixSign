@@ -246,6 +246,17 @@ export function RealisticDnaModel() {
           clickableMeshes.push(m);
         });
 
+        // Generous invisible raycast hit spheres for effortless hover/click targeting
+        const hitMat = new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false });
+        const hitGeo = new THREE.SphereGeometry(0.36, 12, 12);
+        [p1, anchor.position, p2].forEach((pos) => {
+          const hitMesh = new THREE.Mesh(hitGeo, hitMat);
+          hitMesh.position.copy(pos);
+          hitMesh.userData.carrierIdx = carrierIdx;
+          dnaGroup.add(hitMesh);
+          clickableMeshes.push(hitMesh);
+        });
+
         carrierMeshes.push({
           idx: carrierIdx,
           anchor,
@@ -303,24 +314,30 @@ export function RealisticDnaModel() {
       targetRotY = null;
     };
 
-    const onPointerMove = (e: PointerEvent) => {
-      if (isDragging) {
-        const dx = e.clientX - prevX;
-        const dy = e.clientY - prevY;
-        dragDistance += Math.hypot(dx, dy);
-        dnaGroup.rotation.y += dx * 0.01;
-        dnaGroup.rotation.x = Math.max(-0.45, Math.min(0.45, dnaGroup.rotation.x + dy * 0.005));
-        prevX = e.clientX;
-        prevY = e.clientY;
-      } else {
-        const hit = getHitCarrier(e.clientX, e.clientY);
-        renderer.domElement.style.cursor = hit !== null ? "pointer" : "grab";
+    const onDragMove = (e: PointerEvent) => {
+      if (!isDragging) return;
+      const dx = e.clientX - prevX;
+      const dy = e.clientY - prevY;
+      dragDistance += Math.hypot(dx, dy);
+      dnaGroup.rotation.y += dx * 0.01;
+      dnaGroup.rotation.x = Math.max(-0.45, Math.min(0.45, dnaGroup.rotation.x + dy * 0.005));
+      prevX = e.clientX;
+      prevY = e.clientY;
+    };
+
+    const onCanvasHover = (e: PointerEvent) => {
+      if (isDragging) return;
+      const hit = getHitCarrier(e.clientX, e.clientY);
+      renderer.domElement.style.cursor = hit !== null ? "pointer" : "grab";
+      if (hoveredRef.current !== hit) {
         setHoveredIdx(hit);
       }
     };
 
     const onPointerLeave = () => {
-      setHoveredIdx(null);
+      if (hoveredRef.current !== null) {
+        setHoveredIdx(null);
+      }
     };
 
     const onPointerUp = (e: PointerEvent) => {
@@ -339,8 +356,9 @@ export function RealisticDnaModel() {
 
     const dom = renderer.domElement;
     dom.addEventListener("pointerdown", onPointerDown);
+    dom.addEventListener("pointermove", onCanvasHover);
     dom.addEventListener("pointerleave", onPointerLeave);
-    window.addEventListener("pointermove", onPointerMove);
+    window.addEventListener("pointermove", onDragMove);
     window.addEventListener("pointerup", onPointerUp);
 
     const tmpVec = new THREE.Vector3();
@@ -366,31 +384,25 @@ export function RealisticDnaModel() {
       const h = container.clientHeight || 360;
       const activeBallIdx = hoveredRef.current !== null ? hoveredRef.current : selectedRef.current;
 
-      // Highlight hovered/selected coral ball & smoothly position single popup beside that ball
+      // Highlight hovered/selected orange ball & smoothly position single popup beside that ball
       for (const item of carrierMeshes) {
         const isHighlighted = item.idx === activeBallIdx;
         const mat = isHighlighted ? carrierSelectedMat : carrierMat;
-        const targetScale = isHighlighted ? 1.18 : 1.0;
+        const targetScale = isHighlighted ? 1.2 : 1.0;
         for (const m of item.meshes) {
           if (m.material !== mat) m.material = mat;
           m.scale.lerp(new THREE.Vector3(targetScale, 1, targetScale), 0.15);
         }
 
         if (isHighlighted && popupRef.current) {
-          const visible = hoveredRef.current !== null || showPopupRef.current;
-          if (visible) {
-            item.anchor.getWorldPosition(tmpVec);
-            tmpVec.project(camera);
-            const rawX = (tmpVec.x * 0.5 + 0.5) * w;
-            const rawY = (-tmpVec.y * 0.5 + 0.5) * h;
-            const placeLeft = rawX > w * 0.55;
-            const clampedX = Math.max(16, Math.min(w - 16, rawX + (placeLeft ? -18 : 18)));
-            const clampedY = Math.max(54, Math.min(h - 48, rawY));
-            popupRef.current.style.transform = `translate3d(${clampedX.toFixed(1)}px, ${clampedY.toFixed(1)}px, 0) translate(${placeLeft ? "-100%" : "0%"}, -50%)`;
-            popupRef.current.style.opacity = "1";
-          } else {
-            popupRef.current.style.opacity = "0";
-          }
+          item.anchor.getWorldPosition(tmpVec);
+          tmpVec.project(camera);
+          const rawX = (tmpVec.x * 0.5 + 0.5) * w;
+          const rawY = (-tmpVec.y * 0.5 + 0.5) * h;
+          const placeLeft = rawX > w * 0.55;
+          const clampedX = Math.max(16, Math.min(w - 16, rawX + (placeLeft ? -20 : 20)));
+          const clampedY = Math.max(58, Math.min(h - 52, rawY));
+          popupRef.current.style.transform = `translate3d(${clampedX.toFixed(1)}px, ${clampedY.toFixed(1)}px, 0) translate(${placeLeft ? "-100%" : "0%"}, -50%)`;
         }
       }
 
@@ -411,8 +423,9 @@ export function RealisticDnaModel() {
     return () => {
       cancelAnimationFrame(rafId);
       dom.removeEventListener("pointerdown", onPointerDown);
+      dom.removeEventListener("pointermove", onCanvasHover);
       dom.removeEventListener("pointerleave", onPointerLeave);
-      window.removeEventListener("pointermove", onPointerMove);
+      window.removeEventListener("pointermove", onDragMove);
       window.removeEventListener("pointerup", onPointerUp);
       window.removeEventListener("resize", handleResize);
       renderer.dispose();
@@ -432,7 +445,7 @@ export function RealisticDnaModel() {
             5&apos; → 3&apos; B-DNA
           </span>
           <span className="px-2 py-0.5 rounded-md bg-[#fff7ed]/95 border border-[#f97316]/30 text-[10px] font-mono text-[#f97316]">
-            Click a coral node
+            Hover or click an orange node
           </span>
         </div>
 
@@ -452,13 +465,12 @@ export function RealisticDnaModel() {
           title="Drag to rotate or click any coral codon"
         />
 
-        {/* Single Hover/Click Popup Anchored Beside the Active Coral Ball */}
+        {/* Single Hover/Click Popup Anchored Beside the Active Orange Ball */}
         <div
           ref={popupRef}
           className={`absolute top-0 left-0 z-30 w-52 p-2.5 rounded-xl bg-[#ffffff]/96 backdrop-blur border border-[#f97316] shadow-md text-left transition-opacity duration-200 ${
             hoveredIdx !== null || showPopup ? "pointer-events-auto opacity-100" : "pointer-events-none opacity-0"
           }`}
-          style={{ opacity: 0 }}
         >
           <div className="flex items-center justify-between gap-2 text-[10px] font-mono">
             <span className="font-semibold text-[#f97316]">Codon #{popupLocus.pos}</span>
