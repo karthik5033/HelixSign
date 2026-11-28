@@ -19,32 +19,11 @@ import { AppLogo } from "@/components/ui/AppLogo";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 
-const DEMO_PROFILES = [
-  {
-    id: "pi",
-    label: "Principal Investigator",
-    email: "demo@helixsign.io",
-    org: "ApexBio Laboratory",
-  },
-  {
-    id: "auditor",
-    label: "Biosecurity Auditor",
-    email: "audit@helixsign.io",
-    org: "SynBio Verification Lab",
-  },
-] as const;
-
 export default function LoginPage() {
   const router = useRouter();
-  const [selectedProfile, setSelectedProfile] = useState<string>("pi");
-  const [email, setEmail] = useState("demo@helixsign.io");
-  const [password, setPassword] = useState("helixsign-demo");
+  const [email, setEmail] = useState("researcher@apexbio.org");
+  const [password, setPassword] = useState("helixsign-workspace");
   const [showPassword, setShowPassword] = useState(false);
-
-  const handleSelectProfile = (profile: (typeof DEMO_PROFILES)[number]) => {
-    setSelectedProfile(profile.id);
-    setEmail(profile.email);
-  };
 
   const handleLogin = (e: React.FormEvent) => {
     e.preventDefault();
@@ -52,8 +31,7 @@ export default function LoginPage() {
       localStorage.setItem(
         "helixsign_demo_user",
         JSON.stringify({
-          email: email.trim() || "demo@helixsign.io",
-          role: selectedProfile,
+          email: email.trim() || "researcher@apexbio.org",
           loggedInAt: new Date().toISOString(),
         })
       );
@@ -153,35 +131,8 @@ export default function LoginPage() {
                   Sign in to HelixSign
                 </h2>
                 <p className="text-xs text-[#6b7280] mt-1">
-                  Pick a demo profile or use the pre-filled credentials to explore all products.
+                  Enter your laboratory credentials to access the provenance studios.
                 </p>
-              </div>
-
-              {/* Quick Demo Profile Selector */}
-              <div className="space-y-1.5">
-                <span className="text-[11px] font-medium text-[#6b7280] block">Quick Demo Role</span>
-                <div className="grid grid-cols-2 gap-2">
-                  {DEMO_PROFILES.map((profile) => {
-                    const active = selectedProfile === profile.id;
-                    return (
-                      <button
-                        key={profile.id}
-                        type="button"
-                        onClick={() => handleSelectProfile(profile)}
-                        className={`px-3 py-2 rounded-lg border text-left transition-colors ${
-                          active
-                            ? "border-[#171717] bg-[#fafafa] text-[#171717]"
-                            : "border-[#e5e7eb] bg-[#ffffff] text-[#6b7280] hover:text-[#171717] hover:border-[#d4d4d8]"
-                        }`}
-                      >
-                        <div className="text-xs font-medium truncate">{profile.label}</div>
-                        <div className="text-[10px] font-mono text-[#6b7280] truncate mt-0.5">
-                          {profile.org}
-                        </div>
-                      </button>
-                    );
-                  })}
-                </div>
               </div>
 
               <form onSubmit={handleLogin} className="space-y-4">
@@ -198,17 +149,16 @@ export default function LoginPage() {
                       type="email"
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
-                      placeholder="demo@helixsign.io"
+                      placeholder="name@organization.org"
                       className="pl-9 text-sm h-10 bg-[#ffffff] border-[#e5e7eb]"
                     />
                   </div>
                 </div>
 
                 <div>
-                  <div className="flex items-center justify-between mb-1.5">
-                    <label className="text-xs font-medium text-[#171717]">Password</label>
-                    <span className="text-[11px] text-[#6b7280] font-mono">demo-key</span>
-                  </div>
+                  <label className="text-xs font-medium text-[#171717] block mb-1.5">
+                    Password
+                  </label>
                   <div className="relative">
                     <Lock
                       className="w-3.5 h-3.5 text-[#6b7280] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
@@ -240,14 +190,10 @@ export default function LoginPage() {
                   type="submit"
                   className="w-full h-10 bg-[#171717] hover:bg-[#262626] text-[#ffffff] text-sm font-medium gap-2 whitespace-nowrap shrink-0"
                 >
-                  Enter Workspace &amp; Explore Products
+                  Sign In &amp; Explore Products
                   <ArrowRight className="w-4 h-4 shrink-0" strokeWidth={1.5} />
                 </Button>
               </form>
-
-              <p className="text-[11px] text-center text-[#6b7280] pt-2 border-t border-[#e5e7eb]">
-                No registration required — clicking Enter launches your local demo session.
-              </p>
             </div>
           </div>
         </div>
