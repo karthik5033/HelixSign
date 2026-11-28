@@ -264,17 +264,17 @@ export default function StampPage() {
                     {
                       step: "01",
                       title: "Input CDS",
-                      sample: "5' ATG ACC GAG CTG ... 3'",
+                      sample: "5' ATG ACC GAG ... 3'",
                     },
                     {
                       step: "02",
                       title: "Embed ID",
-                      sample: "GAG → GAA (Glu unchanged)",
+                      sample: "GAG → GAA (Glu)",
                     },
                     {
                       step: "03",
                       title: "Proof Ready",
-                      sample: "100% Protein • RS(16,8)",
+                      sample: "100% Protein • RS",
                     },
                   ].map((item, idx) => {
                     const active = simStep === idx;
@@ -295,7 +295,7 @@ export default function StampPage() {
                             {item.title}
                           </span>
                         </div>
-                        <div className="mt-1.5 font-mono text-[11px] text-[#171717] truncate">
+                        <div className="mt-1.5 font-mono text-[11px] text-[#171717]">
                           {item.sample}
                         </div>
                       </div>
@@ -303,32 +303,14 @@ export default function StampPage() {
                   })}
                 </div>
 
-                <div className="flex flex-wrap items-center justify-center gap-2 pt-1">
+                <div className="flex justify-center pt-1">
                   <Button
                     variant="outline"
-                    size="sm"
-                    onClick={() => fileInputRef.current?.click()}
-                    className="gap-1.5 text-xs bg-[#ffffff]"
-                  >
-                    <Upload className="w-3.5 h-3.5" strokeWidth={1.5} />
-                    Upload FASTA
-                  </Button>
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    onClick={() => setIsSampleModalOpen(true)}
-                    className="gap-1.5 text-xs bg-[#ffffff]"
-                  >
-                    <FolderOpen className="w-3.5 h-3.5" strokeWidth={1.5} />
-                    Sample Genes (10)
-                  </Button>
-                  <Button
-                    variant="ghost"
                     size="sm"
                     onClick={() => setIsEditingSeq(true)}
-                    className="text-xs text-[#6b7280] hover:text-[#171717]"
+                    className="text-xs bg-[#ffffff] text-[#171717]"
                   >
-                    Or paste sequence manually
+                    Paste sequence manually
                   </Button>
                 </div>
               </div>
