@@ -16,9 +16,6 @@ import {
   Unlock,
   BarChart3,
   Layers,
-  ArrowLeft,
-  Volume2,
-  FileText,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { AppLogo } from "@/components/ui/AppLogo";
@@ -39,10 +36,7 @@ export const IMAGE_NAV_ITEMS = [
   { label: "2. Extract & Detect", href: "/image-stego?tab=extract", icon: Unlock },
   { label: "3. Pixel & Crop Analysis", href: "/image-stego?tab=analysis", icon: BarChart3 },
   { label: "4. Crypto Architecture", href: "/image-stego?tab=architecture", icon: Layers },
-  { label: "Audio Studio (Beta)", href: "/audio-stego", icon: Volume2 },
-  { label: "PDF & Docs (Beta)", href: "/pdf-stego", icon: FileText },
-  { label: "Switch to DNA Studio", href: "/stamp", icon: Dna },
-  { label: "All Products", href: "/products", icon: ArrowLeft },
+  { label: "Settings", href: "/settings", icon: Sliders },
 ];
 
 export function AppSidebar() {
