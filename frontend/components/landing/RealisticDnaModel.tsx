@@ -9,47 +9,80 @@ const CARRIER_LOCI = [
     pos: 14,
     wt: "GAG",
     st: "GAA",
-    aa: "Glutamate (E)",
+    wobbleFrom: "G",
+    wobbleTo: "A",
+    byteHex: "0x7E",
+    aa: "Glutamate (Glu / E)",
     tag: "Owner ID Byte 1",
-    story: "Swaps 1 wobble base so the gene stores your lab ID while producing the exact same protein.",
+    metric: "CAI 1.000",
+    story:
+      "Swaps only the 3rd wobble base (G → A) so the gene stores your cryptographic lab ID while translating to the exact same Glutamate residue.",
   },
   {
     bpIndex: 8,
     pos: 28,
     wt: "CTG",
     st: "CTA",
-    aa: "Leucine (L)",
+    wobbleFrom: "G",
+    wobbleTo: "A",
+    byteHex: "0x3B",
+    aa: "Leucine (Leu / L)",
     tag: "Project Byte 2",
-    story: "Preserves host codon frequency so screening tools cannot tell it apart from natural DNA.",
+    metric: "Host Matched",
+    story:
+      "WGAN-GP realism refinement preserves natural E. coli k-mer frequencies so biosecurity 1D-CNN & XGBoost detectors score it like wild-type DNA.",
   },
   {
     bpIndex: 12,
     pos: 42,
     wt: "GTG",
     st: "GTA",
-    aa: "Valine (V)",
+    wobbleFrom: "G",
+    wobbleTo: "A",
+    byteHex: "0xA4",
+    aa: "Valine (Val / V)",
     tag: "ECC Parity 0xA4",
-    story: "Reed-Solomon parity lets you recover the watermark even if 5% of the DNA mutates.",
+    metric: "t = 4 symbols",
+    story:
+      "Reed-Solomon RS(16,8) Galois Field parity allows full watermark recovery even if up to 5% of bases suffer sequencing errors or mutations.",
   },
   {
     bpIndex: 16,
     pos: 58,
     wt: "GCG",
     st: "GCA",
-    aa: "Alanine (A)",
+    wobbleFrom: "G",
+    wobbleTo: "A",
+    byteHex: "0x19",
+    aa: "Alanine (Ala / A)",
     tag: "Batch Checksum",
-    story: "Verifies sample authenticity from sequencing reads in under a second.",
+    metric: "< 1s Verify",
+    story:
+      "Acts as an integrity anchor in the registry, letting forensic verification trace leaked or cloned constructs in under one second.",
   },
-];
+] as const;
 
 export function RealisticDnaModel() {
   const mountRef = useRef<HTMLDivElement>(null);
+  const labelRefs = useRef<Array<HTMLButtonElement | null>>([]);
   const [selectedIdx, setSelectedIdx] = useState<number>(0);
+  const [isPaused, setIsPaused] = useState<boolean>(false);
   const selectedRef = useRef<number>(0);
+  const pausedRef = useRef<boolean>(false);
+  const focusTriggerRef = useRef<((idx: number) => void) | null>(null);
 
   useEffect(() => {
     selectedRef.current = selectedIdx;
   }, [selectedIdx]);
+
+  useEffect(() => {
+    pausedRef.current = isPaused;
+  }, [isPaused]);
+
+  const handleSelectLocus = (idx: number) => {
+    setSelectedIdx(idx);
+    focusTriggerRef.current?.(idx);
+  };
 
   useEffect(() => {
     const container = mountRef.current;
@@ -60,87 +93,95 @@ export function RealisticDnaModel() {
 
     const scene = new THREE.Scene();
 
-    const camera = new THREE.PerspectiveCamera(36, width / height, 0.1, 100);
-    camera.position.set(0, 0.2, 13.5);
+    const camera = new THREE.PerspectiveCamera(35, width / height, 0.1, 100);
+    camera.position.set(0, 0.15, 13.8);
 
     const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
     renderer.setSize(width, height);
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.05;
+    renderer.toneMappingExposure = 1.08;
     container.innerHTML = "";
     container.appendChild(renderer.domElement);
 
-    // Studio 3-point lighting for crisp white-background molecular rendering
-    const ambient = new THREE.AmbientLight(0xffffff, 0.9);
+    // Clean studio lighting tuned for light Notus surface
+    const ambient = new THREE.AmbientLight(0xffffff, 1.05);
     scene.add(ambient);
 
-    const keyLight = new THREE.DirectionalLight(0xffffff, 1.4);
+    const keyLight = new THREE.DirectionalLight(0xffffff, 1.35);
     keyLight.position.set(6, 10, 10);
     scene.add(keyLight);
 
-    const fillLight = new THREE.DirectionalLight(0xf3f4f6, 0.7);
+    const fillLight = new THREE.DirectionalLight(0xf4f4f5, 0.8);
     fillLight.position.set(-8, -4, 6);
     scene.add(fillLight);
 
-    const rimLight = new THREE.DirectionalLight(0xffe4de, 0.6);
-    rimLight.position.set(0, 6, -10);
-    scene.add(rimLight);
+    const coralRimLight = new THREE.DirectionalLight(0xffdbd4, 0.75);
+    coralRimLight.position.set(0, 5, -10);
+    scene.add(coralRimLight);
 
-    // B-DNA Group (tilted slightly for natural 3D perspective)
+    // B-DNA Group
     const dnaGroup = new THREE.Group();
-    dnaGroup.rotation.z = -0.22;
+    dnaGroup.rotation.z = -0.2;
     scene.add(dnaGroup);
 
     const numPairs = 22;
-    const radius = 1.45;
+    const radius = 1.42;
     const risePerBp = 0.42;
-    const twistPerBp = (34.3 * Math.PI) / 180; // Real B-DNA 34.3 deg twist
-    const grooveOffset = 2.35; // Asymmetric major/minor groove angle
+    const twistPerBp = (34.3 * Math.PI) / 180;
+    const grooveOffset = 2.35;
 
     const strand1Pts: THREE.Vector3[] = [];
     const strand2Pts: THREE.Vector3[] = [];
 
+    // App-matched palette: warm zinc/slate strands + coral carrier accents
     const phosphateMat1 = new THREE.MeshStandardMaterial({
-      color: 0x171717,
-      roughness: 0.28,
-      metalness: 0.15,
+      color: 0x3f3f46,
+      roughness: 0.32,
+      metalness: 0.12,
     });
     const phosphateMat2 = new THREE.MeshStandardMaterial({
-      color: 0x6b7280,
-      roughness: 0.32,
-      metalness: 0.1,
+      color: 0x9ca3af,
+      roughness: 0.36,
+      metalness: 0.08,
     });
     const baseNeutralMatA = new THREE.MeshStandardMaterial({
-      color: 0xd4d4d8,
-      roughness: 0.35,
-      metalness: 0.05,
+      color: 0xe4e4e7,
+      roughness: 0.38,
+      metalness: 0.04,
     });
     const baseNeutralMatB = new THREE.MeshStandardMaterial({
-      color: 0x9ca3af,
-      roughness: 0.35,
-      metalness: 0.05,
+      color: 0xd4d4d8,
+      roughness: 0.38,
+      metalness: 0.04,
     });
     const carrierMat = new THREE.MeshStandardMaterial({
       color: 0xe87a64,
       roughness: 0.25,
-      metalness: 0.1,
+      metalness: 0.08,
       emissive: 0xe87a64,
-      emissiveIntensity: 0.15,
+      emissiveIntensity: 0.18,
     });
     const carrierSelectedMat = new THREE.MeshStandardMaterial({
       color: 0xd96852,
-      roughness: 0.2,
-      metalness: 0.15,
+      roughness: 0.18,
+      metalness: 0.12,
       emissive: 0xe87a64,
-      emissiveIntensity: 0.35,
+      emissiveIntensity: 0.48,
     });
 
-    const sphereGeo = new THREE.SphereGeometry(0.16, 20, 20);
+    const sphereGeo = new THREE.SphereGeometry(0.145, 22, 22);
+    const carrierSphereGeo = new THREE.SphereGeometry(0.185, 24, 24);
     const carrierMap = new Map<number, number>();
     CARRIER_LOCI.forEach((c, idx) => carrierMap.set(c.bpIndex, idx));
 
-    const carrierMeshes: Array<{ idx: number; meshes: THREE.Mesh[] }> = [];
+    const carrierMeshes: Array<{
+      idx: number;
+      anchor: THREE.Object3D;
+      theta: number;
+      meshes: THREE.Mesh[];
+    }> = [];
+    const clickableMeshes: THREE.Mesh[] = [];
 
     for (let i = 0; i < numPairs; i++) {
       const y = (i - (numPairs - 1) / 2) * risePerBp;
@@ -155,20 +196,19 @@ export function RealisticDnaModel() {
       const carrierIdx = carrierMap.get(i);
       const isCarrier = carrierIdx !== undefined;
 
-      // Phosphate backbone spheres
-      const s1 = new THREE.Mesh(sphereGeo, isCarrier ? carrierMat : phosphateMat1);
+      const s1 = new THREE.Mesh(isCarrier ? carrierSphereGeo : sphereGeo, isCarrier ? carrierMat : phosphateMat1);
       s1.position.copy(p1);
       dnaGroup.add(s1);
 
-      const s2 = new THREE.Mesh(sphereGeo, isCarrier ? carrierMat : phosphateMat2);
+      const s2 = new THREE.Mesh(isCarrier ? carrierSphereGeo : sphereGeo, isCarrier ? carrierMat : phosphateMat2);
       s2.position.copy(p2);
       dnaGroup.add(s2);
 
-      // Two-half nucleotide base pair rung with central H-bond gap
       const dir = new THREE.Vector3().subVectors(p2, p1);
       const dist = dir.length();
       const halfLen = dist * 0.44;
-      const rungGeo = new THREE.CylinderGeometry(isCarrier ? 0.085 : 0.065, isCarrier ? 0.085 : 0.065, halfLen, 14);
+      const rungRadius = isCarrier ? 0.088 : 0.058;
+      const rungGeo = new THREE.CylinderGeometry(rungRadius, rungRadius, halfLen, 14);
       const quat = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir.clone().normalize());
 
       const m1 = new THREE.Mesh(rungGeo, isCarrier ? carrierMat : baseNeutralMatA);
@@ -182,44 +222,97 @@ export function RealisticDnaModel() {
       dnaGroup.add(m2);
 
       if (isCarrier && carrierIdx !== undefined) {
-        carrierMeshes.push({ idx: carrierIdx, meshes: [s1, s2, m1, m2] });
+        // Midpoint anchor for smooth floating callout projection
+        const anchor = new THREE.Object3D();
+        anchor.position.copy(p1).addScaledVector(dir, 0.5);
+        dnaGroup.add(anchor);
+
+        const groupMeshes = [s1, s2, m1, m2];
+        groupMeshes.forEach((m) => {
+          m.userData.carrierIdx = carrierIdx;
+          clickableMeshes.push(m);
+        });
+
+        carrierMeshes.push({
+          idx: carrierIdx,
+          anchor,
+          theta: (theta1 + theta2) * 0.5,
+          meshes: groupMeshes,
+        });
       }
     }
 
     // Smooth sugar-phosphate backbone tubes
     const curve1 = new THREE.CatmullRomCurve3(strand1Pts);
     const curve2 = new THREE.CatmullRomCurve3(strand2Pts);
-    const tube1 = new THREE.Mesh(
-      new THREE.TubeGeometry(curve1, 100, 0.075, 12, false),
-      phosphateMat1
-    );
-    const tube2 = new THREE.Mesh(
-      new THREE.TubeGeometry(curve2, 100, 0.075, 12, false),
-      phosphateMat2
-    );
+    const tube1 = new THREE.Mesh(new THREE.TubeGeometry(curve1, 100, 0.068, 12, false), phosphateMat1);
+    const tube2 = new THREE.Mesh(new THREE.TubeGeometry(curve2, 100, 0.068, 12, false), phosphateMat2);
     dnaGroup.add(tube1, tube2);
 
-    // Drag to rotate interaction
+    // Smooth camera/rotation focus target when clicking a locus
+    let targetRotY: number | null = null;
+    focusTriggerRef.current = (idx: number) => {
+      const targetItem = carrierMeshes.find((c) => c.idx === idx);
+      if (!targetItem) return;
+      // Rotate helix so the selected carrier rung faces the front camera smoothly
+      const desired = -targetItem.theta + Math.PI * 0.5;
+      const current = dnaGroup.rotation.y;
+      const delta = Math.atan2(Math.sin(desired - current), Math.cos(desired - current));
+      targetRotY = current + delta;
+    };
+
+    // Pointer drag + raycast click interaction
+    const raycaster = new THREE.Raycaster();
+    const pointerNdc = new THREE.Vector2();
     let isDragging = false;
+    let dragDistance = 0;
     let prevX = 0;
     let prevY = 0;
-    let rotVelY = 0.006;
+    const idleRotVelY = 0.0042;
+
+    const getHitCarrier = (clientX: number, clientY: number): number | null => {
+      const rect = renderer.domElement.getBoundingClientRect();
+      pointerNdc.x = ((clientX - rect.left) / rect.width) * 2 - 1;
+      pointerNdc.y = -((clientY - rect.top) / rect.height) * 2 + 1;
+      raycaster.setFromCamera(pointerNdc, camera);
+      const hits = raycaster.intersectObjects(clickableMeshes, false);
+      if (hits.length > 0 && typeof hits[0].object.userData.carrierIdx === "number") {
+        return hits[0].object.userData.carrierIdx;
+      }
+      return null;
+    };
 
     const onPointerDown = (e: PointerEvent) => {
       isDragging = true;
+      dragDistance = 0;
       prevX = e.clientX;
       prevY = e.clientY;
+      targetRotY = null;
     };
+
     const onPointerMove = (e: PointerEvent) => {
-      if (!isDragging) return;
-      const dx = e.clientX - prevX;
-      const dy = e.clientY - prevY;
-      dnaGroup.rotation.y += dx * 0.01;
-      dnaGroup.rotation.x = Math.max(-0.5, Math.min(0.5, dnaGroup.rotation.x + dy * 0.005));
-      prevX = e.clientX;
-      prevY = e.clientY;
+      if (isDragging) {
+        const dx = e.clientX - prevX;
+        const dy = e.clientY - prevY;
+        dragDistance += Math.hypot(dx, dy);
+        dnaGroup.rotation.y += dx * 0.01;
+        dnaGroup.rotation.x = Math.max(-0.45, Math.min(0.45, dnaGroup.rotation.x + dy * 0.005));
+        prevX = e.clientX;
+        prevY = e.clientY;
+      } else {
+        const hit = getHitCarrier(e.clientX, e.clientY);
+        renderer.domElement.style.cursor = hit !== null ? "pointer" : "grab";
+      }
     };
-    const onPointerUp = () => {
+
+    const onPointerUp = (e: PointerEvent) => {
+      if (isDragging && dragDistance < 6) {
+        const hit = getHitCarrier(e.clientX, e.clientY);
+        if (hit !== null) {
+          setSelectedIdx(hit);
+          focusTriggerRef.current?.(hit);
+        }
+      }
       isDragging = false;
     };
 
@@ -228,19 +321,51 @@ export function RealisticDnaModel() {
     window.addEventListener("pointermove", onPointerMove);
     window.addEventListener("pointerup", onPointerUp);
 
+    const tmpVec = new THREE.Vector3();
     let rafId = 0;
+
     const animate = () => {
       rafId = requestAnimationFrame(animate);
+
       if (!isDragging) {
-        dnaGroup.rotation.y += rotVelY;
-      }
-      // Highlight active selected carrier locus
-      for (const item of carrierMeshes) {
-        const mat = item.idx === selectedRef.current ? carrierSelectedMat : carrierMat;
-        for (const m of item.meshes) {
-          if (m.material !== mat) m.material = mat;
+        if (targetRotY !== null) {
+          const diff = targetRotY - dnaGroup.rotation.y;
+          dnaGroup.rotation.y += diff * 0.12;
+          if (Math.abs(diff) < 0.004) {
+            dnaGroup.rotation.y = targetRotY;
+            targetRotY = null;
+          }
+        } else if (!pausedRef.current) {
+          dnaGroup.rotation.y += idleRotVelY;
         }
       }
+
+      const w = container.clientWidth || 460;
+      const h = container.clientHeight || 360;
+
+      // Update selected material & smooth 2D screen-projected label positions
+      for (const item of carrierMeshes) {
+        const isSelected = item.idx === selectedRef.current;
+        const mat = isSelected ? carrierSelectedMat : carrierMat;
+        const targetScale = isSelected ? 1.18 : 1.0;
+        for (const m of item.meshes) {
+          if (m.material !== mat) m.material = mat;
+          m.scale.lerp(new THREE.Vector3(targetScale, 1, targetScale), 0.15);
+        }
+
+        const labelEl = labelRefs.current[item.idx];
+        if (labelEl) {
+          item.anchor.getWorldPosition(tmpVec);
+          tmpVec.project(camera);
+          const x = (tmpVec.x * 0.5 + 0.5) * w;
+          const y = (-tmpVec.y * 0.5 + 0.5) * h;
+          const depthOpacity = tmpVec.z < 0.992 ? 1 : 0.65;
+          labelEl.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) translate(-50%, -50%)`;
+          labelEl.style.opacity = isSelected ? "1" : String(depthOpacity);
+          labelEl.style.zIndex = isSelected ? "20" : "10";
+        }
+      }
+
       renderer.render(scene, camera);
     };
     animate();
@@ -269,16 +394,66 @@ export function RealisticDnaModel() {
 
   return (
     <div className="mt-5 grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
-      {/* Left: Realistic 3D B-DNA Stage */}
+      {/* Left: Interactive 3D B-DNA Stage with Floating Callouts */}
       <div className="lg:col-span-6 relative rounded-xl border border-[#e5e7eb] bg-[#fafafa] overflow-hidden">
+        {/* Top-left strand & orientation badge */}
+        <div className="absolute top-3 left-3 z-20 flex items-center gap-2 pointer-events-none">
+          <span className="px-2 py-0.5 rounded-md bg-[#ffffff]/90 backdrop-blur border border-[#e5e7eb] text-[10px] font-mono text-[#171717]">
+            5&apos; → 3&apos; B-DNA
+          </span>
+          <span className="px-2 py-0.5 rounded-md bg-[#fdf2f0]/95 border border-[#e87a64]/30 text-[10px] font-mono text-[#e87a64]">
+            Click a coral node
+          </span>
+        </div>
+
+        {/* Top-right Pause / Spin control */}
+        <button
+          type="button"
+          onClick={() => setIsPaused((p) => !p)}
+          className="absolute top-3 right-3 z-20 px-2.5 py-1 rounded-md bg-[#ffffff]/90 hover:bg-[#ffffff] border border-[#e5e7eb] text-[10px] font-mono text-[#6b7280] hover:text-[#171717] transition-colors cursor-pointer"
+        >
+          {isPaused ? "Resume Spin" : "Pause Spin"}
+        </button>
+
+        {/* Three.js Canvas Mount */}
         <div
           ref={mountRef}
-          className="w-full h-[340px] cursor-grab active:cursor-grabbing"
-          title="Drag to rotate 3D DNA molecule"
+          className="w-full h-[350px] cursor-grab active:cursor-grabbing"
+          title="Drag to rotate or click any coral codon"
         />
-        <div className="px-4 py-2.5 border-t border-[#e5e7eb] bg-[#ffffff] flex items-center justify-between text-[11px] text-[#6b7280]">
-          <span>Drag to inspect 3D B-DNA double helix</span>
-          <span className="font-mono text-[#e87a64] font-medium">Coral rungs = watermarked codons</span>
+
+        {/* Smooth 3D-Projected Clickable Text Callouts */}
+        <div className="absolute inset-0 pointer-events-none overflow-hidden">
+          {CARRIER_LOCI.map((locus, idx) => {
+            const isSelected = selectedIdx === idx;
+            return (
+              <button
+                key={locus.pos}
+                ref={(el) => {
+                  labelRefs.current[idx] = el;
+                }}
+                type="button"
+                onClick={() => handleSelectLocus(idx)}
+                className={`pointer-events-auto absolute top-0 left-0 px-2 py-0.5 rounded-full text-[10px] font-mono border transition-colors duration-150 shadow-xs whitespace-nowrap cursor-pointer ${
+                  isSelected
+                    ? "bg-[#171717] text-[#ffffff] border-[#171717]"
+                    : "bg-[#ffffff]/92 text-[#171717] border-[#e87a64]/50 hover:border-[#e87a64]"
+                }`}
+              >
+                #{locus.pos} {locus.wt}→<span className={isSelected ? "text-[#e87a64]" : "text-[#e87a64] font-semibold"}>{locus.st}</span>
+              </button>
+            );
+          })}
+        </div>
+
+        {/* Bottom-left live selected overlay */}
+        <div className="px-4 py-2.5 border-t border-[#e5e7eb] bg-[#ffffff] flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#6b7280]">
+          <span>
+            Selected: <strong className="font-mono text-[#171717]">Codon #{active.pos}</strong> ({active.aa.split(" ")[0]})
+          </span>
+          <span className="font-mono text-[#e87a64] font-medium">
+            Payload {active.byteHex} · {active.metric}
+          </span>
         </div>
       </div>
 
@@ -286,13 +461,13 @@ export function RealisticDnaModel() {
       <div className="lg:col-span-6 space-y-4">
         <div>
           <span className="text-xs font-medium text-[#e87a64] block mb-1">
-            How It Works
+            Interactive Codon Map
           </span>
           <h3 className="text-lg font-semibold text-[#171717] tracking-tight">
             Your ownership ID lives inside redundant DNA letters
           </h3>
           <p className="text-xs text-[#6b7280] mt-1 leading-relaxed">
-            Multiple codons encode the exact same amino acid. HelixSign swaps a few wobble bases to store your cryptographic lab ID — so the organism behaves identically, while you can prove ownership from any sequenced sample.
+            Click any coral node on the 3D helix or select a carrier codon below. HelixSign swaps only the 3rd wobble base so the translated protein stays 100% identical.
           </p>
         </div>
 
@@ -301,31 +476,52 @@ export function RealisticDnaModel() {
           {CARRIER_LOCI.map((locus, idx) => (
             <button
               key={locus.pos}
-              onClick={() => setSelectedIdx(idx)}
-              className={`p-2.5 rounded-lg border text-left transition-colors duration-150 cursor-pointer ${
+              type="button"
+              onClick={() => handleSelectLocus(idx)}
+              className={`p-2.5 rounded-lg border text-left transition-all duration-150 cursor-pointer ${
                 selectedIdx === idx
-                  ? "border-[#171717] bg-[#ffffff]"
+                  ? "border-[#171717] bg-[#ffffff] shadow-xs"
                   : "border-[#e5e7eb] bg-[#fafafa] hover:bg-[#ffffff]"
               }`}
             >
               <span className="text-[10px] font-mono text-[#6b7280] block">Codon #{locus.pos}</span>
-              <span className="text-xs font-mono font-semibold text-[#171717] mt-0.5 block">
+              <span className="text-xs font-mono font-semibold text-[#171717] mt-0.5 block whitespace-nowrap">
                 {locus.wt} → <span className="text-[#e87a64]">{locus.st}</span>
               </span>
             </button>
           ))}
         </div>
 
-        {/* Active Locus Explanation Card */}
-        <div className="p-4 rounded-xl border border-[#e5e7eb] bg-[#fafafa] space-y-2.5">
+        {/* Active Locus Detailed Explanation Card */}
+        <div className="p-4 rounded-xl border border-[#e5e7eb] bg-[#fafafa] space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
             <span className="font-semibold text-[#171717]">
               {active.tag} · {active.aa}
             </span>
-            <span className="font-mono text-[11px] text-[#6b7280] bg-[#ffffff] border border-[#e5e7eb] px-2 py-0.5 rounded">
+            <span className="font-mono text-[11px] text-[#171717] bg-[#ffffff] border border-[#e5e7eb] px-2 py-0.5 rounded whitespace-nowrap">
               Protein Match: 100%
             </span>
           </div>
+
+          <div className="grid grid-cols-3 gap-2 text-[11px] font-mono">
+            <div className="p-2 rounded-lg bg-[#ffffff] border border-[#e5e7eb]">
+              <span className="text-[#6b7280] block text-[10px]">Wobble Edit</span>
+              <span className="text-[#171717] font-semibold">
+                {active.wt.slice(0, 2)}
+                <span className="text-[#6b7280]">{active.wobbleFrom}</span> → {active.st.slice(0, 2)}
+                <span className="text-[#e87a64]">{active.wobbleTo}</span>
+              </span>
+            </div>
+            <div className="p-2 rounded-lg bg-[#ffffff] border border-[#e5e7eb]">
+              <span className="text-[#6b7280] block text-[10px]">Encoded Byte</span>
+              <span className="text-[#e87a64] font-semibold">{active.byteHex}</span>
+            </div>
+            <div className="p-2 rounded-lg bg-[#ffffff] border border-[#e5e7eb]">
+              <span className="text-[#6b7280] block text-[10px]">Host Fitness</span>
+              <span className="text-[#171717] font-semibold">{active.metric}</span>
+            </div>
+          </div>
+
           <p className="text-xs text-[#6b7280] leading-relaxed">{active.story}</p>
         </div>
       </div>
