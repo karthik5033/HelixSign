@@ -259,12 +259,12 @@ export default function StampPage() {
                 </div>
 
                 {/* Live Workflow Simulation Inside Box */}
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
                   {[
                     {
                       step: "01",
                       title: "Input CDS",
-                      sample: "5' ATG ACC GAG ... 3'",
+                      sample: "5' ATG GAG CTG 3'",
                     },
                     {
                       step: "02",
@@ -278,27 +278,39 @@ export default function StampPage() {
                     },
                   ].map((item, idx) => {
                     const active = simStep === idx;
+                    const arrowActive = simStep > idx;
                     return (
-                      <div
-                        key={item.step}
-                        className={`p-3 rounded-lg border transition-colors duration-150 ${
-                          active
-                            ? "border-[#e87a64] bg-[#ffffff]"
-                            : "border-[#e5e7eb] bg-[#ffffff]/60"
-                        }`}
-                      >
-                        <div className="flex items-center justify-between text-[10px] font-mono">
-                          <span className={active ? "text-[#e87a64] font-semibold" : "text-[#6b7280]"}>
-                            STEP {item.step}
-                          </span>
-                          <span className={active ? "text-[#171717] font-medium" : "text-[#9ca3af]"}>
-                            {item.title}
-                          </span>
+                      <React.Fragment key={item.step}>
+                        <div
+                          className={`flex-1 min-w-0 p-3 rounded-lg border transition-colors duration-150 ${
+                            active
+                              ? "border-[#e87a64] bg-[#ffffff]"
+                              : "border-[#e5e7eb] bg-[#ffffff]/60"
+                          }`}
+                        >
+                          <div className="flex items-center justify-between text-[10px] font-mono gap-2">
+                            <span className={active ? "text-[#e87a64] font-semibold" : "text-[#6b7280]"}>
+                              STEP {item.step}
+                            </span>
+                            <span className={active ? "text-[#171717] font-medium" : "text-[#9ca3af]"}>
+                              {item.title}
+                            </span>
+                          </div>
+                          <div className="mt-1.5 font-mono text-[11px] text-[#171717] whitespace-nowrap">
+                            {item.sample}
+                          </div>
                         </div>
-                        <div className="mt-1.5 font-mono text-[11px] text-[#171717]">
-                          {item.sample}
-                        </div>
-                      </div>
+                        {idx < 2 && (
+                          <div className="flex items-center justify-center shrink-0 py-0.5 sm:py-0">
+                            <ArrowRight
+                              className={`w-4 h-4 rotate-90 sm:rotate-0 transition-colors duration-150 ${
+                                arrowActive ? "text-[#e87a64]" : "text-[#d4d4d8]"
+                              }`}
+                              strokeWidth={1.75}
+                            />
+                          </div>
+                        )}
+                      </React.Fragment>
                     );
                   })}
                 </div>
