@@ -2,7 +2,7 @@
 
 import React from "react";
 import Link from "next/link";
-import { Dna, Image as ImageIcon, ArrowRight, Clock } from "lucide-react";
+import { Dna, Image as ImageIcon, ArrowRight, Volume2, FileText } from "lucide-react";
 import { AppLogo } from "@/components/ui/AppLogo";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
@@ -102,35 +102,62 @@ export default function ProductsPage() {
           </Card>
         </div>
 
-        {/* Coming Soon Section */}
+        {/* Beta Products Section */}
         <div className="pt-4 border-t border-[#e5e7eb] space-y-4">
-          <div className="flex items-center gap-2">
-            <Clock className="w-4 h-4 text-[#e87a64]" strokeWidth={1.5} />
-            <h2 className="text-base font-semibold text-[#171717]">New Products Coming Soon</h2>
+          <div className="flex items-center justify-between">
+            <h2 className="text-base font-semibold text-[#171717]">New Products (Beta)</h2>
+            <span className="text-[11px] font-mono text-[#6b7280]">More formats coming soon</span>
           </div>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div className="p-4 rounded-xl border border-dashed border-[#e5e7eb] bg-[#fafafa] space-y-1">
-              <div className="flex items-center justify-between">
-                <span className="text-sm font-semibold text-[#171717]">Audio &amp; Voice Watermarking</span>
-                <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-[#ffffff] text-[#6b7280] border border-[#e5e7eb]">
-                  Coming Soon
-                </span>
-              </div>
-              <p className="text-xs text-[#6b7280]">
-                Inaudible spread-spectrum provenance tags for synthetic speech and audio recordings.
-              </p>
-            </div>
-            <div className="p-4 rounded-xl border border-dashed border-[#e5e7eb] bg-[#fafafa] space-y-1">
-              <div className="flex items-center justify-between">
-                <span className="text-sm font-semibold text-[#171717]">Document &amp; PDF Provenance</span>
-                <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-[#ffffff] text-[#6b7280] border border-[#e5e7eb]">
-                  Coming Soon
-                </span>
-              </div>
-              <p className="text-xs text-[#6b7280]">
-                Cryptographic whitespace and glyph-level watermarking for sensitive lab reports and IP filings.
-              </p>
-            </div>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <Card className="flex flex-col justify-between bg-[#ffffff]">
+              <CardHeader className="pb-3 border-b border-[#e5e7eb]">
+                <div className="flex items-center justify-between">
+                  <div className="w-10 h-10 rounded-lg border border-[#e5e7eb] bg-[#fafafa] flex items-center justify-center">
+                    <Volume2 className="w-5 h-5 text-[#171717]" strokeWidth={1.5} />
+                  </div>
+                  <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-[#f4f4f5] text-[#6b7280] border border-[#e5e7eb]">
+                    Beta
+                  </span>
+                </div>
+                <CardTitle className="text-base pt-3">Audio &amp; Voice Watermarking</CardTitle>
+                <CardDescription className="text-xs leading-relaxed">
+                  Embed inaudible AES-256-GCM ownership tags into 16-bit PCM audio samples (SNR &gt; 90 dB) with instant WAV playback &amp; extraction.
+                </CardDescription>
+              </CardHeader>
+              <CardContent className="pt-4">
+                <Link href="/audio-stego">
+                  <Button variant="outline" className="w-full text-xs h-9 gap-2">
+                    Open Audio Studio (Beta)
+                    <ArrowRight className="w-3.5 h-3.5" strokeWidth={1.5} />
+                  </Button>
+                </Link>
+              </CardContent>
+            </Card>
+
+            <Card className="flex flex-col justify-between bg-[#ffffff]">
+              <CardHeader className="pb-3 border-b border-[#e5e7eb]">
+                <div className="flex items-center justify-between">
+                  <div className="w-10 h-10 rounded-lg border border-[#e5e7eb] bg-[#fafafa] flex items-center justify-center">
+                    <FileText className="w-5 h-5 text-[#171717]" strokeWidth={1.5} />
+                  </div>
+                  <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-[#f4f4f5] text-[#6b7280] border border-[#e5e7eb]">
+                    Beta
+                  </span>
+                </div>
+                <CardTitle className="text-base pt-3">Document &amp; PDF Provenance</CardTitle>
+                <CardDescription className="text-xs leading-relaxed">
+                  Stamp PDF documents with authenticated AES-256-GCM provenance or hide invisible zero-width Unicode tags inside lab reports.
+                </CardDescription>
+              </CardHeader>
+              <CardContent className="pt-4">
+                <Link href="/pdf-stego">
+                  <Button variant="outline" className="w-full text-xs h-9 gap-2">
+                    Open PDF &amp; Doc Studio (Beta)
+                    <ArrowRight className="w-3.5 h-3.5" strokeWidth={1.5} />
+                  </Button>
+                </Link>
+              </CardContent>
+            </Card>
           </div>
         </div>
       </main>

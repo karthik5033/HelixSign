@@ -17,6 +17,8 @@ import {
   BarChart3,
   Layers,
   ArrowLeft,
+  Volume2,
+  FileText,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { AppLogo } from "@/components/ui/AppLogo";
@@ -37,6 +39,8 @@ export const IMAGE_NAV_ITEMS = [
   { label: "2. Extract & Detect", href: "/image-stego?tab=extract", icon: Unlock },
   { label: "3. Pixel & Crop Analysis", href: "/image-stego?tab=analysis", icon: BarChart3 },
   { label: "4. Crypto Architecture", href: "/image-stego?tab=architecture", icon: Layers },
+  { label: "Audio Studio (Beta)", href: "/audio-stego", icon: Volume2 },
+  { label: "PDF & Docs (Beta)", href: "/pdf-stego", icon: FileText },
   { label: "Switch to DNA Studio", href: "/stamp", icon: Dna },
   { label: "All Products", href: "/products", icon: ArrowLeft },
 ];
@@ -104,11 +108,16 @@ export function AppSidebar() {
       <div className="flex-1 overflow-y-auto px-3 py-4 space-y-1">
         {!isCollapsed && (
           <div className="px-3 pb-2 text-[11px] font-medium uppercase tracking-wider text-[#9ca3af]">
-            {pathname?.startsWith("/image-stego") ? "Image & File Stego" : "DNA Workflow"}
+            {pathname?.startsWith("/image-stego") || pathname?.startsWith("/audio-stego") || pathname?.startsWith("/pdf-stego")
+              ? "Media & Docs Stego"
+              : "DNA Workflow"}
           </div>
         )}
 
-        {(pathname?.startsWith("/image-stego") ? IMAGE_NAV_ITEMS : NAV_ITEMS).map((item) => {
+        {(pathname?.startsWith("/image-stego") || pathname?.startsWith("/audio-stego") || pathname?.startsWith("/pdf-stego")
+          ? IMAGE_NAV_ITEMS
+          : NAV_ITEMS
+        ).map((item) => {
           const Icon = item.icon;
           const isActive =
             item.href === "/image-stego"

@@ -24,6 +24,8 @@ export function TopHeader() {
 
   const getPageTitle = () => {
     if (pathname.includes("/image-stego")) return "Image & File Steganography";
+    if (pathname.includes("/audio-stego")) return "Audio & Voice Watermarking (Beta)";
+    if (pathname.includes("/pdf-stego")) return "Document & PDF Provenance (Beta)";
     if (pathname.includes("/stamp")) return "Watermark Coding Sequence";
     if (pathname.includes("/verify")) return "Verify & Forensic Trace";
     if (pathname.includes("/stealth")) return "Stealth Evaluation";
