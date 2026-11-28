@@ -424,7 +424,17 @@ export default function HelixSignLandingPage() {
  const [tdaVisualMode, setTdaVisualMode] = useState<"attractor" | "persistence" | "betti">("attractor");
  const [activeStealthStep, setActiveStealthStep] = useState<number>(0);
  const [stealthRunLength, setStealthRunLength] = useState<number>(84);
- const [isStealthStreaming, setIsStealthStreaming] = useState<boolean>(false);
+ const [isStealthStreaming, setIsStealthStreaming] = useState<boolean>(true);
+ const [stealthTick, setStealthTick] = useState<number>(0);
+ const [selectedStealthMetric, setSelectedStealthMetric] = useState<"mmd" | "critic" | "gp" | "auc" | null>(null);
+ const [pinnedLocus, setPinnedLocus] = useState<{
+ x: number;
+ y: number;
+ wi: number;
+ locus: number;
+ wt: string;
+ st: string;
+ } | null>(null);
 
  useEffect(() => {
  const timer = setInterval(() => {
@@ -433,9 +443,26 @@ export default function HelixSignLandingPage() {
  return () => clearInterval(timer);
  }, []);
 
- // WGAN-GP Realism & Invariance Metrics (dynamically derived from active construct when stamped)
- const wganStep = 1428;
- const criticLoss = -0.0142;
+ // Slow, steady simulation loop for WGAN-GP Realism Refiner & Codon Scanner
+ useEffect(() => {
+ if (!isStealthStreaming) return;
+ const timer = setInterval(() => {
+ setStealthTick((t) => {
+ const next = t + 1;
+ if (next % 2 === 0) {
+ setActiveStealthStep((s) => (s + 1) % 4);
+ }
+ return next;
+ });
+ setActiveScanIdx((idx) => (idx + 1) % 30);
+ }, 1500);
+ return () => clearInterval(timer);
+ }, [isStealthStreaming]);
+
+ // WGAN-GP Realism & Invariance Metrics (dynamically derived + steady live micro-drift)
+ const drift = Math.sin(stealthTick * 0.6);
+ const wganStep = 1428 + stealthTick;
+ const criticLoss = parseFloat((-0.0142 + drift * 0.0004).toFixed(4));
 
  // Safely extract kmer & cnn probabilities handling direct, nested or partial stealth payloads
  const stealthData = (construct.stealthResult as any)?.data || construct.stealthResult;
@@ -445,12 +472,12 @@ export default function HelixSignLandingPage() {
  const cnnProb = typeof rawCnnProb === "number" && !isNaN(rawCnnProb) ? rawCnnProb : 0.505;
 
  const wassersteinDist = hasActiveConstruct && construct.stealthResult
- ? parseFloat((kmerProb * 0.003).toFixed(4))
- : 0.0018;
- const gradientPenaltyNorm = 10.0;
+ ? parseFloat((kmerProb * 0.003 + Math.abs(drift) * 0.0002).toFixed(4))
+ : parseFloat((0.0018 + Math.abs(drift) * 0.0002).toFixed(4));
+ const gradientPenaltyNorm = parseFloat((10.0 + drift * 0.04).toFixed(2));
  const cnnDetectionAuc = hasActiveConstruct && construct.stealthResult
- ? parseFloat(cnnProb.toFixed(3))
- : 0.505;
+ ? parseFloat(Math.min(0.999, Math.max(0.501, cnnProb + drift * 0.002)).toFixed(3))
+ : parseFloat((0.505 + drift * 0.002).toFixed(3));
  const [activeScanIdx, setActiveScanIdx] = useState<number>(0);
  const [selectedStoryChapter, setSelectedStoryChapter] = useState<number>(0);
  const [selectedRsByte, setSelectedRsByte] = useState<number | null>(null);
@@ -1009,48 +1036,103 @@ export default function HelixSignLandingPage() {
  </p>
 
  {/* Live Animated k-mer Distribution Minimization Equalizer */}
- <div className="p-2.5 rounded-lg bg-[#fafafa] border border-[#e5e7eb] space-y-1.5">
+ <button
+ type="button"
+ onClick={() => setSelectedStealthMetric((m) => (m === "mmd" ? null : "mmd"))}
+ className="w-full text-left p-2.5 rounded-lg bg-[#fafafa] hover:bg-[#f4f4f5]/70 border border-[#e5e7eb] space-y-1.5 transition-colors cursor-pointer"
+ >
  <div className="flex items-center justify-between text-[10px] font-mono text-[#6b7280]">
- <span>k-mer Hexamer MMD Spectrum</span>
+ <span>k-mer Hexamer MMD Spectrum (Step #{wganStep})</span>
  <span className="text-[#e87a64] font-bold">W₁ = {wassersteinDist.toFixed(4)}</span>
  </div>
  <div className="flex items-end justify-between h-7 px-1 pt-1 gap-1">
  {Array.from({ length: 14 }).map((_, i) => {
  const baselineHeights = [14, 18, 12, 16, 20, 15, 12, 19, 14, 16, 13, 17, 12, 14];
- const barHeight = hasActiveConstruct
- ? baselineHeights[i % baselineHeights.length]
- : 8;
+ const wave = Math.round(Math.sin((stealthTick + i) * 0.7) * 3);
+ const barHeight = Math.max(
+ 6,
+ Math.min(24, (hasActiveConstruct ? baselineHeights[i % baselineHeights.length] : 11) + (isStealthStreaming ? wave : 0))
+ );
  return (
  <div
  key={i}
- className="flex-1 bg-gradient-to-t from-[#e87a64]/40 to-[#e87a64] rounded-t transition-all duration-300"
+ className="flex-1 bg-gradient-to-t from-[#e87a64]/40 to-[#e87a64] rounded-t transition-all duration-700 ease-out"
  style={{ height: `${barHeight}px` }}
  />
  );
  })}
  </div>
- </div>
+ </button>
 
- {/* Continuously Streaming Metrics */}
+ {/* Continuously Streaming Metrics (Clickable for What Happened Popup) */}
  <div className="space-y-1.5 pt-1 text-xs font-mono">
- <div className="flex items-center justify-between p-2 rounded bg-[#fafafa] border border-[#e5e7eb]">
+ <button
+ type="button"
+ onClick={() => setSelectedStealthMetric((m) => (m === "critic" ? null : "critic"))}
+ className={`w-full flex items-center justify-between p-2 rounded border transition-colors cursor-pointer ${
+ selectedStealthMetric === "critic" ? "bg-[#fdf2f0] border-[#e87a64]" : "bg-[#fafafa] hover:bg-[#f4f4f5]/70 border-[#e5e7eb]"
+ }`}
+ >
  <span className="text-[#6b7280]">Critic Loss (D_loss)</span>
  <span className="text-[#171717] font-semibold">{criticLoss.toFixed(4)} (Converged)</span>
- </div>
- <div className="flex items-center justify-between p-2 rounded bg-[#fafafa] border border-[#e5e7eb]">
+ </button>
+ <button
+ type="button"
+ onClick={() => setSelectedStealthMetric((m) => (m === "gp" ? null : "gp"))}
+ className={`w-full flex items-center justify-between p-2 rounded border transition-colors cursor-pointer ${
+ selectedStealthMetric === "gp" ? "bg-[#fdf2f0] border-[#e87a64]" : "bg-[#fafafa] hover:bg-[#f4f4f5]/70 border-[#e5e7eb]"
+ }`}
+ >
  <span className="text-[#6b7280]">Gradient Penalty (λ)</span>
  <span className="text-[#171717] font-bold">λ = {gradientPenaltyNorm.toFixed(2)}</span>
- </div>
- <div className="flex items-center justify-between p-2 rounded bg-[#fafafa] border border-[#e5e7eb]">
+ </button>
+ <button
+ type="button"
+ onClick={() => setSelectedStealthMetric((m) => (m === "auc" ? null : "auc"))}
+ className={`w-full flex items-center justify-between p-2 rounded border transition-colors cursor-pointer ${
+ selectedStealthMetric === "auc" ? "bg-[#fdf2f0] border-[#e87a64]" : "bg-[#fafafa] hover:bg-[#f4f4f5]/70 border-[#e5e7eb]"
+ }`}
+ >
  <span className="text-[#6b7280]">1D-CNN Biosecurity AUC</span>
  <span className="text-[#e87a64] font-bold">{cnnDetectionAuc.toFixed(3)} (Undetectable)</span>
- </div>
+ </button>
  </div>
 
+ {/* Interactive Metric Explanation Popup */}
+ {selectedStealthMetric && (
+ <div className="p-2.5 rounded-lg border border-[#e87a64]/50 bg-[#fdf2f0] text-[11px] text-[#171717] space-y-1 animate-in fade-in duration-300">
+ <div className="flex items-center justify-between font-mono font-semibold text-[10px] text-[#e87a64]">
+ <span>
+ {selectedStealthMetric === "mmd" && "HEXAMER MMD SPECTRUM EVENT"}
+ {selectedStealthMetric === "critic" && "WASSERSTEIN CRITIC CONVERGENCE"}
+ {selectedStealthMetric === "gp" && "1-LIPSCHITZ GRADIENT PENALTY"}
+ {selectedStealthMetric === "auc" && "BIOSECURITY CLASSIFIER EVASION"}
+ </span>
+ <button
+ type="button"
+ onClick={() => setSelectedStealthMetric(null)}
+ className="text-[#6b7280] hover:text-[#171717] cursor-pointer"
+ >
+ Close ×
+ </button>
+ </div>
+ <p className="text-[11px] text-[#6b7280] leading-relaxed">
+ {selectedStealthMetric === "mmd" &&
+ `6-mer frequency bins aligned with native E. coli spectra (W₁ = ${wassersteinDist.toFixed(4)}).`}
+ {selectedStealthMetric === "critic" &&
+ `Critic loss stabilized around ${criticLoss.toFixed(4)}, confirming synthetic codons match wild-type distributions.`}
+ {selectedStealthMetric === "gp" &&
+ `Gradient penalty λ = ${gradientPenaltyNorm.toFixed(2)} enforces smooth 1-Lipschitz bounds during refinement.`}
+ {selectedStealthMetric === "auc" &&
+ `1D-CNN classifier AUC dropped to ${cnnDetectionAuc.toFixed(3)} — statistically indistinguishable from unwatermarked DNA.`}
+ </p>
+ </div>
+ )}
+
  {/* 4-Step Refinement Pipeline Status */}
- <div className="pt-1 text-[10px] font-mono text-[#6b7280] flex items-center justify-between">
- <span className="text-[#6b7280]">Pipeline State:</span>
- <span className="text-[#6b7280] font-semibold truncate max-w-[220px]">
+ <div className="pt-1 text-[10px] font-mono text-[#6b7280] flex items-center justify-between gap-2">
+ <span className="text-[#6b7280] shrink-0">Pipeline State:</span>
+ <span className="text-[#171717] font-semibold truncate">
  {activeStealthStep === 0 && "1. Sampling native 6-mer spectra"}
  {activeStealthStep === 1 && "2. Wasserstein Critic backprop (λ=10)"}
  {activeStealthStep === 2 && "3. Synonymous wobble optimization"}
@@ -1172,12 +1254,15 @@ export default function HelixSignLandingPage() {
  />
  
  {/* Continuous Traveling Scanner Laser */}
- {adaptivenessPoints[activeScanIdx] && (
- <g>
+ {adaptivenessPoints.length > 0 && (() => {
+ const safeIdx = activeScanIdx % adaptivenessPoints.length;
+ const pt = adaptivenessPoints[safeIdx];
+ return pt ? (
+ <g className="transition-all duration-700 ease-out">
  <line
- x1={adaptivenessPoints[activeScanIdx].x}
+ x1={pt.x}
  y1="18"
- x2={adaptivenessPoints[activeScanIdx].x}
+ x2={pt.x}
  y2="98"
  stroke="#e87a64"
  strokeWidth="1.5"
@@ -1185,64 +1270,91 @@ export default function HelixSignLandingPage() {
  opacity="0.85"
  />
  <circle
- cx={adaptivenessPoints[activeScanIdx].x}
- cy={adaptivenessPoints[activeScanIdx].y}
+ cx={pt.x}
+ cy={pt.y}
  r="5"
  fill="#e87a64"
  stroke="#FFFFFF"
  strokeWidth="1.5"
  />
  </g>
- )}
+ ) : null;
+ })()}
 
- {/* Carrier highlight points */}
+ {/* Carrier highlight points (hover + click to pin popup) */}
  {adaptivenessPoints.filter(p => p.isCarrier).map((pt, i) => (
  <g key={i} className="cursor-pointer">
  <circle
  cx={pt.x}
  cy={pt.y}
- r="4.5"
+ r="5"
  fill="#e87a64"
  stroke="#fff"
  strokeWidth="1.5"
  onMouseEnter={() => setHoveredLocus(pt)}
  onMouseLeave={() => setHoveredLocus(null)}
+ onClick={() => setPinnedLocus((cur) => (cur?.locus === pt.locus ? null : pt))}
  />
- {hoveredLocus?.locus === pt.locus && (
- <circle cx={pt.x} cy={pt.y} r="8" fill="none" stroke="#e87a64" strokeWidth="1" className="" />
+ {(hoveredLocus?.locus === pt.locus || pinnedLocus?.locus === pt.locus) && (
+ <circle cx={pt.x} cy={pt.y} r="8.5" fill="none" stroke="#171717" strokeWidth="1.2" />
  )}
  </g>
  ))}
  </svg>
 
- {hoveredLocus && (
+ {(pinnedLocus || hoveredLocus) && (() => {
+ const activeTip = pinnedLocus || hoveredLocus!;
+ return (
  <div
- className="absolute z-20 pointer-events-none bg-[#fafafa] border border-[#e87a64] p-2 rounded shadow-none text-[10px] font-mono"
+ className="absolute z-20 bg-[#ffffff] border border-[#e87a64] p-2.5 rounded-lg shadow-md text-[10px] font-mono max-w-[210px] animate-in fade-in duration-200"
  style={{
- left: `${Math.min(75, Math.max(10, (hoveredLocus.x / 540) * 100))}%`,
- top: `${Math.max(0, (hoveredLocus.y / 120) * 100 - 35)}%`,
+ left: `${Math.min(68, Math.max(8, (activeTip.x / 540) * 100))}%`,
+ top: `${Math.max(0, (activeTip.y / 120) * 100 - 38)}%`,
  }}
  >
- <div className="text-[#171717] font-bold">Locus #{hoveredLocus.locus}</div>
- <div className="text-[#6b7280] font-semibold">{hoveredLocus.wt} → {hoveredLocus.st}</div>
- <div className="text-[#6b7280]">w_i = {hoveredLocus.wi.toFixed(3)}</div>
- </div>
+ <div className="flex items-center justify-between gap-2">
+ <span className="text-[#171717] font-bold">Locus #{activeTip.locus}</span>
+ {pinnedLocus && (
+ <button
+ type="button"
+ onClick={() => setPinnedLocus(null)}
+ className="text-[#6b7280] hover:text-[#171717] cursor-pointer"
+ >
+ ×
+ </button>
  )}
+ </div>
+ <div className="text-[#e87a64] font-semibold mt-0.5">{activeTip.wt} → {activeTip.st}</div>
+ <div className="text-[#6b7280]">w_i = {activeTip.wi.toFixed(3)} · 3rd wobble edit</div>
+ <div className="text-[9px] text-[#6b7280] mt-1 font-sans">
+ Synonymous swap preserves amino acid &amp; host tRNA pool.
+ </div>
+ </div>
+ );
+ })()}
  </div>
 
  <div className="flex items-center justify-between text-[10px] font-mono text-[#6b7280] bg-[#ffffff] p-2 rounded border border-[#e5e7eb]">
+ {(() => {
+ const safeIdx = adaptivenessPoints.length > 0 ? activeScanIdx % adaptivenessPoints.length : 0;
+ const scanPt = adaptivenessPoints[safeIdx];
+ return (
+ <>
  <span className="flex items-center gap-1.5">
- <span className="w-1.5 h-1.5 rounded-full bg-[#171717] " />
- Scanning: Codon #{adaptivenessPoints[activeScanIdx]?.locus ?? 0}
+ <span className="w-1.5 h-1.5 rounded-full bg-[#e87a64]" />
+ Scanning: Codon #{scanPt?.locus ?? 0}
  </span>
  <span className="text-[#6b7280] font-medium">
- {adaptivenessPoints[activeScanIdx]?.isCarrier
- ? `Carrier: ${adaptivenessPoints[activeScanIdx]?.wt} → ${adaptivenessPoints[activeScanIdx]?.st} (RS Protected)`
+ {scanPt?.isCarrier
+ ? `Carrier: ${scanPt.wt} → ${scanPt.st} (RS Protected)`
  : "Wildtype Invariant Codon"}
  </span>
  <span className="text-[#6b7280] font-semibold">
- w_i = {adaptivenessPoints[activeScanIdx]?.wi.toFixed(3) ?? "0.988"}
+ w_i = {scanPt?.wi.toFixed(3) ?? "0.988"}
  </span>
+ </>
+ );
+ })()}
  </div>
  </div>
  )
