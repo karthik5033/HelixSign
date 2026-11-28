@@ -36,7 +36,7 @@ export const IMAGE_NAV_ITEMS = [
   { label: "2. Extract & Detect", href: "/image-stego?tab=extract", icon: Unlock },
   { label: "3. Pixel & Crop Analysis", href: "/image-stego?tab=analysis", icon: BarChart3 },
   { label: "4. Crypto Architecture", href: "/image-stego?tab=architecture", icon: Layers },
-  { label: "Settings", href: "/settings", icon: Sliders },
+  { label: "Settings", href: "/image-stego?tab=settings", icon: Sliders },
 ];
 
 export function AppSidebar() {

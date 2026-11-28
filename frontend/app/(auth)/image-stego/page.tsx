@@ -32,7 +32,7 @@ import {
 } from "@/lib/universalStego";
 
 type EmbedMode = "image_crop_tiles" | "image_lsb" | "envelope";
-type ActiveTab = "embed" | "extract" | "analysis" | "architecture";
+type ActiveTab = "embed" | "extract" | "analysis" | "architecture" | "settings";
 
 interface PixelMetrics {
   width: number;
@@ -69,11 +69,11 @@ function ImageStegoContent() {
   const urlTab = (searchParams.get("tab") as ActiveTab) || "embed";
 
   const [activeTab, setActiveTab] = useState<ActiveTab>(
-    ["embed", "extract", "analysis", "architecture"].includes(urlTab) ? urlTab : "embed"
+    ["embed", "extract", "analysis", "architecture", "settings"].includes(urlTab) ? urlTab : "embed"
   );
 
   useEffect(() => {
-    if (["embed", "extract", "analysis", "architecture"].includes(urlTab)) {
+    if (["embed", "extract", "analysis", "architecture", "settings"].includes(urlTab)) {
       setActiveTab(urlTab);
     }
   }, [urlTab]);
@@ -1023,6 +1023,136 @@ function ImageStegoContent() {
             </CardHeader>
             <CardContent className="text-xs text-[#6b7280] leading-relaxed">
               Appends an authenticated PBKDF2-SHA256 + AES-256-GCM envelope with trailing sentinel <code className="font-mono">HELIXSIG</code> to any file format without breaking native readers.
+            </CardContent>
+          </Card>
+        </div>
+      )}
+
+      {/* TAB 5: IMAGE STEGO SETTINGS */}
+      {activeTab === "settings" && (
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          <Card className="lg:col-span-7">
+            <CardHeader className="pb-3 border-b border-[#e5e7eb]">
+              <CardTitle className="text-sm">Steganography Studio Defaults</CardTitle>
+              <CardDescription className="text-xs">
+                Configure default encryption keys, owner attribution, and embedding behavior for Image &amp; File Steganography.
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="pt-4 space-y-4">
+              <div>
+                <label className="text-xs font-medium text-[#171717] block mb-1">Default Author / Owner</label>
+                <Input
+                  value={author}
+                  onChange={(e) => setAuthor(e.target.value)}
+                  className="text-xs h-9"
+                  placeholder="ApexBio Laboratory"
+                />
+              </div>
+              <div>
+                <label className="text-xs font-medium text-[#171717] block mb-1">Default AES-256-GCM Passphrase</label>
+                <Input
+                  type="text"
+                  value={password}
+                  onChange={(e) => {
+                    setPassword(e.target.value);
+                    setExtractPassword(e.target.value);
+                  }}
+                  className="text-xs h-9 font-mono"
+                />
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label className="text-xs font-medium text-[#171717] block mb-1.5">Default Embedding Mode</label>
+                  <div className="flex flex-col gap-1.5">
+                    {[
+                      { id: "image_crop_tiles", label: "Crop-Resilient Tiling" },
+                      { id: "image_lsb", label: "Pixel LSB (High PSNR)" },
+                      { id: "envelope", label: "File Container Envelope" },
+                    ].map((m) => (
+                      <button
+                        key={m.id}
+                        type="button"
+                        onClick={() => setEmbedMode(m.id as EmbedMode)}
+                        className={`px-3 py-2 rounded-lg border text-left text-xs cursor-pointer transition-colors ${
+                          embedMode === m.id
+                            ? "border-[#171717] bg-[#171717] text-[#ffffff]"
+                            : "border-[#e5e7eb] bg-[#fafafa] text-[#171717] hover:bg-[#ffffff]"
+                        }`}
+                      >
+                        {m.label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+                <div>
+                  <label className="text-xs font-medium text-[#171717] block mb-1.5">Default Crop Test Area</label>
+                  <div className="flex flex-col gap-1.5">
+                    {[75, 50, 25].map((pct) => (
+                      <button
+                        key={pct}
+                        type="button"
+                        onClick={() => setCropKeepPct(pct)}
+                        className={`px-3 py-2 rounded-lg border text-left text-xs font-mono cursor-pointer transition-colors ${
+                          cropKeepPct === pct
+                            ? "border-[#171717] bg-[#171717] text-[#ffffff]"
+                            : "border-[#e5e7eb] bg-[#fafafa] text-[#171717] hover:bg-[#ffffff]"
+                        }`}
+                      >
+                        {pct}% Retained Center Area
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              </div>
+              <div className="pt-2 border-t border-[#e5e7eb] flex items-center justify-between gap-3">
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={() => {
+                    setAuthor("ApexBio Laboratory");
+                    setPassword("HelixSign-QuantumBio-2026-MasterKey");
+                    setExtractPassword("HelixSign-QuantumBio-2026-MasterKey");
+                    setEmbedMode("image_crop_tiles");
+                    setCropKeepPct(50);
+                  }}
+                  className="text-xs whitespace-nowrap shrink-0"
+                >
+                  Reset to Studio Defaults
+                </Button>
+                <Button
+                  type="button"
+                  size="sm"
+                  onClick={() => switchTab("embed")}
+                  className="bg-[#171717] hover:bg-[#262626] text-[#ffffff] text-xs whitespace-nowrap shrink-0"
+                >
+                  Save &amp; Return to Embed
+                </Button>
+              </div>
+            </CardContent>
+          </Card>
+
+          <Card className="lg:col-span-5">
+            <CardHeader className="pb-3 border-b border-[#e5e7eb]">
+              <CardTitle className="text-sm">Active Cryptography Profile</CardTitle>
+            </CardHeader>
+            <CardContent className="pt-4 space-y-2.5 text-xs font-mono">
+              <div className="flex items-center justify-between py-1.5 border-b border-[#e5e7eb]">
+                <span className="text-[#6b7280]">Cipher</span>
+                <span className="text-[#171717] font-semibold">AES-256-GCM</span>
+              </div>
+              <div className="flex items-center justify-between py-1.5 border-b border-[#e5e7eb]">
+                <span className="text-[#6b7280]">Key Derivation</span>
+                <span className="text-[#171717]">PBKDF2-SHA256 (100k)</span>
+              </div>
+              <div className="flex items-center justify-between py-1.5 border-b border-[#e5e7eb]">
+                <span className="text-[#6b7280]">Auth Tag</span>
+                <span className="text-[#f97316] font-semibold">128-bit</span>
+              </div>
+              <div className="flex items-center justify-between py-1.5">
+                <span className="text-[#6b7280]">Execution</span>
+                <span className="text-[#171717]">100% Client WebCrypto</span>
+              </div>
             </CardContent>
           </Card>
         </div>
