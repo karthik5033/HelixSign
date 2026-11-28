@@ -88,13 +88,13 @@ export default function StealthPage() {
             Compare synthetic-detection probability on <strong>{construct.geneName}</strong> against a naive watermark baseline. Target score is near 0.50 (indistinguishable from natural DNA).
           </p>
         </div>
-        <div className="flex items-center gap-2">
-          <Button onClick={handleRunCheck} disabled={isRunning} size="sm" className="gap-1.5 text-xs">
-            {isRunning ? <RefreshCw className="w-3.5 h-3.5 animate-spin" /> : <EyeOff className="w-3.5 h-3.5" />}
+        <div className="flex flex-wrap items-center gap-2 shrink-0">
+          <Button onClick={handleRunCheck} disabled={isRunning} size="sm" className="gap-1.5 text-xs whitespace-nowrap shrink-0">
+            {isRunning ? <RefreshCw className="w-3.5 h-3.5 animate-spin shrink-0" /> : <EyeOff className="w-3.5 h-3.5 shrink-0" />}
             Re-run Detectors
           </Button>
-          <Link href="/stress">
-            <Button variant="outline" size="sm" className="gap-1.5 text-xs">
+          <Link href="/stress" className="shrink-0">
+            <Button variant="outline" size="sm" className="gap-1.5 text-xs whitespace-nowrap shrink-0">
               Next: Stress &amp; Attacks <ArrowRight className="w-3.5 h-3.5" />
             </Button>
           </Link>

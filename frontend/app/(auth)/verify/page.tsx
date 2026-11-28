@@ -18,11 +18,11 @@ export default function VerifyPage() {
   const { construct, hasActiveConstruct } = useConstruct();
   const fileRef = useRef<HTMLInputElement>(null);
 
-  const [suspectSeq, setSuspectSeq] = useState<string>(construct.sequence || "");
+  const [suspectSeq, setSuspectSeq] = useState<string>("");
   const [isVerifying, setIsVerifying] = useState(false);
   const [isTracing, setIsTracing] = useState(false);
   const [isMutating, setIsMutating] = useState(false);
-  const [verifyRes, setVerifyRes] = useState<VerifyResult | null>(construct.verifyResult || null);
+  const [verifyRes, setVerifyRes] = useState<VerifyResult | null>(null);
   const [traceMatches, setTraceMatches] = useState<TraceMatch[] | null>(null);
   const [noiseNote, setNoiseNote] = useState<string | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
@@ -121,8 +121,8 @@ export default function VerifyPage() {
             Recover hidden ownership IDs from suspect or mutated DNA sequences using Reed-Solomon RS(16,8) decoding and registry matching.
           </p>
         </div>
-        <Link href="/stealth">
-          <Button variant="outline" size="sm" className="gap-1.5 text-xs">
+        <Link href="/stealth" className="shrink-0">
+          <Button variant="outline" size="sm" className="gap-1.5 text-xs whitespace-nowrap shrink-0">
             Next: Stealth Check <ArrowRight className="w-3.5 h-3.5" />
           </Button>
         </Link>
@@ -131,16 +131,16 @@ export default function VerifyPage() {
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         {/* Left: Suspect Sequence Input */}
         <Card className="lg:col-span-7">
-          <CardHeader className="pb-3 border-b border-[#e5e7eb] flex flex-row items-center justify-between">
+          <CardHeader className="pb-3 border-b border-[#e5e7eb] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
             <div>
               <CardTitle className="text-sm">Suspect DNA Sequence</CardTitle>
               <CardDescription className="text-xs">
                 Paste a sequenced sample or load your active stamped sequence.
               </CardDescription>
             </div>
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2 shrink-0">
               {hasActiveConstruct && (
-                <Button variant="outline" size="sm" onClick={handleLoadActive} className="text-xs">
+                <Button variant="outline" size="sm" onClick={handleLoadActive} className="text-xs whitespace-nowrap shrink-0">
                   Use Active Stamped
                 </Button>
               )}
@@ -151,8 +151,8 @@ export default function VerifyPage() {
                 onChange={handleFileUpload}
                 className="hidden"
               />
-              <Button variant="outline" size="sm" onClick={() => fileRef.current?.click()} className="text-xs gap-1.5">
-                <Upload className="w-3.5 h-3.5" strokeWidth={1.5} />
+              <Button variant="outline" size="sm" onClick={() => fileRef.current?.click()} className="text-xs gap-1.5 whitespace-nowrap shrink-0">
+                <Upload className="w-3.5 h-3.5 shrink-0" strokeWidth={1.5} />
                 Upload FASTA
               </Button>
             </div>
@@ -169,15 +169,33 @@ export default function VerifyPage() {
 
             <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-mono text-[#6b7280]">
               <span>Length: <strong className="text-[#171717]">{cleanSeq.length.toLocaleString()} bp</strong></span>
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={handleInjectNoise}
-                disabled={isMutating || cleanSeq.length < 9}
-                className="text-xs h-7"
-              >
-                {isMutating ? "Mutating..." : "Simulate 1% Sequencing Noise"}
-              </Button>
+              <div className="flex flex-wrap items-center gap-2">
+                {suspectSeq.length > 0 && (
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => {
+                      setSuspectSeq("");
+                      setVerifyRes(null);
+                      setTraceMatches(null);
+                      setNoiseNote(null);
+                      setErrorMsg(null);
+                    }}
+                    className="text-xs h-7 whitespace-nowrap shrink-0 text-[#6b7280]"
+                  >
+                    Clear
+                  </Button>
+                )}
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={handleInjectNoise}
+                  disabled={isMutating || cleanSeq.length < 9}
+                  className="text-xs h-7 whitespace-nowrap shrink-0"
+                >
+                  {isMutating ? "Mutating..." : "Simulate 1% Noise"}
+                </Button>
+              </div>
             </div>
 
             {noiseNote && (
@@ -195,27 +213,27 @@ export default function VerifyPage() {
               <Button
                 onClick={handleVerify}
                 disabled={isVerifying || cleanSeq.length < 9}
-                className="bg-[#171717] hover:bg-[#262626] text-[#ffffff] h-10 text-xs font-medium gap-2"
+                className="bg-[#171717] hover:bg-[#262626] text-[#ffffff] h-10 text-xs font-medium gap-2 whitespace-nowrap shrink-0"
               >
                 {isVerifying ? (
-                  <RefreshCw className="w-3.5 h-3.5 animate-spin" />
+                  <RefreshCw className="w-3.5 h-3.5 animate-spin shrink-0" />
                 ) : (
-                  <ShieldCheck className="w-3.5 h-3.5" strokeWidth={1.5} />
+                  <ShieldCheck className="w-3.5 h-3.5 shrink-0" strokeWidth={1.5} />
                 )}
-                Verify Watermark (POST /api/verify)
+                Verify Watermark
               </Button>
               <Button
                 variant="outline"
                 onClick={handleTrace}
                 disabled={isTracing || cleanSeq.length < 9}
-                className="h-10 text-xs font-medium gap-2"
+                className="h-10 text-xs font-medium gap-2 whitespace-nowrap shrink-0"
               >
                 {isTracing ? (
-                  <RefreshCw className="w-3.5 h-3.5 animate-spin" />
+                  <RefreshCw className="w-3.5 h-3.5 animate-spin shrink-0" />
                 ) : (
-                  <Search className="w-3.5 h-3.5" strokeWidth={1.5} />
+                  <Search className="w-3.5 h-3.5 shrink-0" strokeWidth={1.5} />
                 )}
-                Trace Origin in Registry (POST /api/trace)
+                Trace Origin in Registry
               </Button>
             </div>
           </CardContent>
@@ -238,25 +256,25 @@ export default function VerifyPage() {
                 </div>
               ) : (
                 <div className="space-y-3 text-xs">
-                  <div className="flex items-center justify-between py-1.5 border-b border-[#e5e7eb]">
-                    <span className="text-[#6b7280]">Status</span>
-                    <span className="font-mono font-semibold text-[#171717] uppercase">{verifyRes.status}</span>
+                  <div className="flex items-center justify-between gap-4 py-1.5 border-b border-[#e5e7eb]">
+                    <span className="text-[#6b7280] shrink-0">Status</span>
+                    <span className="font-mono font-semibold text-[#171717] uppercase whitespace-nowrap">{verifyRes.status}</span>
                   </div>
-                  <div className="flex items-center justify-between py-1.5 border-b border-[#e5e7eb]">
-                    <span className="text-[#6b7280]">Owner</span>
-                    <span className="font-mono font-medium text-[#171717]">{verifyRes.data.owner}</span>
+                  <div className="flex items-center justify-between gap-4 py-1.5 border-b border-[#e5e7eb]">
+                    <span className="text-[#6b7280] shrink-0">Owner</span>
+                    <span className="font-mono font-medium text-[#171717] text-right truncate">{verifyRes.data.owner}</span>
                   </div>
-                  <div className="flex items-center justify-between py-1.5 border-b border-[#e5e7eb]">
-                    <span className="text-[#6b7280]">Project / Batch</span>
-                    <span className="font-mono text-[#171717]">{verifyRes.data.project} / {verifyRes.data.batch}</span>
+                  <div className="flex items-center justify-between gap-4 py-1.5 border-b border-[#e5e7eb]">
+                    <span className="text-[#6b7280] shrink-0">Project / Batch</span>
+                    <span className="font-mono text-[#171717] text-right truncate">{verifyRes.data.project} / {verifyRes.data.batch}</span>
                   </div>
-                  <div className="flex items-center justify-between py-1.5 border-b border-[#e5e7eb]">
-                    <span className="text-[#6b7280]">RS Errors Corrected</span>
-                    <span className="font-mono text-[#e87a64] font-semibold">{verifyRes.data.errorsCorrected} symbols</span>
+                  <div className="flex items-center justify-between gap-4 py-1.5 border-b border-[#e5e7eb]">
+                    <span className="text-[#6b7280] shrink-0">RS Errors Corrected</span>
+                    <span className="font-mono text-[#e87a64] font-semibold whitespace-nowrap">{verifyRes.data.errorsCorrected} symbols</span>
                   </div>
-                  <div className="flex items-center justify-between py-1.5">
-                    <span className="text-[#6b7280]">Confidence</span>
-                    <span className="font-mono text-[#171717]">{(verifyRes.data.confidenceScore * 100).toFixed(1)}%</span>
+                  <div className="flex items-center justify-between gap-4 py-1.5">
+                    <span className="text-[#6b7280] shrink-0">Confidence</span>
+                    <span className="font-mono text-[#171717] whitespace-nowrap">{(verifyRes.data.confidenceScore * 100).toFixed(1)}%</span>
                   </div>
                 </div>
               )}

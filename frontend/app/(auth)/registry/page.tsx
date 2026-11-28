@@ -121,13 +121,13 @@ export default function RegistryPage() {
             Persistent SQLite registry of stamped DNA constructs, SHA-256 hashes, and reference E. coli coding sequences.
           </p>
         </div>
-        <div className="flex items-center gap-2">
-          <Button variant="outline" size="sm" onClick={loadRegistry} className="gap-1.5 text-xs">
-            <RefreshCw className="w-3.5 h-3.5" strokeWidth={1.5} />
+        <div className="flex flex-wrap items-center gap-2 shrink-0">
+          <Button variant="outline" size="sm" onClick={loadRegistry} className="gap-1.5 text-xs whitespace-nowrap shrink-0">
+            <RefreshCw className="w-3.5 h-3.5 shrink-0" strokeWidth={1.5} />
             Refresh
           </Button>
-          <Button variant="outline" size="sm" onClick={handleExportJson} disabled={items.length === 0} className="gap-1.5 text-xs">
-            <Download className="w-3.5 h-3.5" strokeWidth={1.5} />
+          <Button variant="outline" size="sm" onClick={handleExportJson} disabled={items.length === 0} className="gap-1.5 text-xs whitespace-nowrap shrink-0">
+            <Download className="w-3.5 h-3.5 shrink-0" strokeWidth={1.5} />
             Export JSON
           </Button>
         </div>
@@ -193,7 +193,7 @@ export default function RegistryPage() {
                           variant="outline"
                           size="sm"
                           onClick={() => handleLoadIntoWorkspace(it)}
-                          className="text-xs h-7 gap-1"
+                          className="text-xs h-7 gap-1 whitespace-nowrap shrink-0"
                         >
                           Inspect <ArrowRight className="w-3 h-3" />
                         </Button>
@@ -230,7 +230,7 @@ export default function RegistryPage() {
                 size="sm"
                 onClick={() => handleStampReference(p.id)}
                 disabled={loadingPresetId === p.id}
-                className="w-full text-xs h-8 bg-[#ffffff]"
+                className="w-full text-xs h-8 bg-[#ffffff] whitespace-nowrap shrink-0"
               >
                 {loadingPresetId === p.id ? "Stamping..." : "Stamp & Save to Registry"}
               </Button>

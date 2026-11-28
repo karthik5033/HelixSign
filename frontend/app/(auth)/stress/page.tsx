@@ -114,8 +114,8 @@ export default function StressPage() {
             Measure RS(16,8) watermark survival on <strong>{construct.geneName}</strong> under simulated Illumina/Nanopore errors and adversarial stripping attacks.
           </p>
         </div>
-        <Link href="/registry">
-          <Button variant="outline" size="sm" className="gap-1.5 text-xs">
+        <Link href="/registry" className="shrink-0">
+          <Button variant="outline" size="sm" className="gap-1.5 text-xs whitespace-nowrap shrink-0">
             Next: Registry <ArrowRight className="w-3.5 h-3.5" />
           </Button>
         </Link>
