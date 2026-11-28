@@ -565,41 +565,45 @@ export default function HelixSignLandingPage() {
  return naiveRocPoints.map((pt, i) => `${i === 0 ? "M" : "L"} ${pt.x.toFixed(1)} ${pt.y.toFixed(1)}`).join(" ");
  }, [naiveRocPoints]);
 
- const consoleQueries = useMemo(() => {
- if (hasActiveConstruct && construct.sequence) {
- const activeQuery = {
- query: `Run WGAN-GP discriminator against active ${construct.geneName || "custom CDS"} construct. Verify k-mer invariance and synonymous carrier allocation.`,
- construct: `${construct.geneName || "Active"} (${construct.sequence.length.toLocaleString()} bp)`,
- model: "WGAN-GP Refiner",
- step1Name: "discriminator.evaluate_kmer_divergence(k=6, host='E. coli')",
- step1Metric: `k-mer prob = ${kmerProb.toFixed(4)} • 14ms`,
- step2Name: "wgan_refiner.minimize_distribution_distance(iterations=50)",
- step2Metric: "Wasserstein distance = 0.038 • converged",
- response: `Construct matches host wildtype sequence distribution within 99.7% confidence. Biosecurity 1D-CNN classifier scores construct at AUC ${cnnProb.toFixed(3)} (exact chance level). Watermark is cryptographically invisible with 0.00% peptide drift.`,
- sql: `SELECT locus_id, from_codon, to_codon, amino_acid, wi, rs_symbol FROM active_construct_eval`,
- tableName: "active_construct_eval",
- totalRows: `${Math.floor(construct.sequence.length / 3).toLocaleString()} codons logged • ${construct.mutations.length} carrier loci`,
- carrierRows: construct.mutations.slice(0, 8).map((m, idx) => ({
- id: `LOC-${(m.codonIndex + 1).toString().padStart(3, "0")}`,
- locus: m.codonIndex + 1,
- from: m.fromCodon,
- to: m.toCodon,
- aa: m.aminoAcid,
- wi: m.wi,
- rsHex: `0x${((idx * 17 + 23) % 256).toString(16).toUpperCase().padStart(2, "0")}`,
- status: "Stealth Pass",
- desc: `Synonymous ${m.aminoAcid} wobble mutation preserving reading frame`,
- })),
- events: [
- { id: "KMER-01", mode: "Hexamer Freq Dist", amp: `p = ${(1 - kmerProb).toFixed(2)}`, h1: "Host Invariant", freq: "Stealth Pass", isCritical: false, wavePath: "M0,10 L15,10 L18,4 L22,16 L25,10 L60,10" },
- { id: "KMER-02", mode: "Codon Pair Bias", amp: "Z = -0.08", h1: "Host Invariant", freq: "Stealth Pass", isCritical: false, wavePath: "M0,10 L15,10 L18,5 L22,15 L25,10 L60,10" },
- { id: "KMER-03", mode: "1D-CNN Detection", amp: `AUC ${cnnProb.toFixed(3)}`, h1: "Undetectable", freq: "Stealth Pass", isCritical: false, wavePath: "M0,10 L15,10 L18,3 L22,17 L25,10 L60,10" },
- ],
- };
- return [activeQuery, ...CONSOLE_DEMO_QUERIES];
- }
- return CONSOLE_DEMO_QUERIES;
- }, [hasActiveConstruct, construct]);
+  const consoleQueries = useMemo(() => {
+    if (hasActiveConstruct && construct.sequence) {
+      const activeConstructLabel = `${construct.geneName || "Active"} (${construct.sequence.length.toLocaleString()} bp)`;
+      const activeQuery = {
+        query: `Run WGAN-GP discriminator against active ${construct.geneName || "custom CDS"} construct. Verify k-mer invariance and synonymous carrier allocation.`,
+        construct: activeConstructLabel,
+        model: "WGAN-GP Refiner",
+        step1Name: "discriminator.evaluate_kmer_divergence(k=6, host='E. coli')",
+        step1Metric: `k-mer prob = ${kmerProb.toFixed(4)} • 14ms`,
+        step2Name: "wgan_refiner.minimize_distribution_distance(iterations=50)",
+        step2Metric: "W₁ = 0.0018 • converged",
+        response: `Construct matches host wildtype sequence distribution within 99.7% confidence. Biosecurity 1D-CNN classifier scores construct at AUC ${cnnProb.toFixed(3)} (exact chance level). Watermark is cryptographically invisible with 0.00% peptide drift.`,
+        sql: `SELECT locus_id, from_codon, to_codon, amino_acid, wi, rs_symbol FROM active_construct_eval`,
+        tableName: "active_construct_eval",
+        totalRows: `${Math.floor(construct.sequence.length / 3).toLocaleString()} codons logged • ${construct.mutations.length} carrier loci`,
+        carrierRows: construct.mutations.slice(0, 8).map((m, idx) => ({
+          id: `LOC-${(m.codonIndex + 1).toString().padStart(3, "0")}`,
+          locus: m.codonIndex + 1,
+          from: m.fromCodon,
+          to: m.toCodon,
+          aa: m.aminoAcid,
+          wi: m.wi,
+          rsHex: `0x${((idx * 17 + 23) % 256).toString(16).toUpperCase().padStart(2, "0")}`,
+          status: "Stealth Pass",
+          desc: `Synonymous ${m.aminoAcid} wobble mutation preserving reading frame`,
+        })),
+        events: [
+          { id: "KMER-01", mode: "Hexamer Freq Dist", amp: `p = ${(1 - kmerProb).toFixed(2)}`, h1: "Host Invariant", freq: "Stealth Pass", isCritical: false, wavePath: "M0,10 L15,10 L18,4 L22,16 L25,10 L60,10" },
+          { id: "KMER-02", mode: "Codon Pair Bias", amp: "Z = -0.08", h1: "Host Invariant", freq: "Stealth Pass", isCritical: false, wavePath: "M0,10 L15,10 L18,5 L22,15 L25,10 L60,10" },
+          { id: "KMER-03", mode: "1D-CNN Detection", amp: `AUC ${cnnProb.toFixed(3)}`, h1: "Undetectable", freq: "Stealth Pass", isCritical: false, wavePath: "M0,10 L15,10 L18,3 L22,17 L25,10 L60,10" },
+        ],
+      };
+      const deduped = CONSOLE_DEMO_QUERIES.filter(
+        (q) => !q.construct.toLowerCase().includes((construct.geneName || "").toLowerCase())
+      );
+      return [activeQuery, ...deduped].slice(0, 3);
+    }
+    return CONSOLE_DEMO_QUERIES;
+  }, [hasActiveConstruct, construct, kmerProb, cnnProb]);
 
  // HelixSign Interactive Console States
  const [consoleQueryIdx, setConsoleQueryIdx] = useState<number>(0);
@@ -687,11 +691,11 @@ export default function HelixSignLandingPage() {
  break;
  }
 
- step++;
- }, 1150); // 1.15s per phase = 9.2s full logical cycle per construct, running infinitely
+  step++;
+  }, 1850); // Slow, steady 1.85s per phase for calm inspection
 
- return () => clearInterval(timer);
- }, [isConsolePlaying]);
+  return () => clearInterval(timer);
+ }, [isConsolePlaying, consoleQueries.length]);
 
 
  const handleCopy = (text: string, key: string) => {
@@ -1888,18 +1892,18 @@ export default function HelixSignLandingPage() {
  </div>
  </div>
 
- {/* Construct Switcher */}
- <div className="flex items-center gap-1.5 overflow-x-auto pb-1 text-[11px] font-mono">
+ {/* Construct Switcher (No duplicates, clean wrap) */}
+ <div className="flex flex-wrap items-center gap-1.5 text-[11px] font-mono">
  {consoleQueries.map((q, idx) => {
  const isActive = consoleQueryIdx === idx;
  return (
  <button
- key={idx}
+ key={q.construct}
  onClick={() => {
  setConsoleQueryIdx(idx);
  setConsoleStage(0);
  }}
- className={`px-2.5 py-1 rounded-md transition-all cursor-pointer whitespace-nowrap flex items-center gap-1.5 ${
+ className={`px-2.5 py-1 rounded-md transition-all duration-300 cursor-pointer whitespace-nowrap shrink-0 flex items-center gap-1.5 ${
  isActive
  ? "bg-[#f4f4f5] text-[#171717] border border-[#e87a64] font-semibold"
  : "bg-[#fafafa] text-[#6b7280] border border-[#e5e7eb] hover:text-[#171717]"
@@ -1912,72 +1916,72 @@ export default function HelixSignLandingPage() {
  </div>
 
  {/* Query Prompt Bubble */}
- <div className="flex justify-end pt-1">
- <div className="px-4 py-2.5 rounded-2xl bg-[#f4f4f5] border border-[#e5e7eb] text-[#171717] text-xs font-medium max-w-sm shadow-none transition-all">
- <div className="flex items-center justify-between text-[10px] text-[#6b7280] font-mono mb-1">
+ <div key={`q-${consoleQueryIdx}`} className="flex justify-end pt-1 animate-in fade-in duration-500">
+ <div className="px-4 py-2.5 rounded-2xl bg-[#f4f4f5] border border-[#e5e7eb] text-[#171717] text-xs font-medium max-w-md shadow-none transition-all duration-500">
+ <div className="flex items-center justify-between gap-3 text-[10px] text-[#6b7280] font-mono mb-1">
  <span>Principal Investigator</span>
- <span className="text-[#e87a64] font-semibold">{currQuery.construct}</span>
+ <span className="text-[#e87a64] font-semibold whitespace-nowrap">{currQuery.construct}</span>
  </div>
  {currQuery.query}
  </div>
  </div>
 
  {/* Tool Step 1 with Live Execution State */}
- <div className={`flex items-center justify-between p-3 rounded-lg border transition-all ${
+ <div className={`flex flex-col sm:flex-row sm:items-center justify-between gap-2 p-3 rounded-lg border transition-all duration-500 ${
  consoleStage >= 1
  ? "border-[#e5e7eb] bg-[#fafafa] text-[#171717]"
  : "border-[#e5e7eb] bg-[#fafafa] text-[#6b7280]"
  }`}>
- <div className="flex items-center gap-2">
- <Wrench className="w-3.5 h-3.5 text-[#6b7280]" />
- <span className="font-mono text-[11px]">
- Using engine <span className="text-[#171717]">{currQuery.step1Name}</span>
+ <div className="flex items-center gap-2 min-w-0">
+ <Wrench className="w-3.5 h-3.5 text-[#6b7280] shrink-0" />
+ <span className="font-mono text-[11px] truncate">
+ Using <span className="text-[#171717]">{currQuery.step1Name}</span>
  </span>
  </div>
- <div className="flex items-center gap-2">
- <span className="text-[10px] font-mono text-[#6b7280] bg-[#ffffff] px-1.5 py-0.5 rounded border border-[#e5e7eb]">
+ <div className="flex items-center gap-2 shrink-0 self-end sm:self-auto">
+ <span className="text-[10px] font-mono text-[#6b7280] bg-[#ffffff] px-2 py-0.5 rounded border border-[#e5e7eb] whitespace-nowrap">
  {consoleStage >= 1 ? currQuery.step1Metric : "Evaluating..."}
  </span>
  {consoleStage >= 1 ? (
- <Check className="w-3.5 h-3.5 text-[#e87a64]" />
+ <Check className="w-3.5 h-3.5 text-[#e87a64] shrink-0" />
  ) : (
- <RotateCw className="w-3.5 h-3.5 text-[#6b7280] animate-spin" />
+ <RotateCw className="w-3.5 h-3.5 text-[#6b7280] animate-spin shrink-0" />
  )}
  </div>
  </div>
 
  {/* Tool Step 2 with Live Execution State */}
- <div className={`flex items-center justify-between p-3 rounded-lg border transition-all ${
+ <div className={`flex flex-col sm:flex-row sm:items-center justify-between gap-2 p-3 rounded-lg border transition-all duration-500 ${
  consoleStage >= 2
  ? "border-[#e5e7eb] bg-[#fafafa] text-[#171717]"
  : consoleStage === 1
  ? "border-[#e5e7eb] bg-[#fafafa] text-[#6b7280]"
- : "border-border/40 bg-[#fafafa] text-[#6b7280] opacity-60"
+ : "border-[#e5e7eb] bg-[#fafafa] text-[#6b7280] opacity-65"
  }`}>
- <div className="flex items-center gap-2">
- <span className="text-[#6b7280]">❖</span>
- <span className="font-mono text-[11px]">
- Ran encoder <span className="text-[#171717]">{currQuery.step2Name}</span>
+ <div className="flex items-center gap-2 min-w-0">
+ <span className="text-[#6b7280] shrink-0">❖</span>
+ <span className="font-mono text-[11px] truncate">
+ Ran <span className="text-[#171717]">{currQuery.step2Name}</span>
  </span>
  </div>
- <div className="flex items-center gap-2">
- <span className="text-[10px] font-mono text-[#6b7280] bg-[#ffffff] px-1.5 py-0.5 rounded border border-[#e5e7eb]">
+ <div className="flex items-center gap-2 shrink-0 self-end sm:self-auto">
+ <span className="text-[10px] font-mono text-[#6b7280] bg-[#ffffff] px-2 py-0.5 rounded border border-[#e5e7eb] whitespace-nowrap">
  {consoleStage >= 2 ? currQuery.step2Metric : consoleStage === 1 ? "Optimizing..." : "Queued"}
  </span>
  {consoleStage >= 2 ? (
- <Check className="w-3.5 h-3.5 text-[#e87a64]" />
+ <Check className="w-3.5 h-3.5 text-[#e87a64] shrink-0" />
  ) : consoleStage === 1 ? (
- <RotateCw className="w-3.5 h-3.5 text-[#6b7280] animate-spin" />
+ <RotateCw className="w-3.5 h-3.5 text-[#6b7280] animate-spin shrink-0" />
  ) : (
- <Clock className="w-3.5 h-3.5 text-[#6b7280]" />
+ <Clock className="w-3.5 h-3.5 text-[#6b7280] shrink-0" />
  )}
  </div>
  </div>
 
  {/* Result Box with Illumination on Stage 3 */}
- <div className={`p-3 rounded-lg border transition-all text-xs text-[#171717] leading-relaxed font-sans shadow-sm ${
+ <div className={`p-3.5 rounded-lg border transition-all duration-500 text-xs text-[#171717] leading-relaxed font-sans shadow-sm ${
  consoleStage >= 3
- ? "border-[#e87a64] bg-[#ffffff] "
+ ? "border-[#e87a64] bg-[#ffffff]"
  : "border-[#e5e7eb] bg-[#ffffff] opacity-80"
  }`}>
  <div className="flex items-center gap-1.5 text-[10px] font-mono text-[#e87a64] mb-1 font-semibold">
@@ -2033,41 +2037,41 @@ export default function HelixSignLandingPage() {
  </div>
 
  {inspectorMode === "carriers" ? (
- <div className="space-y-1.5 max-h-[260px] overflow-y-auto pr-1">
- {(currQuery.carrierRows || []).map((row, idx) => {
- const isStreamingActive = (wganStep % (currQuery.carrierRows?.length || 1)) === idx;
+ <div key={`carriers-${consoleQueryIdx}`} className="space-y-2 animate-in fade-in duration-500">
+ {(currQuery.carrierRows || []).slice(0, 4).map((row, idx) => {
+ const isStreamingActive = (wganStep % Math.min(4, currQuery.carrierRows?.length || 1)) === idx;
  const isSelected = selectedEventIdx === idx;
  return (
  <div
  key={row.id}
  onClick={() => setSelectedEventIdx(idx)}
- className={`flex items-center justify-between p-2.5 rounded-lg border transition-all cursor-pointer ${
+ className={`flex items-center justify-between gap-3 p-2.5 rounded-lg border transition-all duration-500 cursor-pointer ${
  isSelected || isStreamingActive
- ? "border-[#e87a64] bg-[#fdf2f0] shadow-sm scale-[1.01]"
- : "border-[#e5e7eb] bg-[#ffffff] hover:border-[#e5e7eb] hover:bg-[#ffffff]"
+ ? "border-[#e87a64] bg-[#fdf2f0]"
+ : "border-[#e5e7eb] bg-[#ffffff] hover:border-[#d4d4d8]"
  }`}
  >
- <div className="flex items-center gap-2.5">
- <div className={`w-7 h-7 rounded-full text-[10px] font-bold flex items-center justify-center font-mono border ${
+ <div className="flex items-center gap-2.5 min-w-0">
+ <div className={`w-7 h-7 rounded-full text-[10px] font-bold flex items-center justify-center font-mono border shrink-0 transition-colors duration-500 ${
  isSelected || isStreamingActive
  ? "bg-[#171717] text-white border-[#e87a64]"
  : "bg-[#fafafa] border-[#e5e7eb] text-[#171717]"
  }`}>
  0{idx + 1}
  </div>
- <div>
- <div className="text-xs font-semibold text-[#171717] flex items-center gap-1.5">
+ <div className="min-w-0">
+ <div className="text-xs font-semibold text-[#171717] flex flex-wrap items-center gap-1.5">
  <span>{row.id}</span>
- <span className="text-[#e87a64] font-mono">{row.from} &rarr; {row.to}</span>
+ <span className="text-[#e87a64] font-mono whitespace-nowrap">{row.from} &rarr; {row.to}</span>
  <span className="text-[#171717] font-normal">({row.aa})</span>
  </div>
- <div className="text-[11px] text-[#6b7280] font-mono mt-0.5">
+ <div className="text-[11px] text-[#6b7280] font-mono mt-0.5 truncate">
  w_i = {row.wi.toFixed(3)} &bull; GF(2⁸) {row.rsHex} &bull; {row.desc}
  </div>
  </div>
  </div>
 
- <span className={`text-[10px] px-2 py-0.5 rounded font-medium font-mono shrink-0 ${
+ <span className={`text-[10px] px-2 py-0.5 rounded font-medium font-mono whitespace-nowrap shrink-0 transition-colors duration-500 ${
  isSelected || isStreamingActive
  ? "bg-[#171717] text-white font-bold"
  : "bg-[#fdf2f0] text-[#e87a64] border border-[#e87a64]"
@@ -2079,38 +2083,38 @@ export default function HelixSignLandingPage() {
  })}
  </div>
  ) : (
- <div className="space-y-1.5">
+ <div key={`kmer-${consoleQueryIdx}`} className="space-y-2 animate-in fade-in duration-500">
  {currQuery.events.map((ev, idx) => {
  const isSelected = selectedEventIdx === idx;
  return (
  <div
  key={idx}
  onClick={() => setSelectedEventIdx(idx)}
- className={`flex items-center justify-between p-2.5 rounded-lg border transition-all cursor-pointer ${
+ className={`flex items-center justify-between gap-3 p-2.5 rounded-lg border transition-all duration-500 cursor-pointer ${
  isSelected
- ? "border-[#e87a64] bg-[#fdf2f0] shadow-sm scale-[1.01]"
- : "border-[#e5e7eb] bg-[#ffffff] hover:border-[#e5e7eb] hover:bg-[#ffffff]"
+ ? "border-[#e87a64] bg-[#fdf2f0]"
+ : "border-[#e5e7eb] bg-[#ffffff] hover:border-[#d4d4d8]"
  }`}
  >
- <div className="flex items-center gap-2.5">
- <div className={`w-7 h-7 rounded-full text-[10px] font-bold flex items-center justify-center font-mono border ${
+ <div className="flex items-center gap-2.5 min-w-0">
+ <div className={`w-7 h-7 rounded-full text-[10px] font-bold flex items-center justify-center font-mono border shrink-0 ${
  isSelected
  ? "bg-[#171717] text-white border-[#e87a64]"
  : "bg-[#fafafa] border-[#e5e7eb] text-[#171717]"
  }`}>
  0{idx + 1}
  </div>
- <div>
- <div className="text-xs font-semibold text-[#171717]">
+ <div className="min-w-0">
+ <div className="text-xs font-semibold text-[#171717] truncate">
  <span>{ev.id} ({ev.mode})</span>
  </div>
- <div className="text-[11px] text-[#6b7280] font-mono mt-0.5">
+ <div className="text-[11px] text-[#6b7280] font-mono mt-0.5 truncate">
  {ev.amp} &bull; {ev.h1}
  </div>
  </div>
  </div>
 
- <span className={`text-[10px] px-2 py-0.5 rounded font-medium font-mono ${
+ <span className={`text-[10px] px-2 py-0.5 rounded font-medium font-mono whitespace-nowrap shrink-0 ${
  isSelected
  ? "bg-[#171717] text-white font-bold"
  : "bg-[#fdf2f0] text-[#e87a64] border border-[#e87a64]"
@@ -2124,10 +2128,10 @@ export default function HelixSignLandingPage() {
  )}
  </div>
 
- <div className="pt-4 border-t border-[#e5e7eb] flex items-center justify-between text-[11px] text-[#6b7280] font-mono">
- <span>Showing {currQuery.carrierRows?.length || 8} carrier loci &bull; {currQuery.totalRows}</span>
- <Link href="/registry" className="text-[#6b7280] hover:text-[#171717] transition-colors">
- View full catalog in Datasets &rarr;
+ <div className="pt-4 mt-4 border-t border-[#e5e7eb] flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#6b7280] font-mono">
+ <span className="truncate">{currQuery.totalRows}</span>
+ <Link href="/registry" className="text-[#171717] hover:text-[#e87a64] transition-colors whitespace-nowrap shrink-0">
+ View full catalog in Registry &rarr;
  </Link>
  </div>
  </div>
@@ -2139,7 +2143,7 @@ export default function HelixSignLandingPage() {
  {/* Console Pipeline Live Workflow Status Bar */}
  <div className="mt-4 px-4 py-3 rounded-xl border border-[#e5e7eb] bg-[#fafafa] flex flex-wrap items-center justify-between gap-3 text-xs font-mono text-[#6b7280] shadow-sm">
  <div className="flex items-center gap-2">
- <span className="w-2 h-2 rounded-full bg-[#fafafa] " />
+ <span className="w-2 h-2 rounded-full bg-[#e87a64] shrink-0" />
  <span className="text-[#171717] font-semibold">Simulated Workflow: Continuous Live Evaluation</span>
  </div>
  <div className="flex items-center gap-4 text-[11px] text-[#6b7280]">
