@@ -64,10 +64,14 @@ const CARRIER_LOCI = [
 
 export function RealisticDnaModel() {
   const mountRef = useRef<HTMLDivElement>(null);
-  const labelRefs = useRef<Array<HTMLButtonElement | null>>([]);
+  const popupRef = useRef<HTMLDivElement>(null);
   const [selectedIdx, setSelectedIdx] = useState<number>(0);
+  const [hoveredIdx, setHoveredIdx] = useState<number | null>(null);
+  const [showPopup, setShowPopup] = useState<boolean>(false);
   const [isPaused, setIsPaused] = useState<boolean>(false);
   const selectedRef = useRef<number>(0);
+  const hoveredRef = useRef<number | null>(null);
+  const showPopupRef = useRef<boolean>(false);
   const pausedRef = useRef<boolean>(false);
   const focusTriggerRef = useRef<((idx: number) => void) | null>(null);
 
@@ -76,11 +80,20 @@ export function RealisticDnaModel() {
   }, [selectedIdx]);
 
   useEffect(() => {
+    hoveredRef.current = hoveredIdx;
+  }, [hoveredIdx]);
+
+  useEffect(() => {
+    showPopupRef.current = showPopup;
+  }, [showPopup]);
+
+  useEffect(() => {
     pausedRef.current = isPaused;
   }, [isPaused]);
 
-  const handleSelectLocus = (idx: number) => {
+  const handleSelectLocus = (idx: number, openPopup = true) => {
     setSelectedIdx(idx);
+    if (openPopup) setShowPopup(true);
     focusTriggerRef.current?.(idx);
   };
 
@@ -302,7 +315,12 @@ export function RealisticDnaModel() {
       } else {
         const hit = getHitCarrier(e.clientX, e.clientY);
         renderer.domElement.style.cursor = hit !== null ? "pointer" : "grab";
+        setHoveredIdx(hit);
       }
+    };
+
+    const onPointerLeave = () => {
+      setHoveredIdx(null);
     };
 
     const onPointerUp = (e: PointerEvent) => {
@@ -310,7 +328,10 @@ export function RealisticDnaModel() {
         const hit = getHitCarrier(e.clientX, e.clientY);
         if (hit !== null) {
           setSelectedIdx(hit);
+          setShowPopup(true);
           focusTriggerRef.current?.(hit);
+        } else {
+          setShowPopup(false);
         }
       }
       isDragging = false;
@@ -318,6 +339,7 @@ export function RealisticDnaModel() {
 
     const dom = renderer.domElement;
     dom.addEventListener("pointerdown", onPointerDown);
+    dom.addEventListener("pointerleave", onPointerLeave);
     window.addEventListener("pointermove", onPointerMove);
     window.addEventListener("pointerup", onPointerUp);
 
@@ -342,27 +364,33 @@ export function RealisticDnaModel() {
 
       const w = container.clientWidth || 460;
       const h = container.clientHeight || 360;
+      const activeBallIdx = hoveredRef.current !== null ? hoveredRef.current : selectedRef.current;
 
-      // Update selected material & smooth 2D screen-projected label positions
+      // Highlight hovered/selected coral ball & smoothly position single popup beside that ball
       for (const item of carrierMeshes) {
-        const isSelected = item.idx === selectedRef.current;
-        const mat = isSelected ? carrierSelectedMat : carrierMat;
-        const targetScale = isSelected ? 1.18 : 1.0;
+        const isHighlighted = item.idx === activeBallIdx;
+        const mat = isHighlighted ? carrierSelectedMat : carrierMat;
+        const targetScale = isHighlighted ? 1.18 : 1.0;
         for (const m of item.meshes) {
           if (m.material !== mat) m.material = mat;
           m.scale.lerp(new THREE.Vector3(targetScale, 1, targetScale), 0.15);
         }
 
-        const labelEl = labelRefs.current[item.idx];
-        if (labelEl) {
-          item.anchor.getWorldPosition(tmpVec);
-          tmpVec.project(camera);
-          const x = (tmpVec.x * 0.5 + 0.5) * w;
-          const y = (-tmpVec.y * 0.5 + 0.5) * h;
-          const depthOpacity = tmpVec.z < 0.992 ? 1 : 0.65;
-          labelEl.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) translate(-50%, -50%)`;
-          labelEl.style.opacity = isSelected ? "1" : String(depthOpacity);
-          labelEl.style.zIndex = isSelected ? "20" : "10";
+        if (isHighlighted && popupRef.current) {
+          const visible = hoveredRef.current !== null || showPopupRef.current;
+          if (visible) {
+            item.anchor.getWorldPosition(tmpVec);
+            tmpVec.project(camera);
+            const rawX = (tmpVec.x * 0.5 + 0.5) * w;
+            const rawY = (-tmpVec.y * 0.5 + 0.5) * h;
+            const placeLeft = rawX > w * 0.55;
+            const clampedX = Math.max(16, Math.min(w - 16, rawX + (placeLeft ? -18 : 18)));
+            const clampedY = Math.max(54, Math.min(h - 48, rawY));
+            popupRef.current.style.transform = `translate3d(${clampedX.toFixed(1)}px, ${clampedY.toFixed(1)}px, 0) translate(${placeLeft ? "-100%" : "0%"}, -50%)`;
+            popupRef.current.style.opacity = "1";
+          } else {
+            popupRef.current.style.opacity = "0";
+          }
         }
       }
 
@@ -383,6 +411,7 @@ export function RealisticDnaModel() {
     return () => {
       cancelAnimationFrame(rafId);
       dom.removeEventListener("pointerdown", onPointerDown);
+      dom.removeEventListener("pointerleave", onPointerLeave);
       window.removeEventListener("pointermove", onPointerMove);
       window.removeEventListener("pointerup", onPointerUp);
       window.removeEventListener("resize", handleResize);
@@ -391,6 +420,7 @@ export function RealisticDnaModel() {
   }, []);
 
   const active = CARRIER_LOCI[selectedIdx];
+  const popupLocus = CARRIER_LOCI[hoveredIdx !== null ? hoveredIdx : selectedIdx];
 
   return (
     <div className="mt-5 grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
@@ -422,28 +452,37 @@ export function RealisticDnaModel() {
           title="Drag to rotate or click any coral codon"
         />
 
-        {/* Smooth 3D-Projected Clickable Text Callouts */}
-        <div className="absolute inset-0 pointer-events-none overflow-hidden">
-          {CARRIER_LOCI.map((locus, idx) => {
-            const isSelected = selectedIdx === idx;
-            return (
-              <button
-                key={locus.pos}
-                ref={(el) => {
-                  labelRefs.current[idx] = el;
-                }}
-                type="button"
-                onClick={() => handleSelectLocus(idx)}
-                className={`pointer-events-auto absolute top-0 left-0 px-2 py-0.5 rounded-full text-[10px] font-mono border transition-colors duration-150 shadow-xs whitespace-nowrap cursor-pointer ${
-                  isSelected
-                    ? "bg-[#171717] text-[#ffffff] border-[#171717]"
-                    : "bg-[#ffffff]/92 text-[#171717] border-[#e87a64]/50 hover:border-[#e87a64]"
-                }`}
-              >
-                #{locus.pos} {locus.wt}→<span className={isSelected ? "text-[#e87a64]" : "text-[#e87a64] font-semibold"}>{locus.st}</span>
-              </button>
-            );
-          })}
+        {/* Single Hover/Click Popup Anchored Beside the Active Coral Ball */}
+        <div
+          ref={popupRef}
+          className={`absolute top-0 left-0 z-30 w-52 p-2.5 rounded-xl bg-[#ffffff]/96 backdrop-blur border border-[#e87a64] shadow-md text-left transition-opacity duration-200 ${
+            hoveredIdx !== null || showPopup ? "pointer-events-auto opacity-100" : "pointer-events-none opacity-0"
+          }`}
+          style={{ opacity: 0 }}
+        >
+          <div className="flex items-center justify-between gap-2 text-[10px] font-mono">
+            <span className="font-semibold text-[#e87a64]">Codon #{popupLocus.pos}</span>
+            <div className="flex items-center gap-1.5">
+              <span className="text-[#6b7280]">{popupLocus.byteHex}</span>
+              {showPopup && hoveredIdx === null && (
+                <button
+                  type="button"
+                  onClick={() => setShowPopup(false)}
+                  className="text-[#6b7280] hover:text-[#171717] cursor-pointer"
+                  aria-label="Close codon popup"
+                >
+                  ×
+                </button>
+              )}
+            </div>
+          </div>
+          <div className="text-xs font-mono font-semibold text-[#171717] mt-1">
+            {popupLocus.wt} → <span className="text-[#e87a64]">{popupLocus.st}</span>
+            <span className="font-sans font-normal text-[#6b7280] ml-1.5">({popupLocus.aa.split(" ")[0]})</span>
+          </div>
+          <p className="text-[10px] text-[#6b7280] mt-1 leading-snug">
+            {popupLocus.tag} · {popupLocus.metric}
+          </p>
         </div>
 
         {/* Bottom-left live selected overlay */}
