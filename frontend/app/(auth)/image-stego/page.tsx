@@ -478,7 +478,7 @@ function ImageStegoContent() {
           );
           const croppedFile = new File([blob], "cropped.png", { type: "image/png" });
           const recovered = await universalExtract(croppedFile, key);
-          recoveredMsg = recovered.message;
+          recoveredMsg = recovered.payload.message;
         }
         setCropTestResult({
           survived: true,
