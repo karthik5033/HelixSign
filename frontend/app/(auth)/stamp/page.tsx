@@ -13,6 +13,7 @@ import {
   RefreshCw,
   FolderOpen,
   X,
+  Eye,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
@@ -299,6 +300,7 @@ export default function StampPage() {
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
   const [isSampleModalOpen, setIsSampleModalOpen] = useState(false);
+  const [isViewDnaModalOpen, setIsViewDnaModalOpen] = useState(false);
   const [selectedCodonIdx, setSelectedCodonIdx] = useState<number | null>(null);
 
   const cleanSeq = sequenceInput.replace(/[^ACGTacgt]/g, "").toUpperCase();
@@ -779,13 +781,22 @@ export default function StampPage() {
                 </div>
 
                 <div className="flex flex-wrap gap-2 pt-1">
+                  <Button
+                    variant="default"
+                    size="sm"
+                    onClick={() => setIsViewDnaModalOpen(true)}
+                    className="gap-1.5 text-xs flex-1 whitespace-nowrap"
+                  >
+                    <Eye className="w-3.5 h-3.5" strokeWidth={1.5} />
+                    View DNA
+                  </Button>
                   <Button variant="outline" size="sm" onClick={handleCopyStamped} className="gap-1.5 text-xs flex-1 whitespace-nowrap">
                     {copied ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
-                    {copied ? "Copied" : "Copy Stamped DNA"}
+                    {copied ? "Copied" : "Copy DNA"}
                   </Button>
                   <Button variant="outline" size="sm" onClick={handleDownloadFasta} className="gap-1.5 text-xs flex-1 whitespace-nowrap">
                     <Download className="w-3.5 h-3.5" />
-                    Download FASTA
+                    FASTA
                   </Button>
                 </div>
 
@@ -913,6 +924,90 @@ export default function StampPage() {
                   </button>
                 );
               })}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* View New Watermarked DNA Strand Modal */}
+      {isViewDnaModalOpen && showProof && construct.sequence && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/30 px-4"
+          onClick={() => setIsViewDnaModalOpen(false)}
+        >
+          <div
+            className="w-full max-w-3xl rounded-xl border border-[#e5e7eb] bg-[#ffffff] shadow-sm overflow-hidden flex flex-col max-h-[85vh]"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between px-5 py-4 border-b border-[#e5e7eb]">
+              <div>
+                <h2 className="text-sm font-semibold text-[#171717]">
+                  Generated Watermarked DNA Strand (5&apos; → 3&apos;)
+                </h2>
+                <p className="text-xs text-[#6b7280] mt-0.5">
+                  {construct.sequence.length.toLocaleString()} bp ({Math.floor(construct.sequence.length / 3)} codons) · Highlighted codons carry your ownership watermark
+                </p>
+              </div>
+              <button
+                onClick={() => setIsViewDnaModalOpen(false)}
+                className="p-1.5 rounded-lg text-[#6b7280] hover:bg-[#f4f4f5] hover:text-[#171717] cursor-pointer"
+                aria-label="Close modal"
+              >
+                <X className="w-4 h-4" strokeWidth={1.5} />
+              </button>
+            </div>
+
+            <div className="p-5 overflow-y-auto flex-1 bg-[#fafafa]">
+              <div className="flex flex-wrap gap-1.5 font-mono text-xs">
+                {(() => {
+                  const mutMap = new Map(construct.mutations.map((m) => [m.codonIndex, m]));
+                  const totalCodons = Math.floor(construct.sequence.length / 3);
+                  return Array.from({ length: totalCodons }, (_, idx) => {
+                    const codon = construct.sequence.slice(idx * 3, idx * 3 + 3);
+                    const mut = mutMap.get(idx);
+                    return (
+                      <span
+                        key={idx}
+                        title={
+                          mut
+                            ? `Codon #${idx + 1}: ${mut.fromCodon} → ${mut.toCodon} (${mut.aminoAcid})`
+                            : `Codon #${idx + 1}: ${codon} (unchanged)`
+                        }
+                        className={`px-1.5 py-0.5 rounded border ${
+                          mut
+                            ? "border-[#e87a64] bg-[#fdf2f0] text-[#e87a64] font-semibold"
+                            : "border-[#e5e7eb] bg-[#ffffff] text-[#171717]"
+                        }`}
+                      >
+                        {codon}
+                      </span>
+                    );
+                  });
+                })()}
+              </div>
+            </div>
+
+            <div className="px-5 py-3 border-t border-[#e5e7eb] bg-[#ffffff] flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-3 text-[11px] text-[#6b7280]">
+                <span className="inline-flex items-center gap-1.5">
+                  <span className="w-2.5 h-2.5 rounded border border-[#e87a64] bg-[#fdf2f0] inline-block" />
+                  Modified carrier codon ({construct.mutations.length})
+                </span>
+                <span className="inline-flex items-center gap-1.5">
+                  <span className="w-2.5 h-2.5 rounded border border-[#e5e7eb] bg-[#ffffff] inline-block" />
+                  Original codon
+                </span>
+              </div>
+              <div className="flex items-center gap-2">
+                <Button variant="outline" size="sm" onClick={handleCopyStamped} className="gap-1.5 text-xs">
+                  {copied ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
+                  {copied ? "Copied" : "Copy DNA"}
+                </Button>
+                <Button variant="outline" size="sm" onClick={handleDownloadFasta} className="gap-1.5 text-xs">
+                  <Download className="w-3.5 h-3.5" />
+                  Download FASTA
+                </Button>
+              </div>
             </div>
           </div>
         </div>
