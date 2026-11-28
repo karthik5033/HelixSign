@@ -510,38 +510,14 @@ function ImageStegoContent() {
   return (
     <div className="p-6 max-w-6xl mx-auto w-full space-y-6">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-[#e5e7eb] pb-4">
-        <div>
-          <p className="text-xs font-medium text-[#e87a64] mb-1">HelixSign Media · AES-256-GCM</p>
-          <h1 className="text-2xl font-semibold tracking-tight text-[#171717]">
-            Image &amp; File Steganography Studio
-          </h1>
-          <p className="text-sm text-[#6b7280] mt-1">
-            Embed encrypted payloads, verify signatures, and run pixel distortion (PSNR/MSE) &amp; crop-survival analysis.
-          </p>
-        </div>
-
-        {/* Tab Bar */}
-        <div className="flex flex-wrap rounded-lg border border-[#e5e7eb] bg-[#fafafa] p-1 gap-1">
-          {[
-            { id: "embed", label: "Embed" },
-            { id: "extract", label: "Extract & Detect" },
-            { id: "analysis", label: "Pixel & Crop Analysis" },
-            { id: "architecture", label: "Architecture" },
-          ].map((t) => (
-            <button
-              key={t.id}
-              onClick={() => switchTab(t.id as ActiveTab)}
-              className={`px-3 py-1.5 rounded-md text-xs font-medium cursor-pointer transition-colors duration-150 ${
-                activeTab === t.id
-                  ? "bg-[#ffffff] text-[#171717] border border-[#e5e7eb]"
-                  : "text-[#6b7280] hover:text-[#171717] border border-transparent"
-              }`}
-            >
-              {t.label}
-            </button>
-          ))}
-        </div>
+      <div className="border-b border-[#e5e7eb] pb-4">
+        <p className="text-xs font-medium text-[#e87a64] mb-1">HelixSign Media · AES-256-GCM</p>
+        <h1 className="text-2xl font-semibold tracking-tight text-[#171717]">
+          Image &amp; File Steganography Studio
+        </h1>
+        <p className="text-sm text-[#6b7280] mt-1">
+          Embed encrypted payloads, verify signatures, and run pixel distortion (PSNR/SSIM) &amp; crop-survival analysis.
+        </p>
       </div>
 
       {/* TAB 1: EMBED */}
