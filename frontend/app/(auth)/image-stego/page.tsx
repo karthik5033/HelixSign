@@ -467,14 +467,23 @@ function ImageStegoContent() {
       cCtx.drawImage(stegoCanvas, startX, startY, cropW, cropH, 0, 0, cropW, cropH);
 
       try {
-        const recovered =
-          embedMode === "image_crop_tiles"
-            ? await extractCropResilientTiles(cCanvas, password || "HelixSign-QuantumBio-2026-MasterKey")
-            : await extractImageLsb(cCanvas, password || "HelixSign-QuantumBio-2026-MasterKey");
+        const key = password || "HelixSign-QuantumBio-2026-MasterKey";
+        let recoveredMsg = "";
+        if (embedMode === "image_crop_tiles") {
+          const recovered = await extractCropResilientTiles(cCanvas, key);
+          recoveredMsg = recovered.message;
+        } else {
+          const blob = await new Promise<Blob>((resolve, reject) =>
+            cCanvas.toBlob((b) => (b ? resolve(b) : reject(new Error("Canvas export failed"))), "image/png")
+          );
+          const croppedFile = new File([blob], "cropped.png", { type: "image/png" });
+          const recovered = await universalExtract(croppedFile, key);
+          recoveredMsg = recovered.message;
+        }
         setCropTestResult({
           survived: true,
           croppedDims: `${cropW}×${cropH} px @ (${startX},${startY})`,
-          recoveredMessage: recovered.message,
+          recoveredMessage: recoveredMsg,
         });
       } catch (err: any) {
         setCropTestResult({
