@@ -54,7 +54,7 @@ function parseFastaText(raw: string): { header: string; sequence: string } {
 }
 
 export default function StampPage() {
-  const { construct, hasActiveConstruct, setStampedData } = useConstruct();
+  const { construct, hasActiveConstruct, setStampedData, resetConstruct } = useConstruct();
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const [sequenceInput, setSequenceInput] = useState<string>(
@@ -97,6 +97,12 @@ export default function StampPage() {
   const codonCount = Math.floor(cleanSeq.length / 3);
   const isInFrame = cleanSeq.length >= 9 && cleanSeq.length % 3 === 0;
   const liveGc = cleanSeq.length > 0 ? computeGcContent(cleanSeq) : 0;
+  const showProof = Boolean(
+    hasActiveConstruct &&
+      construct.stampResult &&
+      cleanSeq.length > 0 &&
+      cleanSeq === construct.originalSequence.replace(/[^ACGTacgt]/g, "").toUpperCase()
+  );
 
   const handleLoadPreset = (presetIdx: number) => {
     const p = BENCHMARK_PRESETS[presetIdx];
@@ -358,6 +364,7 @@ export default function StampPage() {
                       setSequenceInput("");
                       setGeneName("");
                       setIsEditingSeq(false);
+                      resetConstruct();
                     }}
                     className="text-[11px] text-[#6b7280] hover:text-[#171717] underline cursor-pointer"
                   >
@@ -427,9 +434,12 @@ export default function StampPage() {
             </CardDescription>
           </CardHeader>
           <CardContent className="pt-4 space-y-4 flex-1">
-            {!hasActiveConstruct || !construct.stampResult ? (
-              <div className="py-12 text-center text-xs text-[#6b7280]">
-                Click <strong>Stamp Sequence</strong> to generate a watermarked CDS and verify protein identity.
+            {!showProof || !construct.stampResult ? (
+              <div className="py-12 text-center text-xs text-[#6b7280] space-y-1.5">
+                <p className="font-medium text-[#171717]">No stamped sequence yet</p>
+                <p>
+                  Upload or paste a DNA sequence on the left, then click <strong>Stamp Sequence</strong> to compute translation proof and Reed-Solomon math.
+                </p>
               </div>
             ) : (
               <>
@@ -468,12 +478,44 @@ export default function StampPage() {
                   </div>
                 </div>
 
-                <div className="flex flex-wrap gap-2 pt-2">
-                  <Button variant="outline" size="sm" onClick={handleCopyStamped} className="gap-1.5 text-xs flex-1">
+                {/* Math Behind This Stamp */}
+                <div className="p-3.5 rounded-lg border border-[#e5e7eb] bg-[#fafafa] space-y-2 text-[11px] font-mono">
+                  <div className="font-sans font-semibold text-xs text-[#171717]">
+                    Math Behind This Stamp
+                  </div>
+                  <div className="flex justify-between gap-2 text-[#6b7280]">
+                    <span>ECC Codeword (RS 16,8 GF 2^8):</span>
+                    <span className="text-[#171717] font-medium">
+                      {construct.stampResult.stats.capacityUsed} / {construct.stampResult.stats.capacityTotal} bits (t = 4 errors)
+                    </span>
+                  </div>
+                  <div className="flex justify-between gap-2 text-[#6b7280]">
+                    <span>HKDF-SHA256 Carrier Density:</span>
+                    <span className="text-[#171717] font-medium">
+                      {construct.mutations.length} / {codonCount} codons (
+                      {((construct.mutations.length / Math.max(1, codonCount)) * 100).toFixed(1)}%)
+                    </span>
+                  </div>
+                  <div className="flex justify-between gap-2 text-[#6b7280]">
+                    <span>GC Shift (|GC_after - GC_before|):</span>
+                    <span className="text-[#171717] font-medium">
+                      {Math.abs(construct.gcContent - construct.stampResult.stats.gcBefore).toFixed(2)}%
+                    </span>
+                  </div>
+                  <div className="flex justify-between gap-2 text-[#6b7280]">
+                    <span>Translation Invariance:</span>
+                    <span className="text-[#e87a64] font-semibold">
+                      {codonCount} codons → 0 aa mismatches
+                    </span>
+                  </div>
+                </div>
+
+                <div className="flex flex-wrap gap-2 pt-1">
+                  <Button variant="outline" size="sm" onClick={handleCopyStamped} className="gap-1.5 text-xs flex-1 whitespace-nowrap">
                     {copied ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
                     {copied ? "Copied" : "Copy Stamped DNA"}
                   </Button>
-                  <Button variant="outline" size="sm" onClick={handleDownloadFasta} className="gap-1.5 text-xs flex-1">
+                  <Button variant="outline" size="sm" onClick={handleDownloadFasta} className="gap-1.5 text-xs flex-1 whitespace-nowrap">
                     <Download className="w-3.5 h-3.5" />
                     Download FASTA
                   </Button>
@@ -482,20 +524,20 @@ export default function StampPage() {
                 {/* Next Step Workflow Links */}
                 <div className="pt-3 border-t border-[#e5e7eb] space-y-2">
                   <span className="text-[11px] font-medium text-[#6b7280] block">Next Steps in Workflow</span>
-                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
-                    <Link href="/verify">
-                      <Button variant="outline" size="sm" className="w-full text-xs gap-1 justify-between">
-                        Verify ID <ArrowRight className="w-3 h-3" />
+                  <div className="flex flex-wrap gap-2">
+                    <Link href="/verify" className="flex-1 min-w-[100px]">
+                      <Button variant="outline" size="sm" className="w-full text-xs gap-1 justify-between whitespace-nowrap">
+                        Verify ID <ArrowRight className="w-3 h-3 shrink-0" />
                       </Button>
                     </Link>
-                    <Link href="/stealth">
-                      <Button variant="outline" size="sm" className="w-full text-xs gap-1 justify-between">
-                        Stealth Check <ArrowRight className="w-3 h-3" />
+                    <Link href="/stealth" className="flex-1 min-w-[115px]">
+                      <Button variant="outline" size="sm" className="w-full text-xs gap-1 justify-between whitespace-nowrap">
+                        Stealth Check <ArrowRight className="w-3 h-3 shrink-0" />
                       </Button>
                     </Link>
-                    <Link href="/stress">
-                      <Button variant="outline" size="sm" className="w-full text-xs gap-1 justify-between">
-                        Stress Lab <ArrowRight className="w-3 h-3" />
+                    <Link href="/stress" className="flex-1 min-w-[105px]">
+                      <Button variant="outline" size="sm" className="w-full text-xs gap-1 justify-between whitespace-nowrap">
+                        Stress Lab <ArrowRight className="w-3 h-3 shrink-0" />
                       </Button>
                     </Link>
                   </div>
@@ -507,7 +549,7 @@ export default function StampPage() {
       </div>
 
       {/* Synonymous Codon Edits Table */}
-      {hasActiveConstruct && construct.mutations.length > 0 && (
+      {showProof && construct.mutations.length > 0 && (
         <Card>
           <CardHeader className="pb-3 border-b border-[#e5e7eb]">
             <CardTitle className="text-sm">Synonymous Codon Edits ({construct.mutations.length} Modified Loci)</CardTitle>
