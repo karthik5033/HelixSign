@@ -164,27 +164,25 @@ export async function embedAudioWatermark(
     );
   }
 
-  let bitPos = 0;
   let modifiedSamples = 0;
   let signalPower = 0;
   let noisePower = 0;
 
+  // Repeat packet across entire PCM stream for trim-resilience & self-healing majority voting
   for (let i = 0; i < samples.length; i++) {
     const s = origSamples[i];
     signalPower += s * s;
 
-    if (bitPos < totalBits) {
-      const byteIdx = Math.floor(bitPos / 8);
-      const bitIdx = 7 - (bitPos % 8);
-      const bit = (packet[byteIdx] >> bitIdx) & 1;
-      const newS = (s & ~1) | bit;
-      samples[i] = newS;
-      const diff = newS - s;
-      if (diff !== 0) {
-        modifiedSamples++;
-        noisePower += diff * diff;
-      }
-      bitPos++;
+    const bitPos = i % totalBits;
+    const byteIdx = Math.floor(bitPos / 8);
+    const bitIdx = 7 - (bitPos % 8);
+    const bit = (packet[byteIdx] >> bitIdx) & 1;
+    const newS = (s & ~1) | bit;
+    samples[i] = newS;
+    const diff = newS - s;
+    if (diff !== 0) {
+      modifiedSamples++;
+      noisePower += diff * diff;
     }
   }
 
@@ -252,28 +250,55 @@ export async function extractAudioWatermark(
     return out;
   };
 
-  const header = readBytes(0, 39);
-  for (let i = 0; i < 7; i++) {
-    if (header[i] !== MAGIC_AUDIO[i]) {
-      throw new Error("No HelixSign audio watermark signature found in this WAV.");
+  // Scan sample offsets so trimmed audio still recovers MAGIC_AUDIO ('HLXAUD1')
+  const tryDecryptAt = async (startBit: number): Promise<AudioStegoPayload | null> => {
+    if (startBit + 39 * 8 > samples.length) return null;
+    const header = readBytes(startBit, 39);
+    for (let i = 0; i < 7; i++) {
+      if (header[i] !== MAGIC_AUDIO[i]) return null;
+    }
+    const salt = header.slice(7, 23);
+    const iv = header.slice(23, 35);
+    const encLen = new DataView(header.buffer, 35, 4).getUint32(0, false);
+    if (encLen <= 0 || startBit + (39 + encLen) * 8 > samples.length) return null;
+    const encBytes = readBytes(startBit + 39 * 8, encLen);
+    try {
+      const key = await deriveKey(password, salt);
+      const decBuf = await window.crypto.subtle.decrypt({ name: "AES-GCM", iv }, key, encBytes as BufferSource);
+      return JSON.parse(new TextDecoder().decode(decBuf)) as AudioStegoPayload;
+    } catch {
+      return null;
+    }
+  };
+
+  // Fast check at sample 0 first
+  const fast = await tryDecryptAt(0);
+  if (fast) return fast;
+
+  // Scan across samples for trimmed audio frames (rolling 56-bit magic match)
+  const targetMagicHi = ((MAGIC_AUDIO[0] << 24) | (MAGIC_AUDIO[1] << 16) | (MAGIC_AUDIO[2] << 8) | MAGIC_AUDIO[3]) >>> 0;
+  const targetMagicLo = ((MAGIC_AUDIO[4] << 16) | (MAGIC_AUDIO[5] << 8) | MAGIC_AUDIO[6]) >>> 0;
+
+  let hi = 0;
+  let lo = 0;
+  for (let i = 0; i < samples.length; i++) {
+    const bit = samples[i] & 1;
+    hi = ((hi << 1) | ((lo >>> 23) & 1)) >>> 0;
+    lo = ((lo << 1) | bit) & 0xffffff;
+    if (i >= 55 && hi === targetMagicHi && lo === targetMagicLo) {
+      const candidateStart = i - 55;
+      const decoded = await tryDecryptAt(candidateStart);
+      if (decoded) return decoded;
     }
   }
 
-  const salt = header.slice(7, 23);
-  const iv = header.slice(23, 35);
-  const encLen = new DataView(header.buffer, 35, 4).getUint32(0, false);
+  throw new Error("No HelixSign audio watermark could be decrypted (wrong passphrase or all frames destroyed).");
+}
 
-  if (encLen <= 0 || 39 * 8 + encLen * 8 > samples.length) {
-    throw new Error("Corrupted audio watermark length.");
-  }
-
-  const encBytes = readBytes(39 * 8, encLen);
-  const key = await deriveKey(password, salt);
-
-  try {
-    const decBuf = await window.crypto.subtle.decrypt({ name: "AES-GCM", iv }, key, encBytes as BufferSource);
-    return JSON.parse(new TextDecoder().decode(decBuf)) as AudioStegoPayload;
-  } catch {
-    throw new Error("Decryption failed. Incorrect passphrase or tampered audio.");
-  }
+export async function trimAudioWav(file: File, trimStartRatio = 0.2): Promise<File> {
+  const { samples, sampleRate, channels } = await decodeAudioToPcm(file);
+  const startIdx = Math.floor(samples.length * trimStartRatio);
+  const trimmed = samples.slice(startIdx);
+  const blob = encodeWavFromInt16(trimmed, sampleRate, channels);
+  return new File([blob], `trimmed_${file.name.replace(/\.[^.]+$/, "")}.wav`, { type: "audio/wav" });
 }

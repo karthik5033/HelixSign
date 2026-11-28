@@ -16,6 +16,7 @@ import {
   Unlock,
   BarChart3,
   Layers,
+  Volume2,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { AppLogo } from "@/components/ui/AppLogo";
@@ -37,6 +38,14 @@ export const IMAGE_NAV_ITEMS = [
   { label: "3. Pixel & Crop Analysis", href: "/image-stego?tab=analysis", icon: BarChart3 },
   { label: "4. Crypto Architecture", href: "/image-stego?tab=architecture", icon: Layers },
   { label: "Settings", href: "/image-stego?tab=settings", icon: Sliders },
+];
+
+export const AUDIO_NAV_ITEMS = [
+  { label: "1. Embed Audio", href: "/audio-stego", icon: Volume2 },
+  { label: "2. Extract & Self-Heal", href: "/audio-stego?tab=extract", icon: Unlock },
+  { label: "3. SNR & Waveform", href: "/audio-stego?tab=analysis", icon: BarChart3 },
+  { label: "4. PCM Architecture", href: "/audio-stego?tab=architecture", icon: Layers },
+  { label: "Settings", href: "/audio-stego?tab=settings", icon: Sliders },
 ];
 
 export function AppSidebar() {
@@ -102,13 +111,17 @@ export function AppSidebar() {
       <div className="flex-1 overflow-y-auto px-3 py-4 space-y-1">
         {!isCollapsed && (
           <div className="px-3 pb-2 text-[11px] font-medium uppercase tracking-wider text-[#9ca3af]">
-            {pathname?.startsWith("/image-stego") || pathname?.startsWith("/audio-stego") || pathname?.startsWith("/pdf-stego")
+            {pathname?.startsWith("/audio-stego")
+              ? "Audio Watermarking"
+              : pathname?.startsWith("/image-stego") || pathname?.startsWith("/pdf-stego")
               ? "Media & Docs Stego"
               : "DNA Workflow"}
           </div>
         )}
 
-        {(pathname?.startsWith("/image-stego") || pathname?.startsWith("/audio-stego") || pathname?.startsWith("/pdf-stego")
+        {(pathname?.startsWith("/audio-stego")
+          ? AUDIO_NAV_ITEMS
+          : pathname?.startsWith("/image-stego") || pathname?.startsWith("/pdf-stego")
           ? IMAGE_NAV_ITEMS
           : NAV_ITEMS
         ).map((item) => {
