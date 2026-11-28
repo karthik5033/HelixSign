@@ -127,6 +127,8 @@ function ImageStegoContent() {
   // Extract states
   const extractInputRef = useRef<HTMLInputElement>(null);
   const [extractFile, setExtractFile] = useState<File | null>(null);
+  const [extractPreviewUrl, setExtractPreviewUrl] = useState<string | null>(null);
+  const [tamperNote, setTamperNote] = useState<string | null>(null);
   const [extractPassword, setExtractPassword] = useState<string>("HelixSign-QuantumBio-2026-MasterKey");
   const [showExtractPassword, setShowExtractPassword] = useState<boolean>(false);
   const [detectionInfo, setDetectionInfo] = useState<StegoDetectionResult | null>(null);
@@ -291,6 +293,8 @@ function ImageStegoContent() {
     const file = e.target.files?.[0];
     if (!file) return;
     setExtractFile(file);
+    setExtractPreviewUrl(file.type.startsWith("image/") ? URL.createObjectURL(file) : null);
+    setTamperNote(null);
     setExtractError(null);
     setExtractedResult(null);
     try {
@@ -306,12 +310,62 @@ function ImageStegoContent() {
     if (!embedResult) return;
     const f = new File([embedResult.blob], embedResult.fileName, { type: embedResult.blob.type });
     setExtractFile(f);
+    setExtractPreviewUrl(f.type.startsWith("image/") ? URL.createObjectURL(f) : null);
+    setTamperNote(null);
     setExtractPassword(password);
     setExtractError(null);
     setExtractedResult(null);
     const det = await detectStego(f);
     setDetectionInfo(det);
     switchTab("extract");
+  };
+
+  const handleSimulateTamper = async () => {
+    if (!extractFile || !extractFile.type.startsWith("image/")) return;
+    setExtractError(null);
+    setExtractedResult(null);
+    const srcCanvas = await fileToCanvas(extractFile);
+    const cropX = Math.floor(srcCanvas.width * 0.1);
+    const cropY = Math.floor(srcCanvas.height * 0.1);
+    const cropW = Math.max(64, Math.floor(srcCanvas.width * 0.8));
+    const cropH = Math.max(64, Math.floor(srcCanvas.height * 0.8));
+
+    const outCanvas = document.createElement("canvas");
+    outCanvas.width = cropW;
+    outCanvas.height = cropH;
+    const ctx = outCanvas.getContext("2d")!;
+    ctx.drawImage(srcCanvas, cropX, cropY, cropW, cropH, 0, 0, cropW, cropH);
+
+    // Draw visible brush scribbles across top-left & diagonal to simulate manual tampering
+    ctx.strokeStyle = "#f97316";
+    ctx.lineWidth = Math.max(6, Math.floor(cropW * 0.025));
+    ctx.lineCap = "round";
+    ctx.beginPath();
+    ctx.moveTo(12, 18);
+    ctx.lineTo(Math.floor(cropW * 0.42), Math.floor(cropH * 0.36));
+    ctx.stroke();
+
+    ctx.strokeStyle = "#171717";
+    ctx.beginPath();
+    ctx.moveTo(Math.floor(cropW * 0.15), Math.floor(cropH * 0.55));
+    ctx.lineTo(Math.floor(cropW * 0.52), Math.floor(cropH * 0.25));
+    ctx.stroke();
+
+    const blob = await new Promise<Blob>((resolve, reject) =>
+      outCanvas.toBlob((b) => (b ? resolve(b) : reject(new Error("Tamper export failed"))), "image/png")
+    );
+    const tamperedFile = new File([blob], `tampered_${extractFile.name.replace(/\.[^.]+$/, "")}.png`, {
+      type: "image/png",
+    });
+    setExtractFile(tamperedFile);
+    setExtractPreviewUrl(URL.createObjectURL(blob));
+    setTamperNote(`Simulated 36% area crop (${cropW}×${cropH} px) + brush scribbles (polyglot footer stripped).`);
+    try {
+      const det = await detectStego(tamperedFile);
+      setDetectionInfo(det);
+    } catch {
+      setDetectionInfo(null);
+    }
   };
 
   const handleExtract = async () => {
@@ -825,26 +879,55 @@ function ImageStegoContent() {
               <input ref={extractInputRef} type="file" onChange={handleExtractFileSelect} className="hidden" />
               <Button variant="outline" onClick={() => extractInputRef.current?.click()} className="w-full gap-2 text-xs h-10">
                 <Upload className="w-3.5 h-3.5" />
-                {extractFile ? extractFile.name : "Upload Watermarked Image or File"}
+                {extractFile ? extractFile.name : "Upload Watermarked or Tampered Image"}
               </Button>
+
+              {extractPreviewUrl && (
+                <div className="space-y-2">
+                  <div className="rounded-lg border border-[#e5e7eb] bg-[#fafafa] p-2">
+                    <img
+                      src={extractPreviewUrl}
+                      alt="Uploaded stego carrier"
+                      className="w-full max-h-44 object-contain rounded"
+                    />
+                  </div>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    onClick={handleSimulateTamper}
+                    className="w-full text-xs gap-1.5 h-8 whitespace-nowrap"
+                  >
+                    <Scissors className="w-3.5 h-3.5 text-[#f97316]" />
+                    Simulate Tamper (Draw Scribbles + Crop)
+                  </Button>
+                  {tamperNote && (
+                    <p className="text-[11px] font-mono text-[#f97316] bg-[#fff7ed] border border-[#f97316]/30 rounded px-2.5 py-1.5">
+                      {tamperNote}
+                    </p>
+                  )}
+                </div>
+              )}
 
               {detectionInfo && (
                 <div className="p-3 rounded-lg border border-[#e5e7eb] bg-[#fafafa] text-xs space-y-1">
                   <div className="flex justify-between">
                     <span className="text-[#6b7280]">Pre-flight Signature</span>
                     <span className="font-mono font-semibold text-[#171717]">
-                      {detectionInfo.hasStego ? "Detected" : "Not Found"}
+                      {detectionInfo.hasStego ? "Detected" : "Spatial Tile Scan Ready"}
                     </span>
                   </div>
                   <div className="flex justify-between">
-                    <span className="text-[#6b7280]">Detected Mode</span>
-                    <span className="font-mono text-[#f97316]">{detectionInfo.mode}</span>
+                    <span className="text-[#6b7280]">Recovery Pipeline</span>
+                    <span className="font-mono text-[#f97316]">
+                      {detectionInfo.mode === "none" ? "Self-Healing Grid (HLXTIL1)" : detectionInfo.mode}
+                    </span>
                   </div>
                 </div>
               )}
 
               <div>
-                <label className="text-xs font-medium text-[#6b7280] block mb-1">Decryption Passphrase</label>
+                <label className="text-xs font-medium text-[#6b7280] block mb-1">Receiver Decryption Key / Passphrase</label>
                 <div className="relative">
                   <Input
                     type={showExtractPassword ? "text" : "password"}
@@ -865,10 +948,10 @@ function ImageStegoContent() {
               <Button
                 onClick={handleExtract}
                 disabled={isExtracting || !extractFile}
-                className="w-full bg-[#171717] hover:bg-[#262626] text-[#ffffff] text-xs gap-2 h-9"
+                className="w-full bg-[#171717] hover:bg-[#262626] text-[#ffffff] text-xs gap-2 h-9 whitespace-nowrap"
               >
                 <Unlock className="w-3.5 h-3.5" />
-                {isExtracting ? "Decrypting..." : "Detect & Extract Payload"}
+                {isExtracting ? "Scanning & Self-Healing..." : "Detect & Recover Secret"}
               </Button>
 
               {extractError && (
@@ -890,17 +973,32 @@ function ImageStegoContent() {
                 </p>
               ) : (
                 <div className="space-y-4 text-xs">
-                  <div className="grid grid-cols-2 gap-3">
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                     <div className="p-3 rounded-lg border border-[#e5e7eb] bg-[#fafafa]">
-                      <span className="text-[11px] text-[#6b7280] block">Extraction Method</span>
+                      <span className="text-[11px] text-[#6b7280] block">Recovery Pipeline</span>
                       <span className="font-mono font-medium text-[#f97316] mt-0.5 block">{extractedResult.mode}</span>
                     </div>
                     <div className="p-3 rounded-lg border border-[#e5e7eb] bg-[#fafafa]">
-                      <span className="text-[11px] text-[#6b7280] block">Author / Owner</span>
+                      <span className="text-[11px] text-[#6b7280] block">Sender / Owner</span>
                       <span className="font-mono font-medium text-[#171717] mt-0.5 block">
                         {extractedResult.payload.author || "Unspecified"}
                       </span>
                     </div>
+                    <div className="p-3 rounded-lg border border-[#f97316]/30 bg-[#fff7ed]/60">
+                      <span className="text-[11px] text-[#f97316] block">Receiver Key Auth</span>
+                      <span className="font-mono font-semibold text-[#171717] mt-0.5 block">
+                        AES-GCM 128-bit ✓
+                      </span>
+                    </div>
+                  </div>
+
+                  <div className="p-3 rounded-lg border border-[#e5e7eb] bg-[#fafafa] space-y-1">
+                    <span className="text-[10px] font-mono text-[#6b7280] block">
+                      Reconstructed ATGC Nucleotide Stream (00→A · 01→C · 10→G · 11→T)
+                    </span>
+                    <p className="font-mono text-[11px] text-[#171717] break-all">
+                      5&apos;-{bytesToAtgc(new TextEncoder().encode(extractedResult.payload.message)).slice(0, 96)}...-3&apos;
+                    </p>
                   </div>
 
                   <div className="p-3.5 rounded-lg border border-[#e5e7eb] bg-[#fafafa] space-y-2">

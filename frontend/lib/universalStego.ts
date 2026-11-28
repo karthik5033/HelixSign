@@ -472,7 +472,8 @@ export async function embedCropResilientTiles(
 }
 
 /**
- * Extracts payload from crop-resilient distributed tiles, even after arbitrary cropping or editing.
+ * Extracts payload from crop-resilient distributed tiles, even after arbitrary cropping,
+ * drawings, or localized pixel tampering via full-grid scanning + multi-tile majority voting.
  */
 export async function extractCropResilientTiles(
   canvas: HTMLCanvasElement,
@@ -486,68 +487,128 @@ export async function extractCropResilientTiles(
   const imgData = ctx.getImageData(0, 0, W, H);
   const data = imgData.data;
 
-  // Scan across candidate tile sizes (48, 56, 64, 72, 80, 96, 32)
   const candidateSizes = [48, 56, 64, 72, 80, 96, 32, 40, 112, 128];
+
+  const readTileAt = (tx: number, ty: number, tileSize: number): Uint8Array => {
+    const candBytes = new Uint8Array(Math.floor((tileSize * tileSize * 3) / 8));
+    let bitIdx = 0;
+    for (let y = ty; y < ty + tileSize; y++) {
+      for (let x = tx; x < tx + tileSize; x++) {
+        const offset = (y * W + x) * 4;
+        for (let c = 0; c < 3; c++) {
+          const bit = data[offset + c] & 1;
+          const bIdx = Math.floor(bitIdx / 8);
+          candBytes[bIdx] = (candBytes[bIdx] << 1) | bit;
+          bitIdx++;
+        }
+      }
+    }
+    return candBytes;
+  };
+
+  const countMagicBitErrors = (candBytes: Uint8Array): number => {
+    let errors = 0;
+    for (let m = 0; m < 7; m++) {
+      let x = candBytes[m] ^ MAGIC_TILE[m];
+      while (x) {
+        errors += x & 1;
+        x >>= 1;
+      }
+    }
+    return errors;
+  };
+
+  const tryDecryptPacket = async (candBytes: Uint8Array): Promise<StegoPayload | null> => {
+    if (candBytes.length < 40) return null;
+    const cLen = new DataView(candBytes.buffer, 36, 2).getUint16(0, false);
+    if (cLen <= 0 || cLen > candBytes.length - 38) return null;
+    const tileSalt = candBytes.slice(8, 24);
+    const tileIv = candBytes.slice(24, 36);
+    const tileCipher = candBytes.slice(38, 38 + cLen);
+    try {
+      const key = await deriveAesGcmKey(password, tileSalt);
+      const decrypted = await getCrypto().subtle.decrypt(
+        { name: "AES-GCM", iv: tileIv },
+        key,
+        tileCipher
+      );
+      return JSON.parse(new TextDecoder().decode(decrypted)) as StegoPayload;
+    } catch {
+      return null;
+    }
+  };
 
   for (const tileSize of candidateSizes) {
     if (tileSize > W || tileSize > H) continue;
 
-    // Scan offsets (dx, dy) within a tile window
-    // In a cropped image, the tile alignment starts at (dx, dy) where dx in [0, tileSize-1], dy in [0, tileSize-1]
-    const maxDy = Math.min(H - tileSize, tileSize);
-    const maxDx = Math.min(W - tileSize, tileSize);
+    const maxDy = Math.min(H - tileSize, tileSize - 1);
+    const maxDx = Math.min(W - tileSize, tileSize - 1);
 
     for (let dy = 0; dy <= maxDy; dy++) {
       for (let dx = 0; dx <= maxDx; dx++) {
-        // Sample candidate tile bits
-        const candBytes = new Uint8Array(Math.floor((tileSize * tileSize * 3) / 8));
-        let bitIdx = 0;
-        let matchHeader = true;
+        // Fast check on tiles along this (dx, dy) grid alignment
+        const fuzzyTiles: Uint8Array[] = [];
 
-        for (let y = dy; y < dy + tileSize; y++) {
-          for (let x = dx; x < dx + tileSize; x++) {
-            const offset = (y * W + x) * 4;
-            for (let c = 0; c < 3; c++) {
-              const bit = data[offset + c] & 1;
-              const bIdx = Math.floor(bitIdx / 8);
-              candBytes[bIdx] = (candBytes[bIdx] << 1) | bit;
-              bitIdx++;
-
-              // Fast fail: check magic as soon as 7 bytes (56 bits) are read
-              if (bitIdx === 56) {
-                for (let m = 0; m < 7; m++) {
-                  if (candBytes[m] !== MAGIC_TILE[m]) {
-                    matchHeader = false;
-                    break;
-                  }
+        for (let ty = dy; ty <= H - tileSize; ty += tileSize) {
+          for (let tx = dx; tx <= W - tileSize; tx += tileSize) {
+            // Quick 56-bit magic check before reading full tile
+            const hdr = new Uint8Array(7);
+            let bitIdx = 0;
+            outerHdr: for (let y = ty; y < ty + tileSize; y++) {
+              for (let x = tx; x < tx + tileSize; x++) {
+                const offset = (y * W + x) * 4;
+                for (let c = 0; c < 3; c++) {
+                  const bit = data[offset + c] & 1;
+                  const bIdx = Math.floor(bitIdx / 8);
+                  hdr[bIdx] = (hdr[bIdx] << 1) | bit;
+                  bitIdx++;
+                  if (bitIdx === 56) break outerHdr;
                 }
-                if (!matchHeader) break;
               }
             }
-            if (!matchHeader) break;
+
+            let hdrErr = 0;
+            for (let m = 0; m < 7; m++) {
+              let x = hdr[m] ^ MAGIC_TILE[m];
+              while (x) {
+                hdrErr += x & 1;
+                x >>= 1;
+              }
+            }
+
+            // If header is exact or near-exact (<= 6 bit flips from drawing/noise), read full tile
+            if (hdrErr <= 6) {
+              const tile = readTileAt(tx, ty, tileSize);
+              if (hdrErr === 0) {
+                const decoded = await tryDecryptPacket(tile);
+                if (decoded) return decoded;
+              }
+              fuzzyTiles.push(tile);
+            }
           }
-          if (!matchHeader) break;
         }
 
-        if (matchHeader && bitIdx >= 38 * 8) {
-          const cLen = new DataView(candBytes.buffer, 36, 2).getUint16(0, false);
-          if (cLen > 0 && cLen <= candBytes.length - 38) {
-            const tileSalt = candBytes.slice(8, 24);
-            const tileIv = candBytes.slice(24, 36);
-            const tileCipher = candBytes.slice(38, 38 + cLen);
-
-            try {
-              const key = await deriveAesGcmKey(password, tileSalt);
-              const decrypted = await getCrypto().subtle.decrypt(
-                { name: "AES-GCM", iv: tileIv },
-                key,
-                tileCipher
-              );
-              const dec = new TextDecoder();
-              return JSON.parse(dec.decode(decrypted)) as StegoPayload;
-            } catch (e) {
-              // GCM auth tag mismatch, try next candidate
+        // Self-healing bitwise majority vote across partially damaged tiles
+        if (fuzzyTiles.length >= 2) {
+          const tileBytesLen = fuzzyTiles[0].length;
+          const healed = new Uint8Array(tileBytesLen);
+          const threshold = fuzzyTiles.length / 2;
+          for (let b = 0; b < tileBytesLen; b++) {
+            let outByte = 0;
+            for (let bit = 7; bit >= 0; bit--) {
+              let ones = 0;
+              for (let t = 0; t < fuzzyTiles.length; t++) {
+                ones += (fuzzyTiles[t][b] >> bit) & 1;
+              }
+              if (ones > threshold) {
+                outByte |= 1 << bit;
+              }
             }
+            healed[b] = outByte;
+          }
+          if (countMagicBitErrors(healed) === 0) {
+            const decoded = await tryDecryptPacket(healed);
+            if (decoded) return decoded;
           }
         }
       }
