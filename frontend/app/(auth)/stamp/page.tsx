@@ -68,7 +68,7 @@ function ProofPreviewSimulation() {
   useEffect(() => {
     const timer = setInterval(() => {
       setStage((prev) => (prev + 1) % 3);
-    }, 2200);
+    }, 4500);
     return () => clearInterval(timer);
   }, []);
 
@@ -76,14 +76,20 @@ function ProofPreviewSimulation() {
     {
       label: "1. Read",
       desc: "Gene is read in 3-letter codons (5' → 3').",
+      chalkNote:
+        "→ Scanning #1–#5: Codons #2 (GAG), #3 (CTG), #4 (GTG) have spare 3rd-base slots.",
     },
     {
       label: "2. Embed",
       desc: "3rd wobble base at carrier codons stores your ID.",
+      chalkNote:
+        "✎ Edited 3rd base only: #2 GAG→GAA, #3 CTG→CTA, #4 GTG→GTA (stores 0x7E, 0x3B, 0xA4).",
     },
     {
       label: "3. Verify",
       desc: "Translated amino acids remain 100% identical.",
+      chalkNote:
+        "✓ Same protein! GAA=Glu, CTA=Leu, GTA=Val → Met-Glu-Leu-Val-Ala (0 changes).",
     },
   ];
 
@@ -111,7 +117,7 @@ function ProofPreviewSimulation() {
             key={s.label}
             type="button"
             onClick={() => setStage(idx)}
-            className={`py-1.5 px-2 rounded-md text-[11px] font-medium transition-colors duration-150 cursor-pointer truncate ${
+            className={`py-1.5 px-2 rounded-md text-[11px] font-medium transition-colors duration-500 ease-in-out cursor-pointer truncate ${
               stage === idx
                 ? "bg-[#ffffff] text-[#171717] border border-[#e5e7eb]"
                 : "text-[#6b7280] hover:text-[#171717] border border-transparent"
@@ -120,6 +126,13 @@ function ProofPreviewSimulation() {
             {s.label}
           </button>
         ))}
+      </div>
+
+      {/* Chalkboard Annotation Callout (only this card uses chalkboard font) */}
+      <div className="px-3.5 py-2.5 rounded-lg border border-[#e5e7eb] bg-[#fafafa] min-h-[54px] flex items-center">
+        <p className="font-chalk text-[13px] leading-snug text-[#171717] transition-opacity duration-500 ease-in-out">
+          {stageMeta[stage].chalkNote}
+        </p>
       </div>
 
       {/* Row 1: Original DNA Strand */}
@@ -134,12 +147,13 @@ function ProofPreviewSimulation() {
             return (
               <div
                 key={idx}
-                className={`py-2 px-1 rounded-md border text-center font-mono transition-colors duration-150 ${
+                className={`py-2 px-1 rounded-md border text-center font-mono transition-colors duration-500 ease-in-out ${
                   stage === 0 && highlight
                     ? "border-[#171717] bg-[#ffffff] text-[#171717]"
                     : "border-[#e5e7eb] bg-[#ffffff] text-[#6b7280]"
                 }`}
               >
+                <div className="text-[9px] text-[#9ca3af] leading-none mb-1">#{idx + 1}</div>
                 <div className="text-xs font-semibold text-[#171717]">{c.wt}</div>
                 <div className="text-[10px] text-[#6b7280] mt-0.5">{c.aa}</div>
               </div>
@@ -151,12 +165,12 @@ function ProofPreviewSimulation() {
       {/* Flow Arrow 1 -> 2 */}
       <div className="flex items-center justify-center gap-2 text-[11px] font-mono">
         <ArrowDown
-          className={`w-3.5 h-3.5 transition-colors duration-150 ${
+          className={`w-3.5 h-3.5 transition-colors duration-500 ease-in-out ${
             stage >= 1 ? "text-[#e87a64]" : "text-[#d4d4d8]"
           }`}
           strokeWidth={1.75}
         />
-        <span className={stage >= 1 ? "text-[#e87a64] font-medium" : "text-[#9ca3af]"}>
+        <span className={`transition-colors duration-500 ease-in-out ${stage >= 1 ? "text-[#e87a64] font-medium" : "text-[#9ca3af]"}`}>
           RS(16,8) + Keyed Wobble Edit
         </span>
       </div>
@@ -265,7 +279,7 @@ export default function StampPage() {
     if (sequenceInput.length > 0 || isEditingSeq) return;
     const timer = setInterval(() => {
       setSimStep((prev) => (prev + 1) % 3);
-    }, 1800);
+    }, 3500);
     return () => clearInterval(timer);
   }, [sequenceInput, isEditingSeq]);
   const [ownerName, setOwnerName] = useState<string>(
