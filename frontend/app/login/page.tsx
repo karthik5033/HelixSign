@@ -81,23 +81,32 @@ export default function LoginPage() {
       {/* Main Split Container */}
       <main className="flex-1 flex items-center justify-center px-6 py-10">
         <div className="w-full max-w-5xl grid grid-cols-1 lg:grid-cols-12 rounded-2xl border border-[#e5e7eb] bg-[#ffffff] shadow-sm overflow-hidden">
-          {/* Left: Platform Context */}
-          <div className="lg:col-span-6 p-8 sm:p-10 bg-[#fafafa] border-b lg:border-b-0 lg:border-r border-[#e5e7eb] flex flex-col justify-between gap-8">
-            <div className="space-y-4">
-              <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#fdf2f0] border border-[#e87a64]/30 text-[11px] font-medium text-[#e87a64]">
+          {/* Left: Aesthetic DNA Backdrop with Overlaid Copy */}
+          <div className="lg:col-span-6 relative p-8 sm:p-10 bg-[#fafafa] border-b lg:border-b-0 lg:border-r border-[#e5e7eb] flex flex-col justify-between gap-8 overflow-hidden min-h-[460px]">
+            {/* Background DNA Illustration */}
+            <img
+              src="/images/dna-login-bg.jpg"
+              alt="HelixSign DNA Double Helix"
+              className="absolute inset-0 w-full h-full object-cover object-right pointer-events-none select-none"
+            />
+            {/* Soft gradient scrim for crisp text legibility */}
+            <div className="absolute inset-0 bg-gradient-to-r from-[#fafafa]/95 via-[#fafafa]/78 to-[#fafafa]/25 pointer-events-none" />
+
+            <div className="relative z-10 space-y-4 max-w-md">
+              <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#fdf2f0]/95 border border-[#e87a64]/30 text-[11px] font-medium text-[#e87a64]">
                 <Sparkles className="w-3 h-3" strokeWidth={1.75} />
                 HelixSign Provenance Suite
               </div>
               <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight text-[#171717] leading-tight">
                 One workspace for biological &amp; media provenance.
               </h1>
-              <p className="text-sm text-[#6b7280] leading-relaxed">
+              <p className="text-sm text-[#4b5563] leading-relaxed">
                 Sign in to access DNA sequence watermarking, encrypted image &amp; file steganography, and forensic verification tools.
               </p>
             </div>
 
-            <div className="space-y-3">
-              <div className="flex items-start gap-3 p-3.5 rounded-xl border border-[#e5e7eb] bg-[#ffffff]">
+            <div className="relative z-10 space-y-2.5 max-w-md">
+              <div className="flex items-start gap-3 p-3 rounded-xl border border-[#e5e7eb]/90 bg-[#ffffff]/88 backdrop-blur-xs">
                 <div className="w-8 h-8 rounded-lg bg-[#fdf2f0] text-[#e87a64] flex items-center justify-center shrink-0">
                   <Dna className="w-4 h-4" strokeWidth={1.75} />
                 </div>
@@ -109,7 +118,7 @@ export default function LoginPage() {
                 </div>
               </div>
 
-              <div className="flex items-start gap-3 p-3.5 rounded-xl border border-[#e5e7eb] bg-[#ffffff]">
+              <div className="flex items-start gap-3 p-3 rounded-xl border border-[#e5e7eb]/90 bg-[#ffffff]/88 backdrop-blur-xs">
                 <div className="w-8 h-8 rounded-lg bg-[#f4f4f5] text-[#171717] flex items-center justify-center shrink-0">
                   <ImageIcon className="w-4 h-4" strokeWidth={1.75} />
                 </div>
@@ -121,7 +130,7 @@ export default function LoginPage() {
                 </div>
               </div>
 
-              <div className="flex items-start gap-3 p-3.5 rounded-xl border border-[#e5e7eb] bg-[#ffffff]">
+              <div className="flex items-start gap-3 p-3 rounded-xl border border-[#e5e7eb]/90 bg-[#ffffff]/88 backdrop-blur-xs">
                 <div className="w-8 h-8 rounded-lg bg-[#f4f4f5] text-[#171717] flex items-center justify-center shrink-0">
                   <ShieldCheck className="w-4 h-4" strokeWidth={1.75} />
                 </div>
@@ -132,11 +141,6 @@ export default function LoginPage() {
                   </p>
                 </div>
               </div>
-            </div>
-
-            <div className="flex items-center justify-between text-[11px] text-[#6b7280] pt-2 border-t border-[#e5e7eb]">
-              <span className="font-mono">Sandbox Mode · v2.0</span>
-              <span>Pre-authenticated demo session</span>
             </div>
           </div>
 
