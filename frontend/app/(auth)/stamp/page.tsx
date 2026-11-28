@@ -88,9 +88,9 @@ function ProofPreviewSimulation() {
   ];
 
   return (
-    <div className="space-y-3">
-      {/* Top Preview Header + Stage Selector */}
-      <div className="flex items-start justify-between gap-2 pb-2.5 border-b border-[#e5e7eb]">
+    <div className="space-y-2.5">
+      {/* Top Preview Header */}
+      <div className="flex items-start justify-between gap-2 pb-2 border-b border-[#e5e7eb]">
         <div className="min-w-0">
           <span className="text-xs font-semibold text-[#171717] block">
             Example Strand Simulation
@@ -104,27 +104,9 @@ function ProofPreviewSimulation() {
         </span>
       </div>
 
-      {/* Stage Pills */}
-      <div className="grid grid-cols-3 gap-1.5 bg-[#fafafa] p-1 rounded-lg border border-[#e5e7eb]">
-        {stageMeta.map((s, idx) => (
-          <button
-            key={s.label}
-            type="button"
-            onClick={() => setStage(idx)}
-            className={`py-1.5 px-2 rounded-md text-[11px] font-medium transition-colors duration-500 ease-in-out cursor-pointer truncate ${
-              stage === idx
-                ? "bg-[#ffffff] text-[#171717] border border-[#e5e7eb]"
-                : "text-[#6b7280] hover:text-[#171717] border border-transparent"
-            }`}
-          >
-            {s.label}
-          </button>
-        ))}
-      </div>
-
       {/* Row 1: Original DNA Strand + Inline Explanation Below */}
       <div
-        className={`p-3 rounded-lg border transition-colors duration-500 ease-in-out space-y-2 ${
+        className={`p-2.5 rounded-lg border transition-colors duration-500 ease-in-out space-y-1.5 ${
           stage === 0 ? "border-[#171717] bg-[#ffffff]" : "border-[#e5e7eb] bg-[#fafafa]"
         }`}
       >
@@ -273,10 +255,6 @@ function ProofPreviewSimulation() {
           <span className="font-mono">GTA=Val</span> → exact same <span className="font-mono">Met-Glu-Leu-Val-Ala</span> chain (0 changes).
         </p>
       </div>
-
-      <p className="text-[11px] text-center text-[#6b7280] pt-1">
-        Upload or select a gene on the left and click <strong>Stamp Sequence</strong> to run this on your DNA.
-      </p>
     </div>
   );
 }
@@ -442,7 +420,7 @@ export default function StampPage() {
       </div>
 
       {/* Input Grid */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
         {/* Left: Sequence & Metadata */}
         <Card className="lg:col-span-7">
           <CardHeader className="pb-3 border-b border-[#e5e7eb] flex flex-row items-center justify-between gap-2">
