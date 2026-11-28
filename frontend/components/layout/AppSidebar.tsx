@@ -12,6 +12,11 @@ import {
   Sliders,
   PanelLeftClose,
   PanelLeftOpen,
+  Image as ImageIcon,
+  Unlock,
+  BarChart3,
+  Layers,
+  ArrowLeft,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { AppLogo } from "@/components/ui/AppLogo";
@@ -25,6 +30,15 @@ export const NAV_ITEMS = [
   { label: "4. Stress & Attacks", href: "/stress", icon: Activity },
   { label: "5. Registry", href: "/registry", icon: Database },
   { label: "Settings", href: "/settings", icon: Sliders },
+];
+
+export const IMAGE_NAV_ITEMS = [
+  { label: "1. Embed & Watermark", href: "/image-stego", icon: ImageIcon },
+  { label: "2. Extract & Detect", href: "/image-stego?tab=extract", icon: Unlock },
+  { label: "3. Pixel & Crop Analysis", href: "/image-stego?tab=analysis", icon: BarChart3 },
+  { label: "4. Crypto Architecture", href: "/image-stego?tab=architecture", icon: Layers },
+  { label: "Switch to DNA Studio", href: "/stamp", icon: Dna },
+  { label: "All Products", href: "/products", icon: ArrowLeft },
 ];
 
 export function AppSidebar() {
@@ -90,15 +104,16 @@ export function AppSidebar() {
       <div className="flex-1 overflow-y-auto px-3 py-4 space-y-1">
         {!isCollapsed && (
           <div className="px-3 pb-2 text-[11px] font-medium uppercase tracking-wider text-[#9ca3af]">
-            Workflow
+            {pathname?.startsWith("/image-stego") ? "Image & File Stego" : "DNA Workflow"}
           </div>
         )}
 
-        {NAV_ITEMS.map((item) => {
+        {(pathname?.startsWith("/image-stego") ? IMAGE_NAV_ITEMS : NAV_ITEMS).map((item) => {
           const Icon = item.icon;
           const isActive =
-            pathname === item.href ||
-            pathname?.startsWith(item.href + "/");
+            item.href === "/image-stego"
+              ? pathname === "/image-stego"
+              : pathname === item.href || pathname?.startsWith(item.href + "/");
 
           return (
             <Link

@@ -23,6 +23,7 @@ export function TopHeader() {
   const [isCommandOpen, setIsCommandOpen] = useState(false);
 
   const getPageTitle = () => {
+    if (pathname.includes("/image-stego")) return "Image & File Steganography";
     if (pathname.includes("/stamp")) return "Watermark Coding Sequence";
     if (pathname.includes("/verify")) return "Verify & Forensic Trace";
     if (pathname.includes("/stealth")) return "Stealth Evaluation";
