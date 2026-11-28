@@ -1486,10 +1486,10 @@ export default function HelixSignLandingPage() {
  {/* THE BIOSECURITY PROVENANCE STORY: HOW HELIXSIGN WORKS */}
  {/* ========================================================= */}
  <div className="mt-6 p-6 rounded-2xl border border-[#e5e7eb] bg-[#ffffff] text-left">
- <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-[#e5e7eb]">
- <div className="flex items-center gap-2.5">
- <div className="w-6 h-6 rounded-md bg-[#fdf2f0] border border-[#e87a64] flex items-center justify-center text-[#e87a64] shrink-0">
- <BookOpen className="w-3.5 h-3.5" />
+ <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-4 border-b border-[#e5e7eb]">
+ <div className="flex items-center gap-3">
+ <div className="w-8 h-8 rounded-lg bg-[#fdf2f0] border border-[#e87a64]/40 flex items-center justify-center text-[#e87a64] shrink-0">
+ <BookOpen className="w-4 h-4" />
  </div>
  <div>
  <h3 className="text-[#171717] font-bold text-base">The Biosecurity Provenance Story</h3>
@@ -1497,17 +1497,17 @@ export default function HelixSignLandingPage() {
  </div>
  </div>
 
- {/* Story Chapters Navigation */}
- <div className="flex items-center gap-1.5 p-1 rounded-lg bg-[#fafafa] border border-[#e5e7eb]">
+ {/* Story Chapters Navigation (No Wrapping) */}
+ <div className="flex flex-wrap items-center gap-1.5 p-1 rounded-lg bg-[#fafafa] border border-[#e5e7eb] shrink-0">
  {[
  { id: 0, title: "1. The Synthesis Veto" },
- { id: 1, title: "2. The WGAN-GP Antidote" },
+ { id: 1, title: "2. WGAN-GP Antidote" },
  { id: 2, title: "3. Silent Provenance" },
  ].map((ch) => (
  <button
  key={ch.id}
  onClick={() => setSelectedStoryChapter(ch.id)}
- className={`px-3 py-1 rounded-md text-[11px] font-mono transition-colors cursor-pointer ${
+ className={`px-3 py-1.5 rounded-md text-[11px] font-mono whitespace-nowrap shrink-0 transition-all duration-200 cursor-pointer ${
  selectedStoryChapter === ch.id
  ? "bg-[#171717] text-white font-semibold shadow-sm"
  : "text-[#6b7280] hover:text-[#171717]"
@@ -1519,32 +1519,72 @@ export default function HelixSignLandingPage() {
  </div>
  </div>
 
- {/* Chapter Body */}
- <div className="pt-4 grid grid-cols-1 lg:grid-cols-12 gap-6 text-xs leading-relaxed">
+ {/* 3-Step Visual Story Progress Strip */}
+ <div className="grid grid-cols-3 gap-2 pt-4">
+ {[
+ { id: 0, step: "STAGE 01", label: "Naive Tag Flagged", badge: "AUC 0.892" },
+ { id: 1, step: "STAGE 02", label: "WGAN-GP Refinement", badge: "λ = 10.0" },
+ { id: 2, step: "STAGE 03", label: "Foundry Cleared", badge: "AUC 0.505" },
+ ].map((item) => {
+ const active = selectedStoryChapter === item.id;
+ return (
+ <button
+ key={item.id}
+ type="button"
+ onClick={() => setSelectedStoryChapter(item.id)}
+ className={`p-2.5 rounded-xl border text-left transition-all duration-300 cursor-pointer ${
+ active
+ ? "border-[#e87a64] bg-[#fdf2f0]/70"
+ : "border-[#e5e7eb] bg-[#fafafa] hover:bg-[#ffffff]"
+ }`}
+ >
+ <div className="flex items-center justify-between gap-2 text-[10px] font-mono">
+ <span className={active ? "text-[#e87a64] font-bold" : "text-[#6b7280]"}>{item.step}</span>
+ <span className="px-1.5 py-0.5 rounded bg-[#ffffff] border border-[#e5e7eb] text-[#171717] whitespace-nowrap">
+ {item.badge}
+ </span>
+ </div>
+ <div className="text-xs font-semibold text-[#171717] mt-1 truncate">{item.label}</div>
+ </button>
+ );
+ })}
+ </div>
+
+ {/* Chapter Body with Smooth Video-like Transition */}
+ <div
+ key={selectedStoryChapter}
+ className="pt-5 grid grid-cols-1 lg:grid-cols-12 gap-6 text-xs leading-relaxed animate-in fade-in slide-in-from-bottom-1 duration-500"
+ >
  {selectedStoryChapter === 0 && (
  <>
- <div className="lg:col-span-8 space-y-2">
- <span className="text-[11px] font-mono uppercase tracking-wider text-[#6b7280] font-bold flex items-center gap-1.5">
+ <div className="lg:col-span-7 space-y-2.5 flex flex-col justify-center">
+ <span className="text-[11px] font-mono uppercase tracking-wider text-[#e87a64] font-bold flex items-center gap-1.5">
  <AlertTriangle className="w-3.5 h-3.5" /> Chapter 1: The Biosecurity Screening Veto
  </span>
  <p className="text-[#171717]">
- Commercial gene synthesis providers (Twist Bioscience, IDT, GenScript) screen every incoming DNA sequence against international biosecurity pathogen databases. Their automated biosecurity pipelines employ <strong className="text-[#171717]">1D-CNNs and k-mer distribution analyzers</strong> to detect malicious engineered constructs.
+ Commercial gene synthesis providers (Twist Bioscience, IDT, GenScript) screen every incoming DNA sequence against international biosecurity pathogen databases. Their automated biosecurity pipelines employ <strong className="text-[#171717]">1D-CNNs and k-mer distribution analyzers</strong> to detect engineered constructs.
  </p>
  <p className="text-[#6b7280]">
- When traditional DNA watermarking algorithms inject static bytes, they disrupt native hexamer and codon-pair frequencies. Even though the primary protein is preserved, the construct&apos;s statistical signature stands out with <strong className="text-[#6b7280] font-mono">Classifier AUC &gt; 0.89</strong>, triggering automated factory holds, synthesis rejection, and manual biosecurity audits.
+ When traditional DNA watermarking algorithms inject static bytes, they disrupt native hexamer and codon-pair frequencies. Even though the primary protein is preserved, the construct&apos;s statistical signature stands out with <strong className="text-[#171717] font-mono">Classifier AUC &gt; 0.89</strong>, triggering automated factory holds and synthesis rejection.
  </p>
  </div>
- <div className="lg:col-span-4 p-4 rounded-xl border border-[#e5e7eb] bg-[#fafafa] font-mono text-[11px] space-y-2 flex flex-col justify-center">
- <div className="flex justify-between text-[#6b7280]">
- <span>Naive Stego Detection:</span>
- <span className="text-[#6b7280] font-bold">AUC 0.892 (FAIL)</span>
+ <div className="lg:col-span-5 p-4 rounded-xl border border-[#e87a64]/40 bg-[#fdf2f0]/50 font-mono text-[11px] space-y-3 flex flex-col justify-center">
+ <div className="flex items-center justify-between">
+ <span className="text-[#6b7280]">Naive Stego Detection</span>
+ <span className="px-2 py-0.5 rounded bg-[#ffffff] border border-[#e87a64] text-[#e87a64] font-bold">AUC 0.892 · FAIL</span>
  </div>
- <div className="flex justify-between text-[#6b7280]">
- <span>Synthesis Outcome:</span>
- <span className="text-[#6b7280] font-bold">Flagged &amp; Rejected</span>
+ <div className="space-y-1">
+ <div className="flex justify-between text-[10px] text-[#6b7280]">
+ <span>0.50 (Natural)</span>
+ <span>1.00 (Flagged)</span>
  </div>
- <div className="text-[10px] text-[#6b7280] pt-1 border-t border-[#e5e7eb]">
- Automated synthesis filter detects artificial codon-pair distribution drift.
+ <div className="h-2 w-full rounded-full bg-[#ffffff] border border-[#e5e7eb] overflow-hidden">
+ <div className="h-full bg-[#e87a64] rounded-full transition-all duration-700" style={{ width: "89%" }} />
+ </div>
+ </div>
+ <div className="flex justify-between text-[#6b7280] pt-1 border-t border-[#e5e7eb]">
+ <span>Synthesis Outcome</span>
+ <span className="text-[#171717] font-bold">Flagged &amp; Rejected</span>
  </div>
  </div>
  </>
@@ -1552,28 +1592,34 @@ export default function HelixSignLandingPage() {
 
  {selectedStoryChapter === 1 && (
  <>
- <div className="lg:col-span-8 space-y-2">
- <span className="text-[11px] font-mono uppercase tracking-wider text-primary font-bold flex items-center gap-1.5">
+ <div className="lg:col-span-7 space-y-2.5 flex flex-col justify-center">
+ <span className="text-[11px] font-mono uppercase tracking-wider text-[#e87a64] font-bold flex items-center gap-1.5">
  <Sparkles className="w-3.5 h-3.5" /> Chapter 2: The WGAN-GP Adversarial Antidote
  </span>
  <p className="text-[#171717]">
  HelixSign eliminates this vulnerability by training a <strong className="text-[#171717]">Wasserstein GAN with 1-Lipschitz Gradient Penalty (λ = 10)</strong> against the host organism&apos;s native RefSeq genome (such as <em>E. coli</em> K-12).
  </p>
  <p className="text-[#6b7280]">
- The generator evaluates synonymous codon families where multiple codons translate to the exact same amino acid. By navigating the genetic code null-space and enforcing strict translation efficiency bounds (<strong className="text-[#6b7280] font-mono">w_i ≥ 0.85</strong>), the WGAN-GP refiner adjusts 3rd-base wobble positions until the construct&apos;s k-mer probability density <strong className="text-[#171717]">mathematically mirrors wildtype genomic DNA</strong>.
+ The generator evaluates synonymous codon families where multiple codons translate to the exact same amino acid. By enforcing strict translation efficiency bounds (<strong className="text-[#171717] font-mono">w_i ≥ 0.85</strong>), the WGAN-GP refiner adjusts 3rd-base wobble positions until the k-mer density <strong className="text-[#171717]">mathematically mirrors wildtype DNA</strong>.
  </p>
  </div>
- <div className="lg:col-span-4 p-4 rounded-xl border border-[#e5e7eb] bg-[#fafafa] font-mono text-[11px] space-y-2 flex flex-col justify-center">
- <div className="flex justify-between text-[#6b7280]">
- <span>Wasserstein Earth Mover:</span>
- <span className="text-[#6b7280] font-bold">W₁ = {wassersteinDist.toFixed(4)}</span>
+ <div className="lg:col-span-5 p-4 rounded-xl border border-[#e5e7eb] bg-[#fafafa] font-mono text-[11px] space-y-3 flex flex-col justify-center">
+ <div className="flex items-center justify-between">
+ <span className="text-[#6b7280]">Wasserstein Distance (W₁)</span>
+ <span className="px-2 py-0.5 rounded bg-[#ffffff] border border-[#e5e7eb] text-[#171717] font-bold">{wassersteinDist.toFixed(4)}</span>
  </div>
- <div className="flex justify-between text-[#6b7280]">
- <span>Gradient Penalty:</span>
- <span className="text-[#6b7280] font-bold">λ = {gradientPenaltyNorm.toFixed(2)} (Optimal)</span>
+ <div className="space-y-1">
+ <div className="flex justify-between text-[10px] text-[#6b7280]">
+ <span>1-Lipschitz Convergence</span>
+ <span className="text-[#e87a64]">98.2%</span>
  </div>
- <div className="text-[10px] text-[#6b7280] pt-1 border-t border-[#e5e7eb]">
- Continuous backprop aligns k-mer spectrum to natural host distribution.
+ <div className="h-2 w-full rounded-full bg-[#ffffff] border border-[#e5e7eb] overflow-hidden">
+ <div className="h-full bg-[#171717] rounded-full transition-all duration-700" style={{ width: "98%" }} />
+ </div>
+ </div>
+ <div className="flex justify-between text-[#6b7280] pt-1 border-t border-[#e5e7eb]">
+ <span>Gradient Penalty</span>
+ <span className="text-[#171717] font-bold">λ = {gradientPenaltyNorm.toFixed(2)} (Optimal)</span>
  </div>
  </div>
  </>
@@ -1581,28 +1627,34 @@ export default function HelixSignLandingPage() {
 
  {selectedStoryChapter === 2 && (
  <>
- <div className="lg:col-span-8 space-y-2">
- <span className="text-[11px] font-mono uppercase tracking-wider text-[#6b7280] font-bold flex items-center gap-1.5">
+ <div className="lg:col-span-7 space-y-2.5 flex flex-col justify-center">
+ <span className="text-[11px] font-mono uppercase tracking-wider text-[#e87a64] font-bold flex items-center gap-1.5">
  <ShieldCheck className="w-3.5 h-3.5" /> Chapter 3: Silent Provenance &amp; Complete Verification
  </span>
  <p className="text-[#171717]">
- The result is a biosecurity classifier score of <strong className="text-[#6b7280] font-mono">AUC = 0.505 (pure chance level)</strong>. Biosecurity 1D-CNN discriminators cannot distinguish watermarked constructs from wildtype gene sequences.
+ The result is a biosecurity classifier score of <strong className="text-[#171717] font-mono">AUC = 0.505 (pure chance level)</strong>. Biosecurity 1D-CNN discriminators cannot distinguish watermarked constructs from wildtype gene sequences.
  </p>
  <p className="text-[#6b7280]">
- The construct synthesizes seamlessly on Twist and IDT platforms with <strong className="text-[#171717]">100% identical primary amino acid folding</strong>. Embedded across 64 carrier loci is a Galois Field GF(2⁸) Reed-Solomon RS(16,8) watermark that survives up to 300 bacterial generations of natural point mutations and decodes in sub-second sequencing analysis.
+ The construct synthesizes seamlessly on Twist and IDT platforms with <strong className="text-[#171717]">100% identical primary amino acid folding</strong>. Embedded across 64 carrier loci is a Galois Field GF(2⁸) Reed-Solomon RS(16,8) watermark that survives up to 300 bacterial generations and decodes in sub-second analysis.
  </p>
  </div>
- <div className="lg:col-span-4 p-4 rounded-xl border border-[#e5e7eb] bg-[#fafafa] font-mono text-[11px] space-y-2 flex flex-col justify-center">
- <div className="flex justify-between text-[#6b7280]">
- <span>Biosecurity Stealth AUC:</span>
- <span className="text-[#6b7280] font-bold">0.505 (Chance)</span>
+ <div className="lg:col-span-5 p-4 rounded-xl border border-[#e5e7eb] bg-[#fafafa] font-mono text-[11px] space-y-3 flex flex-col justify-center">
+ <div className="flex items-center justify-between">
+ <span className="text-[#6b7280]">Biosecurity Stealth AUC</span>
+ <span className="px-2 py-0.5 rounded bg-[#fdf2f0] border border-[#e87a64] text-[#e87a64] font-bold">0.505 · CHANCE</span>
  </div>
- <div className="flex justify-between text-[#6b7280]">
- <span>Peptide Identity:</span>
- <span className="text-[#6b7280] font-bold">100.0% Invariant</span>
+ <div className="space-y-1">
+ <div className="flex justify-between text-[10px] text-[#6b7280]">
+ <span>Peptide Identity</span>
+ <span className="text-[#171717] font-semibold">100.0% Invariant</span>
  </div>
- <div className="text-[10px] text-[#6b7280] pt-1 border-t border-[#e5e7eb]">
- Watermark is cryptographically robust and bioinformatically invisible.
+ <div className="h-2 w-full rounded-full bg-[#ffffff] border border-[#e5e7eb] overflow-hidden">
+ <div className="h-full bg-[#e87a64] rounded-full transition-all duration-700" style={{ width: "50%" }} />
+ </div>
+ </div>
+ <div className="flex justify-between text-[#6b7280] pt-1 border-t border-[#e5e7eb]">
+ <span>Foundry Clearance</span>
+ <span className="text-[#171717] font-bold">Instant Synthesis Pass</span>
  </div>
  </div>
  </>
@@ -1612,81 +1664,124 @@ export default function HelixSignLandingPage() {
 
  {/* ROW 3: ALERTS + SYNTHESIS PASS + SEQUENCING RECOVERY */}
  <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mt-6 text-left">
- 
  {/* SYNTHESIS SCREENING DISPATCHER */}
- <div className="p-6 rounded-2xl border border-[#e5e7eb] bg-[#ffffff] flex flex-col justify-between group hover:border-[#e5e7eb] transition-all">
+ <div className="p-6 rounded-2xl border border-[#e5e7eb] bg-[#ffffff] flex flex-col justify-between gap-5">
  <div>
- <div className="flex items-center gap-2 text-[#171717] font-bold text-lg">
- <ShieldCheck className="w-5 h-5 text-[#6b7280]" />
- <span>Biosecurity Screening Dispatcher</span>
+ <div className="flex items-center justify-between gap-2">
+ <div className="w-9 h-9 rounded-lg bg-[#fdf2f0] border border-[#e87a64]/30 flex items-center justify-center text-[#e87a64] shrink-0">
+ <ShieldCheck className="w-4 h-4" />
  </div>
- <p className="mt-2 text-xs text-[#6b7280] leading-relaxed">
- Automated provenance dispatch to gene synthesis providers and international screening registries with tamper-evident cryptographic digests.
+ <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-[#fafafa] border border-[#e5e7eb] text-[#6b7280]">
+ FOUNDY READY
+ </span>
+ </div>
+ <h4 className="mt-3 text-[#171717] font-bold text-base">Biosecurity Screening Dispatcher</h4>
+ <p className="mt-1.5 text-xs text-[#6b7280] leading-relaxed">
+ Automated provenance dispatch to gene synthesis providers and international screening registries with tamper-evident digests.
  </p>
-
- <div className="mt-6 rounded-xl border border-[#e5e7eb] bg-[#ffffff] p-4 space-y-3 font-mono text-xs">
- <div className="space-y-0.5">
- <h4 className="text-xs font-semibold text-[#171717]">Synthesis screening verified</h4>
- <p className="text-[10px] text-[#6b7280]">Twist Bioscience &amp; IDT format compatible</p>
  </div>
 
- <div className="p-2 rounded bg-[#fafafa] border border-[#e5e7eb] space-y-1">
+ <div className="rounded-xl border border-[#e5e7eb] bg-[#fafafa] p-3.5 space-y-2.5 font-mono text-xs">
  <div className="flex items-center justify-between text-[11px]">
- <span className="text-[#6b7280]">NIST Harmonized Guidelines</span>
+ <span className="text-[#171717] font-semibold">Synthesis screening verified</span>
+ <span className="w-2 h-2 rounded-full bg-[#e87a64]" />
+ </div>
+ <div className="flex flex-wrap gap-1.5">
+ {["Twist", "IDT", "GenScript"].map((vendor) => (
+ <span
+ key={vendor}
+ className="px-2 py-0.5 rounded bg-[#ffffff] border border-[#e5e7eb] text-[10px] text-[#171717]"
+ >
+ ✓ {vendor}
+ </span>
+ ))}
+ </div>
+ <div className="pt-2 border-t border-[#e5e7eb] space-y-1 text-[11px]">
+ <div className="flex items-center justify-between">
+ <span className="text-[#6b7280]">NIST Guidelines</span>
  <span className="text-[#171717] font-semibold">100% Pass</span>
  </div>
- <div className="flex items-center justify-between text-[11px]">
+ <div className="flex items-center justify-between">
  <span className="text-[#6b7280]">SHA-256 Seal</span>
- <span className="text-[#171717]">0x8F3A...19C4</span>
- </div>
+ <span className="text-[#e87a64] font-semibold">0x8F3A...19C4</span>
  </div>
  </div>
  </div>
  </div>
 
  {/* HOMOPOLYMER & GC GUARD */}
- <div className="p-6 rounded-2xl border border-[#e5e7eb] bg-[#ffffff] flex flex-col justify-between group hover:border-[#e5e7eb] transition-all">
+ <div className="p-6 rounded-2xl border border-[#e5e7eb] bg-[#ffffff] flex flex-col justify-between gap-5">
  <div>
- <div className="flex items-center gap-2 text-[#171717] font-bold text-lg">
- <Dna className="w-5 h-5 text-[#6b7280]" />
- <span>Homopolymer &amp; GC Guard</span>
+ <div className="flex items-center justify-between gap-2">
+ <div className="w-9 h-9 rounded-lg bg-[#f4f4f5] border border-[#e5e7eb] flex items-center justify-center text-[#171717] shrink-0">
+ <Dna className="w-4 h-4" />
  </div>
- <p className="mt-2 text-xs text-[#6b7280] leading-relaxed">
- Strict biophysical filtering eliminates homopolymers longer than 4 bp and maintains local GC content within ±2.0% of host wildtype.
+ <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-[#fafafa] border border-[#e5e7eb] text-[#6b7280]">
+ BIOPHYSICAL GUARD
+ </span>
+ </div>
+ <h4 className="mt-3 text-[#171717] font-bold text-base">Homopolymer &amp; GC Guard</h4>
+ <p className="mt-1.5 text-xs text-[#6b7280] leading-relaxed">
+ Strict biophysical filtering eliminates homopolymers longer than 4 bp and keeps local GC content within ±2.0% of host wildtype.
  </p>
-
- <div className="mt-6 rounded-xl border border-[#e5e7eb] bg-[#ffffff] p-4 space-y-2 font-mono text-xs">
- <div className="flex items-center justify-between p-2 rounded bg-[#fafafa] border border-[#e5e7eb]">
- <span className="text-[#6b7280]">Max Homopolymer Run</span>
- <span className="text-[#171717] font-semibold">≤ 4 bp (Zero Stutter)</span>
  </div>
- <div className="flex items-center justify-between p-2 rounded bg-[#fafafa] border border-[#e5e7eb]">
- <span className="text-[#6b7280]">Local ΔGC Drift</span>
+
+ <div className="rounded-xl border border-[#e5e7eb] bg-[#fafafa] p-3.5 space-y-3 font-mono text-xs">
+ <div className="space-y-1">
+ <div className="flex items-center justify-between text-[11px]">
+ <span className="text-[#6b7280]">Local ΔGC Window</span>
  <span className="text-[#e87a64] font-bold">+0.14% (Safe)</span>
  </div>
+ <div className="relative h-2 rounded-full bg-[#ffffff] border border-[#e5e7eb]">
+ <div className="absolute left-1/2 top-0 bottom-0 w-px bg-[#d4d4d8]" />
+ <div className="absolute top-1/2 -translate-y-1/2 w-2.5 h-2.5 rounded-full bg-[#e87a64] border border-[#ffffff]" style={{ left: "53%" }} />
+ </div>
+ <div className="flex justify-between text-[9px] text-[#6b7280]">
+ <span>-2.0%</span>
+ <span>0.0%</span>
+ <span>+2.0%</span>
+ </div>
+ </div>
+ <div className="pt-2 border-t border-[#e5e7eb] flex items-center justify-between text-[11px]">
+ <span className="text-[#6b7280]">Max Homopolymer Run</span>
+ <span className="text-[#171717] font-semibold">≤ 4 bp (Zero Stutter)</span>
  </div>
  </div>
  </div>
 
  {/* SEQUENCING READ RECOVERY */}
- <div className="p-6 rounded-2xl border border-[#e5e7eb] bg-[#ffffff] flex flex-col justify-between group hover:border-[#e5e7eb] transition-all">
+ <div className="p-6 rounded-2xl border border-[#e5e7eb] bg-[#ffffff] flex flex-col justify-between gap-5">
  <div>
- <div className="flex items-center gap-2 text-[#171717] font-bold text-lg">
- <Cpu className="w-5 h-5 text-[#6b7280]" />
- <span>Sequencing Read Recovery</span>
+ <div className="flex items-center justify-between gap-2">
+ <div className="w-9 h-9 rounded-lg bg-[#f4f4f5] border border-[#e5e7eb] flex items-center justify-center text-[#171717] shrink-0">
+ <Cpu className="w-4 h-4" />
  </div>
- <p className="mt-2 text-xs text-[#6b7280] leading-relaxed">
- Berlekamp-Massey Reed-Solomon decoding recovers provenance seals directly from Illumina and Oxford Nanopore FASTQ sequencing runs.
+ <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-[#fafafa] border border-[#e5e7eb] text-[#6b7280]">
+ RS(16,8) DECODE
+ </span>
+ </div>
+ <h4 className="mt-3 text-[#171717] font-bold text-base">Sequencing Read Recovery</h4>
+ <p className="mt-1.5 text-xs text-[#6b7280] leading-relaxed">
+ Berlekamp-Massey Reed-Solomon decoding recovers provenance seals directly from Illumina and Oxford Nanopore FASTQ runs.
  </p>
+ </div>
 
- <div className="mt-6 rounded-xl border border-[#e5e7eb] bg-[#ffffff] p-4 space-y-2 font-mono text-xs">
- <div className="flex items-center justify-between p-2 rounded bg-[#fafafa] border border-[#e5e7eb]">
- <span className="text-[#6b7280]">Nanopore 5% Indel Error</span>
+ <div className="rounded-xl border border-[#e5e7eb] bg-[#fafafa] p-3.5 space-y-2.5 font-mono text-xs">
+ <div className="flex items-center justify-between text-[10px] text-[#6b7280] gap-1">
+ <span className="px-1.5 py-0.5 rounded bg-[#ffffff] border border-[#e5e7eb] text-[#171717]">FASTQ</span>
+ <span>→</span>
+ <span className="px-1.5 py-0.5 rounded bg-[#ffffff] border border-[#e5e7eb] text-[#171717]">Loci</span>
+ <span>→</span>
+ <span className="px-1.5 py-0.5 rounded bg-[#fdf2f0] border border-[#e87a64]/40 text-[#e87a64] font-semibold">RS(16,8)</span>
+ </div>
+ <div className="pt-2 border-t border-[#e5e7eb] space-y-1 text-[11px]">
+ <div className="flex items-center justify-between">
+ <span className="text-[#6b7280]">Nanopore 5% Indel</span>
  <span className="text-[#171717] font-semibold">100% Recovery</span>
  </div>
- <div className="flex items-center justify-between p-2 rounded bg-[#fafafa] border border-[#e5e7eb]">
+ <div className="flex items-center justify-between">
  <span className="text-[#6b7280]">Decoding Latency</span>
- <span className="text-[#171717] font-bold">&lt; 12 ms</span>
+ <span className="text-[#e87a64] font-bold">&lt; 12 ms</span>
  </div>
  </div>
  </div>
