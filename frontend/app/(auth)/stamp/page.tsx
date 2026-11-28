@@ -10,6 +10,8 @@ import {
   Check,
   ArrowRight,
   RefreshCw,
+  FolderOpen,
+  X,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
@@ -77,6 +79,7 @@ export default function StampPage() {
   const [isStamping, setIsStamping] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
+  const [isSampleModalOpen, setIsSampleModalOpen] = useState(false);
 
   const cleanSeq = sequenceInput.replace(/[^ACGTacgt]/g, "").toUpperCase();
   const codonCount = Math.floor(cleanSeq.length / 3);
@@ -192,38 +195,27 @@ export default function StampPage() {
         <MlPipelineStatusBadge compact />
       </div>
 
-      {/* Reference Gene Presets */}
-      <Card>
-        <CardContent className="pt-4 pb-4 flex flex-wrap items-center gap-2">
-          <span className="text-xs font-medium text-[#6b7280] mr-1">Reference Genes:</span>
-          {BENCHMARK_PRESETS.slice(0, 6).map((p, idx) => (
-            <button
-              key={p.id}
-              onClick={() => handleLoadPreset(idx)}
-              className={`px-2.5 py-1 rounded-md text-xs font-mono border transition-colors duration-150 cursor-pointer ${
-                geneName === p.gene
-                  ? "bg-[#171717] text-[#ffffff] border-[#171717]"
-                  : "bg-[#fafafa] text-[#6b7280] border-[#e5e7eb] hover:text-[#171717]"
-              }`}
-            >
-              {p.id} ({p.sequence.length.toLocaleString()} bp)
-            </button>
-          ))}
-        </CardContent>
-      </Card>
-
       {/* Input Grid */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         {/* Left: Sequence & Metadata */}
         <Card className="lg:col-span-7">
-          <CardHeader className="pb-3 border-b border-[#e5e7eb] flex flex-row items-center justify-between">
+          <CardHeader className="pb-3 border-b border-[#e5e7eb] flex flex-row items-center justify-between gap-2">
             <div>
               <CardTitle className="text-sm">Coding Sequence (5&apos; → 3&apos; Sense)</CardTitle>
               <CardDescription className="text-xs">
-                Paste raw nucleotides or upload a FASTA file.
+                Paste raw nucleotides, upload a FASTA file, or pick a sample gene.
               </CardDescription>
             </div>
-            <div>
+            <div className="flex items-center gap-2 shrink-0">
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => setIsSampleModalOpen(true)}
+                className="gap-1.5 text-xs"
+              >
+                <FolderOpen className="w-3.5 h-3.5" strokeWidth={1.5} />
+                Sample Genes (10)
+              </Button>
               <input
                 ref={fileInputRef}
                 type="file"
@@ -439,6 +431,61 @@ export default function StampPage() {
             </Table>
           </CardContent>
         </Card>
+      )}
+
+      {/* Sample Genes (10) Picker Modal */}
+      {isSampleModalOpen && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/30 px-4"
+          onClick={() => setIsSampleModalOpen(false)}
+        >
+          <div
+            className="w-full max-w-2xl rounded-xl border border-[#e5e7eb] bg-[#ffffff] shadow-sm overflow-hidden flex flex-col max-h-[80vh]"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between px-5 py-4 border-b border-[#e5e7eb]">
+              <div>
+                <h2 className="text-sm font-semibold text-[#171717]">Select a Reference Coding Sequence</h2>
+                <p className="text-xs text-[#6b7280] mt-0.5">Choose from 10 available biological gene benchmarks to load into the editor.</p>
+              </div>
+              <button
+                onClick={() => setIsSampleModalOpen(false)}
+                className="p-1.5 rounded-lg text-[#6b7280] hover:bg-[#f4f4f5] hover:text-[#171717] cursor-pointer"
+                aria-label="Close modal"
+              >
+                <X className="w-4 h-4" strokeWidth={1.5} />
+              </button>
+            </div>
+
+            <div className="p-4 overflow-y-auto grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              {BENCHMARK_PRESETS.slice(0, 10).map((p, idx) => {
+                const isSelected = geneName === p.gene;
+                return (
+                  <button
+                    key={p.id}
+                    onClick={() => {
+                      handleLoadPreset(idx);
+                      setIsSampleModalOpen(false);
+                    }}
+                    className={`p-3 rounded-lg border text-left transition-colors duration-150 cursor-pointer flex flex-col justify-between gap-1 ${
+                      isSelected
+                        ? "border-[#171717] bg-[#fafafa]"
+                        : "border-[#e5e7eb] bg-[#ffffff] hover:bg-[#fafafa]"
+                    }`}
+                  >
+                    <div className="flex items-center justify-between w-full">
+                      <span className="text-xs font-mono font-semibold text-[#171717]">{p.id}</span>
+                      <span className="text-[11px] font-mono text-[#6b7280] bg-[#fafafa] border border-[#e5e7eb] px-1.5 py-0.5 rounded">
+                        {p.sequence.length.toLocaleString()} bp
+                      </span>
+                    </div>
+                    <span className="text-xs text-[#6b7280] truncate w-full">{p.gene}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        </div>
       )}
     </div>
   );
