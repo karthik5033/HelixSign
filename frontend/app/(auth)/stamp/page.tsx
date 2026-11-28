@@ -262,6 +262,7 @@ function ProofPreviewSimulation() {
 export default function StampPage() {
   const { construct, hasActiveConstruct, setStampedData, resetConstruct } = useConstruct();
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const textareaRef = useRef<HTMLTextAreaElement>(null);
 
   const [sequenceInput, setSequenceInput] = useState<string>(
     construct.originalSequence || ""
@@ -298,6 +299,7 @@ export default function StampPage() {
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
   const [isSampleModalOpen, setIsSampleModalOpen] = useState(false);
+  const [selectedCodonIdx, setSelectedCodonIdx] = useState<number | null>(null);
 
   const cleanSeq = sequenceInput.replace(/[^ACGTacgt]/g, "").toUpperCase();
   const codonCount = Math.floor(cleanSeq.length / 3);
@@ -309,6 +311,37 @@ export default function StampPage() {
       cleanSeq.length > 0 &&
       cleanSeq === construct.originalSequence.replace(/[^ACGTacgt]/g, "").toUpperCase()
   );
+
+  const handleHighlightCodon = (codonIndex: number) => {
+    setSelectedCodonIdx(codonIndex);
+    setIsEditingSeq(true);
+    const targetBaseStart = codonIndex * 3;
+    const targetBaseEnd = targetBaseStart + 3;
+
+    // Map clean base offsets to raw textarea offsets (in case of whitespace/newlines)
+    let baseCount = 0;
+    let rawStart = -1;
+    let rawEnd = -1;
+    for (let i = 0; i < sequenceInput.length; i++) {
+      if (/[ACGTacgt]/.test(sequenceInput[i])) {
+        if (baseCount === targetBaseStart) rawStart = i;
+        baseCount++;
+        if (baseCount === targetBaseEnd) {
+          rawEnd = i + 1;
+          break;
+        }
+      }
+    }
+
+    if (rawStart >= 0 && rawEnd > rawStart && textareaRef.current) {
+      const el = textareaRef.current;
+      el.scrollIntoView({ behavior: "smooth", block: "center" });
+      setTimeout(() => {
+        el.focus();
+        el.setSelectionRange(rawStart, rawEnd);
+      }, 150);
+    }
+  };
 
   const handleLoadPreset = (presetIdx: number) => {
     const p = BENCHMARK_PRESETS[presetIdx];
@@ -540,12 +573,13 @@ export default function StampPage() {
               </div>
             ) : (
               <textarea
+                ref={textareaRef}
                 value={sequenceInput}
                 onChange={(e) => setSequenceInput(e.target.value)}
                 rows={8}
                 spellCheck={false}
                 placeholder="Paste A/C/G/T coding sequence (multiple of 3 bases)..."
-                className="w-full rounded-lg border border-[#e5e7eb] bg-[#fafafa] p-3 font-mono text-xs text-[#171717] focus:outline-none focus:ring-1 focus:ring-[#171717] leading-relaxed"
+                className="w-full rounded-lg border border-[#e5e7eb] bg-[#fafafa] p-3 font-mono text-xs text-[#171717] focus:outline-none focus:ring-1 focus:ring-[#171717] leading-relaxed selection:bg-[#e87a64]/30 selection:text-[#171717]"
               />
             )}
 
@@ -803,17 +837,26 @@ export default function StampPage() {
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {construct.mutations.slice(0, 50).map((m) => (
-                  <TableRow key={m.codonIndex}>
-                    <TableCell className="font-mono text-xs py-2.5">#{m.codonIndex + 1}</TableCell>
-                    <TableCell className="font-mono text-xs py-2.5 text-[#6b7280]">{m.fromCodon}</TableCell>
-                    <TableCell className="font-mono text-xs py-2.5 font-semibold text-[#e87a64]">{m.toCodon}</TableCell>
-                    <TableCell className="font-mono text-xs py-2.5">{m.aminoAcid}</TableCell>
-                    <TableCell className="font-mono text-xs py-2.5 text-right">
-                      {getCodonAdaptiveness(m.toCodon, m.aminoAcid).toFixed(3)}
-                    </TableCell>
-                  </TableRow>
-                ))}
+                {construct.mutations.slice(0, 50).map((m) => {
+                  const isRowSelected = selectedCodonIdx === m.codonIndex;
+                  return (
+                    <TableRow
+                      key={m.codonIndex}
+                      onClick={() => handleHighlightCodon(m.codonIndex)}
+                      className={`cursor-pointer transition-colors duration-150 ${
+                        isRowSelected ? "bg-[#fdf2f0]" : "hover:bg-[#fafafa]"
+                      }`}
+                    >
+                      <TableCell className="font-mono text-xs py-2.5">#{m.codonIndex + 1}</TableCell>
+                      <TableCell className="font-mono text-xs py-2.5 text-[#6b7280]">{m.fromCodon}</TableCell>
+                      <TableCell className="font-mono text-xs py-2.5 font-semibold text-[#e87a64]">{m.toCodon}</TableCell>
+                      <TableCell className="font-mono text-xs py-2.5">{m.aminoAcid}</TableCell>
+                      <TableCell className="font-mono text-xs py-2.5 text-right">
+                        {getCodonAdaptiveness(m.toCodon, m.aminoAcid).toFixed(3)}
+                      </TableCell>
+                    </TableRow>
+                  );
+                })}
               </TableBody>
             </Table>
           </CardContent>
