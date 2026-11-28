@@ -634,13 +634,15 @@ export default function StampPage() {
 
         {/* Right: Proof Summary */}
         <Card className="lg:col-span-5 flex flex-col justify-between">
-          <CardHeader className="pb-3 border-b border-[#e5e7eb]">
-            <CardTitle className="text-sm">Biochemical &amp; Translation Proof</CardTitle>
-            <CardDescription className="text-xs">
-              Live output from RS(16,8) embedder and in-silico translation check.
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="pt-4 space-y-4 flex-1">
+          {showProof && construct.stampResult && (
+            <CardHeader className="pb-3 border-b border-[#e5e7eb]">
+              <CardTitle className="text-sm">Biochemical &amp; Translation Proof</CardTitle>
+              <CardDescription className="text-xs">
+                Live output from RS(16,8) embedder and in-silico translation check.
+              </CardDescription>
+            </CardHeader>
+          )}
+          <CardContent className={`${showProof && construct.stampResult ? "pt-4" : "pt-5"} space-y-4 flex-1`}>
             {!showProof || !construct.stampResult ? (
               <ProofPreviewSimulation />
             ) : (
