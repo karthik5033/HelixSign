@@ -720,16 +720,16 @@ export default function HelixSignLandingPage() {
 
  <div className="flex items-center gap-4">
  <Link
- href="/registry"
+ href="/login"
  className="text-sm font-medium text-[#6b7280] hover:text-[#171717] transition-colors duration-150"
  >
- Launch App
+ Sign In
  </Link>
  <Link
- href="/stamp"
+ href="/login"
  className="bg-[#171717] hover:bg-[#262626] text-white text-sm font-medium px-4 py-1.5 rounded-lg transition-colors duration-150"
  >
- Stamp CDS
+ Explore Products
  </Link>
  </div>
  </div>
@@ -766,16 +766,16 @@ export default function HelixSignLandingPage() {
  {/* Action Buttons */}
  <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
  <Link
- href="/stamp"
+ href="/login"
  className="bg-[#171717] hover:bg-[#262626] text-white font-medium px-5 py-2.5 rounded-lg transition-colors duration-150 text-sm"
  >
- Stamp construct
+ Sign In &amp; Explore Products
  </Link>
  <Link
- href="/registry"
+ href="/stamp"
  className="bg-[#ffffff] hover:bg-[#fafafa] border border-[#e5e7eb] text-[#171717] font-medium px-5 py-2.5 rounded-lg transition-colors duration-150 text-sm"
  >
- Explore platform
+ Watermark DNA
  </Link>
  </div>
 
@@ -792,9 +792,9 @@ export default function HelixSignLandingPage() {
  <div className="flex items-center justify-between px-4 py-2.5 border-b border-[#e5e7eb] bg-[#fafafa]">
  <div className="flex items-center gap-3">
  <div className="flex items-center gap-1.5">
- <span className="w-2.5 h-2.5 rounded-full bg-zinc-700/80 hover:bg-[#fafafa] transition-colors inline-block" />
- <span className="w-2.5 h-2.5 rounded-full bg-zinc-700/80 hover:bg-[#fafafa] transition-colors inline-block" />
- <span className="w-2.5 h-2.5 rounded-full bg-zinc-700/80 hover:bg-[#fafafa] transition-colors inline-block" />
+ <span className="w-2.5 h-2.5 rounded-full bg-[#e5e7eb] inline-block" />
+ <span className="w-2.5 h-2.5 rounded-full bg-[#e5e7eb] inline-block" />
+ <span className="w-2.5 h-2.5 rounded-full bg-[#e5e7eb] inline-block" />
  </div>
  <div className="flex items-center gap-1.5 text-[#6b7280] text-[11px] font-sans ml-2">
  <span className="font-semibold text-[#171717]">HelixSign</span>
