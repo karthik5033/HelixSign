@@ -504,8 +504,8 @@ export function InteractiveCodonDegeneracyConsole() {
  {/* ========================================================= */}
  {/* LEFT COLUMN (5 Cols): SYNONYMOUS CODON DEGENERACY */}
  {/* ========================================================= */}
- <div className="lg:col-span-5 flex flex-col justify-between">
- <div className="p-5 rounded-xl border border-[#e5e7eb] bg-[#ffffff] relative overflow-hidden flex flex-col justify-between h-full shadow-none">
+      <div className="lg:col-span-5 flex flex-col gap-4">
+        <div className="p-5 rounded-xl border border-[#e5e7eb] bg-[#ffffff] relative overflow-hidden shadow-none">
  <div>
  <div className="flex items-center justify-between pb-2 border-b border-border/40">
  <div className="flex items-center gap-2 text-[#171717] font-bold text-lg">
@@ -669,8 +669,8 @@ export function InteractiveCodonDegeneracyConsole() {
  </div>
  </div>
 
- {/* GENOMIC SEQUENCE VAULT CARD */}
- <div className="p-5 mt-6 rounded-xl border border-[#e5e7eb] bg-[#ffffff] relative overflow-hidden shadow-none">
+        {/* GENOMIC SEQUENCE VAULT CARD */}
+        <div className="p-5 rounded-xl border border-[#e5e7eb] bg-[#ffffff] relative overflow-hidden shadow-none">
  <div className="flex items-center justify-between">
  <div className="flex items-center gap-2 text-[#171717] font-bold text-lg">
  <HardDrive className="w-5 h-5 text-primary" />
@@ -738,8 +738,8 @@ export function InteractiveCodonDegeneracyConsole() {
  {/* ========================================================= */}
  {/* RIGHT COLUMN (7 Cols): CRYPTOGRAPHIC CODEWORD STORE */}
  {/* ========================================================= */}
- <div className="lg:col-span-7 flex flex-col justify-between">
- <div className="p-5 rounded-xl border border-[#e5e7eb] bg-[#ffffff] flex flex-col justify-between h-full shadow-none">
+      <div className="lg:col-span-7 flex flex-col gap-4">
+        <div className="p-5 rounded-xl border border-[#e5e7eb] bg-[#ffffff] shadow-none">
  <div>
  <div className="flex items-center justify-between pb-2 border-b border-border/40">
  <div className="flex items-center gap-2 text-[#171717] font-bold text-lg">
