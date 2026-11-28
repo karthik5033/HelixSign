@@ -9,6 +9,7 @@ import {
   Copy,
   Check,
   ArrowRight,
+  ArrowDown,
   RefreshCw,
   FolderOpen,
   X,
@@ -51,6 +52,198 @@ function parseFastaText(raw: string): { header: string; sequence: string } {
     }
   }
   return { header, sequence: seqParts.join("") };
+}
+
+const EXAMPLE_STRAND_CODONS = [
+  { wt: "ATG", st: "ATG", aa: "Met", isCarrier: false, rs: "" },
+  { wt: "GAG", st: "GAA", aa: "Glu", isCarrier: true, rs: "0x7E" },
+  { wt: "CTG", st: "CTA", aa: "Leu", isCarrier: true, rs: "0x3B" },
+  { wt: "GTG", st: "GTA", aa: "Val", isCarrier: true, rs: "0xA4" },
+  { wt: "GCG", st: "GCG", aa: "Ala", isCarrier: false, rs: "" },
+];
+
+function ProofPreviewSimulation() {
+  const [stage, setStage] = useState<number>(0);
+
+  useEffect(() => {
+    const timer = setInterval(() => {
+      setStage((prev) => (prev + 1) % 3);
+    }, 2200);
+    return () => clearInterval(timer);
+  }, []);
+
+  const stageMeta = [
+    {
+      label: "1. Read Codons",
+      desc: "Gene is read in 3-letter codons from 5' to 3'.",
+    },
+    {
+      label: "2. Swap Wobble Base",
+      desc: "3rd base at keyed carrier codons is edited to store your ID.",
+    },
+    {
+      label: "3. Same Protein",
+      desc: "Every edited codon still translates to the exact same amino acid.",
+    },
+  ];
+
+  return (
+    <div className="space-y-4">
+      {/* Top Preview Header + Stage Selector */}
+      <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-[#e5e7eb]">
+        <div>
+          <span className="text-xs font-semibold text-[#171717] block">
+            Example Strand Simulation
+          </span>
+          <span className="text-[11px] text-[#6b7280]">
+            {stageMeta[stage].desc}
+          </span>
+        </div>
+        <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-[#f4f4f5] text-[#6b7280] border border-[#e5e7eb]">
+          Preview
+        </span>
+      </div>
+
+      {/* Stage Pills */}
+      <div className="grid grid-cols-3 gap-1.5 bg-[#fafafa] p-1 rounded-lg border border-[#e5e7eb]">
+        {stageMeta.map((s, idx) => (
+          <button
+            key={s.label}
+            type="button"
+            onClick={() => setStage(idx)}
+            className={`py-1.5 px-2 rounded-md text-[11px] font-medium transition-colors duration-150 cursor-pointer truncate ${
+              stage === idx
+                ? "bg-[#ffffff] text-[#171717] border border-[#e5e7eb]"
+                : "text-[#6b7280] hover:text-[#171717] border border-transparent"
+            }`}
+          >
+            {s.label}
+          </button>
+        ))}
+      </div>
+
+      {/* Row 1: Original DNA Strand */}
+      <div className="p-3 rounded-lg border border-[#e5e7eb] bg-[#fafafa] space-y-2">
+        <div className="flex items-center justify-between text-[11px]">
+          <span className="font-medium text-[#171717]">Original DNA (5&apos; → 3&apos;)</span>
+          <span className="font-mono text-[#6b7280]">15 bp · 5 codons</span>
+        </div>
+        <div className="grid grid-cols-5 gap-1.5">
+          {EXAMPLE_STRAND_CODONS.map((c, idx) => {
+            const highlight = stage >= 0 && c.isCarrier;
+            return (
+              <div
+                key={idx}
+                className={`py-2 px-1 rounded-md border text-center font-mono transition-colors duration-150 ${
+                  stage === 0 && highlight
+                    ? "border-[#171717] bg-[#ffffff] text-[#171717]"
+                    : "border-[#e5e7eb] bg-[#ffffff] text-[#6b7280]"
+                }`}
+              >
+                <div className="text-xs font-semibold text-[#171717]">{c.wt}</div>
+                <div className="text-[10px] text-[#6b7280] mt-0.5">{c.aa}</div>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* Flow Arrow 1 -> 2 */}
+      <div className="flex items-center justify-center gap-2 text-[11px] font-mono">
+        <ArrowDown
+          className={`w-3.5 h-3.5 transition-colors duration-150 ${
+            stage >= 1 ? "text-[#e87a64]" : "text-[#d4d4d8]"
+          }`}
+          strokeWidth={1.75}
+        />
+        <span className={stage >= 1 ? "text-[#e87a64] font-medium" : "text-[#9ca3af]"}>
+          RS(16,8) + Keyed Wobble Edit
+        </span>
+      </div>
+
+      {/* Row 2: Watermarked DNA Strand */}
+      <div
+        className={`p-3 rounded-lg border transition-colors duration-150 space-y-2 ${
+          stage >= 1 ? "border-[#e87a64] bg-[#ffffff]" : "border-[#e5e7eb] bg-[#fafafa]"
+        }`}
+      >
+        <div className="flex items-center justify-between text-[11px]">
+          <span className="font-medium text-[#171717]">Watermarked DNA (5&apos; → 3&apos;)</span>
+          <span className="font-mono text-[#e87a64]">3 carrier edits</span>
+        </div>
+        <div className="grid grid-cols-5 gap-1.5">
+          {EXAMPLE_STRAND_CODONS.map((c, idx) => {
+            const edited = stage >= 1 && c.isCarrier;
+            return (
+              <div
+                key={idx}
+                className={`py-2 px-1 rounded-md border text-center font-mono transition-colors duration-150 ${
+                  edited
+                    ? "border-[#e87a64] bg-[#fdf2f0]"
+                    : "border-[#e5e7eb] bg-[#fafafa]"
+                }`}
+              >
+                <div className="text-xs font-semibold text-[#171717]">
+                  {c.isCarrier ? (
+                    <>
+                      {c.st.slice(0, 2)}
+                      <span className={edited ? "text-[#e87a64] underline" : ""}>
+                        {c.st.slice(2)}
+                      </span>
+                    </>
+                  ) : (
+                    c.st
+                  )}
+                </div>
+                <div className="text-[10px] text-[#6b7280] mt-0.5">
+                  {c.isCarrier ? c.rs : "—"}
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* Flow Arrow 2 -> 3 */}
+      <div className="flex items-center justify-center gap-2 text-[11px] font-mono">
+        <ArrowDown
+          className={`w-3.5 h-3.5 transition-colors duration-150 ${
+            stage === 2 ? "text-[#e87a64]" : "text-[#d4d4d8]"
+          }`}
+          strokeWidth={1.75}
+        />
+        <span className={stage === 2 ? "text-[#171717] font-medium" : "text-[#9ca3af]"}>
+          In-Silico Translation Check
+        </span>
+      </div>
+
+      {/* Row 3: Translated Protein Chain */}
+      <div
+        className={`p-3 rounded-lg border transition-colors duration-150 space-y-2 ${
+          stage === 2 ? "border-[#171717] bg-[#ffffff]" : "border-[#e5e7eb] bg-[#fafafa]"
+        }`}
+      >
+        <div className="flex items-center justify-between text-[11px]">
+          <span className="font-medium text-[#171717]">Translated Protein</span>
+          <span className="font-mono font-semibold text-[#171717]">100% Identical</span>
+        </div>
+        <div className="grid grid-cols-5 gap-1.5">
+          {EXAMPLE_STRAND_CODONS.map((c, idx) => (
+            <div
+              key={idx}
+              className="py-1.5 px-1 rounded-md border border-[#e5e7eb] bg-[#fafafa] text-center font-mono"
+            >
+              <span className="text-xs font-semibold text-[#171717]">{c.aa}</span>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <p className="text-[11px] text-center text-[#6b7280] pt-1">
+        Upload or select a gene on the left and click <strong>Stamp Sequence</strong> to run this on your DNA.
+      </p>
+    </div>
+  );
 }
 
 export default function StampPage() {
@@ -435,12 +628,7 @@ export default function StampPage() {
           </CardHeader>
           <CardContent className="pt-4 space-y-4 flex-1">
             {!showProof || !construct.stampResult ? (
-              <div className="py-12 text-center text-xs text-[#6b7280] space-y-1.5">
-                <p className="font-medium text-[#171717]">No stamped sequence yet</p>
-                <p>
-                  Upload or paste a DNA sequence on the left, then click <strong>Stamp Sequence</strong> to compute translation proof and Reed-Solomon math.
-                </p>
-              </div>
+              <ProofPreviewSimulation />
             ) : (
               <>
                 <div className="grid grid-cols-2 gap-3">
