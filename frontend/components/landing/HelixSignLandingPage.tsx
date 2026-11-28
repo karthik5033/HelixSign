@@ -68,7 +68,7 @@ function PipelinePreviewGrid() {
         </div>
         <div className="p-4 rounded-xl border border-[#e5e7eb] bg-[#fafafa]">
           <span className="text-xs text-[#6b7280] block">Stealth Score</span>
-          <span className="text-2xl font-semibold font-mono text-[#e87a64] mt-1 block">Undetectable</span>
+          <span className="text-2xl font-semibold font-mono text-[#f97316] mt-1 block">Undetectable</span>
           <span className="text-xs text-[#6b7280] mt-1 block">Matches natural host DNA</span>
         </div>
         <div className="p-4 rounded-xl border border-[#e5e7eb] bg-[#fafafa]">
@@ -128,7 +128,7 @@ const SECURITY_CARDS = [
  title: "Function-Invariant Codon Modulation",
  desc: "Synonymous codon substitution preserves primary amino acid sequences across translated peptide reading frames.",
  icon: (
- <svg className="w-4 h-4 text-[#e87a64]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
+ <svg className="w-4 h-4 text-[#f97316]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
  <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
  <path d="m9 12 2 2 4-4" />
  </svg>
@@ -138,7 +138,7 @@ const SECURITY_CARDS = [
  title: "Reed-Solomon RS(16,8)",
  desc: "Galois Field GF(2⁸) error-correcting code recovers watermark payloads despite up to 4 symbol sequencing mutations.",
  icon: (
- <svg className="w-4 h-4 text-[#e87a64]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
+ <svg className="w-4 h-4 text-[#f97316]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
  <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
  <path d="M7 11V7a5 5 0 0 1 10 0v4" />
  <circle cx="12" cy="16" r="1" />
@@ -149,7 +149,7 @@ const SECURITY_CARDS = [
  title: "WGAN-GP Realism Refiner",
  desc: "Adversarial k-mer distribution matching (λ=10) forces biosecurity 1D-CNN and LSTM classifier detection AUC to chance (0.505).",
  icon: (
- <svg className="w-4 h-4 text-[#e87a64]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
+ <svg className="w-4 h-4 text-[#f97316]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
  <circle cx="12" cy="12" r="10" />
  <path d="m9 12 2 2 4-4" />
  </svg>
@@ -159,7 +159,7 @@ const SECURITY_CARDS = [
  title: "HKDF-SHA256 Dispersion",
  desc: "Cryptographically keyed pseudo-random permutation uniformly disperses carrier codons across the entire reading frame.",
  icon: (
- <svg className="w-4 h-4 text-[#e87a64]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
+ <svg className="w-4 h-4 text-[#f97316]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
  <rect x="2" y="3" width="20" height="7" rx="2" />
  <rect x="2" y="14" width="20" height="7" rx="2" />
  <line x1="6" y1="6.5" x2="6.01" y2="6.5" />
@@ -171,7 +171,7 @@ const SECURITY_CARDS = [
  title: "Host Codon Viability",
  desc: "Enforces wi ≥ 0.85 relative adaptiveness threshold to protect ribosomal translation elongation kinetics.",
  icon: (
- <svg className="w-4 h-4 text-[#e87a64]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
+ <svg className="w-4 h-4 text-[#f97316]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
  <circle cx="12" cy="12" r="10" />
  <line x1="2" y1="12" x2="22" y2="12" />
  <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1 4-10z" />
@@ -182,7 +182,7 @@ const SECURITY_CARDS = [
  title: "Twist & IDT Synthesis Pass",
  desc: "Strictly filters out homopolymer runs >4 bp and limits local ΔGC drift within ±2.0% for 100% synthesis yield.",
  icon: (
- <svg className="w-4 h-4 text-[#e87a64]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
+ <svg className="w-4 h-4 text-[#f97316]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
  <polygon points="12 2 21.5 9 18 21 6 21 2.5 9" />
  </svg>
  ),
@@ -191,7 +191,7 @@ const SECURITY_CARDS = [
  title: "NIST Biosecurity Screening",
  desc: "Complies with international guidance for providers of synthetic double-stranded DNA and gene fragments.",
  icon: (
- <svg className="w-4 h-4 text-[#e87a64]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
+ <svg className="w-4 h-4 text-[#f97316]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
  <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z" />
  <path d="M3.22 12H9.5l1.5-3 2 6 1.5-3h6.28" />
  </svg>
@@ -201,7 +201,7 @@ const SECURITY_CARDS = [
  title: "Tamper-Evident SHA-256",
  desc: "Construct headers and payload signatures are registered on-chain / database for irreversible legal IP provenance.",
  icon: (
- <svg className="w-4 h-4 text-[#e87a64]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
+ <svg className="w-4 h-4 text-[#f97316]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
  <path d="m16 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z" />
  <path d="m2 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z" />
  <path d="M7 21h10" />
@@ -771,7 +771,7 @@ export default function HelixSignLandingPage() {
  {/* ========================================================= */}
  <section className="relative pt-16 pb-12 px-4 sm:px-6 flex flex-col items-center text-center overflow-hidden border-b border-[#e5e7eb]">
  {/* Eyebrow */}
- <p className="text-xs font-medium text-[#e87a64] mb-4">
+ <p className="text-xs font-medium text-[#f97316] mb-4">
  For synthetic biology &amp; biosecurity teams.
  </p>
 
@@ -783,7 +783,7 @@ export default function HelixSignLandingPage() {
  <br />
  <span className="inline-block sm:whitespace-nowrap">
  <span>Protect your</span>{" "}
- <span className="text-[#e87a64]">
+ <span className="text-[#f97316]">
  DNA provenance
  </span>
  </span>
@@ -888,7 +888,7 @@ export default function HelixSignLandingPage() {
  <h2 className="text-3xl sm:text-5xl font-bold tracking-tight text-[#171717] leading-tight">
  All the steganographic stages <br />
  in one unified pipeline
- <span className="text-[#e87a64]">_</span>
+ <span className="text-[#f97316]">_</span>
  </h2>
 
  <p className="mt-4 text-[#6b7280] text-sm sm:text-base max-w-2xl mx-auto">
@@ -967,7 +967,7 @@ export default function HelixSignLandingPage() {
  </div>
  <div className="relative mt-3 h-1 rounded-full bg-[#f4f4f5] overflow-hidden">
  <div
- className="h-full rounded-full bg-[#e87a64] transition-[width] duration-700 ease-out"
+ className="h-full rounded-full bg-[#f97316] transition-[width] duration-700 ease-out"
  style={{ width: `${((pipelineStep + 1) / 3) * 100}%` }}
  />
  </div>
@@ -997,7 +997,7 @@ export default function HelixSignLandingPage() {
  <div className="lg:col-span-5 p-6 rounded-2xl border border-[#e5e7eb] bg-[#ffffff] flex flex-col justify-between group hover:border-[#e5e7eb] transition-all">
  <div>
  <div className="flex items-center gap-2.5 text-[#171717] font-bold text-lg">
- <div className="w-6 h-6 rounded-md bg-[#fdf2f0] border border-[#e87a64] flex items-center justify-center text-[#e87a64] shrink-0">
+ <div className="w-6 h-6 rounded-md bg-[#fff7ed] border border-[#f97316] flex items-center justify-center text-[#f97316] shrink-0">
  <Zap className="w-3.5 h-3.5 fill-current" />
  </div>
  <span>WGAN-GP Realism Refiner</span>
@@ -1012,7 +1012,7 @@ export default function HelixSignLandingPage() {
  <span className="font-semibold text-[#171717]">Biosecurity Stealth Engine</span>
  <span className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-mono font-semibold ${
  hasActiveConstruct
- ? "bg-[#fdf2f0] text-[#e87a64] border border-[#e87a64] "
+ ? "bg-[#fff7ed] text-[#f97316] border border-[#f97316] "
  : "bg-secondary text-muted-foreground border border-border"
  }`}>
  {hasActiveConstruct ? `STEALTH ACTIVE • ${construct.geneName || "Construct"}` : "STEALTH IDLE • AWAITING INPUT"}
@@ -1024,7 +1024,7 @@ export default function HelixSignLandingPage() {
  >
  {isStealthStreaming ? (
  <>
- <Pause className="w-2.5 h-2.5 text-[#e87a64]" />
+ <Pause className="w-2.5 h-2.5 text-[#f97316]" />
  <span>Pause</span>
  </>
  ) : (
@@ -1047,7 +1047,7 @@ export default function HelixSignLandingPage() {
  >
  <div className="flex items-center justify-between text-[10px] font-mono text-[#6b7280]">
  <span>k-mer Hexamer MMD Spectrum (Step #{wganStep})</span>
- <span className="text-[#e87a64] font-bold">W₁ = {wassersteinDist.toFixed(4)}</span>
+ <span className="text-[#f97316] font-bold">W₁ = {wassersteinDist.toFixed(4)}</span>
  </div>
  <div className="flex items-end justify-between h-7 px-1 pt-1 gap-1">
  {Array.from({ length: 14 }).map((_, i) => {
@@ -1060,7 +1060,7 @@ export default function HelixSignLandingPage() {
  return (
  <div
  key={i}
- className="flex-1 bg-gradient-to-t from-[#e87a64]/40 to-[#e87a64] rounded-t transition-all duration-700 ease-out"
+ className="flex-1 bg-gradient-to-t from-[#f97316]/40 to-[#f97316] rounded-t transition-all duration-700 ease-out"
  style={{ height: `${barHeight}px` }}
  />
  );
@@ -1074,7 +1074,7 @@ export default function HelixSignLandingPage() {
  type="button"
  onClick={() => setSelectedStealthMetric((m) => (m === "critic" ? null : "critic"))}
  className={`w-full flex items-center justify-between p-2 rounded border transition-colors cursor-pointer ${
- selectedStealthMetric === "critic" ? "bg-[#fdf2f0] border-[#e87a64]" : "bg-[#fafafa] hover:bg-[#f4f4f5]/70 border-[#e5e7eb]"
+ selectedStealthMetric === "critic" ? "bg-[#fff7ed] border-[#f97316]" : "bg-[#fafafa] hover:bg-[#f4f4f5]/70 border-[#e5e7eb]"
  }`}
  >
  <span className="text-[#6b7280]">Critic Loss (D_loss)</span>
@@ -1084,7 +1084,7 @@ export default function HelixSignLandingPage() {
  type="button"
  onClick={() => setSelectedStealthMetric((m) => (m === "gp" ? null : "gp"))}
  className={`w-full flex items-center justify-between p-2 rounded border transition-colors cursor-pointer ${
- selectedStealthMetric === "gp" ? "bg-[#fdf2f0] border-[#e87a64]" : "bg-[#fafafa] hover:bg-[#f4f4f5]/70 border-[#e5e7eb]"
+ selectedStealthMetric === "gp" ? "bg-[#fff7ed] border-[#f97316]" : "bg-[#fafafa] hover:bg-[#f4f4f5]/70 border-[#e5e7eb]"
  }`}
  >
  <span className="text-[#6b7280]">Gradient Penalty (λ)</span>
@@ -1094,18 +1094,18 @@ export default function HelixSignLandingPage() {
  type="button"
  onClick={() => setSelectedStealthMetric((m) => (m === "auc" ? null : "auc"))}
  className={`w-full flex items-center justify-between p-2 rounded border transition-colors cursor-pointer ${
- selectedStealthMetric === "auc" ? "bg-[#fdf2f0] border-[#e87a64]" : "bg-[#fafafa] hover:bg-[#f4f4f5]/70 border-[#e5e7eb]"
+ selectedStealthMetric === "auc" ? "bg-[#fff7ed] border-[#f97316]" : "bg-[#fafafa] hover:bg-[#f4f4f5]/70 border-[#e5e7eb]"
  }`}
  >
  <span className="text-[#6b7280]">1D-CNN Biosecurity AUC</span>
- <span className="text-[#e87a64] font-bold">{cnnDetectionAuc.toFixed(3)} (Undetectable)</span>
+ <span className="text-[#f97316] font-bold">{cnnDetectionAuc.toFixed(3)} (Undetectable)</span>
  </button>
  </div>
 
  {/* Interactive Metric Explanation Popup */}
  {selectedStealthMetric && (
- <div className="p-2.5 rounded-lg border border-[#e87a64]/50 bg-[#fdf2f0] text-[11px] text-[#171717] space-y-1 animate-in fade-in duration-300">
- <div className="flex items-center justify-between font-mono font-semibold text-[10px] text-[#e87a64]">
+ <div className="p-2.5 rounded-lg border border-[#f97316]/50 bg-[#fff7ed] text-[11px] text-[#171717] space-y-1 animate-in fade-in duration-300">
+ <div className="flex items-center justify-between font-mono font-semibold text-[10px] text-[#f97316]">
  <span>
  {selectedStealthMetric === "mmd" && "HEXAMER MMD SPECTRUM EVENT"}
  {selectedStealthMetric === "critic" && "WASSERSTEIN CRITIC CONVERGENCE"}
@@ -1154,7 +1154,7 @@ export default function HelixSignLandingPage() {
  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-[#e5e7eb]">
  <div>
  <div className="flex items-center gap-2.5 text-[#171717] font-bold text-lg">
- <div className="w-6 h-6 rounded-md bg-[#fdf2f0] border border-[#e87a64] flex items-center justify-center text-[#e87a64] shrink-0">
+ <div className="w-6 h-6 rounded-md bg-[#fff7ed] border border-[#f97316] flex items-center justify-center text-[#f97316] shrink-0">
  <Globe className="w-3.5 h-3.5" />
  </div>
  <span>Interactive Invariance &amp; Stealth Visualizer</span>
@@ -1204,7 +1204,7 @@ export default function HelixSignLandingPage() {
  {tdaVisualMode === "attractor" && (
  adaptivenessPoints.length === 0 ? (
  <div className="py-8 px-4 text-center border border-dashed border-[#e5e7eb] rounded-xl bg-[#fafafa] space-y-3">
- <div className="w-10 h-10 rounded-xl bg-[#fdf2f0] border border-[#e87a64] flex items-center justify-center mx-auto text-[#e87a64]">
+ <div className="w-10 h-10 rounded-xl bg-[#fff7ed] border border-[#f97316] flex items-center justify-center mx-auto text-[#f97316]">
  <Activity className="w-5 h-5" />
  </div>
  <div className="space-y-1 max-w-md mx-auto">
@@ -1226,7 +1226,7 @@ export default function HelixSignLandingPage() {
  <div className="space-y-3">
  <div className="flex items-center justify-between text-xs font-mono">
  <span className="text-[#171717] font-semibold flex items-center gap-1.5">
- <Activity className="w-3.5 h-3.5 text-[#e87a64]" />
+ <Activity className="w-3.5 h-3.5 text-[#f97316]" />
  {construct.geneName || "Construct"} Codon Relative Adaptiveness (w_i) Scanner
  </span>
  <span className="text-[#6b7280] font-semibold">w_min = 0.85 Enforced</span>
@@ -1236,8 +1236,8 @@ export default function HelixSignLandingPage() {
  <svg viewBox="0 0 540 120" className="w-full h-28 overflow-visible select-none">
  <defs>
  <linearGradient id="caiGlow" x1="0" y1="0" x2="0" y2="1">
- <stop offset="0%" stopColor="#e87a64" stopOpacity="0.25" />
- <stop offset="100%" stopColor="#e87a64" stopOpacity="0.0" />
+ <stop offset="0%" stopColor="#f97316" stopOpacity="0.25" />
+ <stop offset="100%" stopColor="#f97316" stopOpacity="0.0" />
  </linearGradient>
  </defs>
 
@@ -1253,7 +1253,7 @@ export default function HelixSignLandingPage() {
  <path
  d={adaptivenessPath}
  fill="none"
- stroke="#e87a64"
+ stroke="#f97316"
  strokeWidth="2.2"
  />
  
@@ -1268,7 +1268,7 @@ export default function HelixSignLandingPage() {
  y1="18"
  x2={pt.x}
  y2="98"
- stroke="#e87a64"
+ stroke="#f97316"
  strokeWidth="1.5"
  strokeDasharray="2 2"
  opacity="0.85"
@@ -1277,7 +1277,7 @@ export default function HelixSignLandingPage() {
  cx={pt.x}
  cy={pt.y}
  r="5"
- fill="#e87a64"
+ fill="#f97316"
  stroke="#FFFFFF"
  strokeWidth="1.5"
  />
@@ -1292,7 +1292,7 @@ export default function HelixSignLandingPage() {
  cx={pt.x}
  cy={pt.y}
  r="5"
- fill="#e87a64"
+ fill="#f97316"
  stroke="#fff"
  strokeWidth="1.5"
  onMouseEnter={() => setHoveredLocus(pt)}
@@ -1310,7 +1310,7 @@ export default function HelixSignLandingPage() {
  const activeTip = pinnedLocus || hoveredLocus!;
  return (
  <div
- className="absolute z-20 bg-[#ffffff] border border-[#e87a64] p-2.5 rounded-lg shadow-md text-[10px] font-mono max-w-[210px] animate-in fade-in duration-200"
+ className="absolute z-20 bg-[#ffffff] border border-[#f97316] p-2.5 rounded-lg shadow-md text-[10px] font-mono max-w-[210px] animate-in fade-in duration-200"
  style={{
  left: `${Math.min(68, Math.max(8, (activeTip.x / 540) * 100))}%`,
  top: `${Math.max(0, (activeTip.y / 120) * 100 - 38)}%`,
@@ -1328,7 +1328,7 @@ export default function HelixSignLandingPage() {
  </button>
  )}
  </div>
- <div className="text-[#e87a64] font-semibold mt-0.5">{activeTip.wt} → {activeTip.st}</div>
+ <div className="text-[#f97316] font-semibold mt-0.5">{activeTip.wt} → {activeTip.st}</div>
  <div className="text-[#6b7280]">w_i = {activeTip.wi.toFixed(3)} · 3rd wobble edit</div>
  <div className="text-[9px] text-[#6b7280] mt-1 font-sans">
  Synonymous swap preserves amino acid &amp; host tRNA pool.
@@ -1345,7 +1345,7 @@ export default function HelixSignLandingPage() {
  return (
  <>
  <span className="flex items-center gap-1.5">
- <span className="w-1.5 h-1.5 rounded-full bg-[#e87a64]" />
+ <span className="w-1.5 h-1.5 rounded-full bg-[#f97316]" />
  Scanning: Codon #{scanPt?.locus ?? 0}
  </span>
  <span className="text-[#6b7280] font-medium">
@@ -1386,11 +1386,11 @@ export default function HelixSignLandingPage() {
  onClick={() => setSelectedRsByte(idx)}
  className={`p-2 rounded-lg border text-center font-mono text-[10px] transition-all cursor-pointer ${
  isSelected
- ? "border-[#e87a64] bg-[#fdf2f0] text-[#171717] scale-105 shadow-none"
+ ? "border-[#f97316] bg-[#fff7ed] text-[#171717] scale-105 shadow-none"
  : isWaveActive
  ? "border-[#e5e7eb] bg-[#fafafa] text-[#171717] scale-105 shadow-sm"
  : !isParity
- ? "border-[#e87a64] bg-[#fdf2f0] text-[#171717] font-bold"
+ ? "border-[#f97316] bg-[#fff7ed] text-[#171717] font-bold"
  : "border-[#e5e7eb] bg-[#fafafa] text-[#6b7280]"
  }`}
  >
@@ -1413,7 +1413,7 @@ export default function HelixSignLandingPage() {
  <div className="space-y-3">
  <div className="flex items-center justify-between text-xs font-mono">
  <span className="text-[#171717] font-semibold flex items-center gap-1.5">
- <TrendingUp className="w-3.5 h-3.5 text-[#e87a64]" />
+ <TrendingUp className="w-3.5 h-3.5 text-[#f97316]" />
  1D-CNN Biosecurity Discriminator Detection ROC Curve
  </span>
  <span className="text-[#6b7280] font-semibold">HelixSign AUC = 0.505 (Chance)</span>
@@ -1440,7 +1440,7 @@ export default function HelixSignLandingPage() {
  <path
  d={rocPath}
  fill="none"
- stroke="#e87a64"
+ stroke="#f97316"
  strokeWidth="2.4"
  />
 
@@ -1451,8 +1451,8 @@ export default function HelixSignLandingPage() {
  if (!pt) return null;
  return (
  <g>
- <circle cx={pt.x} cy={pt.y} r="5" fill="#e87a64" stroke="#FFFFFF" strokeWidth="1.5" />
- <circle cx={pt.x} cy={pt.y} r="9" fill="none" stroke="#e87a64" strokeWidth="1" className="" />
+ <circle cx={pt.x} cy={pt.y} r="5" fill="#f97316" stroke="#FFFFFF" strokeWidth="1.5" />
+ <circle cx={pt.x} cy={pt.y} r="9" fill="none" stroke="#f97316" strokeWidth="1" className="" />
  </g>
  );
  })()}
@@ -1460,14 +1460,14 @@ export default function HelixSignLandingPage() {
  <text x="75" y="32" fill="#171717" fontSize="8.5" fontFamily="monospace" fontWeight="bold">
  Naive Stego AUC = 0.892 (Flagged by IDT/Twist)
  </text>
- <text x="260" y="70" fill="#e87a64" fontSize="9" fontFamily="monospace" fontWeight="bold">
+ <text x="260" y="70" fill="#f97316" fontSize="9" fontFamily="monospace" fontWeight="bold">
  HelixSign WGAN-GP AUC = 0.505 (Stealth)
  </text>
  </svg>
 
  <div className="flex items-center justify-between text-[10px] font-mono text-[#6b7280]">
  <span className="text-[#6b7280]">■ Naive: Flagged</span>
- <span className="text-[#e87a64]">■ HelixSign: Undetectable</span>
+ <span className="text-[#f97316]">■ HelixSign: Undetectable</span>
  <span className="text-[#6b7280]">--- Chance Baseline (AUC 0.500)</span>
  </div>
  </div>
@@ -1492,7 +1492,7 @@ export default function HelixSignLandingPage() {
  <div className="mt-6 p-6 rounded-2xl border border-[#e5e7eb] bg-[#ffffff] text-left">
  <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-4 border-b border-[#e5e7eb]">
  <div className="flex items-center gap-3">
- <div className="w-8 h-8 rounded-lg bg-[#fdf2f0] border border-[#e87a64]/40 flex items-center justify-center text-[#e87a64] shrink-0">
+ <div className="w-8 h-8 rounded-lg bg-[#fff7ed] border border-[#f97316]/40 flex items-center justify-center text-[#f97316] shrink-0">
  <BookOpen className="w-4 h-4" />
  </div>
  <div>
@@ -1538,12 +1538,12 @@ export default function HelixSignLandingPage() {
  onClick={() => setSelectedStoryChapter(item.id)}
  className={`p-2.5 rounded-xl border text-left transition-all duration-300 cursor-pointer ${
  active
- ? "border-[#e87a64] bg-[#fdf2f0]/70"
+ ? "border-[#f97316] bg-[#fff7ed]/70"
  : "border-[#e5e7eb] bg-[#fafafa] hover:bg-[#ffffff]"
  }`}
  >
  <div className="flex items-center justify-between gap-2 text-[10px] font-mono">
- <span className={active ? "text-[#e87a64] font-bold" : "text-[#6b7280]"}>{item.step}</span>
+ <span className={active ? "text-[#f97316] font-bold" : "text-[#6b7280]"}>{item.step}</span>
  <span className="px-1.5 py-0.5 rounded bg-[#ffffff] border border-[#e5e7eb] text-[#171717] whitespace-nowrap">
  {item.badge}
  </span>
@@ -1562,7 +1562,7 @@ export default function HelixSignLandingPage() {
  {selectedStoryChapter === 0 && (
  <>
  <div className="lg:col-span-7 space-y-2.5 flex flex-col justify-center">
- <span className="text-[11px] font-mono uppercase tracking-wider text-[#e87a64] font-bold flex items-center gap-1.5">
+ <span className="text-[11px] font-mono uppercase tracking-wider text-[#f97316] font-bold flex items-center gap-1.5">
  <AlertTriangle className="w-3.5 h-3.5" /> Chapter 1: The Biosecurity Screening Veto
  </span>
  <p className="text-[#171717]">
@@ -1572,10 +1572,10 @@ export default function HelixSignLandingPage() {
  When traditional DNA watermarking algorithms inject static bytes, they disrupt native hexamer and codon-pair frequencies. Even though the primary protein is preserved, the construct&apos;s statistical signature stands out with <strong className="text-[#171717] font-mono">Classifier AUC &gt; 0.89</strong>, triggering automated factory holds and synthesis rejection.
  </p>
  </div>
- <div className="lg:col-span-5 p-4 rounded-xl border border-[#e87a64]/40 bg-[#fdf2f0]/50 font-mono text-[11px] space-y-3 flex flex-col justify-center">
+ <div className="lg:col-span-5 p-4 rounded-xl border border-[#f97316]/40 bg-[#fff7ed]/50 font-mono text-[11px] space-y-3 flex flex-col justify-center">
  <div className="flex items-center justify-between">
  <span className="text-[#6b7280]">Naive Stego Detection</span>
- <span className="px-2 py-0.5 rounded bg-[#ffffff] border border-[#e87a64] text-[#e87a64] font-bold">AUC 0.892 · FAIL</span>
+ <span className="px-2 py-0.5 rounded bg-[#ffffff] border border-[#f97316] text-[#f97316] font-bold">AUC 0.892 · FAIL</span>
  </div>
  <div className="space-y-1">
  <div className="flex justify-between text-[10px] text-[#6b7280]">
@@ -1583,7 +1583,7 @@ export default function HelixSignLandingPage() {
  <span>1.00 (Flagged)</span>
  </div>
  <div className="h-2 w-full rounded-full bg-[#ffffff] border border-[#e5e7eb] overflow-hidden">
- <div className="h-full bg-[#e87a64] rounded-full transition-all duration-700" style={{ width: "89%" }} />
+ <div className="h-full bg-[#f97316] rounded-full transition-all duration-700" style={{ width: "89%" }} />
  </div>
  </div>
  <div className="flex justify-between text-[#6b7280] pt-1 border-t border-[#e5e7eb]">
@@ -1597,7 +1597,7 @@ export default function HelixSignLandingPage() {
  {selectedStoryChapter === 1 && (
  <>
  <div className="lg:col-span-7 space-y-2.5 flex flex-col justify-center">
- <span className="text-[11px] font-mono uppercase tracking-wider text-[#e87a64] font-bold flex items-center gap-1.5">
+ <span className="text-[11px] font-mono uppercase tracking-wider text-[#f97316] font-bold flex items-center gap-1.5">
  <Sparkles className="w-3.5 h-3.5" /> Chapter 2: The WGAN-GP Adversarial Antidote
  </span>
  <p className="text-[#171717]">
@@ -1615,7 +1615,7 @@ export default function HelixSignLandingPage() {
  <div className="space-y-1">
  <div className="flex justify-between text-[10px] text-[#6b7280]">
  <span>1-Lipschitz Convergence</span>
- <span className="text-[#e87a64]">98.2%</span>
+ <span className="text-[#f97316]">98.2%</span>
  </div>
  <div className="h-2 w-full rounded-full bg-[#ffffff] border border-[#e5e7eb] overflow-hidden">
  <div className="h-full bg-[#171717] rounded-full transition-all duration-700" style={{ width: "98%" }} />
@@ -1632,7 +1632,7 @@ export default function HelixSignLandingPage() {
  {selectedStoryChapter === 2 && (
  <>
  <div className="lg:col-span-7 space-y-2.5 flex flex-col justify-center">
- <span className="text-[11px] font-mono uppercase tracking-wider text-[#e87a64] font-bold flex items-center gap-1.5">
+ <span className="text-[11px] font-mono uppercase tracking-wider text-[#f97316] font-bold flex items-center gap-1.5">
  <ShieldCheck className="w-3.5 h-3.5" /> Chapter 3: Silent Provenance &amp; Complete Verification
  </span>
  <p className="text-[#171717]">
@@ -1645,7 +1645,7 @@ export default function HelixSignLandingPage() {
  <div className="lg:col-span-5 p-4 rounded-xl border border-[#e5e7eb] bg-[#fafafa] font-mono text-[11px] space-y-3 flex flex-col justify-center">
  <div className="flex items-center justify-between">
  <span className="text-[#6b7280]">Biosecurity Stealth AUC</span>
- <span className="px-2 py-0.5 rounded bg-[#fdf2f0] border border-[#e87a64] text-[#e87a64] font-bold">0.505 · CHANCE</span>
+ <span className="px-2 py-0.5 rounded bg-[#fff7ed] border border-[#f97316] text-[#f97316] font-bold">0.505 · CHANCE</span>
  </div>
  <div className="space-y-1">
  <div className="flex justify-between text-[10px] text-[#6b7280]">
@@ -1653,7 +1653,7 @@ export default function HelixSignLandingPage() {
  <span className="text-[#171717] font-semibold">100.0% Invariant</span>
  </div>
  <div className="h-2 w-full rounded-full bg-[#ffffff] border border-[#e5e7eb] overflow-hidden">
- <div className="h-full bg-[#e87a64] rounded-full transition-all duration-700" style={{ width: "50%" }} />
+ <div className="h-full bg-[#f97316] rounded-full transition-all duration-700" style={{ width: "50%" }} />
  </div>
  </div>
  <div className="flex justify-between text-[#6b7280] pt-1 border-t border-[#e5e7eb]">
@@ -1672,7 +1672,7 @@ export default function HelixSignLandingPage() {
  <div className="p-6 rounded-2xl border border-[#e5e7eb] bg-[#ffffff] flex flex-col justify-between gap-5">
  <div>
  <div className="flex items-center justify-between gap-2">
- <div className="w-9 h-9 rounded-lg bg-[#fdf2f0] border border-[#e87a64]/30 flex items-center justify-center text-[#e87a64] shrink-0">
+ <div className="w-9 h-9 rounded-lg bg-[#fff7ed] border border-[#f97316]/30 flex items-center justify-center text-[#f97316] shrink-0">
  <ShieldCheck className="w-4 h-4" />
  </div>
  <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-[#fafafa] border border-[#e5e7eb] text-[#6b7280]">
@@ -1688,7 +1688,7 @@ export default function HelixSignLandingPage() {
  <div className="rounded-xl border border-[#e5e7eb] bg-[#fafafa] p-3.5 space-y-2.5 font-mono text-xs">
  <div className="flex items-center justify-between text-[11px]">
  <span className="text-[#171717] font-semibold">Synthesis screening verified</span>
- <span className="w-2 h-2 rounded-full bg-[#e87a64]" />
+ <span className="w-2 h-2 rounded-full bg-[#f97316]" />
  </div>
  <div className="flex flex-wrap gap-1.5">
  {["Twist", "IDT", "GenScript"].map((vendor) => (
@@ -1707,7 +1707,7 @@ export default function HelixSignLandingPage() {
  </div>
  <div className="flex items-center justify-between">
  <span className="text-[#6b7280]">SHA-256 Seal</span>
- <span className="text-[#e87a64] font-semibold">0x8F3A...19C4</span>
+ <span className="text-[#f97316] font-semibold">0x8F3A...19C4</span>
  </div>
  </div>
  </div>
@@ -1734,11 +1734,11 @@ export default function HelixSignLandingPage() {
  <div className="space-y-1">
  <div className="flex items-center justify-between text-[11px]">
  <span className="text-[#6b7280]">Local ΔGC Window</span>
- <span className="text-[#e87a64] font-bold">+0.14% (Safe)</span>
+ <span className="text-[#f97316] font-bold">+0.14% (Safe)</span>
  </div>
  <div className="relative h-2 rounded-full bg-[#ffffff] border border-[#e5e7eb]">
  <div className="absolute left-1/2 top-0 bottom-0 w-px bg-[#d4d4d8]" />
- <div className="absolute top-1/2 -translate-y-1/2 w-2.5 h-2.5 rounded-full bg-[#e87a64] border border-[#ffffff]" style={{ left: "53%" }} />
+ <div className="absolute top-1/2 -translate-y-1/2 w-2.5 h-2.5 rounded-full bg-[#f97316] border border-[#ffffff]" style={{ left: "53%" }} />
  </div>
  <div className="flex justify-between text-[9px] text-[#6b7280]">
  <span>-2.0%</span>
@@ -1776,7 +1776,7 @@ export default function HelixSignLandingPage() {
  <span>→</span>
  <span className="px-1.5 py-0.5 rounded bg-[#ffffff] border border-[#e5e7eb] text-[#171717]">Loci</span>
  <span>→</span>
- <span className="px-1.5 py-0.5 rounded bg-[#fdf2f0] border border-[#e87a64]/40 text-[#e87a64] font-semibold">RS(16,8)</span>
+ <span className="px-1.5 py-0.5 rounded bg-[#fff7ed] border border-[#f97316]/40 text-[#f97316] font-semibold">RS(16,8)</span>
  </div>
  <div className="pt-2 border-t border-[#e5e7eb] space-y-1 text-[11px]">
  <div className="flex items-center justify-between">
@@ -1785,7 +1785,7 @@ export default function HelixSignLandingPage() {
  </div>
  <div className="flex items-center justify-between">
  <span className="text-[#6b7280]">Decoding Latency</span>
- <span className="text-[#e87a64] font-bold">&lt; 12 ms</span>
+ <span className="text-[#f97316] font-bold">&lt; 12 ms</span>
  </div>
  </div>
  </div>
@@ -1798,13 +1798,13 @@ export default function HelixSignLandingPage() {
  {/* ========================================================= */}
  <section className="relative py-24 px-4 sm:px-6 max-w-7xl mx-auto w-full text-center overflow-hidden">
  
- <div className="absolute top-0 right-0 w-[650px] h-[520px] bg-gradient-to-l from-[#e87a64]/16 via-[#e87a64]/6 to-transparent rounded-full blur-[110px] pointer-events-none -z-0" />
+ <div className="absolute top-0 right-0 w-[650px] h-[520px] bg-gradient-to-l from-[#f97316]/16 via-[#f97316]/6 to-transparent rounded-full blur-[110px] pointer-events-none -z-0" />
 
  <div className="relative z-10">
  <h2 className="text-3xl sm:text-4xl lg:text-[44px] font-[550] tracking-[-0.035em] text-[#171717] leading-[1.15]">
  Designed for the synthetic <br />
  biologists in your workflow
- <span className="text-[#e87a64] font-bold">_</span>
+ <span className="text-[#f97316] font-bold">_</span>
  </h2>
 
  <p className="mt-4 text-[#6b7280] text-sm sm:text-base max-w-2xl mx-auto leading-relaxed font-normal">
@@ -1830,7 +1830,7 @@ export default function HelixSignLandingPage() {
  >
  {/* Animated Click Ripple */}
  {isCursorClicking && (
- <div className="absolute -top-3.5 -left-3.5 w-9 h-9 rounded-full border-2 border-[#e87a64] opacity-90" />
+ <div className="absolute -top-3.5 -left-3.5 w-9 h-9 rounded-full border-2 border-[#f97316] opacity-90" />
  )}
 
  {/* High-Fidelity OS Vector Cursor Arrow */}
@@ -1862,7 +1862,7 @@ export default function HelixSignLandingPage() {
  <div className="p-3 rounded-xl border border-[#e5e7eb] bg-[#ffffff] space-y-2">
  <div className="flex items-center justify-between">
  <div className="flex items-center gap-2">
- <span className="text-[#e87a64]">❖</span>
+ <span className="text-[#f97316]">❖</span>
  <span className="text-xs font-semibold text-[#171717]">HelixSign StegoCodec Engine</span>
  <span className="text-[10px] px-2 py-0.5 rounded bg-[#f4f4f5] text-[#171717] border border-[#e5e7eb] font-mono">
  Table 11 Codec
@@ -1875,7 +1875,7 @@ export default function HelixSignLandingPage() {
  >
  {isConsolePlaying ? (
  <>
- <Pause className="w-2.5 h-2.5 text-[#e87a64]" />
+ <Pause className="w-2.5 h-2.5 text-[#f97316]" />
  <span>Active Stream</span>
  </>
  ) : (
@@ -1905,7 +1905,7 @@ export default function HelixSignLandingPage() {
  }}
  className={`px-2.5 py-1 rounded-md transition-all duration-300 cursor-pointer whitespace-nowrap shrink-0 flex items-center gap-1.5 ${
  isActive
- ? "bg-[#f4f4f5] text-[#171717] border border-[#e87a64] font-semibold"
+ ? "bg-[#f4f4f5] text-[#171717] border border-[#f97316] font-semibold"
  : "bg-[#fafafa] text-[#6b7280] border border-[#e5e7eb] hover:text-[#171717]"
  }`}
  >
@@ -1920,7 +1920,7 @@ export default function HelixSignLandingPage() {
  <div className="px-4 py-2.5 rounded-2xl bg-[#f4f4f5] border border-[#e5e7eb] text-[#171717] text-xs font-medium max-w-md shadow-none transition-all duration-500">
  <div className="flex items-center justify-between gap-3 text-[10px] text-[#6b7280] font-mono mb-1">
  <span>Principal Investigator</span>
- <span className="text-[#e87a64] font-semibold whitespace-nowrap">{currQuery.construct}</span>
+ <span className="text-[#f97316] font-semibold whitespace-nowrap">{currQuery.construct}</span>
  </div>
  {currQuery.query}
  </div>
@@ -1943,7 +1943,7 @@ export default function HelixSignLandingPage() {
  {consoleStage >= 1 ? currQuery.step1Metric : "Evaluating..."}
  </span>
  {consoleStage >= 1 ? (
- <Check className="w-3.5 h-3.5 text-[#e87a64] shrink-0" />
+ <Check className="w-3.5 h-3.5 text-[#f97316] shrink-0" />
  ) : (
  <RotateCw className="w-3.5 h-3.5 text-[#6b7280] animate-spin shrink-0" />
  )}
@@ -1969,7 +1969,7 @@ export default function HelixSignLandingPage() {
  {consoleStage >= 2 ? currQuery.step2Metric : consoleStage === 1 ? "Optimizing..." : "Queued"}
  </span>
  {consoleStage >= 2 ? (
- <Check className="w-3.5 h-3.5 text-[#e87a64] shrink-0" />
+ <Check className="w-3.5 h-3.5 text-[#f97316] shrink-0" />
  ) : consoleStage === 1 ? (
  <RotateCw className="w-3.5 h-3.5 text-[#6b7280] animate-spin shrink-0" />
  ) : (
@@ -1981,10 +1981,10 @@ export default function HelixSignLandingPage() {
  {/* Result Box with Illumination on Stage 3 */}
  <div className={`p-3.5 rounded-lg border transition-all duration-500 text-xs text-[#171717] leading-relaxed font-sans shadow-sm ${
  consoleStage >= 3
- ? "border-[#e87a64] bg-[#ffffff]"
+ ? "border-[#f97316] bg-[#ffffff]"
  : "border-[#e5e7eb] bg-[#ffffff] opacity-80"
  }`}>
- <div className="flex items-center gap-1.5 text-[10px] font-mono text-[#e87a64] mb-1 font-semibold">
+ <div className="flex items-center gap-1.5 text-[10px] font-mono text-[#f97316] mb-1 font-semibold">
  <Zap className="w-3 h-3 fill-current" />
  <span>HELIXSIGN PROVENANCE SYNTHESIS</span>
  </div>
@@ -2002,7 +2002,7 @@ export default function HelixSignLandingPage() {
  onClick={() => setInspectorMode("carriers")}
  className={`px-3 py-1 rounded-md transition-all cursor-pointer ${
  inspectorMode === "carriers"
- ? "bg-[#f4f4f5] text-[#171717] font-semibold shadow-sm border border-[#e87a64]"
+ ? "bg-[#f4f4f5] text-[#171717] font-semibold shadow-sm border border-[#f97316]"
  : "text-[#6b7280] hover:text-[#171717]"
  }`}
  >
@@ -2012,7 +2012,7 @@ export default function HelixSignLandingPage() {
  onClick={() => setInspectorMode("kmer")}
  className={`px-3 py-1 rounded-md transition-all cursor-pointer ${
  inspectorMode === "kmer"
- ? "bg-[#f4f4f5] text-[#171717] font-semibold shadow-sm border border-[#e87a64]"
+ ? "bg-[#f4f4f5] text-[#171717] font-semibold shadow-sm border border-[#f97316]"
  : "text-[#6b7280] hover:text-[#171717]"
  }`}
  >
@@ -2030,9 +2030,9 @@ export default function HelixSignLandingPage() {
  </div>
 
  <div className="my-3 p-2.5 rounded-lg border border-[#e5e7eb] bg-[#fafafa] font-mono text-xs overflow-x-auto text-[#171717]">
- <span className="text-[#e87a64] font-semibold">SELECT</span>{" "}
+ <span className="text-[#f97316] font-semibold">SELECT</span>{" "}
  <span className="text-[#171717]">locus_id, from_codon, to_codon, amino_acid, wi, rs_symbol</span>{" "}
- <span className="text-[#e87a64] font-semibold">FROM</span>{" "}
+ <span className="text-[#f97316] font-semibold">FROM</span>{" "}
  <span className="text-[#171717] font-semibold">{currQuery.tableName}</span>
  </div>
 
@@ -2047,14 +2047,14 @@ export default function HelixSignLandingPage() {
  onClick={() => setSelectedEventIdx(idx)}
  className={`flex items-center justify-between gap-3 p-2.5 rounded-lg border transition-all duration-500 cursor-pointer ${
  isSelected || isStreamingActive
- ? "border-[#e87a64] bg-[#fdf2f0]"
+ ? "border-[#f97316] bg-[#fff7ed]"
  : "border-[#e5e7eb] bg-[#ffffff] hover:border-[#d4d4d8]"
  }`}
  >
  <div className="flex items-center gap-2.5 min-w-0">
  <div className={`w-7 h-7 rounded-full text-[10px] font-bold flex items-center justify-center font-mono border shrink-0 transition-colors duration-500 ${
  isSelected || isStreamingActive
- ? "bg-[#171717] text-white border-[#e87a64]"
+ ? "bg-[#171717] text-white border-[#f97316]"
  : "bg-[#fafafa] border-[#e5e7eb] text-[#171717]"
  }`}>
  0{idx + 1}
@@ -2062,7 +2062,7 @@ export default function HelixSignLandingPage() {
  <div className="min-w-0">
  <div className="text-xs font-semibold text-[#171717] flex flex-wrap items-center gap-1.5">
  <span>{row.id}</span>
- <span className="text-[#e87a64] font-mono whitespace-nowrap">{row.from} &rarr; {row.to}</span>
+ <span className="text-[#f97316] font-mono whitespace-nowrap">{row.from} &rarr; {row.to}</span>
  <span className="text-[#171717] font-normal">({row.aa})</span>
  </div>
  <div className="text-[11px] text-[#6b7280] font-mono mt-0.5 truncate">
@@ -2074,7 +2074,7 @@ export default function HelixSignLandingPage() {
  <span className={`text-[10px] px-2 py-0.5 rounded font-medium font-mono whitespace-nowrap shrink-0 transition-colors duration-500 ${
  isSelected || isStreamingActive
  ? "bg-[#171717] text-white font-bold"
- : "bg-[#fdf2f0] text-[#e87a64] border border-[#e87a64]"
+ : "bg-[#fff7ed] text-[#f97316] border border-[#f97316]"
  }`}>
  {row.status}
  </span>
@@ -2092,14 +2092,14 @@ export default function HelixSignLandingPage() {
  onClick={() => setSelectedEventIdx(idx)}
  className={`flex items-center justify-between gap-3 p-2.5 rounded-lg border transition-all duration-500 cursor-pointer ${
  isSelected
- ? "border-[#e87a64] bg-[#fdf2f0]"
+ ? "border-[#f97316] bg-[#fff7ed]"
  : "border-[#e5e7eb] bg-[#ffffff] hover:border-[#d4d4d8]"
  }`}
  >
  <div className="flex items-center gap-2.5 min-w-0">
  <div className={`w-7 h-7 rounded-full text-[10px] font-bold flex items-center justify-center font-mono border shrink-0 ${
  isSelected
- ? "bg-[#171717] text-white border-[#e87a64]"
+ ? "bg-[#171717] text-white border-[#f97316]"
  : "bg-[#fafafa] border-[#e5e7eb] text-[#171717]"
  }`}>
  0{idx + 1}
@@ -2117,7 +2117,7 @@ export default function HelixSignLandingPage() {
  <span className={`text-[10px] px-2 py-0.5 rounded font-medium font-mono whitespace-nowrap shrink-0 ${
  isSelected
  ? "bg-[#171717] text-white font-bold"
- : "bg-[#fdf2f0] text-[#e87a64] border border-[#e87a64]"
+ : "bg-[#fff7ed] text-[#f97316] border border-[#f97316]"
  }`}>
  {ev.freq}
  </span>
@@ -2130,7 +2130,7 @@ export default function HelixSignLandingPage() {
 
  <div className="pt-4 mt-4 border-t border-[#e5e7eb] flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#6b7280] font-mono">
  <span className="truncate">{currQuery.totalRows}</span>
- <Link href="/registry" className="text-[#171717] hover:text-[#e87a64] transition-colors whitespace-nowrap shrink-0">
+ <Link href="/registry" className="text-[#171717] hover:text-[#f97316] transition-colors whitespace-nowrap shrink-0">
  View full catalog in Registry &rarr;
  </Link>
  </div>
@@ -2143,7 +2143,7 @@ export default function HelixSignLandingPage() {
  {/* Console Pipeline Live Workflow Status Bar */}
  <div className="mt-4 px-4 py-3 rounded-xl border border-[#e5e7eb] bg-[#fafafa] flex flex-wrap items-center justify-between gap-3 text-xs font-mono text-[#6b7280] shadow-sm">
  <div className="flex items-center gap-2">
- <span className="w-2 h-2 rounded-full bg-[#e87a64] shrink-0" />
+ <span className="w-2 h-2 rounded-full bg-[#f97316] shrink-0" />
  <span className="text-[#171717] font-semibold">Simulated Workflow: Continuous Live Evaluation</span>
  </div>
  <div className="flex items-center gap-4 text-[11px] text-[#6b7280]">
@@ -2151,7 +2151,7 @@ export default function HelixSignLandingPage() {
  <span>•</span>
  <span>WGAN-GP Stealth: <strong className="text-[#6b7280]">AUC 0.505</strong></span>
  <span>•</span>
- <span>Reed-Solomon: <strong className="text-[#e87a64]">0x7E Verified</strong></span>
+ <span>Reed-Solomon: <strong className="text-[#f97316]">0x7E Verified</strong></span>
  </div>
  </div>
  </div>
@@ -2174,7 +2174,7 @@ export default function HelixSignLandingPage() {
  </button>
  </div>
  <p className="text-[#6b7280]">$ pip install helixsign-bio</p>
- <p className="text-[#e87a64] mt-1">$ helixsign stamp --input ./puc19_lacz.fasta --owner &quot;ApexBio&quot; --ecc rs16_8</p>
+ <p className="text-[#f97316] mt-1">$ helixsign stamp --input ./puc19_lacz.fasta --owner &quot;ApexBio&quot; --ecc rs16_8</p>
  <p className="text-[#171717] mt-2 font-medium">✓ In silico translation verified: 1,025 / 1,025 codons match primary sequence</p>
  <p className="text-[#6b7280]">✓ 64 synonymous carrier codons embedded (Stealth AUC: 0.505)</p>
  </div>
@@ -2230,7 +2230,7 @@ export default function HelixSignLandingPage() {
  <tr
  key={idx}
  className={`hover:bg-[#fafafa] transition-colors ${
- m.highlight ? "bg-[#fdf2f0] text-[#171717]" : ""
+ m.highlight ? "bg-[#fff7ed] text-[#171717]" : ""
  }`}
  >
  <td className="py-3 px-2 font-semibold text-[#171717] flex items-center gap-2">
@@ -2244,7 +2244,7 @@ export default function HelixSignLandingPage() {
  <td className="py-3 px-2 text-right text-[#171717]">{m.functions}</td>
  <td className="py-3 px-2 text-right text-[#171717]">{m.storage}</td>
  <td className="py-3 px-2 text-right text-[#171717]">{m.sites}</td>
- <td className="py-3 px-2 text-right font-semibold text-[#e87a64]">{m.messaging}</td>
+ <td className="py-3 px-2 text-right font-semibold text-[#f97316]">{m.messaging}</td>
  </tr>
  ))}
  </tbody>
@@ -2262,7 +2262,7 @@ export default function HelixSignLandingPage() {
 
  <h2 className="text-3xl sm:text-4xl lg:text-[46px] font-[550] tracking-[-0.035em] text-[#171717] leading-[1.15]">
  Validated on standard synthetic biology constructs
- <span className="text-[#e87a64] font-bold">_</span>
+ <span className="text-[#f97316] font-bold">_</span>
  </h2>
 
  <p className="mt-4 text-sm sm:text-base text-[#6b7280] font-normal max-w-2xl mx-auto leading-relaxed">
@@ -2284,7 +2284,7 @@ export default function HelixSignLandingPage() {
  <>
  <div>
  <div className="flex items-center gap-2.5">
- <Activity className="w-5 h-5 text-[#e87a64]" />
+ <Activity className="w-5 h-5 text-[#f97316]" />
  <span className="text-xl font-medium text-[#171717] tracking-tight">lacZ Reporter Benchmark</span>
  </div>
 
@@ -2420,7 +2420,7 @@ export default function HelixSignLandingPage() {
  <h2 className="text-3xl sm:text-4xl lg:text-[44px] font-[550] tracking-[-0.035em] text-[#171717] leading-[1.15]">
  Scientific rigor &amp; compliance across <br />
  modern genetic workflows
- <span className="text-[#e87a64] font-bold">_</span>
+ <span className="text-[#f97316] font-bold">_</span>
  </h2>
 
  <p className="mt-4 text-sm sm:text-base text-[#6b7280] font-normal max-w-2xl mx-auto leading-relaxed">
@@ -2454,7 +2454,7 @@ export default function HelixSignLandingPage() {
  
  <h2 className="text-3xl sm:text-5xl font-bold tracking-tight text-[#171717] leading-tight">
  The HelixSign Provenance Network
- <span className="text-[#e87a64]">_</span>
+ <span className="text-[#f97316]">_</span>
  </h2>
 
  <p className="mt-4 text-[#6b7280] text-sm sm:text-base max-w-3xl mx-auto leading-relaxed">
@@ -2588,13 +2588,13 @@ export default function HelixSignLandingPage() {
  {/* ========================================================= */}
  <section className="relative py-24 px-4 sm:px-6 max-w-7xl mx-auto w-full text-left overflow-hidden">
  
- <div className="absolute top-1/2 left-0 right-0 -translate-y-1/2 h-[1px] bg-gradient-to-r from-transparent via-[#e87a64] to-transparent rotate-[-7deg] pointer-events-none opacity-80" />
+ <div className="absolute top-1/2 left-0 right-0 -translate-y-1/2 h-[1px] bg-gradient-to-r from-transparent via-[#f97316] to-transparent rotate-[-7deg] pointer-events-none opacity-80" />
 
  <div className="relative z-10">
  <h2 className="text-3xl sm:text-5xl font-bold tracking-tight text-[#171717] leading-tight">
  Proven across millions of base pairs <br />
  with zero translation error
- <span className="text-[#e87a64]">_</span>
+ <span className="text-[#f97316]">_</span>
  </h2>
 
  <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-3 mt-14">
@@ -2625,7 +2625,7 @@ export default function HelixSignLandingPage() {
  <h2 className="text-3xl sm:text-4xl lg:text-[44px] font-[550] tracking-[-0.035em] text-[#171717] leading-[1.12]">
  Read our documentation &amp; <br />
  scientific research
- <span className="text-[#e87a64] font-bold">_</span>
+ <span className="text-[#f97316] font-bold">_</span>
  </h2>
  </div>
 
@@ -2704,7 +2704,7 @@ export default function HelixSignLandingPage() {
  <div>
  <div className="flex items-center justify-between">
  <span className="text-sm font-semibold text-[#171717]">Developer Docs &amp; SDK</span>
- <span className="text-[10px] font-medium px-2 py-0.5 rounded-full bg-[#fdf2f0] text-[#e87a64] border border-[#e87a64]/40">
+ <span className="text-[10px] font-medium px-2 py-0.5 rounded-full bg-[#fff7ed] text-[#f97316] border border-[#f97316]/40">
  Core Guide
  </span>
  </div>
@@ -2774,7 +2774,7 @@ export default function HelixSignLandingPage() {
  <span className="font-[600] text-[#171717] tracking-[-0.04em] font-sans text-[19px] leading-none">
  HelixSign
  </span>
- <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-[#fdf2f0] text-[#e87a64] border border-[#e87a64] font-semibold uppercase tracking-wider ml-0.5">
+ <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-[#fff7ed] text-[#f97316] border border-[#f97316] font-semibold uppercase tracking-wider ml-0.5">
  DNA STAMP
  </span>
  </Link>

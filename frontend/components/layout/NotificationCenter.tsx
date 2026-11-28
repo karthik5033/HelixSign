@@ -98,7 +98,7 @@ export function NotificationCenter({ onClose }: NotificationCenterProps) {
  }`}
  >
  <div className="mt-0.5">
- {item.type === "alert" && <AlertTriangle className="h-4 w-4 text-[#e87a64]" strokeWidth={1.5} />}
+ {item.type === "alert" && <AlertTriangle className="h-4 w-4 text-[#f97316]" strokeWidth={1.5} />}
  {item.type === "success" && <ShieldCheck className="h-4 w-4 text-[#171717]" strokeWidth={1.5} />}
  {item.type === "info" && <Info className="h-4 w-4 text-[#6b7280]" strokeWidth={1.5} />}
  </div>

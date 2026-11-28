@@ -64,7 +64,7 @@ export default function ArchitecturePage() {
 
       <main className="max-w-6xl mx-auto w-full px-6 py-12 space-y-10">
         <div className="space-y-2 border-b border-[#e5e7eb] pb-6">
-          <p className="text-xs font-medium text-[#e87a64]">System Architecture</p>
+          <p className="text-xs font-medium text-[#f97316]">System Architecture</p>
           <h1 className="text-3xl font-semibold tracking-tight text-[#171717]">
             Hybrid Classical-Neural DNA Watermarking Pipeline
           </h1>
@@ -79,7 +79,7 @@ export default function ArchitecturePage() {
             <Card key={item.step}>
               <CardHeader className="pb-2">
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-mono text-[#e87a64] font-semibold">STAGE {item.step}</span>
+                  <span className="text-xs font-mono text-[#f97316] font-semibold">STAGE {item.step}</span>
                   <span className="text-[11px] font-mono text-[#6b7280] bg-[#fafafa] border border-[#e5e7eb] px-2 py-0.5 rounded">
                     {item.endpoint}
                   </span>

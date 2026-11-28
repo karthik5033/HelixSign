@@ -42,7 +42,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" className={`light h-full antialiased ${inter.variable} ${jetbrainsMono.variable}`} suppressHydrationWarning>
-      <body className="min-h-full flex flex-col font-sans bg-[#ffffff] text-[#171717] transition-colors duration-150 selection:bg-[#e87a64]/20 selection:text-[#171717]">
+      <body className="min-h-full flex flex-col font-sans bg-[#ffffff] text-[#171717] transition-colors duration-150 selection:bg-[#f97316]/20 selection:text-[#171717]">
         <ThemeProvider>
           <AuthProvider>
             <LanguageProvider>

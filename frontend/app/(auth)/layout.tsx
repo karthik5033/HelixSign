@@ -49,7 +49,7 @@ export default function AuthLayout({
           className="flex-1 flex flex-col relative overflow-y-auto bg-[#ffffff]"
         >
           {isNavigating && (
-            <div className="absolute top-0 left-0 right-0 z-40 h-[1px] bg-[#e87a64]" />
+            <div className="absolute top-0 left-0 right-0 z-40 h-[1px] bg-[#f97316]" />
           )}
           {children}
         </main>

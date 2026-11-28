@@ -347,8 +347,8 @@ export default function SettingsPage() {
  <div className="p-4 sm:p-6 space-y-6 max-w-7xl mx-auto w-full pb-12 select-none font-sans">
  {/* Toast Notification */}
  {toastMessage && (
- <div className="fixed top-5 right-5 z-50 flex items-center gap-2 bg-[#ffffff] border border-[#e87a64] text-[#171717] px-4 py-2.5 rounded-xl shadow-none font-mono text-xs animate-in fade-in slide-in-from-top-4">
- <CheckCircle2 className="w-4 h-4 text-[#e87a64]" />
+ <div className="fixed top-5 right-5 z-50 flex items-center gap-2 bg-[#ffffff] border border-[#f97316] text-[#171717] px-4 py-2.5 rounded-xl shadow-none font-mono text-xs animate-in fade-in slide-in-from-top-4">
+ <CheckCircle2 className="w-4 h-4 text-[#f97316]" />
  <span>{toastMessage}</span>
  </div>
  )}
@@ -637,8 +637,8 @@ export default function SettingsPage() {
  <svg viewBox="0 0 300 85" className="w-full h-full">
  <defs>
  <linearGradient id="stegoAreaGlow" x1="0%" y1="0%" x2="0%" y2="100%">
- <stop offset="0%" stopColor="#e87a64" stopOpacity="0.22" />
- <stop offset="100%" stopColor="#e87a64" stopOpacity="0.0" />
+ <stop offset="0%" stopColor="#f97316" stopOpacity="0.22" />
+ <stop offset="100%" stopColor="#f97316" stopOpacity="0.0" />
  </linearGradient>
  </defs>
 
@@ -669,7 +669,7 @@ export default function SettingsPage() {
  <path
  d={stegoSvgPath}
  fill="none"
- stroke="#e87a64"
+ stroke="#f97316"
  strokeWidth="2.2"
  strokeLinecap="round"
  strokeLinejoin="round"
@@ -680,8 +680,8 @@ export default function SettingsPage() {
  <g transform="translate(10, 14)">
  {hasActiveConstruct ? (
  <>
- <line x1="0" y1="0" x2="14" y2="0" stroke="#e87a64" strokeWidth="2.2" />
- <text x="20" y="3" fill="#e87a64" fontSize="8" fontFamily="monospace" fontWeight="bold">HelixSign Stamped</text>
+ <line x1="0" y1="0" x2="14" y2="0" stroke="#f97316" strokeWidth="2.2" />
+ <text x="20" y="3" fill="#f97316" fontSize="8" fontFamily="monospace" fontWeight="bold">HelixSign Stamped</text>
  
  <line x1="130" y1="0" x2="144" y2="0" stroke="#6b7280" strokeWidth="1.6" strokeDasharray="3,3" />
  <text x="150" y="3" fill="#6b7280" fontSize="8" fontFamily="monospace">Wildtype Host</text>

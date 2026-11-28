@@ -130,7 +130,7 @@ export function SystemTopologyDiagram() {
  onClick={() => setSelectedSubsystem("ingest")}
  className={`p-4 rounded-xl border transition-all cursor-pointer flex flex-col justify-between ${
  selectedSubsystem === "ingest"
- ? "border-[#e87a64] bg-[#fdf2f0] "
+ ? "border-[#f97316] bg-[#fff7ed] "
  : "border-[#e5e7eb] bg-[#fafafa] hover:border-[#e5e7eb]"
  }`}
  >
@@ -157,7 +157,7 @@ export function SystemTopologyDiagram() {
  onClick={() => setSelectedSubsystem("crypto")}
  className={`p-4 rounded-xl border transition-all cursor-pointer flex flex-col justify-between ${
  selectedSubsystem === "crypto"
- ? "border-[#e87a64] bg-[#fdf2f0] "
+ ? "border-[#f97316] bg-[#fff7ed] "
  : "border-[#e5e7eb] bg-[#fafafa] hover:border-[#e5e7eb]"
  }`}
  >
@@ -184,16 +184,16 @@ export function SystemTopologyDiagram() {
  onClick={() => setSelectedSubsystem("rs_codec")}
  className={`p-4 rounded-xl border transition-all cursor-pointer flex flex-col justify-between ${
  selectedSubsystem === "rs_codec"
- ? "border-[#e87a64] bg-[#fdf2f0] "
+ ? "border-[#f97316] bg-[#fff7ed] "
  : "border-[#e5e7eb] bg-[#fafafa] hover:border-[#e5e7eb]"
  }`}
  >
  <div>
  <div className="flex items-center justify-between text-[#6b7280] mb-2">
- <span className="text-[10px] font-mono font-semibold text-[#e87a64] uppercase">
+ <span className="text-[10px] font-mono font-semibold text-[#f97316] uppercase">
  LAYER 03
  </span>
- <Layers className="w-4 h-4 text-[#e87a64]" />
+ <Layers className="w-4 h-4 text-[#f97316]" />
  </div>
  <h4 className="text-xs font-bold text-[#171717]">RS(16,8) GF(2^8)</h4>
  <p className="text-[11px] text-[#6b7280] mt-1 leading-relaxed">
@@ -202,7 +202,7 @@ export function SystemTopologyDiagram() {
  </div>
  <div className="pt-3 border-t border-[#e5e7eb] mt-3 flex items-center justify-between text-[10px] font-mono text-[#6b7280]">
  <span>t = 4 symbols</span>
- <span className="text-[#e87a64] font-bold">&lt; 0.4 ms</span>
+ <span className="text-[#f97316] font-bold">&lt; 0.4 ms</span>
  </div>
  </div>
 
@@ -211,7 +211,7 @@ export function SystemTopologyDiagram() {
  onClick={() => setSelectedSubsystem("wgan")}
  className={`p-4 rounded-xl border transition-all cursor-pointer flex flex-col justify-between ${
  selectedSubsystem === "wgan"
- ? "border-[#e87a64] bg-[#fdf2f0] "
+ ? "border-[#f97316] bg-[#fff7ed] "
  : "border-[#e5e7eb] bg-[#fafafa] hover:border-[#e5e7eb]"
  }`}
  >
@@ -238,7 +238,7 @@ export function SystemTopologyDiagram() {
  onClick={() => setSelectedSubsystem("registry")}
  className={`p-4 rounded-xl border transition-all cursor-pointer flex flex-col justify-between ${
  selectedSubsystem === "registry"
- ? "border-[#e87a64] bg-[#fdf2f0] "
+ ? "border-[#f97316] bg-[#fff7ed] "
  : "border-[#e5e7eb] bg-[#fafafa] hover:border-[#e5e7eb]"
  }`}
  >
@@ -279,7 +279,7 @@ export function SystemTopologyDiagram() {
  <div className="p-5 sm:p-6 rounded-xl border border-[#e5e7eb] bg-[#fafafa] shadow-none space-y-4">
  <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-[#e5e7eb]">
  <div className="space-y-0.5">
- <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-[#e87a64]">
+ <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-[#f97316]">
  {active.layer}
  </span>
  <h3 className="text-base font-bold text-[#171717]">{active.name}</h3>
@@ -309,7 +309,7 @@ export function SystemTopologyDiagram() {
  key={i}
  className="p-3 rounded-lg border border-[#e5e7eb] bg-[#ffffff] flex items-center gap-2.5 text-xs text-[#171717] font-sans"
  >
- <CheckCircle2 className="w-3.5 h-3.5 text-[#e87a64] shrink-0" />
+ <CheckCircle2 className="w-3.5 h-3.5 text-[#f97316] shrink-0" />
  <span>{spec}</span>
  </div>
  ))}

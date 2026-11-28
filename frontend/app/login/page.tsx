@@ -80,7 +80,7 @@ export default function LoginPage() {
 
             <div className="relative z-10 space-y-2.5 max-w-md">
               <div className="flex items-start gap-3 p-3 rounded-xl border border-[#e5e7eb]/90 bg-[#ffffff]/88 backdrop-blur-xs">
-                <div className="w-8 h-8 rounded-lg bg-[#fdf2f0] text-[#e87a64] flex items-center justify-center shrink-0">
+                <div className="w-8 h-8 rounded-lg bg-[#fff7ed] text-[#f97316] flex items-center justify-center shrink-0">
                   <Dna className="w-4 h-4" strokeWidth={1.75} />
                 </div>
                 <div>
@@ -121,7 +121,7 @@ export default function LoginPage() {
           <div className="lg:col-span-6 p-8 sm:p-10 flex flex-col justify-center bg-[#ffffff]">
             <div className="max-w-sm w-full mx-auto space-y-6">
               <div>
-                <p className="text-xs font-medium text-[#e87a64] mb-1">Workspace Access</p>
+                <p className="text-xs font-medium text-[#f97316] mb-1">Workspace Access</p>
                 <h2 className="text-xl font-semibold tracking-tight text-[#171717]">
                   Sign in to HelixSign
                 </h2>

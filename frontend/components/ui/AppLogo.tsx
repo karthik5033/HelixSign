@@ -56,8 +56,8 @@ export function AppLogo({
           {/* Carrier Base-Pair Rungs */}
           <line x1="10" y1="9" x2="22" y2="9" stroke="#d4d4d8" strokeWidth="1.3" strokeLinecap="round" />
           <line x1="12" y1="12.5" x2="20" y2="12.5" stroke="#d4d4d8" strokeWidth="1.2" strokeLinecap="round" />
-          <line x1="12" y1="16" x2="20" y2="16" stroke="#e87a64" strokeWidth="1.6" strokeLinecap="round" />
-          <circle cx="16" cy="16" r="2.2" fill="#e87a64" />
+          <line x1="12" y1="16" x2="20" y2="16" stroke="#f97316" strokeWidth="1.6" strokeLinecap="round" />
+          <circle cx="16" cy="16" r="2.2" fill="#f97316" />
           <line x1="12" y1="19.5" x2="20" y2="19.5" stroke="#d4d4d8" strokeWidth="1.2" strokeLinecap="round" />
           <line x1="10" y1="23" x2="22" y2="23" stroke="#d4d4d8" strokeWidth="1.3" strokeLinecap="round" />
 

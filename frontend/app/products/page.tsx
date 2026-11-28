@@ -39,7 +39,7 @@ export default function ProductsPage() {
 
       <main className="max-w-6xl mx-auto w-full px-6 py-12 space-y-10">
         <div className="space-y-2 border-b border-[#e5e7eb] pb-6">
-          <p className="text-xs font-medium text-[#e87a64]">HelixSign Product Suite</p>
+          <p className="text-xs font-medium text-[#f97316]">HelixSign Product Suite</p>
           <h1 className="text-3xl font-semibold tracking-tight text-[#171717]">
             Explore Our Watermarking &amp; Steganography Products
           </h1>
@@ -55,7 +55,7 @@ export default function ProductsPage() {
             <CardHeader className="pb-3 border-b border-[#e5e7eb]">
               <div className="flex items-center justify-between">
                 <div className="w-10 h-10 rounded-lg border border-[#e5e7eb] bg-[#fafafa] flex items-center justify-center">
-                  <Dna className="w-5 h-5 text-[#e87a64]" strokeWidth={1.5} />
+                  <Dna className="w-5 h-5 text-[#f97316]" strokeWidth={1.5} />
                 </div>
                 <span className="text-[11px] font-mono px-2 py-0.5 rounded bg-[#fafafa] text-[#171717] border border-[#e5e7eb]">
                   Available
@@ -176,7 +176,7 @@ export default function ProductsPage() {
         <div className="pt-4 border-t border-[#e5e7eb] space-y-4">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
-              <Clock className="w-4 h-4 text-[#e87a64]" strokeWidth={1.75} />
+              <Clock className="w-4 h-4 text-[#f97316]" strokeWidth={1.75} />
               <h2 className="text-base font-semibold text-[#171717]">New Products Coming Soon</h2>
             </div>
             <span className="text-[11px] font-mono text-[#6b7280]">Roadmap · Q3–Q4</span>

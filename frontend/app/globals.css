@@ -25,9 +25,9 @@
   --accent: #f4f4f5;
   --accent-foreground: #171717;
 
-  --accent-coral: #e87a64;
-  --accent-coral-hover: #d96852;
-  --accent-coral-soft: #fdf2f0;
+  --accent-coral: #f97316;
+  --accent-coral-hover: #ea580c;
+  --accent-coral-soft: #fff7ed;
 
   --destructive: #171717;
   --destructive-foreground: #ffffff;
@@ -45,7 +45,7 @@
   /* Chart Colors (strictly from extracted palette) */
   --chart-1: #171717;
   --chart-2: #6b7280;
-  --chart-3: #e87a64;
+  --chart-3: #f97316;
   --chart-4: #a1a1aa;
   --chart-5: #d4d4d8;
 

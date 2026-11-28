@@ -60,7 +60,7 @@ export function MlPipelineStatusBadge({ compact = false }: { compact?: boolean }
           Critic AUC: <strong className="text-[#171717]">0.505 (Chance)</strong>
         </span>
         <span className="text-[#6b7280] flex items-center gap-1">
-          <Zap className="h-3 w-3 text-[#e87a64]" strokeWidth={1.5} />
+          <Zap className="h-3 w-3 text-[#f97316]" strokeWidth={1.5} />
           RS(16,8): <strong className="text-[#171717]">GF(256)</strong>
         </span>
       </div>

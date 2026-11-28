@@ -224,7 +224,7 @@ ${currentArticle.content.overviewText}`;
  >
  <Icon
  className={`w-4 h-4 shrink-0 ${
- isActive ? "text-[#e87a64]" : "text-[#6b7280] group-hover:text-[#6b7280]"
+ isActive ? "text-[#f97316]" : "text-[#6b7280] group-hover:text-[#6b7280]"
  }`}
  />
  <span className="truncate">{item.label}</span>
@@ -256,7 +256,7 @@ ${currentArticle.content.overviewText}`;
  <div className="flex-1 overflow-y-auto space-y-5 pr-1">
  {/* Back / Category Root Label */}
  <div className="pb-2 border-b border-[#e5e7eb]">
- <span className="text-[10px] font-mono font-bold tracking-wider text-[#e87a64] uppercase block">
+ <span className="text-[10px] font-mono font-bold tracking-wider text-[#f97316] uppercase block">
  {activeNavGroup.name}
  </span>
  <span className="text-xs font-semibold text-[#171717] truncate block mt-0.5">
@@ -352,7 +352,7 @@ ${currentArticle.content.overviewText}`;
  <div className="space-y-3 pb-6 border-b border-[#e5e7eb]">
  <h1 className="text-3xl sm:text-4xl lg:text-[42px] font-bold tracking-tight text-[#171717] leading-tight">
  {currentArticle.title}
- <span className="text-[#e87a64] font-extrabold ml-0.5 ">_</span>
+ <span className="text-[#f97316] font-extrabold ml-0.5 ">_</span>
  </h1>
 
  <p className="text-sm sm:text-base text-[#171717] leading-relaxed font-sans max-w-3xl">
@@ -631,7 +631,7 @@ ${currentArticle.content.overviewText}`;
  currentArticle.content.callout.type === "caution"
  ? "border-[#e5e7eb] bg-[#fafafa] text-[#6b7280]"
  : currentArticle.content.callout.type === "tip"
- ? "border-[#e87a64] bg-[#fdf2f0] text-[#171717]"
+ ? "border-[#f97316] bg-[#fff7ed] text-[#171717]"
  : "border-[#e5e7eb] bg-[#ffffff] text-[#171717]"
  }`}
  >
@@ -639,7 +639,7 @@ ${currentArticle.content.overviewText}`;
  <AlertTriangle className="w-4 h-4 text-[#6b7280] shrink-0 mt-0.5" />
  )}
  {currentArticle.content.callout.type === "tip" && (
- <Lightbulb className="w-4 h-4 text-[#e87a64] shrink-0 mt-0.5" />
+ <Lightbulb className="w-4 h-4 text-[#f97316] shrink-0 mt-0.5" />
  )}
  {currentArticle.content.callout.type === "note" && (
  <Info className="w-4 h-4 text-[#6b7280] shrink-0 mt-0.5" />
@@ -667,7 +667,7 @@ ${currentArticle.content.overviewText}`;
  className="p-4 rounded-xl border border-[#e5e7eb] bg-[#ffffff] hover:border-[#e5e7eb] hover:bg-[#ffffff] transition-all text-left group cursor-pointer"
  >
  <div className="flex items-center justify-between">
- <span className="text-xs font-semibold text-[#171717] group-hover:text-[#e87a64] transition-colors">
+ <span className="text-xs font-semibold text-[#171717] group-hover:text-[#f97316] transition-colors">
  {rel.title}
  </span>
  <ArrowUpRight className="w-3.5 h-3.5 text-[#6b7280] group-hover:text-[#171717] transition-colors" />

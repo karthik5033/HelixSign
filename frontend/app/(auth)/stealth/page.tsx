@@ -80,7 +80,7 @@ export default function StealthPage() {
     <div className="p-6 max-w-6xl mx-auto w-full space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-[#e5e7eb] pb-4">
         <div>
-          <p className="text-xs font-medium text-[#e87a64] mb-1">Step 3 of 5</p>
+          <p className="text-xs font-medium text-[#f97316] mb-1">Step 3 of 5</p>
           <h1 className="text-2xl font-semibold tracking-tight text-[#171717]">
             Stealth Evaluation (Detector Comparison)
           </h1>
@@ -102,7 +102,7 @@ export default function StealthPage() {
       </div>
 
       {errorMsg && (
-        <div className="p-3 rounded-lg border border-[#e87a64] bg-[#fdf2f0] text-xs text-[#171717]">
+        <div className="p-3 rounded-lg border border-[#f97316] bg-[#fff7ed] text-xs text-[#171717]">
           {errorMsg}
         </div>
       )}
@@ -134,7 +134,7 @@ export default function StealthPage() {
         <Card>
           <CardContent className="p-5">
             <span className="text-xs text-[#6b7280] block">Chance Threshold Target</span>
-            <span className="text-2xl font-semibold font-mono text-[#e87a64] mt-1 block">
+            <span className="text-2xl font-semibold font-mono text-[#f97316] mt-1 block">
               0.500
             </span>
             <span className="text-xs text-[#6b7280] mt-1 block">
@@ -169,7 +169,7 @@ export default function StealthPage() {
                   }}
                 />
                 <Legend wrapperStyle={{ fontSize: "12px" }} />
-                <ReferenceLine y={0.5} stroke="#e87a64" strokeDasharray="4 4" label={{ value: "0.50 Chance", fill: "#e87a64", fontSize: 11, position: "right" }} />
+                <ReferenceLine y={0.5} stroke="#f97316" strokeDasharray="4 4" label={{ value: "0.50 Chance", fill: "#f97316", fontSize: 11, position: "right" }} />
                 <Bar dataKey="HelixSign Stamped" fill="#171717" radius={[6, 6, 0, 0]} maxBarSize={64} />
                 <Bar dataKey="Naive Baseline" fill="#d4d4d8" radius={[6, 6, 0, 0]} maxBarSize={64} />
               </BarChart>

@@ -101,7 +101,7 @@ export default function PdfStegoPage() {
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-[#e5e7eb] pb-4">
         <div>
           <div className="flex items-center gap-2 mb-1">
-            <p className="text-xs font-medium text-[#e87a64]">HelixSign Docs</p>
+            <p className="text-xs font-medium text-[#f97316]">HelixSign Docs</p>
             <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-[#f4f4f5] text-[#6b7280] border border-[#e5e7eb]">
               Beta
             </span>
@@ -153,7 +153,7 @@ export default function PdfStegoPage() {
               {pdfFile && pdfInspection ? (
                 <div className="p-3.5 rounded-lg border border-[#e5e7eb] bg-[#fafafa] space-y-2 text-xs">
                   <div className="flex items-center gap-2 font-medium text-[#171717]">
-                    <FileText className="w-4 h-4 text-[#e87a64]" />
+                    <FileText className="w-4 h-4 text-[#f97316]" />
                     <span>{pdfFile.name}</span>
                   </div>
                   <div className="flex justify-between text-[11px] font-mono text-[#6b7280]">
@@ -206,7 +206,7 @@ export default function PdfStegoPage() {
             </CardHeader>
             <CardContent className="pt-4 space-y-4">
               {pdfError && (
-                <div className="p-3 rounded-lg border border-[#e87a64] bg-[#fdf2f0] text-xs text-[#171717]">
+                <div className="p-3 rounded-lg border border-[#f97316] bg-[#fff7ed] text-xs text-[#171717]">
                   {pdfError}
                 </div>
               )}
@@ -316,7 +316,7 @@ export default function PdfStegoPage() {
               {decodedTextTag !== null && (
                 <div className="p-3 rounded-lg border border-[#e5e7eb] bg-[#fafafa] text-xs">
                   <span className="text-[#6b7280] block mb-1">Recovered Tag:</span>
-                  <span className="font-mono font-semibold text-[#e87a64]">{decodedTextTag}</span>
+                  <span className="font-mono font-semibold text-[#f97316]">{decodedTextTag}</span>
                 </div>
               )}
             </CardContent>

@@ -129,7 +129,7 @@ export function RealisticDnaModel() {
     fillLight.position.set(-8, -4, 6);
     scene.add(fillLight);
 
-    const coralRimLight = new THREE.DirectionalLight(0xffdbd4, 0.75);
+    const coralRimLight = new THREE.DirectionalLight(0xffedd5, 0.75);
     coralRimLight.position.set(0, 5, -10);
     scene.add(coralRimLight);
 
@@ -169,17 +169,17 @@ export function RealisticDnaModel() {
       metalness: 0.04,
     });
     const carrierMat = new THREE.MeshStandardMaterial({
-      color: 0xe87a64,
+      color: 0xf97316,
       roughness: 0.25,
       metalness: 0.08,
-      emissive: 0xe87a64,
+      emissive: 0xf97316,
       emissiveIntensity: 0.18,
     });
     const carrierSelectedMat = new THREE.MeshStandardMaterial({
-      color: 0xd96852,
+      color: 0xea580c,
       roughness: 0.18,
       metalness: 0.12,
-      emissive: 0xe87a64,
+      emissive: 0xf97316,
       emissiveIntensity: 0.48,
     });
 
@@ -431,7 +431,7 @@ export function RealisticDnaModel() {
           <span className="px-2 py-0.5 rounded-md bg-[#ffffff]/90 backdrop-blur border border-[#e5e7eb] text-[10px] font-mono text-[#171717]">
             5&apos; → 3&apos; B-DNA
           </span>
-          <span className="px-2 py-0.5 rounded-md bg-[#fdf2f0]/95 border border-[#e87a64]/30 text-[10px] font-mono text-[#e87a64]">
+          <span className="px-2 py-0.5 rounded-md bg-[#fff7ed]/95 border border-[#f97316]/30 text-[10px] font-mono text-[#f97316]">
             Click a coral node
           </span>
         </div>
@@ -455,13 +455,13 @@ export function RealisticDnaModel() {
         {/* Single Hover/Click Popup Anchored Beside the Active Coral Ball */}
         <div
           ref={popupRef}
-          className={`absolute top-0 left-0 z-30 w-52 p-2.5 rounded-xl bg-[#ffffff]/96 backdrop-blur border border-[#e87a64] shadow-md text-left transition-opacity duration-200 ${
+          className={`absolute top-0 left-0 z-30 w-52 p-2.5 rounded-xl bg-[#ffffff]/96 backdrop-blur border border-[#f97316] shadow-md text-left transition-opacity duration-200 ${
             hoveredIdx !== null || showPopup ? "pointer-events-auto opacity-100" : "pointer-events-none opacity-0"
           }`}
           style={{ opacity: 0 }}
         >
           <div className="flex items-center justify-between gap-2 text-[10px] font-mono">
-            <span className="font-semibold text-[#e87a64]">Codon #{popupLocus.pos}</span>
+            <span className="font-semibold text-[#f97316]">Codon #{popupLocus.pos}</span>
             <div className="flex items-center gap-1.5">
               <span className="text-[#6b7280]">{popupLocus.byteHex}</span>
               {showPopup && hoveredIdx === null && (
@@ -477,7 +477,7 @@ export function RealisticDnaModel() {
             </div>
           </div>
           <div className="text-xs font-mono font-semibold text-[#171717] mt-1">
-            {popupLocus.wt} → <span className="text-[#e87a64]">{popupLocus.st}</span>
+            {popupLocus.wt} → <span className="text-[#f97316]">{popupLocus.st}</span>
             <span className="font-sans font-normal text-[#6b7280] ml-1.5">({popupLocus.aa.split(" ")[0]})</span>
           </div>
           <p className="text-[10px] text-[#6b7280] mt-1 leading-snug">
@@ -490,7 +490,7 @@ export function RealisticDnaModel() {
           <span>
             Selected: <strong className="font-mono text-[#171717]">Codon #{active.pos}</strong> ({active.aa.split(" ")[0]})
           </span>
-          <span className="font-mono text-[#e87a64] font-medium">
+          <span className="font-mono text-[#f97316] font-medium">
             Payload {active.byteHex} · {active.metric}
           </span>
         </div>
@@ -499,7 +499,7 @@ export function RealisticDnaModel() {
       {/* Right: Product Story & Interactive Carrier Codon Proof */}
       <div className="lg:col-span-6 space-y-4">
         <div>
-          <span className="text-xs font-medium text-[#e87a64] block mb-1">
+          <span className="text-xs font-medium text-[#f97316] block mb-1">
             Interactive Codon Map
           </span>
           <h3 className="text-lg font-semibold text-[#171717] tracking-tight">
@@ -525,7 +525,7 @@ export function RealisticDnaModel() {
             >
               <span className="text-[10px] font-mono text-[#6b7280] block">Codon #{locus.pos}</span>
               <span className="text-xs font-mono font-semibold text-[#171717] mt-0.5 block whitespace-nowrap">
-                {locus.wt} → <span className="text-[#e87a64]">{locus.st}</span>
+                {locus.wt} → <span className="text-[#f97316]">{locus.st}</span>
               </span>
             </button>
           ))}
@@ -548,12 +548,12 @@ export function RealisticDnaModel() {
               <span className="text-[#171717] font-semibold">
                 {active.wt.slice(0, 2)}
                 <span className="text-[#6b7280]">{active.wobbleFrom}</span> → {active.st.slice(0, 2)}
-                <span className="text-[#e87a64]">{active.wobbleTo}</span>
+                <span className="text-[#f97316]">{active.wobbleTo}</span>
               </span>
             </div>
             <div className="p-2 rounded-lg bg-[#ffffff] border border-[#e5e7eb]">
               <span className="text-[#6b7280] block text-[10px]">Encoded Byte</span>
-              <span className="text-[#e87a64] font-semibold">{active.byteHex}</span>
+              <span className="text-[#f97316] font-semibold">{active.byteHex}</span>
             </div>
             <div className="p-2 rounded-lg bg-[#ffffff] border border-[#e5e7eb]">
               <span className="text-[#6b7280] block text-[10px]">Host Fitness</span>

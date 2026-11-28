@@ -459,7 +459,7 @@ export function InteractiveCodonDegeneracyConsole() {
 
           {/* Action Context Tooltip Pill */}
           <div className="ml-2 mt-3 px-2.5 py-1 rounded-md bg-[#171717]/95 text-[#ffffff] text-[10px] font-mono whitespace-nowrap shadow-md flex items-center gap-1.5 border border-[#262626]">
-            <span className="w-1.5 h-1.5 rounded-sm bg-[#e87a64]" />
+            <span className="w-1.5 h-1.5 rounded-sm bg-[#f97316]" />
             <span className="font-medium tracking-wide">{cursorLabel}</span>
           </div>
         </div>
@@ -479,14 +479,14 @@ export function InteractiveCodonDegeneracyConsole() {
  onClick={() => setIsAutoDemoRunning((prev) => !prev)}
  className={`flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[11px] font-mono border transition-all cursor-pointer ${
  isAutoDemoRunning
- ? "border-[#e87a64] bg-[#fdf2f0] text-primary hover:bg-[#fdf2f0]"
+ ? "border-[#f97316] bg-[#fff7ed] text-primary hover:bg-[#fff7ed]"
  : "border-border bg-secondary/50 text-muted-foreground hover:text-foreground"
  }`}
  title={isAutoDemoRunning ? "Pause guided automation" : "Resume guided automation"}
  >
  {isAutoDemoRunning ? (
  <>
- <Pause className="w-3 h-3 text-[#e87a64]" />
+ <Pause className="w-3 h-3 text-[#f97316]" />
  <span>Autopilot: Active</span>
  <span className="w-1.5 h-1.5 rounded-full bg-[#fafafa] " />
  </>
@@ -520,7 +520,7 @@ export function InteractiveCodonDegeneracyConsole() {
  onClick={() => setSelectedHostOrganism("ecoli")}
  className={`px-2 py-0.5 rounded transition-all cursor-pointer font-medium ${
  selectedHostOrganism === "ecoli"
- ? "bg-[#e87a64] text-white font-bold shadow-sm"
+ ? "bg-[#f97316] text-white font-bold shadow-sm"
  : "text-[#6b7280] hover:text-[#171717]"
  }`}
  >
@@ -532,7 +532,7 @@ export function InteractiveCodonDegeneracyConsole() {
  onClick={() => setSelectedHostOrganism("yeast")}
  className={`px-2 py-0.5 rounded transition-all cursor-pointer font-medium ${
  selectedHostOrganism === "yeast"
- ? "bg-[#e87a64] text-white font-bold shadow-sm"
+ ? "bg-[#f97316] text-white font-bold shadow-sm"
  : "text-[#6b7280] hover:text-[#171717]"
  }`}
  >
@@ -544,7 +544,7 @@ export function InteractiveCodonDegeneracyConsole() {
  onClick={() => setSelectedHostOrganism("human")}
  className={`px-2 py-0.5 rounded transition-all cursor-pointer font-medium ${
  selectedHostOrganism === "human"
- ? "bg-[#e87a64] text-white font-bold shadow-sm"
+ ? "bg-[#f97316] text-white font-bold shadow-sm"
  : "text-[#6b7280] hover:text-[#171717]"
  }`}
  >
@@ -575,7 +575,7 @@ export function InteractiveCodonDegeneracyConsole() {
  <div>
  <div className="flex justify-between text-[#171717] mb-1">
  <span className="flex items-center gap-1.5">
- <span className="w-2 h-2 rounded-full bg-[#e87a64]" />
+ <span className="w-2 h-2 rounded-full bg-[#f97316]" />
  <span className="font-semibold text-[#171717]">6-fold Degenerate</span>
  <span className="text-[#6b7280]">(Leu, Arg, Ser)</span>
  </span>
@@ -585,7 +585,7 @@ export function InteractiveCodonDegeneracyConsole() {
  </div>
  <div className="h-2 w-full bg-[#fafafa] rounded-full overflow-hidden border border-[#e5e7eb]">
  <div
- className="h-full bg-[#e87a64] rounded-full transition-all duration-700 ease-out"
+ className="h-full bg-[#f97316] rounded-full transition-all duration-700 ease-out"
  style={{ width: currentOrganism.bars.sixFold.width }}
  />
  </div>
@@ -688,7 +688,7 @@ export function InteractiveCodonDegeneracyConsole() {
  <div className="flex items-center justify-between gap-4">
  <div className="flex items-center gap-3">
  <div className="w-12 h-12 rounded-lg bg-[#f4f4f5] border border-[#e5e7eb] flex items-center justify-center text-[#6b7280] relative overflow-hidden shrink-0">
- <FileCode className="w-6 h-6 text-[#e87a64]" />
+ <FileCode className="w-6 h-6 text-[#f97316]" />
  </div>
  <div>
  <div className="flex items-center gap-1.5">
@@ -724,7 +724,7 @@ export function InteractiveCodonDegeneracyConsole() {
  <span className="text-[#6b7280] font-bold">128 / 246 Bits (52.0%)</span>
  </div>
  <div className="h-2 w-full bg-[#fafafa] rounded-full overflow-hidden border border-[#e5e7eb]">
- <div className="h-full bg-[#e87a64] rounded-full" style={{ width: "52%" }} />
+ <div className="h-full bg-[#f97316] rounded-full" style={{ width: "52%" }} />
  </div>
  <div className="flex items-center justify-between text-[10px] text-[#6b7280] pt-0.5">
  <span>Payload: 64b Nonce + 64b RS Parity</span>
@@ -767,7 +767,7 @@ export function InteractiveCodonDegeneracyConsole() {
  }`}
  >
  <div className="flex items-center gap-2.5">
- <span className="text-base font-bold text-[#e87a64]">RS</span>
+ <span className="text-base font-bold text-[#f97316]">RS</span>
  <div>
  <div className="text-xs font-semibold text-[#171717]">Reed-Solomon RS(16,8)</div>
  <div className="text-[10px] text-[#6b7280]">8 Data + 8 Parity Bytes</div>
@@ -911,7 +911,7 @@ export function InteractiveCodonDegeneracyConsole() {
  type="checkbox"
  checked={isCurrent}
  onChange={() => setSelectedRow(idx)}
- className="rounded accent-[#e87a64] cursor-pointer"
+ className="rounded accent-[#f97316] cursor-pointer"
  />
  </td>
  <td className="p-2 text-[#6b7280] font-mono">
@@ -951,7 +951,7 @@ export function InteractiveCodonDegeneracyConsole() {
  <span className="w-2.5 h-0.5 bg-zinc-400" />
  <span>Wildtype Codon Profile</span>
  </span>
- <span className="flex items-center gap-1.5 text-[#e87a64] font-semibold">
+ <span className="flex items-center gap-1.5 text-[#f97316] font-semibold">
  <span className="w-2.5 h-0.5 bg-[#171717]" />
  <span>Watermarked Construct Profile</span>
  </span>
@@ -978,12 +978,12 @@ export function InteractiveCodonDegeneracyConsole() {
  <path
  d="M 10 25 Q 70 20 130 28 T 250 22 T 370 26 T 490 24"
  fill="none"
- stroke="#e87a64"
+ stroke="#f97316"
  strokeWidth="2.2"
  />
  <path
  d="M 10 25 Q 70 20 130 28 T 250 22 T 370 26 T 490 24 L 490 85 L 10 85 Z"
- fill="#e87a64"
+ fill="#f97316"
  fillOpacity="0.08"
  />
 
@@ -1001,7 +1001,7 @@ export function InteractiveCodonDegeneracyConsole() {
 
  <div className="flex items-center justify-between text-[10px] text-[#6b7280] pt-1">
  <span>Codon #1 (Start)</span>
- <span className="text-[#e87a64] font-semibold">Min Observed w_i = 0.954 (Safe &gt; 0.85)</span>
+ <span className="text-[#f97316] font-semibold">Min Observed w_i = 0.954 (Safe &gt; 0.85)</span>
  <span>Codon #1,025 (Stop)</span>
  </div>
  </div>
@@ -1026,13 +1026,13 @@ export function InteractiveCodonDegeneracyConsole() {
  <div className="p-1.5 rounded bg-[#fafafa] border border-[#e5e7eb] text-[#6b7280]">0.000</div>
  <div className="p-1.5 rounded bg-[#ffffff] text-orange-300">0.002</div>
  <div className="p-1.5 rounded bg-[#f4f4f5] text-orange-200">0.001</div>
- <div className="p-1.5 rounded bg-[#fdf2f0] text-[#e87a64] font-bold">0.820</div>
+ <div className="p-1.5 rounded bg-[#fff7ed] text-[#f97316] font-bold">0.820</div>
 
  <div className="p-1.5 text-[#6b7280] font-bold text-left">Stamped</div>
  <div className="p-1.5 rounded bg-[#ffffff] text-orange-300">0.002</div>
  <div className="p-1.5 rounded bg-[#fafafa] border border-[#e5e7eb] text-[#6b7280]">0.000</div>
  <div className="p-1.5 rounded bg-[#ffffff] text-orange-300">0.001</div>
- <div className="p-1.5 rounded bg-[#fdf2f0] text-[#e87a64] font-bold">0.818</div>
+ <div className="p-1.5 rounded bg-[#fff7ed] text-[#f97316] font-bold">0.818</div>
  </div>
  </div>
  )}

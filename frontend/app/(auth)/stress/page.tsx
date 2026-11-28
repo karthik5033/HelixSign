@@ -106,7 +106,7 @@ export default function StressPage() {
     <div className="p-6 max-w-6xl mx-auto w-full space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-[#e5e7eb] pb-4">
         <div>
-          <p className="text-xs font-medium text-[#e87a64] mb-1">Step 4 of 5</p>
+          <p className="text-xs font-medium text-[#f97316] mb-1">Step 4 of 5</p>
           <h1 className="text-2xl font-semibold tracking-tight text-[#171717]">
             Sequencing Noise &amp; Attack Testing
           </h1>
@@ -122,7 +122,7 @@ export default function StressPage() {
       </div>
 
       {errorMsg && (
-        <div className="p-3 rounded-lg border border-[#e87a64] bg-[#fdf2f0] text-xs text-[#171717]">
+        <div className="p-3 rounded-lg border border-[#f97316] bg-[#fff7ed] text-xs text-[#171717]">
           {errorMsg}
         </div>
       )}
@@ -209,7 +209,7 @@ export default function StressPage() {
                   </div>
                   <div className="p-3 rounded-lg border border-[#e5e7eb] bg-[#fafafa]">
                     <span className="text-[#6b7280] block">Mean RS Errors Fixed</span>
-                    <span className="text-lg font-semibold font-mono text-[#e87a64]">
+                    <span className="text-lg font-semibold font-mono text-[#f97316]">
                       {(stressRes.averageErrorsCorrected ?? stressRes.meanErrorsCorrected ?? 0).toFixed(2)}
                     </span>
                   </div>
@@ -241,9 +241,9 @@ export default function StressPage() {
                           type="monotone"
                           dataKey="recovery"
                           name="RS(16,8) Recovery (%)"
-                          stroke="#e87a64"
+                          stroke="#f97316"
                           strokeWidth={2}
-                          dot={{ r: 3, fill: "#e87a64" }}
+                          dot={{ r: 3, fill: "#f97316" }}
                         />
                       </LineChart>
                     </ResponsiveContainer>
@@ -330,7 +330,7 @@ export default function StressPage() {
                 </div>
                 <div className="flex justify-between">
                   <span className="text-[#6b7280]">Estimated Break-Point</span>
-                  <span className="font-mono text-[#e87a64]">{(attackRes.breakPointEstimated * 100).toFixed(1)}%</span>
+                  <span className="font-mono text-[#f97316]">{(attackRes.breakPointEstimated * 100).toFixed(1)}%</span>
                 </div>
               </div>
             )}

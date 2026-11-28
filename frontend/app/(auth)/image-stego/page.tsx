@@ -511,7 +511,7 @@ function ImageStegoContent() {
     <div className="p-6 max-w-6xl mx-auto w-full space-y-6">
       {/* Header */}
       <div className="border-b border-[#e5e7eb] pb-4">
-        <p className="text-xs font-medium text-[#e87a64] mb-1">HelixSign Media · AES-256-GCM</p>
+        <p className="text-xs font-medium text-[#f97316] mb-1">HelixSign Media · AES-256-GCM</p>
         <h1 className="text-2xl font-semibold tracking-tight text-[#171717]">
           Image &amp; File Steganography Studio
         </h1>
@@ -653,7 +653,7 @@ function ImageStegoContent() {
               </div>
 
               {embedError && (
-                <div className="p-3 rounded-lg border border-[#e87a64] bg-[#fdf2f0] text-xs text-[#171717]">
+                <div className="p-3 rounded-lg border border-[#f97316] bg-[#fff7ed] text-xs text-[#171717]">
                   {embedError}
                 </div>
               )}
@@ -662,7 +662,7 @@ function ImageStegoContent() {
                 <div className="p-3.5 rounded-lg border border-[#e5e7eb] bg-[#fafafa] space-y-3 text-xs">
                   <div className="flex justify-between">
                     <span className="text-[#6b7280]">Mode Used</span>
-                    <span className="font-mono font-medium text-[#e87a64]">{embedResult.usedMode}</span>
+                    <span className="font-mono font-medium text-[#f97316]">{embedResult.usedMode}</span>
                   </div>
                   <div className="flex justify-between">
                     <span className="text-[#6b7280]">Output Size</span>
@@ -726,7 +726,7 @@ function ImageStegoContent() {
                   </div>
                   <div className="flex justify-between">
                     <span className="text-[#6b7280]">Detected Mode</span>
-                    <span className="font-mono text-[#e87a64]">{detectionInfo.mode}</span>
+                    <span className="font-mono text-[#f97316]">{detectionInfo.mode}</span>
                   </div>
                 </div>
               )}
@@ -760,7 +760,7 @@ function ImageStegoContent() {
               </Button>
 
               {extractError && (
-                <div className="p-3 rounded-lg border border-[#e87a64] bg-[#fdf2f0] text-xs text-[#171717]">
+                <div className="p-3 rounded-lg border border-[#f97316] bg-[#fff7ed] text-xs text-[#171717]">
                   {extractError}
                 </div>
               )}
@@ -781,7 +781,7 @@ function ImageStegoContent() {
                   <div className="grid grid-cols-2 gap-3">
                     <div className="p-3 rounded-lg border border-[#e5e7eb] bg-[#fafafa]">
                       <span className="text-[11px] text-[#6b7280] block">Extraction Method</span>
-                      <span className="font-mono font-medium text-[#e87a64] mt-0.5 block">{extractedResult.mode}</span>
+                      <span className="font-mono font-medium text-[#f97316] mt-0.5 block">{extractedResult.mode}</span>
                     </div>
                     <div className="p-3 rounded-lg border border-[#e5e7eb] bg-[#fafafa]">
                       <span className="text-[11px] text-[#6b7280] block">Author / Owner</span>
@@ -866,7 +866,7 @@ function ImageStegoContent() {
                   <Card>
                     <CardContent className="p-4">
                       <span className="text-xs text-[#6b7280] block">Modified Pixels</span>
-                      <span className="text-2xl font-semibold font-mono text-[#e87a64] mt-1 block">
+                      <span className="text-2xl font-semibold font-mono text-[#f97316] mt-1 block">
                         {((pixelMetrics.modifiedPixels / pixelMetrics.totalPixels) * 100).toFixed(2)}%
                       </span>
                       <span className="text-[11px] font-mono text-[#6b7280] block mt-0.5">
@@ -909,7 +909,7 @@ function ImageStegoContent() {
                             <span className="w-2.5 h-2.5 rounded-xs bg-[#f4a292] inline-block" /> 1ch
                           </span>
                           <span className="flex items-center gap-1">
-                            <span className="w-2.5 h-2.5 rounded-xs bg-[#e87a64] inline-block" /> 2ch
+                            <span className="w-2.5 h-2.5 rounded-xs bg-[#f97316] inline-block" /> 2ch
                           </span>
                           <span className="flex items-center gap-1">
                             <span className="w-2.5 h-2.5 rounded-xs bg-[#171717] inline-block" /> 3ch
@@ -971,7 +971,7 @@ function ImageStegoContent() {
                         </div>
                         <div className="flex items-center justify-between gap-2">
                           <span className="text-[#6b7280]">AES-GCM Auth Tag</span>
-                          <span className={`font-mono font-semibold whitespace-nowrap ${cropTestResult.survived ? "text-[#e87a64]" : "text-[#171717]"}`}>
+                          <span className={`font-mono font-semibold whitespace-nowrap ${cropTestResult.survived ? "text-[#f97316]" : "text-[#171717]"}`}>
                             {cropTestResult.survived ? "Verified · 100% Recovered" : "Not Recovered"}
                           </span>
                         </div>
@@ -1001,7 +1001,7 @@ function ImageStegoContent() {
           <Card>
             <CardHeader className="pb-2">
               <CardTitle className="text-sm flex items-center gap-2">
-                <Layers className="w-4 h-4 text-[#e87a64]" strokeWidth={1.5} />
+                <Layers className="w-4 h-4 text-[#f97316]" strokeWidth={1.5} />
                 1. Crop-Resilient Tiling (HLXTIL1)
               </CardTitle>
             </CardHeader>

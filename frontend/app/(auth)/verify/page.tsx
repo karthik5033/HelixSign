@@ -113,7 +113,7 @@ export default function VerifyPage() {
     <div className="p-6 max-w-6xl mx-auto w-full space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-[#e5e7eb] pb-4">
         <div>
-          <p className="text-xs font-medium text-[#e87a64] mb-1">Step 2 of 5</p>
+          <p className="text-xs font-medium text-[#f97316] mb-1">Step 2 of 5</p>
           <h1 className="text-2xl font-semibold tracking-tight text-[#171717]">
             Verify Watermark &amp; Forensic Trace
           </h1>
@@ -204,7 +204,7 @@ export default function VerifyPage() {
               </div>
             )}
             {errorMsg && (
-              <div className="p-2.5 rounded-lg border border-[#e87a64] bg-[#fdf2f0] text-xs text-[#171717]">
+              <div className="p-2.5 rounded-lg border border-[#f97316] bg-[#fff7ed] text-xs text-[#171717]">
                 {errorMsg}
               </div>
             )}
@@ -251,7 +251,7 @@ export default function VerifyPage() {
                   Run <strong>Verify Watermark</strong> to extract the embedded ID.
                 </p>
               ) : verifyRes.status === "not_found" || !verifyRes.data ? (
-                <div className="p-4 rounded-lg border border-[#e87a64] bg-[#fdf2f0] text-xs text-[#171717]">
+                <div className="p-4 rounded-lg border border-[#f97316] bg-[#fff7ed] text-xs text-[#171717]">
                   No valid watermark recovered (errors exceeded Reed-Solomon correction capacity).
                 </div>
               ) : (
@@ -270,7 +270,7 @@ export default function VerifyPage() {
                   </div>
                   <div className="flex items-center justify-between gap-4 py-1.5 border-b border-[#e5e7eb]">
                     <span className="text-[#6b7280] shrink-0">RS Errors Corrected</span>
-                    <span className="font-mono text-[#e87a64] font-semibold whitespace-nowrap">{verifyRes.data.errorsCorrected} symbols</span>
+                    <span className="font-mono text-[#f97316] font-semibold whitespace-nowrap">{verifyRes.data.errorsCorrected} symbols</span>
                   </div>
                   <div className="flex items-center justify-between gap-4 py-1.5">
                     <span className="text-[#6b7280] shrink-0">Confidence</span>
@@ -300,7 +300,7 @@ export default function VerifyPage() {
                     <div key={m.stampId} className="p-3 rounded-lg border border-[#e5e7eb] bg-[#fafafa] text-xs space-y-1">
                       <div className="flex items-center justify-between font-medium text-[#171717]">
                         <span>{m.owner} ({m.project})</span>
-                        <span className="font-mono text-[#e87a64]">{m.similarityPercent.toFixed(1)}% match</span>
+                        <span className="font-mono text-[#f97316]">{m.similarityPercent.toFixed(1)}% match</span>
                       </div>
                       <p className="font-mono text-[11px] text-[#6b7280]">
                         Batch: {m.batch} • Confidence: {(m.confidence * 100).toFixed(0)}% • Tampered regions: {m.tamperedRegions.length}

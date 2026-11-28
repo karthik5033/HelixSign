@@ -214,7 +214,7 @@ function ProofPreviewSimulation() {
       <div className="flex items-center justify-center gap-2 text-[11px] font-mono">
         <ArrowDown
           className={`w-3.5 h-3.5 transition-colors duration-500 ease-in-out ${
-            stage === 2 ? "text-[#e87a64]" : "text-[#d4d4d8]"
+            stage === 2 ? "text-[#f97316]" : "text-[#d4d4d8]"
           }`}
           strokeWidth={1.75}
         />
@@ -443,7 +443,7 @@ export default function StampPage() {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-[#e5e7eb] pb-4">
         <div>
-          <p className="text-xs font-medium text-[#e87a64] mb-1">Step 1 of 5</p>
+          <p className="text-xs font-medium text-[#f97316] mb-1">Step 1 of 5</p>
           <h1 className="text-2xl font-semibold tracking-tight text-[#171717]">
             Watermark Coding Sequence
           </h1>
@@ -531,12 +531,12 @@ export default function StampPage() {
                         <div
                           className={`flex-1 min-w-0 p-3 rounded-lg border transition-colors duration-150 ${
                             active
-                              ? "border-[#e87a64] bg-[#ffffff]"
+                              ? "border-[#f97316] bg-[#ffffff]"
                               : "border-[#e5e7eb] bg-[#ffffff]/60"
                           }`}
                         >
                           <div className="flex items-center justify-between text-[10px] font-mono gap-2">
-                            <span className={active ? "text-[#e87a64] font-semibold" : "text-[#6b7280]"}>
+                            <span className={active ? "text-[#f97316] font-semibold" : "text-[#6b7280]"}>
                               STEP {item.step}
                             </span>
                             <span className={active ? "text-[#171717] font-medium" : "text-[#9ca3af]"}>
@@ -551,7 +551,7 @@ export default function StampPage() {
                           <div className="flex items-center justify-center shrink-0 py-0.5 sm:py-0">
                             <ArrowRight
                               className={`w-4 h-4 rotate-90 sm:rotate-0 transition-colors duration-150 ${
-                                arrowActive ? "text-[#e87a64]" : "text-[#d4d4d8]"
+                                arrowActive ? "text-[#f97316]" : "text-[#d4d4d8]"
                               }`}
                               strokeWidth={1.75}
                             />
@@ -581,7 +581,7 @@ export default function StampPage() {
                 rows={8}
                 spellCheck={false}
                 placeholder="Paste A/C/G/T coding sequence (multiple of 3 bases)..."
-                className="w-full rounded-lg border border-[#e5e7eb] bg-[#fafafa] p-3 font-mono text-xs text-[#171717] focus:outline-none focus:ring-1 focus:ring-[#171717] leading-relaxed selection:bg-[#e87a64]/30 selection:text-[#171717]"
+                className="w-full rounded-lg border border-[#e5e7eb] bg-[#fafafa] p-3 font-mono text-xs text-[#171717] focus:outline-none focus:ring-1 focus:ring-[#171717] leading-relaxed selection:bg-[#f97316]/30 selection:text-[#171717]"
               />
             )}
 
@@ -642,7 +642,7 @@ export default function StampPage() {
             </div>
 
             {errorMsg && (
-              <div className="p-3 rounded-lg border border-[#e87a64] bg-[#fdf2f0] text-xs text-[#171717]">
+              <div className="p-3 rounded-lg border border-[#f97316] bg-[#fff7ed] text-xs text-[#171717]">
                 {errorMsg}
               </div>
             )}
@@ -773,7 +773,7 @@ export default function StampPage() {
                     </div>
                     <div className="px-3.5 py-2 flex items-center justify-between gap-3">
                       <span className="text-[#6b7280] shrink-0">Translation</span>
-                      <span className="text-[#e87a64] font-semibold text-right whitespace-nowrap">
+                      <span className="text-[#f97316] font-semibold text-right whitespace-nowrap">
                         {codonCount} codons → 0 aa changes
                       </span>
                     </div>
@@ -855,12 +855,12 @@ export default function StampPage() {
                       key={m.codonIndex}
                       onClick={() => handleHighlightCodon(m.codonIndex)}
                       className={`cursor-pointer transition-colors duration-150 ${
-                        isRowSelected ? "bg-[#fdf2f0]" : "hover:bg-[#fafafa]"
+                        isRowSelected ? "bg-[#fff7ed]" : "hover:bg-[#fafafa]"
                       }`}
                     >
                       <TableCell className="font-mono text-xs py-2.5">#{m.codonIndex + 1}</TableCell>
                       <TableCell className="font-mono text-xs py-2.5 text-[#6b7280]">{m.fromCodon}</TableCell>
-                      <TableCell className="font-mono text-xs py-2.5 font-semibold text-[#e87a64]">{m.toCodon}</TableCell>
+                      <TableCell className="font-mono text-xs py-2.5 font-semibold text-[#f97316]">{m.toCodon}</TableCell>
                       <TableCell className="font-mono text-xs py-2.5">{m.aminoAcid}</TableCell>
                       <TableCell className="font-mono text-xs py-2.5 text-right">
                         {getCodonAdaptiveness(m.toCodon, m.aminoAcid).toFixed(3)}
@@ -975,7 +975,7 @@ export default function StampPage() {
                         }
                         className={`px-1.5 py-0.5 rounded border ${
                           mut
-                            ? "border-[#e87a64] bg-[#fdf2f0] text-[#e87a64] font-semibold"
+                            ? "border-[#f97316] bg-[#fff7ed] text-[#f97316] font-semibold"
                             : "border-[#e5e7eb] bg-[#ffffff] text-[#171717]"
                         }`}
                       >
@@ -990,7 +990,7 @@ export default function StampPage() {
             <div className="px-5 py-3 border-t border-[#e5e7eb] bg-[#ffffff] flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-3 text-[11px] text-[#6b7280]">
                 <span className="inline-flex items-center gap-1.5">
-                  <span className="w-2.5 h-2.5 rounded border border-[#e87a64] bg-[#fdf2f0] inline-block" />
+                  <span className="w-2.5 h-2.5 rounded border border-[#f97316] bg-[#fff7ed] inline-block" />
                   Modified carrier codon ({construct.mutations.length})
                 </span>
                 <span className="inline-flex items-center gap-1.5">

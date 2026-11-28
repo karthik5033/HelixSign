@@ -75,7 +75,7 @@ export function EmptyConstructState({
           <p className="text-xs sm:text-sm text-[#6b7280] leading-relaxed">
             {description}
           </p>
-          <p className="text-xs font-mono text-[#e87a64] font-medium pt-1">
+          <p className="text-xs font-mono text-[#f97316] font-medium pt-1">
             {suggestedAction}
           </p>
         </div>

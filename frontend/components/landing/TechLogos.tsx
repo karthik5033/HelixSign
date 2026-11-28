@@ -50,10 +50,10 @@ export function BiopythonLogo({ className = "w-4 h-4", ...props }: React.SVGProp
 export function ReedSoloLogo({ className = "w-4 h-4", ...props }: React.SVGProps<SVGSVGElement>) {
  return (
  <svg viewBox="0 0 24 24" className={className} fill="none" {...props}>
- <rect x="3" y="3" width="18" height="18" rx="3.5" stroke="#e87a64" strokeWidth="1.5" fill="#e87a64" fillOpacity="0.15" />
- <path d="M6.5 8h11M6.5 12h11M6.5 16h6" stroke="#e87a64" strokeWidth="1.75" strokeLinecap="round" />
- <circle cx="16.5" cy="16" r="2" fill="#e87a64" />
- <path d="M12 4v16" stroke="#e87a64" strokeWidth="1.2" strokeDasharray="2 2" strokeOpacity="0.4" />
+ <rect x="3" y="3" width="18" height="18" rx="3.5" stroke="#f97316" strokeWidth="1.5" fill="#f97316" fillOpacity="0.15" />
+ <path d="M6.5 8h11M6.5 12h11M6.5 16h6" stroke="#f97316" strokeWidth="1.75" strokeLinecap="round" />
+ <circle cx="16.5" cy="16" r="2" fill="#f97316" />
+ <path d="M12 4v16" stroke="#f97316" strokeWidth="1.2" strokeDasharray="2 2" strokeOpacity="0.4" />
  </svg>
  );
 }
@@ -83,7 +83,7 @@ export function SciPyLogo({ className = "w-4 h-4", ...props }: React.SVGProps<SV
  strokeLinecap="round"
  />
  <circle cx="7.5" cy="8.5" r="1.8" fill="#4DABCF" />
- <circle cx="16.5" cy="15.5" r="1.8" fill="#e87a64" />
+ <circle cx="16.5" cy="15.5" r="1.8" fill="#f97316" />
  </svg>
  );
 }
@@ -135,11 +135,11 @@ export function NextJsLogo({ className = "w-4 h-4", ...props }: React.SVGProps<S
 export function Table11Logo({ className = "w-4 h-4", ...props }: React.SVGProps<SVGSVGElement>) {
  return (
  <svg viewBox="0 0 24 24" className={className} fill="none" {...props}>
- <rect x="3" y="3" width="18" height="18" rx="3.5" stroke="#e87a64" strokeWidth="1.5" fill="#e87a64" fillOpacity="0.12" />
- <path d="M3 9h18M3 15h18M9 3v18M15 3v18" stroke="#e87a64" strokeWidth="1" strokeOpacity="0.3" />
- <path d="M6 6h2M6 12h2M12 12h2M18 18h-2" stroke="#e87a64" strokeWidth="1.5" strokeLinecap="round" />
- <circle cx="12" cy="12" r="3.5" fill="#fafafa" stroke="#e87a64" strokeWidth="1" />
- <text x="12" y="14.5" fill="#e87a64" fontSize="7.5" fontFamily="monospace" fontWeight="bold" textAnchor="middle">
+ <rect x="3" y="3" width="18" height="18" rx="3.5" stroke="#f97316" strokeWidth="1.5" fill="#f97316" fillOpacity="0.12" />
+ <path d="M3 9h18M3 15h18M9 3v18M15 3v18" stroke="#f97316" strokeWidth="1" strokeOpacity="0.3" />
+ <path d="M6 6h2M6 12h2M12 12h2M18 18h-2" stroke="#f97316" strokeWidth="1.5" strokeLinecap="round" />
+ <circle cx="12" cy="12" r="3.5" fill="#fafafa" stroke="#f97316" strokeWidth="1" />
+ <text x="12" y="14.5" fill="#f97316" fontSize="7.5" fontFamily="monospace" fontWeight="bold" textAnchor="middle">
  11
  </text>
  </svg>
@@ -154,7 +154,7 @@ export function TwistIdtLogo({ className = "w-4 h-4", ...props }: React.SVGProps
  <circle cx="12" cy="8.5" r="1.5" fill="#00A3E0" />
  <circle cx="16.5" cy="8.5" r="1.5" fill="#00A3E0" />
  <circle cx="7.5" cy="12" r="1.5" fill="#00A3E0" />
- <circle cx="12" cy="12" r="1.7" fill="#e87a64" />
+ <circle cx="12" cy="12" r="1.7" fill="#f97316" />
  <circle cx="16.5" cy="12" r="1.5" fill="#00A3E0" />
  <circle cx="7.5" cy="15.5" r="1.5" fill="#00A3E0" />
  <circle cx="12" cy="15.5" r="1.5" fill="#00A3E0" />

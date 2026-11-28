@@ -102,7 +102,7 @@ export default function AudioStegoPage() {
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-[#e5e7eb] pb-4">
         <div>
           <div className="flex items-center gap-2 mb-1">
-            <p className="text-xs font-medium text-[#e87a64]">HelixSign Audio</p>
+            <p className="text-xs font-medium text-[#f97316]">HelixSign Audio</p>
             <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-[#f4f4f5] text-[#6b7280] border border-[#e5e7eb]">
               Beta
             </span>
@@ -136,7 +136,7 @@ export default function AudioStegoPage() {
       </div>
 
       {errorMsg && (
-        <div className="p-3 rounded-lg border border-[#e87a64] bg-[#fdf2f0] text-xs text-[#171717]">
+        <div className="p-3 rounded-lg border border-[#f97316] bg-[#fff7ed] text-xs text-[#171717]">
           {errorMsg}
         </div>
       )}
@@ -163,7 +163,7 @@ export default function AudioStegoPage() {
               {audioUrl ? (
                 <div className="p-4 rounded-lg border border-[#e5e7eb] bg-[#fafafa] space-y-3">
                   <div className="flex items-center gap-2 text-xs font-medium text-[#171717]">
-                    <Volume2 className="w-4 h-4 text-[#e87a64]" />
+                    <Volume2 className="w-4 h-4 text-[#f97316]" />
                     <span className="truncate">{audioFile?.name}</span>
                   </div>
                   <audio controls src={audioUrl} className="w-full h-9" />
@@ -236,7 +236,7 @@ export default function AudioStegoPage() {
                     </div>
                     <div className="p-3 rounded-lg border border-[#e5e7eb] bg-[#fafafa] col-span-2 flex justify-between items-center">
                       <span className="text-[#6b7280]">Modified PCM Samples</span>
-                      <span className="font-mono font-semibold text-[#e87a64]">
+                      <span className="font-mono font-semibold text-[#f97316]">
                         {embedRes.res.modifiedSamples} / {embedRes.res.totalSamples.toLocaleString()} (
                         {((embedRes.res.modifiedSamples / embedRes.res.totalSamples) * 100).toFixed(3)}%)
                       </span>
