@@ -286,13 +286,10 @@ HelixSign/
 │   ├── api-spec.json               # OpenAPI 3.1.0 Contract
 │   └── fixtures/                   # Deterministic JSON mock responses
 │
-├── 01-PRD.md                       # Product Requirements Document
-├── 02-TRD.md                       # Technical Requirements Document
-├── 03-FRONTEND_GUIDE.md            # Person 1 Developer Manual
-├── 04-BACKEND_GUIDE.md             # Person 2 Developer Manual
-├── 05-ML_DATA_GUIDE.md             # Person 3 Developer Manual
-├── 06-MONITORING_AND_INTEGRATION_GUIDE.md # Cross-Service Connectivity & Health
-├── RULES_OF_ENGAGEMENT.md          # Git sovereignty & zero-conflict protocol
+├── docs/                           # Documentation & Reference Papers
+│   ├── guides/                     # PRDs, TRDs, and Developer Manuals
+│   └── papers/                     # Research Proposals & Prototypes
+├── HOW_TO_RUN.md                   # Copy-paste terminal commands to run everything
 └── README.md                       # Master Architecture & Scientific Showcase
 ```
 
@@ -345,10 +342,10 @@ HelixSign is developed strictly for **authorized intellectual property provenanc
 
 ## 👥 Development Team & Governance
 
-- **Person 1 (Frontend Lead):** UI/UX Design, Interactive Sequence Diff Viewer, Recharts Analytics ([03-FRONTEND_GUIDE.md](file:///d:/coding_files/HelixSign/03-FRONTEND_GUIDE.md))
-- **Person 2 (Backend Lead):** HKDF Cryptography, Reed-Solomon Coding, Attack Arena Engine, Supabase Persistence ([04-BACKEND_GUIDE.md](file:///d:/coding_files/HelixSign/04-BACKEND_GUIDE.md))
-- **Person 3 (ML & Data Lead):** *E. coli* Genomic Data Prep, WGAN-GP Realism Refiner, XGBoost & CNN Detectors ([05-ML_DATA_GUIDE.md](file:///d:/coding_files/HelixSign/05-ML_DATA_GUIDE.md))
-- **Architecture & Rules:** [RULES_OF_ENGAGEMENT.md](file:///d:/coding_files/HelixSign/RULES_OF_ENGAGEMENT.md) & [06-MONITORING_AND_INTEGRATION_GUIDE.md](file:///d:/coding_files/HelixSign/06-MONITORING_AND_INTEGRATION_GUIDE.md)
+- **Person 1 (Frontend Lead):** UI/UX Design, Interactive Sequence Diff Viewer, Recharts Analytics ([03-FRONTEND_GUIDE.md](docs/guides/03-FRONTEND_GUIDE.md))
+- **Person 2 (Backend Lead):** HKDF Cryptography, Reed-Solomon Coding, Attack Arena Engine, Supabase Persistence ([04-BACKEND_GUIDE.md](docs/guides/04-BACKEND_GUIDE.md))
+- **Person 3 (ML & Data Lead):** *E. coli* Genomic Data Prep, WGAN-GP Realism Refiner, XGBoost & CNN Detectors ([05-ML_DATA_GUIDE.md](docs/guides/05-ML_DATA_GUIDE.md))
+- **Architecture & Rules:** [RULES_OF_ENGAGEMENT.md](docs/guides/RULES_OF_ENGAGEMENT.md) & [06-MONITORING_AND_INTEGRATION_GUIDE.md](docs/guides/06-MONITORING_AND_INTEGRATION_GUIDE.md)
 
 ---
 

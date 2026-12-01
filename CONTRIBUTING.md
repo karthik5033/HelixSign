@@ -10,11 +10,11 @@ To maintain a fast, conflict-free development velocity, all team members and con
 
 1. Read the master [README.md](file:///d:/coding_files/HelixSign/README.md) for architectural and technical context.
 2. Read the specific guide for your development area:
-   - **Frontend:** [03-FRONTEND_GUIDE.md](file:///d:/coding_files/HelixSign/03-FRONTEND_GUIDE.md)
-   - **Backend:** [04-BACKEND_GUIDE.md](file:///d:/coding_files/HelixSign/04-BACKEND_GUIDE.md)
-   - **ML & Data:** [05-ML_DATA_GUIDE.md](file:///d:/coding_files/HelixSign/05-ML_DATA_GUIDE.md)
-   - **Integration & Monitoring:** [06-MONITORING_AND_INTEGRATION_GUIDE.md](file:///d:/coding_files/HelixSign/06-MONITORING_AND_INTEGRATION_GUIDE.md)
-3. Review our [RULES_OF_ENGAGEMENT.md](file:///d:/coding_files/HelixSign/RULES_OF_ENGAGEMENT.md) for the monorepo rules.
+   - **Frontend:** [03-FRONTEND_GUIDE.md](docs/guides/03-FRONTEND_GUIDE.md)
+   - **Backend:** [04-BACKEND_GUIDE.md](docs/guides/04-BACKEND_GUIDE.md)
+   - **ML & Data:** [05-ML_DATA_GUIDE.md](docs/guides/05-ML_DATA_GUIDE.md)
+   - **Integration & Monitoring:** [06-MONITORING_AND_INTEGRATION_GUIDE.md](docs/guides/06-MONITORING_AND_INTEGRATION_GUIDE.md)
+3. Review our [RULES_OF_ENGAGEMENT.md](docs/guides/RULES_OF_ENGAGEMENT.md) for the monorepo rules.
 
 ---
 

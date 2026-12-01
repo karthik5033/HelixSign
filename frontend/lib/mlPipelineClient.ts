@@ -60,6 +60,11 @@ export interface VerifyResult {
 export interface StealthResult {
   kmerProbability: number;
   cnnProbability: number;
+  wildtype?: {
+    kmerDetectorProb: number;
+    cnnDetectorProb: number;
+    aucScore: number;
+  };
   naiveTag?: {
     kmerDetectorProb: number;
     cnnDetectorProb: number;
@@ -204,23 +209,30 @@ export async function traceConstruct(suspectSequence: string): Promise<{ data: {
   });
 }
 
-export async function runStealthCheck(sequence: string): Promise<StealthResult> {
+export async function runStealthCheck(
+  sequence: string,
+  originalSequence?: string,
+): Promise<StealthResult> {
   const res = await request<any>("/api/stealth", {
     method: "POST",
-    body: JSON.stringify({ sequence }),
+    body: JSON.stringify({
+      sequence,
+      ...(originalSequence ? { originalSequence } : {}),
+    }),
   });
   const data = res?.data ?? res;
   if (data?.helixSign) {
     return {
-      kmerProbability: data.helixSign.kmerDetectorProb ?? 0.5,
-      cnnProbability: data.helixSign.cnnDetectorProb ?? 0.5,
+      kmerProbability: data.helixSign.kmerDetectorProb,
+      cnnProbability: data.helixSign.cnnDetectorProb,
+      wildtype: data.wildtype,
       naiveTag: data.naiveTag,
       helixSign: data.helixSign,
     };
   }
   return {
-    kmerProbability: typeof data?.kmerProbability === "number" ? data.kmerProbability : 0.5,
-    cnnProbability: typeof data?.cnnProbability === "number" ? data.cnnProbability : 0.5,
+    kmerProbability: data?.kmerProbability,
+    cnnProbability: data?.cnnProbability,
     ...(typeof data === "object" ? data : {}),
   };
 }
@@ -240,7 +252,16 @@ export async function runStressTest(params: {
 
 export async function runAttackSimulation(params: {
   sequence: string;
-  attackType: "mutation" | "trimming" | "deletion" | "synonymous_recode";
+  attackType:
+    | "random_mutation"
+    | "trim_ends"
+    | "delete_block"
+    | "shuffle_synonymous"
+    | "resynonymize_fraction"
+    | "mutation"
+    | "trimming"
+    | "deletion"
+    | "synonymous_recode";
   intensity: number;
 }): Promise<{ data: AttackResult }> {
   return await request<{ data: AttackResult }>("/api/attack", {

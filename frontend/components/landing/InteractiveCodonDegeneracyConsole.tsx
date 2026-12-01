@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useEffect, useRef, useCallback } from "react";
+import { VirtualCursor } from "./VirtualCursor";
 import Link from "next/link";
 import {
  Dna,
@@ -220,7 +221,7 @@ export function InteractiveCodonDegeneracyConsole() {
   const [activeEccEngine, setActiveEccEngine] = useState<"rs" | "hkdf">("rs");
   const [selectedDbTab, setSelectedDbTab] = useState<"tables" | "docs" | "vectors">("tables");
   const [selectedRow, setSelectedRow] = useState<number>(0);
-  const [isAutoDemoRunning, setIsAutoDemoRunning] = useState<boolean>(true);
+  const [isAutoDemoRunning, setIsAutoDemoRunning] = useState<boolean>(false);
   const [isUserHovering, setIsUserHovering] = useState<boolean>(false);
 
   // Animated cursor visual state
@@ -252,6 +253,9 @@ export function InteractiveCodonDegeneracyConsole() {
   // Helper to set element ref
   const registerTarget = (key: TargetKey) => (el: HTMLElement | null) => {
     targetRefs.current[key] = el;
+    if (el) {
+      el.setAttribute("data-tour-target", key);
+    }
   };
 
   // Complete 11-step guided walkthrough across both cards
@@ -426,51 +430,14 @@ export function InteractiveCodonDegeneracyConsole() {
       className="relative text-left"
     >
       {/* Animated Virtual Mouse Cursor */}
-      <div
-        className={`pointer-events-none absolute z-50 transition-opacity duration-500 ${
-          cursorVisible && isAutoDemoRunning && !isUserHovering ? "opacity-100" : "opacity-0"
-        }`}
-        style={{
-          transform: `translate3d(${cursorPos.x}px, ${cursorPos.y}px, 0)`,
-          transition: "transform 1350ms cubic-bezier(0.25, 0.85, 0.35, 1), opacity 450ms ease",
-          left: 0,
-          top: 0,
-        }}
-      >
-        <div className="relative flex items-start">
-          {/* Proper OS Arrow Pointer (Dark fill + Crisp white outline) */}
-          <div
-            className={`transition-transform duration-200 ease-out origin-top-left ${
-              isClicking ? "scale-[0.86] translate-x-[1px] translate-y-[2px]" : "scale-100"
-            }`}
-          >
-            <svg
-              className="w-5 h-5 drop-shadow-[0_2px_6px_rgba(0,0,0,0.25)]"
-              viewBox="0 0 24 24"
-              fill="none"
-            >
-              <path
-                d="M4.5 2.5L19.5 11.5L12.5 13.8L9.2 20.5L4.5 2.5Z"
-                fill="#171717"
-                stroke="#ffffff"
-                strokeWidth="1.75"
-                strokeLinejoin="round"
-              />
-            </svg>
-          </div>
-
-          {/* Crisp White Action Description Popup */}
-          <div className="ml-2 mt-3 px-3 py-2 rounded-lg bg-[#ffffff] border border-[#e5e7eb] text-[#171717] shadow-md max-w-[230px]">
-            <div className="flex items-center gap-1.5 text-[10px] font-semibold leading-tight">
-              <span className="w-1.5 h-1.5 rounded-full bg-[#f97316] shrink-0" />
-              <span>{cursorLabel}</span>
-            </div>
-            <p className="text-[10px] text-[#6b7280] mt-0.5 leading-snug">
-              {cursorNarrative}
-            </p>
-          </div>
-        </div>
-      </div>
+      <VirtualCursor
+        visible={cursorVisible && isAutoDemoRunning && !isUserHovering}
+        x={cursorPos.x}
+        y={cursorPos.y}
+        isClicking={isClicking}
+        label={cursorLabel}
+        narrative={cursorNarrative}
+      />
 
       {/* Subtle Header Bar */}
       <div className="flex items-center justify-between pb-3 mb-4 border-b border-[#e5e7eb] text-xs">
@@ -742,7 +709,7 @@ export function InteractiveCodonDegeneracyConsole() {
  {/* RIGHT COLUMN (7 Cols): CRYPTOGRAPHIC CODEWORD STORE */}
  {/* ========================================================= */}
       <div className="lg:col-span-7 flex flex-col gap-4">
-        <div className="p-5 rounded-xl border border-[#e5e7eb] bg-[#ffffff] shadow-none">
+        <div className="p-5 rounded-xl border border-[#e5e7eb] bg-[#ffffff] shadow-none h-full flex flex-col justify-between">
  <div>
  <div className="flex items-center justify-between pb-2 border-b border-border/40">
  <div className="flex items-center gap-2 text-[#171717] font-bold text-lg">
@@ -1072,7 +1039,7 @@ export function InteractiveCodonDegeneracyConsole() {
  </div>
 
  {/* Bottom Security Signature Hash */}
- <div className="mt-4 pt-3 border-t border-border/40 flex items-center justify-between text-[10px] font-mono text-muted-foreground">
+ <div className="mt-auto pt-3 border-t border-border/40 flex items-center justify-between text-[10px] font-mono text-muted-foreground">
  <span className="flex items-center gap-1">
  <Lock className="w-3 h-3 text-[#6b7280]" />
  SHA-256 Digest: 8f4c92...3e1b7a

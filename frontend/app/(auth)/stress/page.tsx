@@ -23,15 +23,23 @@ import {
   type AttackResult,
 } from "@/lib/mlPipelineClient";
 
+type AttackVectorId =
+  | "random_mutation"
+  | "resynonymize_fraction"
+  | "shuffle_synonymous"
+  | "trim_ends"
+  | "delete_block";
+
 const ATTACK_OPTIONS: Array<{
-  id: "mutation" | "trimming" | "deletion" | "synonymous_recode";
+  id: AttackVectorId;
   label: string;
   desc: string;
 }> = [
-  { id: "mutation", label: "Random Point Mutation", desc: "Random base substitutions across the CDS." },
-  { id: "synonymous_recode", label: "Synonymous Codon Recoding", desc: "Re-randomizes synonymous codons without changing protein." },
-  { id: "trimming", label: "5'/3' End Trimming", desc: "Truncates bases from sequence ends." },
-  { id: "deletion", label: "Internal Deletion", desc: "Deletes contiguous base spans." },
+  { id: "random_mutation", label: "Random Point Mutation", desc: "Random base substitutions across the CDS." },
+  { id: "resynonymize_fraction", label: "Synonymous Codon Recoding", desc: "Re-randomizes synonymous codons without changing protein." },
+  { id: "shuffle_synonymous", label: "Synonymous Codon Shuffle", desc: "Permutes degenerate codons across matching amino acids." },
+  { id: "trim_ends", label: "5'/3' End Trimming", desc: "Truncates bases from sequence ends." },
+  { id: "delete_block", label: "Internal Deletion", desc: "Deletes contiguous base spans." },
 ];
 
 export default function StressPage() {
@@ -43,7 +51,7 @@ export default function StressPage() {
   const [isRunningStress, setIsRunningStress] = useState(false);
   const [stressRes, setStressRes] = useState<StressResult | null>(null);
 
-  const [attackType, setAttackType] = useState<"mutation" | "trimming" | "deletion" | "synonymous_recode">("mutation");
+  const [attackType, setAttackType] = useState<AttackVectorId>("random_mutation");
   const [attackIntensityPct, setAttackIntensityPct] = useState<number>(5);
   const [isRunningAttack, setIsRunningAttack] = useState(false);
   const [attackRes, setAttackRes] = useState<AttackResult | null>(null);

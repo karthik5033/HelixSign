@@ -284,7 +284,7 @@ class CNNDetector:
         self,
         sequences: List[str],
         stride: int = 128,
-        aggregate: str = "max",
+        aggregate: str = "mean",
     ) -> np.ndarray:
         """
         Return probability of class 1 (watermarked) for each sequence.

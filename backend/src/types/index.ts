@@ -44,6 +44,7 @@ export const StealthRequestSchema = z.preprocess(
   },
   z.object({
     sequence: DnaSequenceSchema,
+    originalSequence: DnaSequenceSchema.optional(),
     payloadBits: z.array(z.number().int().min(0).max(1)).max(4096).optional(),
   })
 );
@@ -75,9 +76,11 @@ export const AttackRequestSchema = z.preprocess(
       }
       if (copy.attackType === 'synonymous') {
         copy.attackType = 'shuffle_synonymous';
+      } else if (copy.attackType === 'synonymous_recode') {
+        copy.attackType = 'resynonymize_fraction';
       } else if (copy.attackType === 'mutation') {
         copy.attackType = 'random_mutation';
-      } else if (copy.attackType === 'trim') {
+      } else if (copy.attackType === 'trim' || copy.attackType === 'trimming') {
         copy.attackType = 'trim_ends';
       } else if (copy.attackType === 'deletion') {
         copy.attackType = 'delete_block';
@@ -176,6 +179,7 @@ export interface StealthResponse {
   data: {
     kmerProbability?: number;
     cnnProbability?: number;
+    wildtype?: DetectorScores;
     naiveTag: DetectorScores;
     helixSign: DetectorScores;
   };

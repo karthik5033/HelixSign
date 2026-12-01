@@ -1,12 +1,13 @@
 "use client";
 
-import React, { useState, useEffect, useMemo } from "react";
+import React, { useState, useEffect, useMemo, useRef, useCallback } from "react";
 import Link from "next/link";
 import { Badge } from "@/components/ui/badge";
 import { AppLogo } from "@/components/ui/AppLogo";
 import { useConstruct } from "@/lib/ConstructContext";
 import { getCodonAdaptiveness } from "@/lib/codonMetrics";
 import { InteractiveCodonDegeneracyConsole } from "./InteractiveCodonDegeneracyConsole";
+import { VirtualCursor } from "./VirtualCursor";
 import {
  Layers,
  Check,
@@ -435,6 +436,201 @@ export default function HelixSignLandingPage() {
  wt: string;
  st: string;
  } | null>(null);
+
+ // Guided Navigation Tour Cursor (continuous loop, jumps on nav click)
+ const pipelineTourRef = useRef<HTMLElement>(null);
+ const navTourTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+ const navTourSubTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+ const navTourStepRef = useRef<number>(0);
+ const [navCursor, setNavCursor] = useState<{
+ visible: boolean;
+ x: number;
+ y: number;
+ isClicking: boolean;
+ label: string;
+ narrative: string;
+ }>({
+ visible: false,
+ x: 300,
+ y: 120,
+ isClicking: false,
+ label: "1. Pick Host & Read DNA",
+ narrative: "Checks your DNA has valid start/stop codons and loads E. coli rules so the protein stays identical.",
+ });
+
+ const clearNavTourTimers = useCallback(() => {
+ if (navTourTimerRef.current) clearTimeout(navTourTimerRef.current);
+ if (navTourSubTimerRef.current) clearTimeout(navTourSubTimerRef.current);
+ }, []);
+
+ const NAV_TOUR_STEPS = useMemo(
+ () => [
+ {
+ category: "BUILD" as const,
+ target: "ecoli",
+ label: "1 / 9 · Choose Host Organism",
+ narrative:
+ "Selects E. coli K-12 (Table 11) so HelixSign knows which synonymous codons are safe to swap without altering your protein.",
+ dwell: 5200,
+ },
+ {
+ category: "BUILD" as const,
+ target: "vectors",
+ label: "2 / 9 · Map Safe Wobble Sites",
+ narrative:
+ "Scans the 64 optimal carrier loci (wᵢ ≥ 0.85). Only redundant 3rd-base wobble sites are eligible; Met and Trp stay untouched.",
+ dwell: 5200,
+ },
+ {
+ category: "DEPLOY" as const,
+ target: "hkdf",
+ label: "3 / 9 · Keyed Carrier Permutation",
+ narrative:
+ "Derives pseudorandom carrier positions via HKDF-SHA256 and your secret key—without the key, no one can locate the watermark.",
+ dwell: 5500,
+ },
+      {
+        category: "DEPLOY" as const,
+        target: "row_loc14",
+        label: "4 / 9 · Synonymous Codon Swap",
+ narrative:
+ "Swaps only the 3rd letter (GAG → GAA) at lacZ #14 to store byte 0x7E. Both codons translate to Glutamate (100% same protein).",
+ dwell: 5800,
+ },
+ {
+ category: "PROTECT" as const,
+ target: "rs",
+ label: "5 / 9 · Add Error-Correction Parity",
+ narrative:
+ "Reed-Solomon RS(16,8) packs your 8-byte ID + MAC with 8 GF(2⁸) parity bytes, repairing up to 4 corrupted symbols per block.",
+ dwell: 5500,
+ },
+ {
+ category: "PROTECT" as const,
+ target: "tour-viz-rs",
+ label: "6 / 9 · Survive Mutations & Indels",
+ narrative:
+ "Even if up to 5% of DNA bases mutate during synthesis or sequencing, Reed-Solomon decoding recovers your exact ownership ID.",
+ dwell: 5500,
+ },
+ {
+ category: "SCALE" as const,
+ target: "mmd",
+ label: "7 / 9 · Match Natural DNA Spectra",
+ narrative:
+ "WGAN-GP + k-mer MMD refinement aligns hexamer frequencies with wild-type E. coli so no statistical watermark signature leaks.",
+ dwell: 5500,
+ },
+ {
+ category: "SCALE" as const,
+ target: "tour-wgan-auc",
+ label: "8 / 9 · Pass AI Stealth Detectors",
+ narrative:
+ "Trained 1D-CNN and XGBoost biosecurity detectors score AUC = 0.505 (random chance), confirming natural-looking DNA.",
+ dwell: 5500,
+ },
+ {
+ category: "SCALE" as const,
+ target: "tour-viz-roc",
+ label: "9 / 9 · Final Translation & ROC Proof",
+ narrative:
+ "Verifies 100% amino acid identity alongside the ROC curve—ready for synthesis and sub-second registry provenance.",
+ dwell: 5800,
+ },
+ ],
+ []
+ );
+
+ const runContinuousTourStep = useCallback(
+ (stepIdx: number, shouldScroll = false) => {
+ clearNavTourTimers();
+ const container = pipelineTourRef.current;
+ if (!container) {
+ navTourTimerRef.current = setTimeout(() => runContinuousTourStep(stepIdx, false), 400);
+ return;
+ }
+
+ const step = NAV_TOUR_STEPS[stepIdx % NAV_TOUR_STEPS.length];
+ navTourStepRef.current = stepIdx % NAV_TOUR_STEPS.length;
+ setActiveCategory(step.category);
+
+ const el = container.querySelector(`[data-tour-target="${step.target}"]`) as HTMLElement | null;
+ if (!el) {
+ navTourTimerRef.current = setTimeout(
+ () => runContinuousTourStep((stepIdx + 1) % NAV_TOUR_STEPS.length, false),
+ 500
+ );
+ return;
+ }
+
+ const cRect = container.getBoundingClientRect();
+ const tRect = el.getBoundingClientRect();
+ const x = tRect.left - cRect.left + tRect.width / 2;
+ const y = tRect.top - cRect.top + tRect.height / 2;
+
+ if (shouldScroll && (tRect.top < 80 || tRect.bottom > window.innerHeight - 40)) {
+ const absTop = tRect.top + window.scrollY;
+ window.scrollTo({ top: Math.max(0, absTop - window.innerHeight * 0.42), behavior: "smooth" });
+ }
+
+ setNavCursor({
+ visible: true,
+ x,
+ y,
+ isClicking: false,
+ label: step.label,
+ narrative: step.narrative,
+ });
+
+ // Click after 1150ms glide completes, then advance to next step continuously
+ navTourSubTimerRef.current = setTimeout(() => {
+ setNavCursor((prev) => ({ ...prev, isClicking: true }));
+ el.click();
+ setTimeout(() => {
+ setNavCursor((prev) => ({ ...prev, isClicking: false }));
+ }, 220);
+
+ navTourTimerRef.current = setTimeout(() => {
+ runContinuousTourStep((stepIdx + 1) % NAV_TOUR_STEPS.length, false);
+ }, step.dwell);
+ }, 1150);
+ },
+ [NAV_TOUR_STEPS, clearNavTourTimers]
+ );
+
+ // Start continuous tour automatically on mount
+ useEffect(() => {
+ navTourTimerRef.current = setTimeout(() => {
+ runContinuousTourStep(0, false);
+ }, 900);
+ return () => clearNavTourTimers();
+ }, [runContinuousTourStep, clearNavTourTimers]);
+
+ const startNavTour = useCallback(
+ (category: "BUILD" | "DEPLOY" | "PROTECT" | "SCALE", e?: React.MouseEvent<HTMLButtonElement>) => {
+ clearNavTourTimers();
+ setActiveCategory(category);
+
+ const container = pipelineTourRef.current;
+ if (container && e) {
+ const cRect = container.getBoundingClientRect();
+ const btnRect = e.currentTarget.getBoundingClientRect();
+ setNavCursor((prev) => ({
+ ...prev,
+ visible: true,
+ x: btnRect.left - cRect.left + btnRect.width / 2,
+ y: btnRect.top - cRect.top + btnRect.height / 2,
+ isClicking: false,
+ }));
+ }
+
+ const startIdx = NAV_TOUR_STEPS.findIndex((s) => s.category === category);
+ navTourTimerRef.current = setTimeout(() => {
+ runContinuousTourStep(startIdx >= 0 ? startIdx : 0, true);
+ }, 120);
+ },
+ [NAV_TOUR_STEPS, clearNavTourTimers, runContinuousTourStep]
+ );
 
  useEffect(() => {
  const timer = setInterval(() => {
@@ -884,7 +1080,19 @@ export default function HelixSignLandingPage() {
  {/* ========================================================= */}
  {/* MODULAR PIPELINE SERVICES */}
  {/* ========================================================= */}
- <section id="features" className="py-20 px-4 sm:px-6 max-w-7xl mx-auto w-full text-center scroll-mt-20">
+ <section
+ id="features"
+ ref={pipelineTourRef}
+ className="relative py-20 px-4 sm:px-6 max-w-7xl mx-auto w-full text-center scroll-mt-20"
+ >
+ <VirtualCursor
+ visible={navCursor.visible}
+ x={navCursor.x}
+ y={navCursor.y}
+ isClicking={navCursor.isClicking}
+ label={navCursor.label}
+ narrative={navCursor.narrative}
+ />
  <h2 className="text-3xl sm:text-5xl font-bold tracking-tight text-[#171717] leading-tight">
  All the steganographic stages <br />
  in one unified pipeline
@@ -898,7 +1106,7 @@ export default function HelixSignLandingPage() {
  {/* Stepper Navigation Bar */}
  <div className="mt-10 inline-flex flex-wrap items-center justify-center gap-2 sm:gap-4 p-2 rounded-full border border-[#e5e7eb] bg-[#ffffff] text-xs">
  <button
- onClick={() => setActiveCategory("BUILD")}
+ onClick={(e) => startNavTour("BUILD", e)}
  className={`flex items-center gap-2 px-3 py-1.5 rounded-full transition-all cursor-pointer ${
  activeCategory === "BUILD"
  ? "bg-[#f4f4f5] text-[#171717] font-semibold"
@@ -915,7 +1123,7 @@ export default function HelixSignLandingPage() {
  <span className="text-[#6b7280] text-xs">→</span>
 
  <button
- onClick={() => setActiveCategory("DEPLOY")}
+ onClick={(e) => startNavTour("DEPLOY", e)}
  className={`flex items-center gap-2 px-3 py-1.5 rounded-full transition-all cursor-pointer ${
  activeCategory === "DEPLOY"
  ? "bg-[#f4f4f5] text-[#171717] font-semibold"
@@ -931,7 +1139,7 @@ export default function HelixSignLandingPage() {
  <span className="text-[#6b7280] text-xs">→</span>
 
  <button
- onClick={() => setActiveCategory("PROTECT")}
+ onClick={(e) => startNavTour("PROTECT", e)}
  className={`flex items-center gap-2 px-3 py-1.5 rounded-full transition-all cursor-pointer ${
  activeCategory === "PROTECT"
  ? "bg-[#f4f4f5] text-[#171717] font-semibold"
@@ -945,7 +1153,7 @@ export default function HelixSignLandingPage() {
  <span className="text-[#6b7280] text-xs">→</span>
 
  <button
- onClick={() => setActiveCategory("SCALE")}
+ onClick={(e) => startNavTour("SCALE", e)}
  className={`flex items-center gap-2 px-3 py-1.5 rounded-full transition-all cursor-pointer ${
  activeCategory === "SCALE"
  ? "bg-[#f4f4f5] text-[#171717] font-semibold"
@@ -1092,6 +1300,7 @@ export default function HelixSignLandingPage() {
  </button>
  <button
  type="button"
+ data-tour-target="tour-wgan-auc"
  onClick={() => setSelectedStealthMetric((m) => (m === "auc" ? null : "auc"))}
  className={`w-full flex items-center justify-between p-2 rounded border transition-colors cursor-pointer ${
  selectedStealthMetric === "auc" ? "bg-[#fff7ed] border-[#f97316]" : "bg-[#fafafa] hover:bg-[#f4f4f5]/70 border-[#e5e7eb]"
@@ -1177,6 +1386,7 @@ export default function HelixSignLandingPage() {
  Codon Adaptiveness
  </button>
  <button
+ data-tour-target="tour-viz-rs"
  onClick={() => setTdaVisualMode("persistence")}
  className={`px-2.5 py-1 rounded-md text-[11px] font-medium transition-colors cursor-pointer ${
  tdaVisualMode === "persistence"
@@ -1187,6 +1397,7 @@ export default function HelixSignLandingPage() {
  RS Codewords
  </button>
  <button
+ data-tour-target="tour-viz-roc"
  onClick={() => setTdaVisualMode("betti")}
  className={`px-2.5 py-1 rounded-md text-[11px] font-medium transition-colors cursor-pointer ${
  tdaVisualMode === "betti"
@@ -1374,7 +1585,7 @@ export default function HelixSignLandingPage() {
  <span className="text-primary font-bold">t = 4 Symbol Correction</span>
  </div>
 
- <div className="grid grid-cols-8 sm:grid-cols-16 gap-1.5 pt-1">
+ <div className="grid grid-cols-4 sm:grid-cols-8 gap-2 pt-1">
  {Array.from({ length: 16 }).map((_, idx) => {
  const isWaveActive = (wganStep % 16) === idx;
  const isParity = idx >= 8;
@@ -1384,18 +1595,18 @@ export default function HelixSignLandingPage() {
  <div
  key={idx}
  onClick={() => setSelectedRsByte(idx)}
- className={`p-2 rounded-lg border text-center font-mono text-[10px] transition-all cursor-pointer ${
+ className={`px-2 py-2 rounded-lg border text-center font-mono text-[10px] transition-colors cursor-pointer ${
  isSelected
- ? "border-[#f97316] bg-[#fff7ed] text-[#171717] scale-105 shadow-none"
+ ? "border-[#f97316] bg-[#fff7ed] text-[#171717] ring-1 ring-[#f97316]/40"
  : isWaveActive
- ? "border-[#e5e7eb] bg-[#fafafa] text-[#171717] scale-105 shadow-sm"
+ ? "border-[#171717]/40 bg-[#ffffff] text-[#171717] shadow-xs"
  : !isParity
- ? "border-[#f97316] bg-[#fff7ed] text-[#171717] font-bold"
- : "border-[#e5e7eb] bg-[#fafafa] text-[#6b7280]"
+ ? "border-[#f97316]/60 bg-[#fff7ed] text-[#171717] font-bold"
+ : "border-[#e5e7eb] bg-[#ffffff] text-[#6b7280]"
  }`}
  >
- <div className="text-[8px] text-[#6b7280]">{!isParity ? `D${idx + 1}` : `P${idx - 7}`}</div>
- <div className="font-bold">0x{(0x3a + idx * 7).toString(16).toUpperCase()}</div>
+ <div className="text-[9px] text-[#6b7280]">{!isParity ? `D${idx + 1}` : `P${idx - 7}`}</div>
+ <div className="font-bold mt-0.5">0x{(0x3a + idx * 7).toString(16).toUpperCase()}</div>
  </div>
  );
  })}

@@ -37,7 +37,7 @@ export default function StealthPage() {
     setIsRunning(true);
     setErrorMsg(null);
     try {
-      const res = await runStealthCheck(construct.sequence);
+      const res = await runStealthCheck(construct.sequence, construct.originalSequence);
       setResult(res);
     } catch (err: any) {
       setErrorMsg(err?.message || "Stealth check failed.");
@@ -45,6 +45,13 @@ export default function StealthPage() {
       setIsRunning(false);
     }
   };
+
+  useEffect(() => {
+    if (construct.sequence && !construct.stealthResult && !result && !isRunning) {
+      void handleRunCheck();
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [construct.sequence]);
 
   if (!hasActiveConstruct || !construct.sequence) {
     return (
@@ -58,23 +65,30 @@ export default function StealthPage() {
     );
   }
 
-  const kmerStamped = result?.helixSign?.kmerDetectorProb ?? result?.kmerProbability ?? 0.49;
-  const cnnStamped = result?.helixSign?.cnnDetectorProb ?? result?.cnnProbability ?? 0.51;
-  const kmerNaive = result?.naiveTag?.kmerDetectorProb ?? 0.96;
-  const cnnNaive = result?.naiveTag?.cnnDetectorProb ?? 0.98;
+  const kmerStamped = result?.helixSign?.kmerDetectorProb ?? result?.kmerProbability;
+  const cnnStamped = result?.helixSign?.cnnDetectorProb ?? result?.cnnProbability;
+  const kmerNaive = result?.naiveTag?.kmerDetectorProb;
+  const cnnNaive = result?.naiveTag?.cnnDetectorProb;
+  const kmerWildtype = result?.wildtype?.kmerDetectorProb;
+  const cnnWildtype = result?.wildtype?.cnnDetectorProb;
+  const helixAuc = result?.helixSign?.aucScore;
 
-  const chartData = [
-    {
-      name: "k-mer XGBoost Detector",
-      "HelixSign Stamped": parseFloat(kmerStamped.toFixed(3)),
-      "Naive Baseline": parseFloat(kmerNaive.toFixed(3)),
-    },
-    {
-      name: "1D-CNN Detector",
-      "HelixSign Stamped": parseFloat(cnnStamped.toFixed(3)),
-      "Naive Baseline": parseFloat(cnnNaive.toFixed(3)),
-    },
-  ];
+  const chartData = result
+    ? [
+        {
+          name: "k-mer XGBoost Detector",
+          ...(kmerWildtype !== undefined ? { Wildtype: parseFloat(kmerWildtype.toFixed(3)) } : {}),
+          ...(kmerStamped !== undefined ? { "HelixSign Stamped": parseFloat(kmerStamped.toFixed(3)) } : {}),
+          ...(kmerNaive !== undefined ? { "Naive Baseline": parseFloat(kmerNaive.toFixed(3)) } : {}),
+        },
+        {
+          name: "1D-CNN Detector",
+          ...(cnnWildtype !== undefined ? { Wildtype: parseFloat(cnnWildtype.toFixed(3)) } : {}),
+          ...(cnnStamped !== undefined ? { "HelixSign Stamped": parseFloat(cnnStamped.toFixed(3)) } : {}),
+          ...(cnnNaive !== undefined ? { "Naive Baseline": parseFloat(cnnNaive.toFixed(3)) } : {}),
+        },
+      ]
+    : [];
 
   return (
     <div className="p-6 max-w-6xl mx-auto w-full space-y-6">
@@ -113,10 +127,11 @@ export default function StealthPage() {
           <CardContent className="p-5">
             <span className="text-xs text-[#6b7280] block">k-mer XGBoost Score (Stamped)</span>
             <span className="text-2xl font-semibold font-mono text-[#171717] mt-1 block">
-              {kmerStamped.toFixed(3)}
+              {kmerStamped !== undefined ? kmerStamped.toFixed(3) : "—"}
             </span>
             <span className="text-xs text-[#6b7280] mt-1 block">
-              vs. {kmerNaive.toFixed(3)} on Naive Baseline
+              {kmerWildtype !== undefined ? `WT: ${kmerWildtype.toFixed(3)} · ` : ""}
+              {kmerNaive !== undefined ? `Naive: ${kmerNaive.toFixed(3)}` : "Awaiting run"}
             </span>
           </CardContent>
         </Card>
@@ -124,21 +139,22 @@ export default function StealthPage() {
           <CardContent className="p-5">
             <span className="text-xs text-[#6b7280] block">1D-CNN Score (Stamped)</span>
             <span className="text-2xl font-semibold font-mono text-[#171717] mt-1 block">
-              {cnnStamped.toFixed(3)}
+              {cnnStamped !== undefined ? cnnStamped.toFixed(3) : "—"}
             </span>
             <span className="text-xs text-[#6b7280] mt-1 block">
-              vs. {cnnNaive.toFixed(3)} on Naive Baseline
+              {cnnWildtype !== undefined ? `WT: ${cnnWildtype.toFixed(3)} · ` : ""}
+              {cnnNaive !== undefined ? `Naive: ${cnnNaive.toFixed(3)}` : "Awaiting run"}
             </span>
           </CardContent>
         </Card>
         <Card>
           <CardContent className="p-5">
-            <span className="text-xs text-[#6b7280] block">Chance Threshold Target</span>
+            <span className="text-xs text-[#6b7280] block">Measured Stealth AUC (vs. Wildtype)</span>
             <span className="text-2xl font-semibold font-mono text-[#f97316] mt-1 block">
-              0.500
+              {helixAuc !== undefined ? helixAuc.toFixed(3) : "—"}
             </span>
             <span className="text-xs text-[#6b7280] mt-1 block">
-              Random guessing AUC = 0.50
+              Target ≈ 0.500 (indistinguishable from WT)
             </span>
           </CardContent>
         </Card>
@@ -147,9 +163,9 @@ export default function StealthPage() {
       {/* Comparison Bar Chart */}
       <Card>
         <CardHeader className="pb-3 border-b border-[#e5e7eb]">
-          <CardTitle className="text-sm">Detection Probability: HelixSign Stamped vs. Naive Baseline</CardTitle>
+          <CardTitle className="text-sm">Detection Probability: Wildtype vs. HelixSign Stamped vs. Naive Baseline</CardTitle>
           <CardDescription className="text-xs">
-            Lower detection probability (closer to 0.50) indicates higher statistical stealth against held-out detectors.
+            Stealth succeeds when HelixSign Stamped matches Wildtype closely while Naive Baseline spikes toward 1.00.
           </CardDescription>
         </CardHeader>
         <CardContent className="pt-6">
@@ -170,8 +186,11 @@ export default function StealthPage() {
                 />
                 <Legend wrapperStyle={{ fontSize: "12px" }} />
                 <ReferenceLine y={0.5} stroke="#f97316" strokeDasharray="4 4" label={{ value: "0.50 Chance", fill: "#f97316", fontSize: 11, position: "right" }} />
-                <Bar dataKey="HelixSign Stamped" fill="#171717" radius={[6, 6, 0, 0]} maxBarSize={64} />
-                <Bar dataKey="Naive Baseline" fill="#d4d4d8" radius={[6, 6, 0, 0]} maxBarSize={64} />
+                {kmerWildtype !== undefined && (
+                  <Bar dataKey="Wildtype" fill="#f97316" radius={[6, 6, 0, 0]} maxBarSize={56} />
+                )}
+                <Bar dataKey="HelixSign Stamped" fill="#171717" radius={[6, 6, 0, 0]} maxBarSize={56} />
+                <Bar dataKey="Naive Baseline" fill="#d4d4d8" radius={[6, 6, 0, 0]} maxBarSize={56} />
               </BarChart>
             </ResponsiveContainer>
           </div>

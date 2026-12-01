@@ -51,6 +51,7 @@ __pycache__/
 *.tar.gz
 *.h5
 .ipynb_checkpoints/
+.pytest_cache/
 ml/data/raw/
 ml/artifacts/*.pt
 ml/artifacts/*.onnx
