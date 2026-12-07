@@ -1,0 +1,2210 @@
+{
+  "benchmark": "informed-warden (Kerckhoffs) steganalysis",
+  "threat_model": "Adversary knows the embedding algorithm and holds stamped samples; only the key (carrier positions + payload bits) is secret. Detectors are trained on the same scheme they are evaluated on, with a different watermark key and disjoint genes.",
+  "seeds": [
+    42,
+    100,
+    2026
+  ],
+  "schemes": [
+    "naive",
+    "helixsign",
+    "dpe_global",
+    "dpe_gene",
+    "dpe_context",
+    "dpe_neural"
+  ],
+  "dpe_slack_bits": 6,
+  "n_carriers": 64,
+  "train_count": 2400,
+  "test_count": 568,
+  "per_seed": [
+    {
+      "seed": 42,
+      "kmer_detector": {
+        "naive": {
+          "naive": {
+            "auc": 0.9996311495734974,
+            "accuracy": 0.9911971830985915,
+            "threshold": 0.5
+          },
+          "helixsign": {
+            "auc": 0.4790003223566752,
+            "accuracy": 0.4982394366197183,
+            "threshold": 0.5
+          },
+          "dpe_global": {
+            "auc": 0.5799661525490973,
+            "accuracy": 0.5052816901408451,
+            "threshold": 0.5
+          },
+          "dpe_gene": {
+            "auc": 0.5922807974608213,
+            "accuracy": 0.5052816901408451,
+            "threshold": 0.5
+          },
+          "dpe_context": {
+            "auc": 0.5512702092838723,
+            "accuracy": 0.5035211267605634,
+            "threshold": 0.5
+          },
+          "dpe_neural": {
+            "auc": 0.5841009968260266,
+            "accuracy": 0.5008802816901409,
+            "threshold": 0.5
+          }
+        },
+        "helixsign": {
+          "naive": {
+            "auc": 0.4704702687958739,
+            "accuracy": 0.4753521126760563,
+            "threshold": 0.5
+          },
+          "helixsign": {
+            "auc": 0.9162306585994843,
+            "accuracy": 0.8301056338028169,
+            "threshold": 0.5
+          },
+          "dpe_global": {
+            "auc": 0.6866104195596112,
+            "accuracy": 0.6302816901408451,
+            "threshold": 0.5
+          },
+          "dpe_gene": {
+            "auc": 0.6650187214838327,
+            "accuracy": 0.6091549295774648,
+            "threshold": 0.5
+          },
+          "dpe_context": {
+            "auc": 0.6403119420749852,
+            "accuracy": 0.5880281690140845,
+            "threshold": 0.5
+          },
+          "dpe_neural": {
+            "auc": 0.6712488841499702,
+            "accuracy": 0.6109154929577465,
+            "threshold": 0.5
+          }
+        },
+        "dpe_global": {
+          "naive": {
+            "auc": 0.823376438206705,
+            "accuracy": 0.7605633802816901,
+            "threshold": 0.5
+          },
+          "helixsign": {
+            "auc": 0.8115670253917874,
+            "accuracy": 0.727112676056338,
+            "threshold": 0.5
+          },
+          "dpe_global": {
+            "auc": 0.801902524300734,
+            "accuracy": 0.7165492957746479,
+            "threshold": 0.5
+          },
+          "dpe_gene": {
+            "auc": 0.783797857567943,
+            "accuracy": 0.7059859154929577,
+            "threshold": 0.5
+          },
+          "dpe_context": {
+            "auc": 0.7294032682007539,
+            "accuracy": 0.6751760563380281,
+            "threshold": 0.5
+          },
+          "dpe_neural": {
+            "auc": 0.7784913707597699,
+            "accuracy": 0.704225352112676,
+            "threshold": 0.5
+          }
+        },
+        "dpe_gene": {
+          "naive": {
+            "auc": 0.8443172237651261,
+            "accuracy": 0.7746478873239436,
+            "threshold": 0.5
+          },
+          "helixsign": {
+            "auc": 0.8098343582622496,
+            "accuracy": 0.7429577464788732,
+            "threshold": 0.5
+          },
+          "dpe_global": {
+            "auc": 0.7975104146002778,
+            "accuracy": 0.721830985915493,
+            "threshold": 0.5
+          },
+          "dpe_gene": {
+            "auc": 0.7873530797460823,
+            "accuracy": 0.6998239436619719,
+            "threshold": 0.5
+          },
+          "dpe_context": {
+            "auc": 0.7261332076968855,
+            "accuracy": 0.670774647887324,
+            "threshold": 0.5
+          },
+          "dpe_neural": {
+            "auc": 0.7810516266613767,
+            "accuracy": 0.7112676056338029,
+            "threshold": 0.5
+          }
+        },
+        "dpe_context": {
+          "naive": {
+            "auc": 0.6942074985121999,
+            "accuracy": 0.6663732394366197,
+            "threshold": 0.5
+          },
+          "helixsign": {
+            "auc": 0.7823999454473318,
+            "accuracy": 0.7209507042253521,
+            "threshold": 0.5
+          },
+          "dpe_global": {
+            "auc": 0.777073311346955,
+            "accuracy": 0.7121478873239436,
+            "threshold": 0.5
+          },
+          "dpe_gene": {
+            "auc": 0.7584990577266416,
+            "accuracy": 0.6954225352112676,
+            "threshold": 0.5
+          },
+          "dpe_context": {
+            "auc": 0.7284578952588772,
+            "accuracy": 0.6654929577464789,
+            "threshold": 0.5
+          },
+          "dpe_neural": {
+            "auc": 0.743278553362428,
+            "accuracy": 0.6804577464788732,
+            "threshold": 0.5
+          }
+        },
+        "dpe_neural": {
+          "naive": {
+            "auc": 0.8261071711961913,
+            "accuracy": 0.7588028169014085,
+            "threshold": 0.5
+          },
+          "helixsign": {
+            "auc": 0.8047293443761159,
+            "accuracy": 0.7341549295774648,
+            "threshold": 0.5
+          },
+          "dpe_global": {
+            "auc": 0.7964627554056735,
+            "accuracy": 0.7191901408450704,
+            "threshold": 0.5
+          },
+          "dpe_gene": {
+            "auc": 0.7720845318389208,
+            "accuracy": 0.6936619718309859,
+            "threshold": 0.5
+          },
+          "dpe_context": {
+            "auc": 0.7180835895655624,
+            "accuracy": 0.6584507042253521,
+            "threshold": 0.5
+          },
+          "dpe_neural": {
+            "auc": 0.7831283475500894,
+            "accuracy": 0.7095070422535211,
+            "threshold": 0.5
+          }
+        }
+      },
+      "cnn_detector": {
+        "naive": {
+          "naive": {
+            "auc": 0.9980689595318389,
+            "accuracy": 0.5,
+            "n_native": 568,
+            "n_watermarked": 568,
+            "windowing": {
+              "window_size": 256,
+              "stride": 128,
+              "aggregate": "max"
+            }
+          },
+          "helixsign": {
+            "auc": 0.5165238791906368,
+            "accuracy": 0.5,
+            "n_native": 568,
+            "n_watermarked": 568,
+            "windowing": {
+              "window_size": 256,
+              "stride": 128,
+              "aggregate": "max"
+            }
+          },
+          "dpe_global": {
+            "auc": 0.5215421047411228,
+            "accuracy": 0.5,
+            "n_native": 568,
+            "n_watermarked": 568,
+            "windowing": {
+              "window_size": 256,
+              "stride": 128,
+              "aggregate": "max"
+            }
+          },
+          "dpe_gene": {
+            "auc": 0.5216273432850626,
+            "accuracy": 0.5,
+            "n_native": 568,
+            "n_watermarked": 568,
+            "windowing": {
+              "window_size": 256,
+              "stride": 128,
+              "aggregate": "max"
+            }
+          },
+          "dpe_context": {
+            "auc": 0.5125269663757192,
+            "accuracy": 0.5,
+            "n_native": 568,
+            "n_watermarked": 568,
+            "windowing": {
+              "window_size": 256,
+              "stride": 128,
+              "aggregate": "max"
+            }
+          },
+          "dpe_neural": {
+            "auc": 0.5305510439396945,
+            "accuracy": 0.5,
+            "n_native": 568,
+            "n_watermarked": 568,
+            "windowing": {
+              "window_size": 256,
+              "stride": 128,
+              "aggregate": "max"
+            }
+          }
+        },
+        "helixsign": {
+          "naive": {
+            "auc": 0.5061077291212062,
+            "accuracy": 0.5105633802816901,
+            "n_native": 568,
+            "n_watermarked": 568,
+            "windowing": {
+              "window_size": 256,
+              "stride": 128,
+              "aggregate": "max"
+            }
+          },
+          "helixsign": {
+            "auc": 0.7439651110890696,
+            "accuracy": 0.6725352112676056,
+            "n_native": 568,
+            "n_watermarked": 568,
+            "windowing": {
+              "window_size": 256,
+              "stride": 128,
+              "aggregate": "max"
+            }
+          },
+          "dpe_global": {
+            "auc": 0.5472299023011307,
+            "accuracy": 0.5378521126760564,
+            "n_native": 568,
+            "n_watermarked": 568,
+            "windowing": {
+              "window_size": 256,
+              "stride": 128,
+              "aggregate": "max"
+            }
+          },
+          "dpe_gene": {
+            "auc": 0.5489517208887126,
+            "accuracy": 0.5440140845070423,
+            "n_native": 568,
+            "n_watermarked": 568,
+            "windowing": {
+              "window_size": 256,
+              "stride": 128,
+              "aggregate": "max"
+            }
+          },
+          "dpe_context": {
+            "auc": 0.5355677196984725,
+            "accuracy": 0.5404929577464789,
+            "n_native": 568,
+            "n_watermarked": 568,
+            "windowing": {
+              "window_size": 256,
+              "stride": 128,
+              "aggregate": "max"
+            }
+          },
+          "dpe_neural": {
+            "auc": 0.548824637968657,
+            "accuracy": 0.5299295774647887,
+            "n_native": 568,
+            "n_watermarked": 568,
+            "windowing": {
+              "window_size": 256,
+              "stride": 128,
+              "aggregate": "max"
+            }
+          }
+        },
+        "dpe_global": {
+          "naive": {
+            "auc": 0.6136973690735965,
+            "accuracy": 0.5572183098591549,
+            "n_native": 568,
+            "n_watermarked": 568,
+            "windowing": {
+              "window_size": 256,
+              "stride": 128,
+              "aggregate": "max"
+            }
+          },
+          "helixsign": {
+            "auc": 0.639533946637572,
+            "accuracy": 0.5704225352112676,
+            "n_native": 568,
+            "n_watermarked": 568,
+            "windowing": {
+              "window_size": 256,
+              "stride": 128,
+              "aggregate": "max"
+            }
+          },
+          "dpe_global": {
+            "auc": 0.5968526829994049,
+            "accuracy": 0.5378521126760564,
+            "n_native": 568,
+            "n_watermarked": 568,
+            "windowing": {
+              "window_size": 256,
+              "stride": 128,
+              "aggregate": "max"
+            }
+          },
+          "dpe_gene": {
+            "auc": 0.6175640993850426,
+            "accuracy": 0.5669014084507042,
+            "n_native": 568,
+            "n_watermarked": 568,
+            "windowing": {
+              "window_size": 256,
+              "stride": 128,
+              "aggregate": "max"
+            }
+          },
+          "dpe_context": {
+            "auc": 0.5645348765125967,
+            "accuracy": 0.5184859154929577,
+            "n_native": 568,
+            "n_watermarked": 568,
+            "windowing": {
+              "window_size": 256,
+              "stride": 128,
+              "aggregate": "max"
+            }
+          },
+          "dpe_neural": {
+            "auc": 0.6211255207300139,
+            "accuracy": 0.5545774647887324,
+            "n_native": 568,
+            "n_watermarked": 568,
+            "windowing": {
+              "window_size": 256,
+              "stride": 128,
+              "aggregate": "max"
+            }
+          }
+        },
+        "dpe_gene": {
+          "naive": {
+            "auc": 0.6818262125570322,
+            "accuracy": 0.5272887323943662,
+            "n_native": 568,
+            "n_watermarked": 568,
+            "windowing": {
+              "window_size": 256,
+              "stride": 128,
+              "aggregate": "max"
+            }
+          },
+          "helixsign": {
+            "auc": 0.6279554527871454,
+            "accuracy": 0.5193661971830986,
+            "n_native": 568,
+            "n_watermarked": 568,
+            "windowing": {
+              "window_size": 256,
+              "stride": 128,
+              "aggregate": "max"
+            }
+          },
+          "dpe_global": {
+            "auc": 0.6175625495933347,
+            "accuracy": 0.5220070422535211,
+            "n_native": 568,
+            "n_watermarked": 568,
+            "windowing": {
+              "window_size": 256,
+              "stride": 128,
+              "aggregate": "max"
+            }
+          },
+          "dpe_gene": {
+            "auc": 0.603211478377306,
+            "accuracy": 0.5255281690140845,
+            "n_native": 568,
+            "n_watermarked": 568,
+            "windowing": {
+              "window_size": 256,
+              "stride": 128,
+              "aggregate": "max"
+            }
+          },
+          "dpe_context": {
+            "auc": 0.5949448894068636,
+            "accuracy": 0.5193661971830986,
+            "n_native": 568,
+            "n_watermarked": 568,
+            "windowing": {
+              "window_size": 256,
+              "stride": 128,
+              "aggregate": "max"
+            }
+          },
+          "dpe_neural": {
+            "auc": 0.6135098442769292,
+            "accuracy": 0.522887323943662,
+            "n_native": 568,
+            "n_watermarked": 568,
+            "windowing": {
+              "window_size": 256,
+              "stride": 128,
+              "aggregate": "max"
+            }
+          }
+        },
+        "dpe_context": {
+          "naive": {
+            "auc": 0.5408401110890696,
+            "accuracy": 0.5140845070422535,
+            "n_native": 568,
+            "n_watermarked": 568,
+            "windowing": {
+              "window_size": 256,
+              "stride": 128,
+              "aggregate": "max"
+            }
+          },
+          "helixsign": {
+            "auc": 0.5886899300733981,
+            "accuracy": 0.5184859154929577,
+            "n_native": 568,
+            "n_watermarked": 568,
+            "windowing": {
+              "window_size": 256,
+              "stride": 128,
+              "aggregate": "max"
+            }
+          },
+          "dpe_global": {
+            "auc": 0.5554778937710771,
+            "accuracy": 0.5132042253521126,
+            "n_native": 568,
+            "n_watermarked": 568,
+            "windowing": {
+              "window_size": 256,
+              "stride": 128,
+              "aggregate": "max"
+            }
+          },
+          "dpe_gene": {
+            "auc": 0.5684450009918667,
+            "accuracy": 0.5193661971830986,
+            "n_native": 568,
+            "n_watermarked": 568,
+            "windowing": {
+              "window_size": 256,
+              "stride": 128,
+              "aggregate": "max"
+            }
+          },
+          "dpe_context": {
+            "auc": 0.5691470566355882,
+            "accuracy": 0.5193661971830986,
+            "n_native": 568,
+            "n_watermarked": 568,
+            "windowing": {
+              "window_size": 256,
+              "stride": 128,
+              "aggregate": "max"
+            }
+          },
+          "dpe_neural": {
+            "auc": 0.5653609154929577,
+            "accuracy": 0.5184859154929577,
+            "n_native": 568,
+            "n_watermarked": 568,
+            "windowing": {
+              "window_size": 256,
+              "stride": 128,
+              "aggregate": "max"
+            }
+          }
+        },
+        "dpe_neural": {
+          "naive": {
+            "auc": 0.671591388117437,
+            "accuracy": 0.5,
+            "n_native": 568,
+            "n_watermarked": 568,
+            "windowing": {
+              "window_size": 256,
+              "stride": 128,
+              "aggregate": "max"
+            }
+          },
+          "helixsign": {
+            "auc": 0.59429862626463,
+            "accuracy": 0.5,
+            "n_native": 568,
+            "n_watermarked": 568,
+            "windowing": {
+              "window_size": 256,
+              "stride": 128,
+              "aggregate": "max"
+            }
+          },
+          "dpe_global": {
+            "auc": 0.5892571538385241,
+            "accuracy": 0.5,
+            "n_native": 568,
+            "n_watermarked": 568,
+            "windowing": {
+              "window_size": 256,
+              "stride": 128,
+              "aggregate": "max"
+            }
+          },
+          "dpe_gene": {
+            "auc": 0.5837910384844277,
+            "accuracy": 0.5,
+            "n_native": 568,
+            "n_watermarked": 568,
+            "windowing": {
+              "window_size": 256,
+              "stride": 128,
+              "aggregate": "max"
+            }
+          },
+          "dpe_context": {
+            "auc": 0.5699281516564174,
+            "accuracy": 0.5,
+            "n_native": 568,
+            "n_watermarked": 568,
+            "windowing": {
+              "window_size": 256,
+              "stride": 128,
+              "aggregate": "max"
+            }
+          },
+          "dpe_neural": {
+            "auc": 0.6002544757984527,
+            "accuracy": 0.5,
+            "n_native": 568,
+            "n_watermarked": 568,
+            "windowing": {
+              "window_size": 256,
+              "stride": 128,
+              "aggregate": "max"
+            }
+          }
+        }
+      }
+    },
+    {
+      "seed": 100,
+      "kmer_detector": {
+        "naive": {
+          "naive": {
+            "auc": 0.9996311495734974,
+            "accuracy": 0.9911971830985915,
+            "threshold": 0.5
+          },
+          "helixsign": {
+            "auc": 0.5006509125173576,
+            "accuracy": 0.49735915492957744,
+            "threshold": 0.5
+          },
+          "dpe_global": {
+            "auc": 0.5902381719896846,
+            "accuracy": 0.5070422535211268,
+            "threshold": 0.5
+          },
+          "dpe_gene": {
+            "auc": 0.5768944653838525,
+            "accuracy": 0.5052816901408451,
+            "threshold": 0.5
+          },
+          "dpe_context": {
+            "auc": 0.5455111832969648,
+            "accuracy": 0.5008802816901409,
+            "threshold": 0.5
+          },
+          "dpe_neural": {
+            "auc": 0.5854276185280698,
+            "accuracy": 0.5052816901408451,
+            "threshold": 0.5
+          }
+        },
+        "helixsign": {
+          "naive": {
+            "auc": 0.4604152201944059,
+            "accuracy": 0.4727112676056338,
+            "threshold": 0.5
+          },
+          "helixsign": {
+            "auc": 0.9065909541757587,
+            "accuracy": 0.8274647887323944,
+            "threshold": 0.5
+          },
+          "dpe_global": {
+            "auc": 0.6944926601864709,
+            "accuracy": 0.6205985915492958,
+            "threshold": 0.5
+          },
+          "dpe_gene": {
+            "auc": 0.6882408004364213,
+            "accuracy": 0.6188380281690141,
+            "threshold": 0.5
+          },
+          "dpe_context": {
+            "auc": 0.6468675609998016,
+            "accuracy": 0.5845070422535211,
+            "threshold": 0.5
+          },
+          "dpe_neural": {
+            "auc": 0.6940184239238247,
+            "accuracy": 0.613556338028169,
+            "threshold": 0.5
+          }
+        },
+        "dpe_global": {
+          "naive": {
+            "auc": 0.8288348046022614,
+            "accuracy": 0.7693661971830986,
+            "threshold": 0.5
+          },
+          "helixsign": {
+            "auc": 0.8129091450109105,
+            "accuracy": 0.7403169014084507,
+            "threshold": 0.5
+          },
+          "dpe_global": {
+            "auc": 0.8163155871850822,
+            "accuracy": 0.7482394366197183,
+            "threshold": 0.5
+          },
+          "dpe_gene": {
+            "auc": 0.7883728426899426,
+            "accuracy": 0.7147887323943662,
+            "threshold": 0.5
+          },
+          "dpe_context": {
+            "auc": 0.7515683892084903,
+            "accuracy": 0.6901408450704225,
+            "threshold": 0.5
+          },
+          "dpe_neural": {
+            "auc": 0.8004209234278913,
+            "accuracy": 0.7350352112676056,
+            "threshold": 0.5
+          }
+        },
+        "dpe_gene": {
+          "naive": {
+            "auc": 0.8293369371156516,
+            "accuracy": 0.7720070422535211,
+            "threshold": 0.5
+          },
+          "helixsign": {
+            "auc": 0.8003124380083316,
+            "accuracy": 0.7288732394366197,
+            "threshold": 0.5
+          },
+          "dpe_global": {
+            "auc": 0.8062946340011903,
+            "accuracy": 0.727112676056338,
+            "threshold": 0.5
+          },
+          "dpe_gene": {
+            "auc": 0.7871795030747867,
+            "accuracy": 0.7095070422535211,
+            "threshold": 0.5
+          },
+          "dpe_context": {
+            "auc": 0.7309375619916684,
+            "accuracy": 0.6734154929577465,
+            "threshold": 0.5
+          },
+          "dpe_neural": {
+            "auc": 0.7885929131124776,
+            "accuracy": 0.7200704225352113,
+            "threshold": 0.5
+          }
+        },
+        "dpe_context": {
+          "naive": {
+            "auc": 0.7791949761951994,
+            "accuracy": 0.7183098591549296,
+            "threshold": 0.5
+          },
+          "helixsign": {
+            "auc": 0.7727695397738543,
+            "accuracy": 0.698943661971831,
+            "threshold": 0.5
+          },
+          "dpe_global": {
+            "auc": 0.7846998363419957,
+            "accuracy": 0.7077464788732394,
+            "threshold": 0.5
+          },
+          "dpe_gene": {
+            "auc": 0.7709035905574291,
+            "accuracy": 0.6980633802816901,
+            "threshold": 0.5
+          },
+          "dpe_context": {
+            "auc": 0.7497861287442968,
+            "accuracy": 0.6822183098591549,
+            "threshold": 0.5
+          },
+          "dpe_neural": {
+            "auc": 0.7678938950605039,
+            "accuracy": 0.704225352112676,
+            "threshold": 0.5
+          }
+        },
+        "dpe_neural": {
+          "naive": {
+            "auc": 0.8032043493354493,
+            "accuracy": 0.7350352112676056,
+            "threshold": 0.5
+          },
+          "helixsign": {
+            "auc": 0.800498413013291,
+            "accuracy": 0.721830985915493,
+            "threshold": 0.5
+          },
+          "dpe_global": {
+            "auc": 0.8106464491172387,
+            "accuracy": 0.7279929577464789,
+            "threshold": 0.5
+          },
+          "dpe_gene": {
+            "auc": 0.7864696984725252,
+            "accuracy": 0.7165492957746479,
+            "threshold": 0.5
+          },
+          "dpe_context": {
+            "auc": 0.7398550634794683,
+            "accuracy": 0.6716549295774648,
+            "threshold": 0.5
+          },
+          "dpe_neural": {
+            "auc": 0.7925448819678635,
+            "accuracy": 0.7183098591549296,
+            "threshold": 0.5
+          }
+        }
+      },
+      "cnn_detector": {
+        "naive": {
+          "naive": {
+            "auc": 0.9820146672287242,
+            "accuracy": 0.8336267605633803,
+            "n_native": 568,
+            "n_watermarked": 568,
+            "windowing": {
+              "window_size": 256,
+              "stride": 128,
+              "aggregate": "max"
+            }
+          },
+          "helixsign": {
+            "auc": 0.5305060999801627,
+            "accuracy": 0.516725352112676,
+            "n_native": 568,
+            "n_watermarked": 568,
+            "windowing": {
+              "window_size": 256,
+              "stride": 128,
+              "aggregate": "max"
+            }
+          },
+          "dpe_global": {
+            "auc": 0.5117505207300139,
+            "accuracy": 0.5096830985915493,
+            "n_native": 568,
+            "n_watermarked": 568,
+            "windowing": {
+              "window_size": 256,
+              "stride": 128,
+              "aggregate": "max"
+            }
+          },
+          "dpe_gene": {
+            "auc": 0.514492102261456,
+            "accuracy": 0.5088028169014085,
+            "n_native": 568,
+            "n_watermarked": 568,
+            "windowing": {
+              "window_size": 256,
+              "stride": 128,
+              "aggregate": "max"
+            }
+          },
+          "dpe_context": {
+            "auc": 0.49363190587185085,
+            "accuracy": 0.4920774647887324,
+            "n_native": 568,
+            "n_watermarked": 568,
+            "windowing": {
+              "window_size": 256,
+              "stride": 128,
+              "aggregate": "max"
+            }
+          },
+          "dpe_neural": {
+            "auc": 0.4846818587581829,
+            "accuracy": 0.4894366197183099,
+            "n_native": 568,
+            "n_watermarked": 568,
+            "windowing": {
+              "window_size": 256,
+              "stride": 128,
+              "aggregate": "max"
+            }
+          }
+        },
+        "helixsign": {
+          "naive": {
+            "auc": 0.5952610469152946,
+            "accuracy": 0.5105633802816901,
+            "n_native": 568,
+            "n_watermarked": 568,
+            "windowing": {
+              "window_size": 256,
+              "stride": 128,
+              "aggregate": "max"
+            }
+          },
+          "helixsign": {
+            "auc": 0.7652933445744892,
+            "accuracy": 0.5132042253521126,
+            "n_native": 568,
+            "n_watermarked": 568,
+            "windowing": {
+              "window_size": 256,
+              "stride": 128,
+              "aggregate": "max"
+            }
+          },
+          "dpe_global": {
+            "auc": 0.5733361436222971,
+            "accuracy": 0.5079225352112676,
+            "n_native": 568,
+            "n_watermarked": 568,
+            "windowing": {
+              "window_size": 256,
+              "stride": 128,
+              "aggregate": "max"
+            }
+          },
+          "dpe_gene": {
+            "auc": 0.5880560652648285,
+            "accuracy": 0.5088028169014085,
+            "n_native": 568,
+            "n_watermarked": 568,
+            "windowing": {
+              "window_size": 256,
+              "stride": 128,
+              "aggregate": "max"
+            }
+          },
+          "dpe_context": {
+            "auc": 0.5526758703630232,
+            "accuracy": 0.5123239436619719,
+            "n_native": 568,
+            "n_watermarked": 568,
+            "windowing": {
+              "window_size": 256,
+              "stride": 128,
+              "aggregate": "max"
+            }
+          },
+          "dpe_neural": {
+            "auc": 0.5821095144812537,
+            "accuracy": 0.5096830985915493,
+            "n_native": 568,
+            "n_watermarked": 568,
+            "windowing": {
+              "window_size": 256,
+              "stride": 128,
+              "aggregate": "max"
+            }
+          }
+        },
+        "dpe_global": {
+          "naive": {
+            "auc": 0.6066706134695496,
+            "accuracy": 0.5774647887323944,
+            "n_native": 568,
+            "n_watermarked": 568,
+            "windowing": {
+              "window_size": 256,
+              "stride": 128,
+              "aggregate": "max"
+            }
+          },
+          "helixsign": {
+            "auc": 0.601557850624876,
+            "accuracy": 0.5748239436619719,
+            "n_native": 568,
+            "n_watermarked": 568,
+            "windowing": {
+              "window_size": 256,
+              "stride": 128,
+              "aggregate": "max"
+            }
+          },
+          "dpe_global": {
+            "auc": 0.6092975104146003,
+            "accuracy": 0.5704225352112676,
+            "n_native": 568,
+            "n_watermarked": 568,
+            "windowing": {
+              "window_size": 256,
+              "stride": 128,
+              "aggregate": "max"
+            }
+          },
+          "dpe_gene": {
+            "auc": 0.592632600178536,
+            "accuracy": 0.5625,
+            "n_native": 568,
+            "n_watermarked": 568,
+            "windowing": {
+              "window_size": 256,
+              "stride": 128,
+              "aggregate": "max"
+            }
+          },
+          "dpe_context": {
+            "auc": 0.5673802940884746,
+            "accuracy": 0.545774647887324,
+            "n_native": 568,
+            "n_watermarked": 568,
+            "windowing": {
+              "window_size": 256,
+              "stride": 128,
+              "aggregate": "max"
+            }
+          },
+          "dpe_neural": {
+            "auc": 0.5998236337036302,
+            "accuracy": 0.5660211267605634,
+            "n_native": 568,
+            "n_watermarked": 568,
+            "windowing": {
+              "window_size": 256,
+              "stride": 128,
+              "aggregate": "max"
+            }
+          }
+        },
+        "dpe_gene": {
+          "naive": {
+            "auc": 0.6863221583019243,
+            "accuracy": 0.5889084507042254,
+            "n_native": 568,
+            "n_watermarked": 568,
+            "windowing": {
+              "window_size": 256,
+              "stride": 128,
+              "aggregate": "max"
+            }
+          },
+          "helixsign": {
+            "auc": 0.6109697356675263,
+            "accuracy": 0.5598591549295775,
+            "n_native": 568,
+            "n_watermarked": 568,
+            "windowing": {
+              "window_size": 256,
+              "stride": 128,
+              "aggregate": "max"
+            }
+          },
+          "dpe_global": {
+            "auc": 0.6024722277325928,
+            "accuracy": 0.5633802816901409,
+            "n_native": 568,
+            "n_watermarked": 568,
+            "windowing": {
+              "window_size": 256,
+              "stride": 128,
+              "aggregate": "max"
+            }
+          },
+          "dpe_gene": {
+            "auc": 0.6081305172584806,
+            "accuracy": 0.551056338028169,
+            "n_native": 568,
+            "n_watermarked": 568,
+            "windowing": {
+              "window_size": 256,
+              "stride": 128,
+              "aggregate": "max"
+            }
+          },
+          "dpe_context": {
+            "auc": 0.5739777573894069,
+            "accuracy": 0.5475352112676056,
+            "n_native": 568,
+            "n_watermarked": 568,
+            "windowing": {
+              "window_size": 256,
+              "stride": 128,
+              "aggregate": "max"
+            }
+          },
+          "dpe_neural": {
+            "auc": 0.5879289823447729,
+            "accuracy": 0.5466549295774648,
+            "n_native": 568,
+            "n_watermarked": 568,
+            "windowing": {
+              "window_size": 256,
+              "stride": 128,
+              "aggregate": "max"
+            }
+          }
+        },
+        "dpe_context": {
+          "naive": {
+            "auc": 0.5950471756595914,
+            "accuracy": 0.5554577464788732,
+            "n_native": 568,
+            "n_watermarked": 568,
+            "windowing": {
+              "window_size": 256,
+              "stride": 128,
+              "aggregate": "max"
+            }
+          },
+          "helixsign": {
+            "auc": 0.5708905723070818,
+            "accuracy": 0.5299295774647887,
+            "n_native": 568,
+            "n_watermarked": 568,
+            "windowing": {
+              "window_size": 256,
+              "stride": 128,
+              "aggregate": "max"
+            }
+          },
+          "dpe_global": {
+            "auc": 0.5950440760761754,
+            "accuracy": 0.5475352112676056,
+            "n_native": 568,
+            "n_watermarked": 568,
+            "windowing": {
+              "window_size": 256,
+              "stride": 128,
+              "aggregate": "max"
+            }
+          },
+          "dpe_gene": {
+            "auc": 0.5853625272763341,
+            "accuracy": 0.5580985915492958,
+            "n_native": 568,
+            "n_watermarked": 568,
+            "windowing": {
+              "window_size": 256,
+              "stride": 128,
+              "aggregate": "max"
+            }
+          },
+          "dpe_context": {
+            "auc": 0.5633787318984329,
+            "accuracy": 0.5237676056338029,
+            "n_native": 568,
+            "n_watermarked": 568,
+            "windowing": {
+              "window_size": 256,
+              "stride": 128,
+              "aggregate": "max"
+            }
+          },
+          "dpe_neural": {
+            "auc": 0.5774353426899425,
+            "accuracy": 0.5440140845070423,
+            "n_native": 568,
+            "n_watermarked": 568,
+            "windowing": {
+              "window_size": 256,
+              "stride": 128,
+              "aggregate": "max"
+            }
+          }
+        },
+        "dpe_neural": {
+          "naive": {
+            "auc": 0.6768637795080341,
+            "accuracy": 0.6258802816901409,
+            "n_native": 568,
+            "n_watermarked": 568,
+            "windowing": {
+              "window_size": 256,
+              "stride": 128,
+              "aggregate": "max"
+            }
+          },
+          "helixsign": {
+            "auc": 0.6216168047014481,
+            "accuracy": 0.5713028169014085,
+            "n_native": 568,
+            "n_watermarked": 568,
+            "windowing": {
+              "window_size": 256,
+              "stride": 128,
+              "aggregate": "max"
+            }
+          },
+          "dpe_global": {
+            "auc": 0.5980816678238443,
+            "accuracy": 0.5686619718309859,
+            "n_native": 568,
+            "n_watermarked": 568,
+            "windowing": {
+              "window_size": 256,
+              "stride": 128,
+              "aggregate": "max"
+            }
+          },
+          "dpe_gene": {
+            "auc": 0.5991277772267407,
+            "accuracy": 0.5536971830985915,
+            "n_native": 568,
+            "n_watermarked": 568,
+            "windowing": {
+              "window_size": 256,
+              "stride": 128,
+              "aggregate": "max"
+            }
+          },
+          "dpe_context": {
+            "auc": 0.5536103947629438,
+            "accuracy": 0.5272887323943662,
+            "n_native": 568,
+            "n_watermarked": 568,
+            "windowing": {
+              "window_size": 256,
+              "stride": 128,
+              "aggregate": "max"
+            }
+          },
+          "dpe_neural": {
+            "auc": 0.5847116147589764,
+            "accuracy": 0.5519366197183099,
+            "n_native": 568,
+            "n_watermarked": 568,
+            "windowing": {
+              "window_size": 256,
+              "stride": 128,
+              "aggregate": "max"
+            }
+          }
+        }
+      }
+    },
+    {
+      "seed": 2026,
+      "kmer_detector": {
+        "naive": {
+          "naive": {
+            "auc": 0.9996311495734974,
+            "accuracy": 0.9911971830985915,
+            "threshold": 0.5
+          },
+          "helixsign": {
+            "auc": 0.47191467466772463,
+            "accuracy": 0.5008802816901409,
+            "threshold": 0.5
+          },
+          "dpe_global": {
+            "auc": 0.5840390051577068,
+            "accuracy": 0.5061619718309859,
+            "threshold": 0.5
+          },
+          "dpe_gene": {
+            "auc": 0.5827325307478675,
+            "accuracy": 0.5052816901408451,
+            "threshold": 0.5
+          },
+          "dpe_context": {
+            "auc": 0.5657204671692125,
+            "accuracy": 0.5008802816901409,
+            "threshold": 0.5
+          },
+          "dpe_neural": {
+            "auc": 0.5846062289228328,
+            "accuracy": 0.5052816901408451,
+            "threshold": 0.5
+          }
+        },
+        "helixsign": {
+          "naive": {
+            "auc": 0.47224013092640343,
+            "accuracy": 0.4630281690140845,
+            "threshold": 0.5
+          },
+          "helixsign": {
+            "auc": 0.9191349682602658,
+            "accuracy": 0.829225352112676,
+            "threshold": 0.5
+          },
+          "dpe_global": {
+            "auc": 0.6937208639158898,
+            "accuracy": 0.5959507042253521,
+            "threshold": 0.5
+          },
+          "dpe_gene": {
+            "auc": 0.7099626810156714,
+            "accuracy": 0.6267605633802817,
+            "threshold": 0.5
+          },
+          "dpe_context": {
+            "auc": 0.6473015026780402,
+            "accuracy": 0.5765845070422535,
+            "threshold": 0.5
+          },
+          "dpe_neural": {
+            "auc": 0.7076379934536798,
+            "accuracy": 0.625,
+            "threshold": 0.5
+          }
+        },
+        "dpe_global": {
+          "naive": {
+            "auc": 0.8378762894267011,
+            "accuracy": 0.7658450704225352,
+            "threshold": 0.5
+          },
+          "helixsign": {
+            "auc": 0.8305147788137275,
+            "accuracy": 0.7544014084507042,
+            "threshold": 0.5
+          },
+          "dpe_global": {
+            "auc": 0.7979319579448523,
+            "accuracy": 0.715669014084507,
+            "threshold": 0.5
+          },
+          "dpe_gene": {
+            "auc": 0.7983318042055149,
+            "accuracy": 0.7191901408450704,
+            "threshold": 0.5
+          },
+          "dpe_context": {
+            "auc": 0.7403695943265225,
+            "accuracy": 0.6751760563380281,
+            "threshold": 0.5
+          },
+          "dpe_neural": {
+            "auc": 0.8045712656219004,
+            "accuracy": 0.7174295774647887,
+            "threshold": 0.5
+          }
+        },
+        "dpe_gene": {
+          "naive": {
+            "auc": 0.8630480063479468,
+            "accuracy": 0.795774647887324,
+            "threshold": 0.5
+          },
+          "helixsign": {
+            "auc": 0.8198677097798055,
+            "accuracy": 0.7367957746478874,
+            "threshold": 0.5
+          },
+          "dpe_global": {
+            "auc": 0.7933910682404285,
+            "accuracy": 0.7112676056338029,
+            "threshold": 0.5
+          },
+          "dpe_gene": {
+            "auc": 0.8112198720491965,
+            "accuracy": 0.7297535211267606,
+            "threshold": 0.5
+          },
+          "dpe_context": {
+            "auc": 0.7319139307677048,
+            "accuracy": 0.6672535211267606,
+            "threshold": 0.5
+          },
+          "dpe_neural": {
+            "auc": 0.8067254760960128,
+            "accuracy": 0.7350352112676056,
+            "threshold": 0.5
+          }
+        },
+        "dpe_context": {
+          "naive": {
+            "auc": 0.8167805246974805,
+            "accuracy": 0.75,
+            "threshold": 0.5
+          },
+          "helixsign": {
+            "auc": 0.7808036599880976,
+            "accuracy": 0.7033450704225352,
+            "threshold": 0.5
+          },
+          "dpe_global": {
+            "auc": 0.770652524300734,
+            "accuracy": 0.704225352112676,
+            "threshold": 0.5
+          },
+          "dpe_gene": {
+            "auc": 0.7753421940091252,
+            "accuracy": 0.7024647887323944,
+            "threshold": 0.5
+          },
+          "dpe_context": {
+            "auc": 0.7301843632215831,
+            "accuracy": 0.670774647887324,
+            "threshold": 0.5
+          },
+          "dpe_neural": {
+            "auc": 0.771743577663162,
+            "accuracy": 0.6954225352112676,
+            "threshold": 0.5
+          }
+        },
+        "dpe_neural": {
+          "naive": {
+            "auc": 0.823900267804007,
+            "accuracy": 0.7561619718309859,
+            "threshold": 0.5
+          },
+          "helixsign": {
+            "auc": 0.8194213697679033,
+            "accuracy": 0.7367957746478874,
+            "threshold": 0.5
+          },
+          "dpe_global": {
+            "auc": 0.782970268795874,
+            "accuracy": 0.7174295774647887,
+            "threshold": 0.5
+          },
+          "dpe_gene": {
+            "auc": 0.8035515026780402,
+            "accuracy": 0.7288732394366197,
+            "threshold": 0.5
+          },
+          "dpe_context": {
+            "auc": 0.7279371652449911,
+            "accuracy": 0.664612676056338,
+            "threshold": 0.5
+          },
+          "dpe_neural": {
+            "auc": 0.8077824340408649,
+            "accuracy": 0.7306338028169014,
+            "threshold": 0.5
+          }
+        }
+      },
+      "cnn_detector": {
+        "naive": {
+          "naive": {
+            "auc": 0.9661494495139853,
+            "accuracy": 0.9286971830985915,
+            "n_native": 568,
+            "n_watermarked": 568,
+            "windowing": {
+              "window_size": 256,
+              "stride": 128,
+              "aggregate": "max"
+            }
+          },
+          "helixsign": {
+            "auc": 0.506975612477683,
+            "accuracy": 0.5035211267605634,
+            "n_native": 568,
+            "n_watermarked": 568,
+            "windowing": {
+              "window_size": 256,
+              "stride": 128,
+              "aggregate": "max"
+            }
+          },
+          "dpe_global": {
+            "auc": 0.49524213945645706,
+            "accuracy": 0.4982394366197183,
+            "n_native": 568,
+            "n_watermarked": 568,
+            "windowing": {
+              "window_size": 256,
+              "stride": 128,
+              "aggregate": "max"
+            }
+          },
+          "dpe_gene": {
+            "auc": 0.4832901458044039,
+            "accuracy": 0.5026408450704225,
+            "n_native": 568,
+            "n_watermarked": 568,
+            "windowing": {
+              "window_size": 256,
+              "stride": 128,
+              "aggregate": "max"
+            }
+          },
+          "dpe_context": {
+            "auc": 0.49528088424915684,
+            "accuracy": 0.4982394366197183,
+            "n_native": 568,
+            "n_watermarked": 568,
+            "windowing": {
+              "window_size": 256,
+              "stride": 128,
+              "aggregate": "max"
+            }
+          },
+          "dpe_neural": {
+            "auc": 0.4784237998413013,
+            "accuracy": 0.5017605633802817,
+            "n_native": 568,
+            "n_watermarked": 568,
+            "windowing": {
+              "window_size": 256,
+              "stride": 128,
+              "aggregate": "max"
+            }
+          }
+        },
+        "helixsign": {
+          "naive": {
+            "auc": 0.4957520209283872,
+            "accuracy": 0.49911971830985913,
+            "n_native": 568,
+            "n_watermarked": 568,
+            "windowing": {
+              "window_size": 256,
+              "stride": 128,
+              "aggregate": "max"
+            }
+          },
+          "helixsign": {
+            "auc": 0.7623518399127158,
+            "accuracy": 0.5035211267605634,
+            "n_native": 568,
+            "n_watermarked": 568,
+            "windowing": {
+              "window_size": 256,
+              "stride": 128,
+              "aggregate": "max"
+            }
+          },
+          "dpe_global": {
+            "auc": 0.5651098492362626,
+            "accuracy": 0.5008802816901409,
+            "n_native": 568,
+            "n_watermarked": 568,
+            "windowing": {
+              "window_size": 256,
+              "stride": 128,
+              "aggregate": "max"
+            }
+          },
+          "dpe_gene": {
+            "auc": 0.5781683941678238,
+            "accuracy": 0.5026408450704225,
+            "n_native": 568,
+            "n_watermarked": 568,
+            "windowing": {
+              "window_size": 256,
+              "stride": 128,
+              "aggregate": "max"
+            }
+          },
+          "dpe_context": {
+            "auc": 0.5472500495933347,
+            "accuracy": 0.5026408450704225,
+            "n_native": 568,
+            "n_watermarked": 568,
+            "windowing": {
+              "window_size": 256,
+              "stride": 128,
+              "aggregate": "max"
+            }
+          },
+          "dpe_neural": {
+            "auc": 0.5774260439396944,
+            "accuracy": 0.5026408450704225,
+            "n_native": 568,
+            "n_watermarked": 568,
+            "windowing": {
+              "window_size": 256,
+              "stride": 128,
+              "aggregate": "max"
+            }
+          }
+        },
+        "dpe_global": {
+          "naive": {
+            "auc": 0.6350782954770879,
+            "accuracy": 0.5035211267605634,
+            "n_native": 568,
+            "n_watermarked": 568,
+            "windowing": {
+              "window_size": 256,
+              "stride": 128,
+              "aggregate": "max"
+            }
+          },
+          "helixsign": {
+            "auc": 0.6274765671493752,
+            "accuracy": 0.5035211267605634,
+            "n_native": 568,
+            "n_watermarked": 568,
+            "windowing": {
+              "window_size": 256,
+              "stride": 128,
+              "aggregate": "max"
+            }
+          },
+          "dpe_global": {
+            "auc": 0.6086775937314025,
+            "accuracy": 0.5035211267605634,
+            "n_native": 568,
+            "n_watermarked": 568,
+            "windowing": {
+              "window_size": 256,
+              "stride": 128,
+              "aggregate": "max"
+            }
+          },
+          "dpe_gene": {
+            "auc": 0.6059406615750843,
+            "accuracy": 0.5035211267605634,
+            "n_native": 568,
+            "n_watermarked": 568,
+            "windowing": {
+              "window_size": 256,
+              "stride": 128,
+              "aggregate": "max"
+            }
+          },
+          "dpe_context": {
+            "auc": 0.571713511704027,
+            "accuracy": 0.5026408450704225,
+            "n_native": 568,
+            "n_watermarked": 568,
+            "windowing": {
+              "window_size": 256,
+              "stride": 128,
+              "aggregate": "max"
+            }
+          },
+          "dpe_neural": {
+            "auc": 0.6006372743503273,
+            "accuracy": 0.5026408450704225,
+            "n_native": 568,
+            "n_watermarked": 568,
+            "windowing": {
+              "window_size": 256,
+              "stride": 128,
+              "aggregate": "max"
+            }
+          }
+        },
+        "dpe_gene": {
+          "naive": {
+            "auc": 0.6526575828208689,
+            "accuracy": 0.6153169014084507,
+            "n_native": 568,
+            "n_watermarked": 568,
+            "windowing": {
+              "window_size": 256,
+              "stride": 128,
+              "aggregate": "max"
+            }
+          },
+          "helixsign": {
+            "auc": 0.6050805271771474,
+            "accuracy": 0.5801056338028169,
+            "n_native": 568,
+            "n_watermarked": 568,
+            "windowing": {
+              "window_size": 256,
+              "stride": 128,
+              "aggregate": "max"
+            }
+          },
+          "dpe_global": {
+            "auc": 0.6022382091846856,
+            "accuracy": 0.5809859154929577,
+            "n_native": 568,
+            "n_watermarked": 568,
+            "windowing": {
+              "window_size": 256,
+              "stride": 128,
+              "aggregate": "max"
+            }
+          },
+          "dpe_gene": {
+            "auc": 0.6106892233683793,
+            "accuracy": 0.5801056338028169,
+            "n_native": 568,
+            "n_watermarked": 568,
+            "windowing": {
+              "window_size": 256,
+              "stride": 128,
+              "aggregate": "max"
+            }
+          },
+          "dpe_context": {
+            "auc": 0.5661730063479469,
+            "accuracy": 0.5422535211267606,
+            "n_native": 568,
+            "n_watermarked": 568,
+            "windowing": {
+              "window_size": 256,
+              "stride": 128,
+              "aggregate": "max"
+            }
+          },
+          "dpe_neural": {
+            "auc": 0.5938367883356477,
+            "accuracy": 0.5660211267605634,
+            "n_native": 568,
+            "n_watermarked": 568,
+            "windowing": {
+              "window_size": 256,
+              "stride": 128,
+              "aggregate": "max"
+            }
+          }
+        },
+        "dpe_context": {
+          "naive": {
+            "auc": 0.6505855113072803,
+            "accuracy": 0.5,
+            "n_native": 568,
+            "n_watermarked": 568,
+            "windowing": {
+              "window_size": 256,
+              "stride": 128,
+              "aggregate": "max"
+            }
+          },
+          "helixsign": {
+            "auc": 0.592389282880381,
+            "accuracy": 0.49911971830985913,
+            "n_native": 568,
+            "n_watermarked": 568,
+            "windowing": {
+              "window_size": 256,
+              "stride": 128,
+              "aggregate": "max"
+            }
+          },
+          "dpe_global": {
+            "auc": 0.5581993280103155,
+            "accuracy": 0.5,
+            "n_native": 568,
+            "n_watermarked": 568,
+            "windowing": {
+              "window_size": 256,
+              "stride": 128,
+              "aggregate": "max"
+            }
+          },
+          "dpe_gene": {
+            "auc": 0.5761288682801031,
+            "accuracy": 0.5,
+            "n_native": 568,
+            "n_watermarked": 568,
+            "windowing": {
+              "window_size": 256,
+              "stride": 128,
+              "aggregate": "max"
+            }
+          },
+          "dpe_context": {
+            "auc": 0.5550625495933347,
+            "accuracy": 0.5,
+            "n_native": 568,
+            "n_watermarked": 568,
+            "windowing": {
+              "window_size": 256,
+              "stride": 128,
+              "aggregate": "max"
+            }
+          },
+          "dpe_neural": {
+            "auc": 0.5725225029756,
+            "accuracy": 0.5,
+            "n_native": 568,
+            "n_watermarked": 568,
+            "windowing": {
+              "window_size": 256,
+              "stride": 128,
+              "aggregate": "max"
+            }
+          }
+        },
+        "dpe_neural": {
+          "naive": {
+            "auc": 0.5385789649871058,
+            "accuracy": 0.5,
+            "n_native": 568,
+            "n_watermarked": 568,
+            "windowing": {
+              "window_size": 256,
+              "stride": 128,
+              "aggregate": "max"
+            }
+          },
+          "helixsign": {
+            "auc": 0.5793384869073597,
+            "accuracy": 0.5,
+            "n_native": 568,
+            "n_watermarked": 568,
+            "windowing": {
+              "window_size": 256,
+              "stride": 128,
+              "aggregate": "max"
+            }
+          },
+          "dpe_global": {
+            "auc": 0.5698274151953977,
+            "accuracy": 0.5,
+            "n_native": 568,
+            "n_watermarked": 568,
+            "windowing": {
+              "window_size": 256,
+              "stride": 128,
+              "aggregate": "max"
+            }
+          },
+          "dpe_gene": {
+            "auc": 0.5698041683197779,
+            "accuracy": 0.5,
+            "n_native": 568,
+            "n_watermarked": 568,
+            "windowing": {
+              "window_size": 256,
+              "stride": 128,
+              "aggregate": "max"
+            }
+          },
+          "dpe_context": {
+            "auc": 0.5505170105137869,
+            "accuracy": 0.5,
+            "n_native": 568,
+            "n_watermarked": 568,
+            "windowing": {
+              "window_size": 256,
+              "stride": 128,
+              "aggregate": "max"
+            }
+          },
+          "dpe_neural": {
+            "auc": 0.5713338127355684,
+            "accuracy": 0.5,
+            "n_native": 568,
+            "n_watermarked": 568,
+            "windowing": {
+              "window_size": 256,
+              "stride": 128,
+              "aggregate": "max"
+            }
+          }
+        }
+      }
+    }
+  ],
+  "aggregate": {
+    "kmer_detector": {
+      "train_naive__test_naive": {
+        "mean": 0.9996311495734974,
+        "std": 0.0,
+        "n_seeds": 3
+      },
+      "train_naive__test_helixsign": {
+        "mean": 0.48385530318058584,
+        "std": 0.014970670343644415,
+        "n_seeds": 3
+      },
+      "train_naive__test_dpe_global": {
+        "mean": 0.5847477765654963,
+        "std": 0.005172558702260015,
+        "n_seeds": 3
+      },
+      "train_naive__test_dpe_gene": {
+        "mean": 0.5839692645308471,
+        "std": 0.0077673635509844805,
+        "n_seeds": 3
+      },
+      "train_naive__test_dpe_context": {
+        "mean": 0.5541672865833499,
+        "std": 0.010411463937248904,
+        "n_seeds": 3
+      },
+      "train_naive__test_dpe_neural": {
+        "mean": 0.5847116147589764,
+        "std": 0.0006695602407011521,
+        "n_seeds": 3
+      },
+      "train_helixsign__test_naive": {
+        "mean": 0.4677085399722277,
+        "std": 0.006377890562438816,
+        "n_seeds": 3
+      },
+      "train_helixsign__test_helixsign": {
+        "mean": 0.9139855270118362,
+        "std": 0.006566470453940131,
+        "n_seeds": 3
+      },
+      "train_helixsign__test_dpe_global": {
+        "mean": 0.6916079812206574,
+        "std": 0.004345185184521965,
+        "n_seeds": 3
+      },
+      "train_helixsign__test_dpe_gene": {
+        "mean": 0.6877407343119751,
+        "std": 0.02247615234412917,
+        "n_seeds": 3
+      },
+      "train_helixsign__test_dpe_context": {
+        "mean": 0.644827001917609,
+        "std": 0.003916171648674713,
+        "n_seeds": 3
+      },
+      "train_helixsign__test_dpe_neural": {
+        "mean": 0.6909684338424916,
+        "std": 0.018385283478954163,
+        "n_seeds": 3
+      },
+      "train_dpe_global__test_naive": {
+        "mean": 0.8300291774118892,
+        "std": 0.0073233405053151155,
+        "n_seeds": 3
+      },
+      "train_dpe_global__test_helixsign": {
+        "mean": 0.8183303164054752,
+        "std": 0.010573370531746017,
+        "n_seeds": 3
+      },
+      "train_dpe_global__test_dpe_global": {
+        "mean": 0.8053833564768895,
+        "std": 0.009673499909002889,
+        "n_seeds": 3
+      },
+      "train_dpe_global__test_dpe_gene": {
+        "mean": 0.7901675014878001,
+        "std": 0.007431318952009299,
+        "n_seeds": 3
+      },
+      "train_dpe_global__test_dpe_context": {
+        "mean": 0.7404470839119223,
+        "std": 0.011082763680543966,
+        "n_seeds": 3
+      },
+      "train_dpe_global__test_dpe_neural": {
+        "mean": 0.7944945199365205,
+        "std": 0.014013633460378623,
+        "n_seeds": 3
+      },
+      "train_dpe_gene__test_naive": {
+        "mean": 0.8455673890762415,
+        "std": 0.016890270340494454,
+        "n_seeds": 3
+      },
+      "train_dpe_gene__test_helixsign": {
+        "mean": 0.8100048353501289,
+        "std": 0.009778750448915728,
+        "n_seeds": 3
+      },
+      "train_dpe_gene__test_dpe_global": {
+        "mean": 0.7990653722806322,
+        "std": 0.006590821069968885,
+        "n_seeds": 3
+      },
+      "train_dpe_gene__test_dpe_gene": {
+        "mean": 0.7952508182900219,
+        "std": 0.013829878549277416,
+        "n_seeds": 3
+      },
+      "train_dpe_gene__test_dpe_context": {
+        "mean": 0.7296615668187529,
+        "std": 0.00309440019492525,
+        "n_seeds": 3
+      },
+      "train_dpe_gene__test_dpe_neural": {
+        "mean": 0.792123338623289,
+        "std": 0.013196005623431328,
+        "n_seeds": 3
+      },
+      "train_dpe_context__test_naive": {
+        "mean": 0.76339433313496,
+        "std": 0.06279555659353768,
+        "n_seeds": 3
+      },
+      "train_dpe_context__test_helixsign": {
+        "mean": 0.7786577150697612,
+        "std": 0.005161394002915998,
+        "n_seeds": 3
+      },
+      "train_dpe_context__test_dpe_global": {
+        "mean": 0.7774752239965615,
+        "std": 0.007032275181588025,
+        "n_seeds": 3
+      },
+      "train_dpe_context__test_dpe_gene": {
+        "mean": 0.7682482807643987,
+        "std": 0.008729880441924803,
+        "n_seeds": 3
+      },
+      "train_dpe_context__test_dpe_context": {
+        "mean": 0.7361427957415857,
+        "std": 0.011846964778951308,
+        "n_seeds": 3
+      },
+      "train_dpe_context__test_dpe_neural": {
+        "mean": 0.7609720086953646,
+        "std": 0.015443405882423425,
+        "n_seeds": 3
+      },
+      "train_dpe_neural__test_naive": {
+        "mean": 0.8177372627785492,
+        "std": 0.012634151554579535,
+        "n_seeds": 3
+      },
+      "train_dpe_neural__test_helixsign": {
+        "mean": 0.8082163757191034,
+        "std": 0.009931722598545726,
+        "n_seeds": 3
+      },
+      "train_dpe_neural__test_dpe_global": {
+        "mean": 0.7966931577729287,
+        "std": 0.013839528649246048,
+        "n_seeds": 3
+      },
+      "train_dpe_neural__test_dpe_gene": {
+        "mean": 0.787368577663162,
+        "std": 0.015752731550338118,
+        "n_seeds": 3
+      },
+      "train_dpe_neural__test_dpe_context": {
+        "mean": 0.7286252727633405,
+        "std": 0.01090203595956177,
+        "n_seeds": 3
+      },
+      "train_dpe_neural__test_dpe_neural": {
+        "mean": 0.7944852211862726,
+        "std": 0.01244104828322485,
+        "n_seeds": 3
+      }
+    },
+    "cnn_detector": {
+      "train_naive__test_naive": {
+        "mean": 0.9820776920915162,
+        "std": 0.01595984834028702,
+        "n_seeds": 3
+      },
+      "train_naive__test_helixsign": {
+        "mean": 0.5180018638828275,
+        "std": 0.011834664743407464,
+        "n_seeds": 3
+      },
+      "train_naive__test_dpe_global": {
+        "mean": 0.509511588309198,
+        "std": 0.013292165259369592,
+        "n_seeds": 3
+      },
+      "train_naive__test_dpe_gene": {
+        "mean": 0.5064698637836408,
+        "std": 0.02038878148183357,
+        "n_seeds": 3
+      },
+      "train_naive__test_dpe_context": {
+        "mean": 0.5004799188322423,
+        "std": 0.010465576826353134,
+        "n_seeds": 3
+      },
+      "train_naive__test_dpe_neural": {
+        "mean": 0.49788556751305957,
+        "std": 0.028461655573526878,
+        "n_seeds": 3
+      },
+      "train_helixsign__test_naive": {
+        "mean": 0.532373598988296,
+        "std": 0.05470770972287109,
+        "n_seeds": 3
+      },
+      "train_helixsign__test_helixsign": {
+        "mean": 0.7572034318587582,
+        "std": 0.011558674881649926,
+        "n_seeds": 3
+      },
+      "train_helixsign__test_dpe_global": {
+        "mean": 0.5618919650532301,
+        "std": 0.013347285976605982,
+        "n_seeds": 3
+      },
+      "train_helixsign__test_dpe_gene": {
+        "mean": 0.5717253934404549,
+        "std": 0.020332772340512822,
+        "n_seeds": 3
+      },
+      "train_helixsign__test_dpe_context": {
+        "mean": 0.5451645465516102,
+        "std": 0.00874266532546132,
+        "n_seeds": 3
+      },
+      "train_helixsign__test_dpe_neural": {
+        "mean": 0.569453398796535,
+        "std": 0.018017853758113375,
+        "n_seeds": 3
+      },
+      "train_dpe_global__test_naive": {
+        "mean": 0.6184820926734114,
+        "std": 0.01479592120164617,
+        "n_seeds": 3
+      },
+      "train_dpe_global__test_helixsign": {
+        "mean": 0.6228561214706078,
+        "std": 0.019405085822902388,
+        "n_seeds": 3
+      },
+      "train_dpe_global__test_dpe_global": {
+        "mean": 0.6049425957151359,
+        "std": 0.007012923069921477,
+        "n_seeds": 3
+      },
+      "train_dpe_global__test_dpe_gene": {
+        "mean": 0.6053791203795543,
+        "std": 0.012475231843806266,
+        "n_seeds": 3
+      },
+      "train_dpe_global__test_dpe_context": {
+        "mean": 0.5678762274350327,
+        "std": 0.0036149222973781187,
+        "n_seeds": 3
+      },
+      "train_dpe_global__test_dpe_neural": {
+        "mean": 0.6071954762613239,
+        "std": 0.012070629931791137,
+        "n_seeds": 3
+      },
+      "train_dpe_gene__test_naive": {
+        "mean": 0.6736019845599418,
+        "std": 0.018277153913862334,
+        "n_seeds": 3
+      },
+      "train_dpe_gene__test_helixsign": {
+        "mean": 0.6146685718772731,
+        "std": 0.011877566981315446,
+        "n_seeds": 3
+      },
+      "train_dpe_gene__test_dpe_global": {
+        "mean": 0.607424328836871,
+        "std": 0.00878073637289515,
+        "n_seeds": 3
+      },
+      "train_dpe_gene__test_dpe_gene": {
+        "mean": 0.6073437396680553,
+        "std": 0.00380045152192167,
+        "n_seeds": 3
+      },
+      "train_dpe_gene__test_dpe_context": {
+        "mean": 0.5783652177147391,
+        "std": 0.014879269799582522,
+        "n_seeds": 3
+      },
+      "train_dpe_gene__test_dpe_neural": {
+        "mean": 0.5984252049857832,
+        "std": 0.013393479750029216,
+        "n_seeds": 3
+      },
+      "train_dpe_context__test_naive": {
+        "mean": 0.5954909326853137,
+        "std": 0.05487404584580234,
+        "n_seeds": 3
+      },
+      "train_dpe_context__test_helixsign": {
+        "mean": 0.583989928420287,
+        "std": 0.01149417899343212,
+        "n_seeds": 3
+      },
+      "train_dpe_context__test_dpe_global": {
+        "mean": 0.5695737659525226,
+        "std": 0.022099865936831133,
+        "n_seeds": 3
+      },
+      "train_dpe_context__test_dpe_gene": {
+        "mean": 0.5766454655161013,
+        "std": 0.008470586073265068,
+        "n_seeds": 3
+      },
+      "train_dpe_context__test_dpe_context": {
+        "mean": 0.5625294460424519,
+        "std": 0.007080557852648274,
+        "n_seeds": 3
+      },
+      "train_dpe_context__test_dpe_neural": {
+        "mean": 0.5717729203861668,
+        "std": 0.006072013963884398,
+        "n_seeds": 3
+      },
+      "train_dpe_neural__test_naive": {
+        "mean": 0.6290113775375257,
+        "std": 0.07836112210472047,
+        "n_seeds": 3
+      },
+      "train_dpe_neural__test_helixsign": {
+        "mean": 0.5984179726244793,
+        "std": 0.021438068935862333,
+        "n_seeds": 3
+      },
+      "train_dpe_neural__test_dpe_global": {
+        "mean": 0.5857220789525887,
+        "std": 0.014455042847909471,
+        "n_seeds": 3
+      },
+      "train_dpe_neural__test_dpe_gene": {
+        "mean": 0.5842409946769821,
+        "std": 0.014666981804841142,
+        "n_seeds": 3
+      },
+      "train_dpe_neural__test_dpe_context": {
+        "mean": 0.558018518977716,
+        "std": 0.010429370519567653,
+        "n_seeds": 3
+      },
+      "train_dpe_neural__test_dpe_neural": {
+        "mean": 0.5854333010976658,
+        "std": 0.01447383195210614,
+        "n_seeds": 3
+      }
+    }
+  }
+}

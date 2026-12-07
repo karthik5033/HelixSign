@@ -44,6 +44,7 @@ SCHEME_LABELS = {
     "dpe_global": "DPE\nGlobal",
     "dpe_gene": "DPE\nGene",
     "dpe_context": "DPE\nContext",
+    "dpe_neural": "DPE\nNeural",
 }
 
 SCHEME_LABELS_INLINE = {
@@ -52,6 +53,7 @@ SCHEME_LABELS_INLINE = {
     "dpe_global": "DPE-Global",
     "dpe_gene": "DPE-Gene",
     "dpe_context": "DPE-Context",
+    "dpe_neural": "DPE-Neural",
 }
 
 
@@ -566,7 +568,7 @@ def make_fig_dpe_grouping() -> None:
 
 def main() -> None:
     setup_style()
-    iw_data = load_json(ARTIFACTS_DIR / "informed_warden_full.json")
+    iw_data = load_json(ARTIFACTS_DIR / "informed_warden_v2.json")
     noise_data = load_json(ARTIFACTS_DIR / "noise_benchmark.json")
 
     make_fig_pipeline()

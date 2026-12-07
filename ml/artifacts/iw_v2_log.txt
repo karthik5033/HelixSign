@@ -1,0 +1,675 @@
+﻿python : C:\Users\Karthik k P\AppData\Local\Programs\Python\Python314\Lib\site-packages\xgboost\training.py:200: 
+UserWarning: [03:05:00] WARNING: C:\actions-runner\_work\xgboost\xgboost\src\learner.cc:782: 
+At line:1 char:345
++ ... lixSign\ml; python training/informed_warden.py --seeds 42 100 2026 -- ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (C:\Users\Karthi...earner.cc:782: :String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+Parameters: { "use_label_encoder" } are not used.
+
+  bst.update(dtrain, iteration=i, fobj=obj)
+C:\Users\Karthik k P\AppData\Local\Programs\Python\Python314\Lib\site-packages\xgboost\training.py:200: UserWarning: 
+[03:05:47] WARNING: C:\actions-runner\_work\xgboost\xgboost\src\learner.cc:782: 
+Parameters: { "use_label_encoder" } are not used.
+
+  bst.update(dtrain, iteration=i, fobj=obj)
+C:\Users\Karthik k P\AppData\Local\Programs\Python\Python314\Lib\site-packages\xgboost\training.py:200: UserWarning: 
+[03:06:55] WARNING: C:\actions-runner\_work\xgboost\xgboost\src\learner.cc:782: 
+Parameters: { "use_label_encoder" } are not used.
+
+  bst.update(dtrain, iteration=i, fobj=obj)
+C:\Users\Karthik k P\AppData\Local\Programs\Python\Python314\Lib\site-packages\xgboost\training.py:200: UserWarning: 
+[03:08:00] WARNING: C:\actions-runner\_work\xgboost\xgboost\src\learner.cc:782: 
+Parameters: { "use_label_encoder" } are not used.
+
+  bst.update(dtrain, iteration=i, fobj=obj)
+C:\Users\Karthik k P\AppData\Local\Programs\Python\Python314\Lib\site-packages\xgboost\training.py:200: UserWarning: 
+[03:09:04] WARNING: C:\actions-runner\_work\xgboost\xgboost\src\learner.cc:782: 
+Parameters: { "use_label_encoder" } are not used.
+
+  bst.update(dtrain, iteration=i, fobj=obj)
+C:\Users\Karthik k P\AppData\Local\Programs\Python\Python314\Lib\site-packages\xgboost\training.py:200: UserWarning: 
+[03:10:07] WARNING: C:\actions-runner\_work\xgboost\xgboost\src\learner.cc:782: 
+Parameters: { "use_label_encoder" } are not used.
+
+  bst.update(dtrain, iteration=i, fobj=obj)
+C:\Users\Karthik k P\AppData\Local\Programs\Python\Python314\Lib\site-packages\xgboost\training.py:200: UserWarning: 
+[03:19:06] WARNING: C:\actions-runner\_work\xgboost\xgboost\src\learner.cc:782: 
+Parameters: { "use_label_encoder" } are not used.
+
+  bst.update(dtrain, iteration=i, fobj=obj)
+C:\Users\Karthik k P\AppData\Local\Programs\Python\Python314\Lib\site-packages\xgboost\training.py:200: UserWarning: 
+[03:19:56] WARNING: C:\actions-runner\_work\xgboost\xgboost\src\learner.cc:782: 
+Parameters: { "use_label_encoder" } are not used.
+
+  bst.update(dtrain, iteration=i, fobj=obj)
+C:\Users\Karthik k P\AppData\Local\Programs\Python\Python314\Lib\site-packages\xgboost\training.py:200: UserWarning: 
+[03:21:03] WARNING: C:\actions-runner\_work\xgboost\xgboost\src\learner.cc:782: 
+Parameters: { "use_label_encoder" } are not used.
+
+  bst.update(dtrain, iteration=i, fobj=obj)
+C:\Users\Karthik k P\AppData\Local\Programs\Python\Python314\Lib\site-packages\xgboost\training.py:200: UserWarning: 
+[03:22:09] WARNING: C:\actions-runner\_work\xgboost\xgboost\src\learner.cc:782: 
+Parameters: { "use_label_encoder" } are not used.
+
+  bst.update(dtrain, iteration=i, fobj=obj)
+C:\Users\Karthik k P\AppData\Local\Programs\Python\Python314\Lib\site-packages\xgboost\training.py:200: UserWarning: 
+[03:23:13] WARNING: C:\actions-runner\_work\xgboost\xgboost\src\learner.cc:782: 
+Parameters: { "use_label_encoder" } are not used.
+
+  bst.update(dtrain, iteration=i, fobj=obj)
+C:\Users\Karthik k P\AppData\Local\Programs\Python\Python314\Lib\site-packages\xgboost\training.py:200: UserWarning: 
+[03:24:18] WARNING: C:\actions-runner\_work\xgboost\xgboost\src\learner.cc:782: 
+Parameters: { "use_label_encoder" } are not used.
+
+  bst.update(dtrain, iteration=i, fobj=obj)
+C:\Users\Karthik k P\AppData\Local\Programs\Python\Python314\Lib\site-packages\xgboost\training.py:200: UserWarning: 
+[03:33:16] WARNING: C:\actions-runner\_work\xgboost\xgboost\src\learner.cc:782: 
+Parameters: { "use_label_encoder" } are not used.
+
+  bst.update(dtrain, iteration=i, fobj=obj)
+C:\Users\Karthik k P\AppData\Local\Programs\Python\Python314\Lib\site-packages\xgboost\training.py:200: UserWarning: 
+[03:34:03] WARNING: C:\actions-runner\_work\xgboost\xgboost\src\learner.cc:782: 
+Parameters: { "use_label_encoder" } are not used.
+
+  bst.update(dtrain, iteration=i, fobj=obj)
+C:\Users\Karthik k P\AppData\Local\Programs\Python\Python314\Lib\site-packages\xgboost\training.py:200: UserWarning: 
+[03:35:10] WARNING: C:\actions-runner\_work\xgboost\xgboost\src\learner.cc:782: 
+Parameters: { "use_label_encoder" } are not used.
+
+  bst.update(dtrain, iteration=i, fobj=obj)
+C:\Users\Karthik k P\AppData\Local\Programs\Python\Python314\Lib\site-packages\xgboost\training.py:200: UserWarning: 
+[03:36:16] WARNING: C:\actions-runner\_work\xgboost\xgboost\src\learner.cc:782: 
+Parameters: { "use_label_encoder" } are not used.
+
+  bst.update(dtrain, iteration=i, fobj=obj)
+C:\Users\Karthik k P\AppData\Local\Programs\Python\Python314\Lib\site-packages\xgboost\training.py:200: UserWarning: 
+[03:37:19] WARNING: C:\actions-runner\_work\xgboost\xgboost\src\learner.cc:782: 
+Parameters: { "use_label_encoder" } are not used.
+
+  bst.update(dtrain, iteration=i, fobj=obj)
+C:\Users\Karthik k P\AppData\Local\Programs\Python\Python314\Lib\site-packages\xgboost\training.py:200: UserWarning: 
+[03:38:24] WARNING: C:\actions-runner\_work\xgboost\xgboost\src\learner.cc:782: 
+Parameters: { "use_label_encoder" } are not used.
+
+  bst.update(dtrain, iteration=i, fobj=obj)
+=== Informed-Warden (Kerckhoffs) Steganalysis Benchmark ===
+Seeds: [42, 100, 2026]
+  Train: 2400  Test: 568  (no gene overlap)
+
+  --- Seed 42 ---
+    [1/2] k-mer XGBoost warden...
+      train=naive      test=naive      AUC=0.9996  [INFORMED]
+      train=naive      test=helixsign  AUC=0.4790  [uninformed]
+      train=naive      test=dpe_global AUC=0.5800  [uninformed]
+      train=naive      test=dpe_gene   AUC=0.5923  [uninformed]
+      train=naive      test=dpe_context AUC=0.5513  [uninformed]
+      train=naive      test=dpe_neural AUC=0.5841  [uninformed]
+      train=helixsign  test=naive      AUC=0.4705  [uninformed]
+      train=helixsign  test=helixsign  AUC=0.9162  [INFORMED]
+      train=helixsign  test=dpe_global AUC=0.6866  [uninformed]
+      train=helixsign  test=dpe_gene   AUC=0.6650  [uninformed]
+      train=helixsign  test=dpe_context AUC=0.6403  [uninformed]
+      train=helixsign  test=dpe_neural AUC=0.6712  [uninformed]
+      train=dpe_global test=naive      AUC=0.8234  [uninformed]
+      train=dpe_global test=helixsign  AUC=0.8116  [uninformed]
+      train=dpe_global test=dpe_global AUC=0.8019  [INFORMED]
+      train=dpe_global test=dpe_gene   AUC=0.7838  [uninformed]
+      train=dpe_global test=dpe_context AUC=0.7294  [uninformed]
+      train=dpe_global test=dpe_neural AUC=0.7785  [uninformed]
+      train=dpe_gene   test=naive      AUC=0.8443  [uninformed]
+      train=dpe_gene   test=helixsign  AUC=0.8098  [uninformed]
+      train=dpe_gene   test=dpe_global AUC=0.7975  [uninformed]
+      train=dpe_gene   test=dpe_gene   AUC=0.7874  [INFORMED]
+      train=dpe_gene   test=dpe_context AUC=0.7261  [uninformed]
+      train=dpe_gene   test=dpe_neural AUC=0.7811  [uninformed]
+      train=dpe_context test=naive      AUC=0.6942  [uninformed]
+      train=dpe_context test=helixsign  AUC=0.7824  [uninformed]
+      train=dpe_context test=dpe_global AUC=0.7771  [uninformed]
+      train=dpe_context test=dpe_gene   AUC=0.7585  [uninformed]
+      train=dpe_context test=dpe_context AUC=0.7285  [INFORMED]
+      train=dpe_context test=dpe_neural AUC=0.7433  [uninformed]
+      train=dpe_neural test=naive      AUC=0.8261  [uninformed]
+      train=dpe_neural test=helixsign  AUC=0.8047  [uninformed]
+      train=dpe_neural test=dpe_global AUC=0.7965  [uninformed]
+      train=dpe_neural test=dpe_gene   AUC=0.7721  [uninformed]
+      train=dpe_neural test=dpe_context AUC=0.7181  [uninformed]
+      train=dpe_neural test=dpe_neural AUC=0.7831  [INFORMED]
+    [2/2] 1D CNN warden...
+    Epoch   1/15  loss=0.6269  acc=0.6242
+    Epoch   2/15  loss=0.5783  acc=0.6669
+    Epoch   3/15  loss=0.5602  acc=0.6823
+    Epoch   4/15  loss=0.5519  acc=0.6923
+    Epoch   5/15  loss=0.5461  acc=0.6921
+    Epoch   6/15  loss=0.5322  acc=0.7098
+    Epoch   7/15  loss=0.5153  acc=0.7219
+    Epoch   8/15  loss=0.4984  acc=0.7383
+    Epoch   9/15  loss=0.4744  acc=0.7608
+    Epoch  10/15  loss=0.4561  acc=0.7685
+    Epoch  11/15  loss=0.4240  acc=0.7946
+    Epoch  12/15  loss=0.3961  acc=0.8137
+    Epoch  13/15  loss=0.3683  acc=0.8331
+    Epoch  14/15  loss=0.3436  acc=0.8431
+    Epoch  15/15  loss=0.3177  acc=0.8652
+      train=naive      test=naive      AUC=0.9981  [INFORMED]
+      train=naive      test=helixsign  AUC=0.5165  [uninformed]
+      train=naive      test=dpe_global AUC=0.5215  [uninformed]
+      train=naive      test=dpe_gene   AUC=0.5216  [uninformed]
+      train=naive      test=dpe_context AUC=0.5125  [uninformed]
+      train=naive      test=dpe_neural AUC=0.5306  [uninformed]
+    Epoch   1/15  loss=0.6789  acc=0.5644
+    Epoch   2/15  loss=0.6331  acc=0.6412
+    Epoch   3/15  loss=0.5929  acc=0.6842
+    Epoch   4/15  loss=0.5603  acc=0.7173
+    Epoch   5/15  loss=0.5306  acc=0.7431
+    Epoch   6/15  loss=0.4967  acc=0.7660
+    Epoch   7/15  loss=0.4595  acc=0.7858
+    Epoch   8/15  loss=0.4167  acc=0.8163
+    Epoch   9/15  loss=0.3936  acc=0.8277
+    Epoch  10/15  loss=0.3619  acc=0.8431
+    Epoch  11/15  loss=0.3090  acc=0.8729
+    Epoch  12/15  loss=0.2793  acc=0.8823
+    Epoch  13/15  loss=0.2589  acc=0.8973
+    Epoch  14/15  loss=0.2267  acc=0.9108
+    Epoch  15/15  loss=0.1985  acc=0.9258
+      train=helixsign  test=naive      AUC=0.5061  [uninformed]
+      train=helixsign  test=helixsign  AUC=0.7440  [INFORMED]
+      train=helixsign  test=dpe_global AUC=0.5472  [uninformed]
+      train=helixsign  test=dpe_gene   AUC=0.5490  [uninformed]
+      train=helixsign  test=dpe_context AUC=0.5356  [uninformed]
+      train=helixsign  test=dpe_neural AUC=0.5488  [uninformed]
+    Epoch   1/15  loss=0.6953  acc=0.5060
+    Epoch   2/15  loss=0.6890  acc=0.5404
+    Epoch   3/15  loss=0.6811  acc=0.5750
+    Epoch   4/15  loss=0.6665  acc=0.6065
+    Epoch   5/15  loss=0.6483  acc=0.6219
+    Epoch   6/15  loss=0.6222  acc=0.6633
+    Epoch   7/15  loss=0.6067  acc=0.6796
+    Epoch   8/15  loss=0.5795  acc=0.7087
+    Epoch   9/15  loss=0.5429  acc=0.7373
+    Epoch  10/15  loss=0.5111  acc=0.7588
+    Epoch  11/15  loss=0.4805  acc=0.7858
+    Epoch  12/15  loss=0.4386  acc=0.8071
+    Epoch  13/15  loss=0.4136  acc=0.8210
+    Epoch  14/15  loss=0.3743  acc=0.8365
+    Epoch  15/15  loss=0.3357  acc=0.8650
+      train=dpe_global test=naive      AUC=0.6137  [uninformed]
+      train=dpe_global test=helixsign  AUC=0.6395  [uninformed]
+      train=dpe_global test=dpe_global AUC=0.5969  [INFORMED]
+      train=dpe_global test=dpe_gene   AUC=0.6176  [uninformed]
+      train=dpe_global test=dpe_context AUC=0.5645  [uninformed]
+      train=dpe_global test=dpe_neural AUC=0.6211  [uninformed]
+    Epoch   1/15  loss=0.6943  acc=0.5152
+    Epoch   2/15  loss=0.6888  acc=0.5413
+    Epoch   3/15  loss=0.6788  acc=0.5756
+    Epoch   4/15  loss=0.6678  acc=0.5985
+    Epoch   5/15  loss=0.6544  acc=0.6223
+    Epoch   6/15  loss=0.6348  acc=0.6504
+    Epoch   7/15  loss=0.6091  acc=0.6821
+    Epoch   8/15  loss=0.5758  acc=0.7131
+    Epoch   9/15  loss=0.5449  acc=0.7358
+    Epoch  10/15  loss=0.5061  acc=0.7627
+    Epoch  11/15  loss=0.4685  acc=0.7965
+    Epoch  12/15  loss=0.4279  acc=0.8140
+    Epoch  13/15  loss=0.3928  acc=0.8327
+    Epoch  14/15  loss=0.3665  acc=0.8421
+    Epoch  15/15  loss=0.3196  acc=0.8754
+      train=dpe_gene   test=naive      AUC=0.6818  [uninformed]
+      train=dpe_gene   test=helixsign  AUC=0.6280  [uninformed]
+      train=dpe_gene   test=dpe_global AUC=0.6176  [uninformed]
+      train=dpe_gene   test=dpe_gene   AUC=0.6032  [INFORMED]
+      train=dpe_gene   test=dpe_context AUC=0.5949  [uninformed]
+      train=dpe_gene   test=dpe_neural AUC=0.6135  [uninformed]
+    Epoch   1/15  loss=0.6941  acc=0.5042
+    Epoch   2/15  loss=0.6905  acc=0.5358
+    Epoch   3/15  loss=0.6842  acc=0.5577
+    Epoch   4/15  loss=0.6776  acc=0.5725
+    Epoch   5/15  loss=0.6653  acc=0.5975
+    Epoch   6/15  loss=0.6468  acc=0.6238
+    Epoch   7/15  loss=0.6220  acc=0.6652
+    Epoch   8/15  loss=0.5924  acc=0.6902
+    Epoch   9/15  loss=0.5585  acc=0.7248
+    Epoch  10/15  loss=0.5227  acc=0.7533
+    Epoch  11/15  loss=0.4840  acc=0.7808
+    Epoch  12/15  loss=0.4571  acc=0.8004
+    Epoch  13/15  loss=0.4129  acc=0.8242
+    Epoch  14/15  loss=0.3643  acc=0.8546
+    Epoch  15/15  loss=0.3437  acc=0.8638
+      train=dpe_context test=naive      AUC=0.5408  [uninformed]
+      train=dpe_context test=helixsign  AUC=0.5887  [uninformed]
+      train=dpe_context test=dpe_global AUC=0.5555  [uninformed]
+      train=dpe_context test=dpe_gene   AUC=0.5684  [uninformed]
+      train=dpe_context test=dpe_context AUC=0.5691  [INFORMED]
+      train=dpe_context test=dpe_neural AUC=0.5654  [uninformed]
+    Epoch   1/15  loss=0.6954  acc=0.4983
+    Epoch   2/15  loss=0.6885  acc=0.5408
+    Epoch   3/15  loss=0.6781  acc=0.5752
+    Epoch   4/15  loss=0.6626  acc=0.6048
+    Epoch   5/15  loss=0.6404  acc=0.6371
+    Epoch   6/15  loss=0.6091  acc=0.6796
+    Epoch   7/15  loss=0.5776  acc=0.7050
+    Epoch   8/15  loss=0.5426  acc=0.7304
+    Epoch   9/15  loss=0.5150  acc=0.7490
+    Epoch  10/15  loss=0.4701  acc=0.7846
+    Epoch  11/15  loss=0.4248  acc=0.8087
+    Epoch  12/15  loss=0.3867  acc=0.8356
+    Epoch  13/15  loss=0.3564  acc=0.8508
+    Epoch  14/15  loss=0.2983  acc=0.8806
+    Epoch  15/15  loss=0.2730  acc=0.8915
+      train=dpe_neural test=naive      AUC=0.6716  [uninformed]
+      train=dpe_neural test=helixsign  AUC=0.5943  [uninformed]
+      train=dpe_neural test=dpe_global AUC=0.5893  [uninformed]
+      train=dpe_neural test=dpe_gene   AUC=0.5838  [uninformed]
+      train=dpe_neural test=dpe_context AUC=0.5699  [uninformed]
+      train=dpe_neural test=dpe_neural AUC=0.6003  [INFORMED]
+
+  --- Seed 100 ---
+    [1/2] k-mer XGBoost warden...
+      train=naive      test=naive      AUC=0.9996  [INFORMED]
+      train=naive      test=helixsign  AUC=0.5007  [uninformed]
+      train=naive      test=dpe_global AUC=0.5902  [uninformed]
+      train=naive      test=dpe_gene   AUC=0.5769  [uninformed]
+      train=naive      test=dpe_context AUC=0.5455  [uninformed]
+      train=naive      test=dpe_neural AUC=0.5854  [uninformed]
+      train=helixsign  test=naive      AUC=0.4604  [uninformed]
+      train=helixsign  test=helixsign  AUC=0.9066  [INFORMED]
+      train=helixsign  test=dpe_global AUC=0.6945  [uninformed]
+      train=helixsign  test=dpe_gene   AUC=0.6882  [uninformed]
+      train=helixsign  test=dpe_context AUC=0.6469  [uninformed]
+      train=helixsign  test=dpe_neural AUC=0.6940  [uninformed]
+      train=dpe_global test=naive      AUC=0.8288  [uninformed]
+      train=dpe_global test=helixsign  AUC=0.8129  [uninformed]
+      train=dpe_global test=dpe_global AUC=0.8163  [INFORMED]
+      train=dpe_global test=dpe_gene   AUC=0.7884  [uninformed]
+      train=dpe_global test=dpe_context AUC=0.7516  [uninformed]
+      train=dpe_global test=dpe_neural AUC=0.8004  [uninformed]
+      train=dpe_gene   test=naive      AUC=0.8293  [uninformed]
+      train=dpe_gene   test=helixsign  AUC=0.8003  [uninformed]
+      train=dpe_gene   test=dpe_global AUC=0.8063  [uninformed]
+      train=dpe_gene   test=dpe_gene   AUC=0.7872  [INFORMED]
+      train=dpe_gene   test=dpe_context AUC=0.7309  [uninformed]
+      train=dpe_gene   test=dpe_neural AUC=0.7886  [uninformed]
+      train=dpe_context test=naive      AUC=0.7792  [uninformed]
+      train=dpe_context test=helixsign  AUC=0.7728  [uninformed]
+      train=dpe_context test=dpe_global AUC=0.7847  [uninformed]
+      train=dpe_context test=dpe_gene   AUC=0.7709  [uninformed]
+      train=dpe_context test=dpe_context AUC=0.7498  [INFORMED]
+      train=dpe_context test=dpe_neural AUC=0.7679  [uninformed]
+      train=dpe_neural test=naive      AUC=0.8032  [uninformed]
+      train=dpe_neural test=helixsign  AUC=0.8005  [uninformed]
+      train=dpe_neural test=dpe_global AUC=0.8106  [uninformed]
+      train=dpe_neural test=dpe_gene   AUC=0.7865  [uninformed]
+      train=dpe_neural test=dpe_context AUC=0.7399  [uninformed]
+      train=dpe_neural test=dpe_neural AUC=0.7925  [INFORMED]
+    [2/2] 1D CNN warden...
+    Epoch   1/15  loss=0.6231  acc=0.6302
+    Epoch   2/15  loss=0.5807  acc=0.6690
+    Epoch   3/15  loss=0.5653  acc=0.6825
+    Epoch   4/15  loss=0.5607  acc=0.6813
+    Epoch   5/15  loss=0.5448  acc=0.6954
+    Epoch   6/15  loss=0.5381  acc=0.7042
+    Epoch   7/15  loss=0.5194  acc=0.7302
+    Epoch   8/15  loss=0.5104  acc=0.7279
+    Epoch   9/15  loss=0.4819  acc=0.7504
+    Epoch  10/15  loss=0.4605  acc=0.7706
+    Epoch  11/15  loss=0.4431  acc=0.7815
+    Epoch  12/15  loss=0.4105  acc=0.8110
+    Epoch  13/15  loss=0.3866  acc=0.8208
+    Epoch  14/15  loss=0.3463  acc=0.8483
+    Epoch  15/15  loss=0.3143  acc=0.8662
+      train=naive      test=naive      AUC=0.9820  [INFORMED]
+      train=naive      test=helixsign  AUC=0.5305  [uninformed]
+      train=naive      test=dpe_global AUC=0.5118  [uninformed]
+      train=naive      test=dpe_gene   AUC=0.5145  [uninformed]
+      train=naive      test=dpe_context AUC=0.4936  [uninformed]
+      train=naive      test=dpe_neural AUC=0.4847  [uninformed]
+    Epoch   1/15  loss=0.6745  acc=0.5685
+    Epoch   2/15  loss=0.6252  acc=0.6492
+    Epoch   3/15  loss=0.5859  acc=0.6858
+    Epoch   4/15  loss=0.5522  acc=0.7200
+    Epoch   5/15  loss=0.5273  acc=0.7358
+    Epoch   6/15  loss=0.4819  acc=0.7708
+    Epoch   7/15  loss=0.4542  acc=0.7929
+    Epoch   8/15  loss=0.4145  acc=0.8156
+    Epoch   9/15  loss=0.3757  acc=0.8413
+    Epoch  10/15  loss=0.3498  acc=0.8519
+    Epoch  11/15  loss=0.3068  acc=0.8762
+    Epoch  12/15  loss=0.2697  acc=0.8950
+    Epoch  13/15  loss=0.2383  acc=0.9079
+    Epoch  14/15  loss=0.2138  acc=0.9196
+    Epoch  15/15  loss=0.1971  acc=0.9263
+      train=helixsign  test=naive      AUC=0.5953  [uninformed]
+      train=helixsign  test=helixsign  AUC=0.7653  [INFORMED]
+      train=helixsign  test=dpe_global AUC=0.5733  [uninformed]
+      train=helixsign  test=dpe_gene   AUC=0.5881  [uninformed]
+      train=helixsign  test=dpe_context AUC=0.5527  [uninformed]
+      train=helixsign  test=dpe_neural AUC=0.5821  [uninformed]
+    Epoch   1/15  loss=0.6951  acc=0.4950
+    Epoch   2/15  loss=0.6877  acc=0.5504
+    Epoch   3/15  loss=0.6756  acc=0.5829
+    Epoch   4/15  loss=0.6537  acc=0.6181
+    Epoch   5/15  loss=0.6383  acc=0.6342
+    Epoch   6/15  loss=0.6152  acc=0.6725
+    Epoch   7/15  loss=0.5955  acc=0.6842
+    Epoch   8/15  loss=0.5528  acc=0.7288
+    Epoch   9/15  loss=0.5290  acc=0.7427
+    Epoch  10/15  loss=0.4916  acc=0.7712
+    Epoch  11/15  loss=0.4526  acc=0.8025
+    Epoch  12/15  loss=0.4035  acc=0.8269
+    Epoch  13/15  loss=0.3820  acc=0.8398
+    Epoch  14/15  loss=0.3417  acc=0.8579
+    Epoch  15/15  loss=0.3028  acc=0.8792
+      train=dpe_global test=naive      AUC=0.6067  [uninformed]
+      train=dpe_global test=helixsign  AUC=0.6016  [uninformed]
+      train=dpe_global test=dpe_global AUC=0.6093  [INFORMED]
+      train=dpe_global test=dpe_gene   AUC=0.5926  [uninformed]
+      train=dpe_global test=dpe_context AUC=0.5674  [uninformed]
+      train=dpe_global test=dpe_neural AUC=0.5998  [uninformed]
+    Epoch   1/15  loss=0.6953  acc=0.4965
+    Epoch   2/15  loss=0.6895  acc=0.5425
+    Epoch   3/15  loss=0.6808  acc=0.5713
+    Epoch   4/15  loss=0.6674  acc=0.5981
+    Epoch   5/15  loss=0.6552  acc=0.6156
+    Epoch   6/15  loss=0.6333  acc=0.6471
+    Epoch   7/15  loss=0.6122  acc=0.6733
+    Epoch   8/15  loss=0.5859  acc=0.7015
+    Epoch   9/15  loss=0.5511  acc=0.7281
+    Epoch  10/15  loss=0.5098  acc=0.7712
+    Epoch  11/15  loss=0.4669  acc=0.7829
+    Epoch  12/15  loss=0.4316  acc=0.8163
+    Epoch  13/15  loss=0.3940  acc=0.8315
+    Epoch  14/15  loss=0.3632  acc=0.8508
+    Epoch  15/15  loss=0.3219  acc=0.8708
+      train=dpe_gene   test=naive      AUC=0.6863  [uninformed]
+      train=dpe_gene   test=helixsign  AUC=0.6110  [uninformed]
+      train=dpe_gene   test=dpe_global AUC=0.6025  [uninformed]
+      train=dpe_gene   test=dpe_gene   AUC=0.6081  [INFORMED]
+      train=dpe_gene   test=dpe_context AUC=0.5740  [uninformed]
+      train=dpe_gene   test=dpe_neural AUC=0.5879  [uninformed]
+    Epoch   1/15  loss=0.6951  acc=0.5088
+    Epoch   2/15  loss=0.6906  acc=0.5250
+    Epoch   3/15  loss=0.6866  acc=0.5540
+    Epoch   4/15  loss=0.6777  acc=0.5800
+    Epoch   5/15  loss=0.6607  acc=0.6031
+    Epoch   6/15  loss=0.6447  acc=0.6279
+    Epoch   7/15  loss=0.6159  acc=0.6671
+    Epoch   8/15  loss=0.5910  acc=0.6963
+    Epoch   9/15  loss=0.5538  acc=0.7312
+    Epoch  10/15  loss=0.5232  acc=0.7527
+    Epoch  11/15  loss=0.4664  acc=0.7923
+    Epoch  12/15  loss=0.4382  acc=0.8077
+    Epoch  13/15  loss=0.3866  acc=0.8321
+    Epoch  14/15  loss=0.3539  acc=0.8581
+    Epoch  15/15  loss=0.3231  acc=0.8721
+      train=dpe_context test=naive      AUC=0.5950  [uninformed]
+      train=dpe_context test=helixsign  AUC=0.5709  [uninformed]
+      train=dpe_context test=dpe_global AUC=0.5950  [uninformed]
+      train=dpe_context test=dpe_gene   AUC=0.5854  [uninformed]
+      train=dpe_context test=dpe_context AUC=0.5634  [INFORMED]
+      train=dpe_context test=dpe_neural AUC=0.5774  [uninformed]
+    Epoch   1/15  loss=0.6941  acc=0.5127
+    Epoch   2/15  loss=0.6881  acc=0.5506
+    Epoch   3/15  loss=0.6767  acc=0.5692
+    Epoch   4/15  loss=0.6640  acc=0.6000
+    Epoch   5/15  loss=0.6500  acc=0.6298
+    Epoch   6/15  loss=0.6260  acc=0.6552
+    Epoch   7/15  loss=0.5942  acc=0.6971
+    Epoch   8/15  loss=0.5639  acc=0.7196
+    Epoch   9/15  loss=0.5397  acc=0.7402
+    Epoch  10/15  loss=0.4969  acc=0.7760
+    Epoch  11/15  loss=0.4554  acc=0.7977
+    Epoch  12/15  loss=0.4169  acc=0.8208
+    Epoch  13/15  loss=0.3651  acc=0.8496
+    Epoch  14/15  loss=0.3338  acc=0.8688
+    Epoch  15/15  loss=0.3033  acc=0.8804
+      train=dpe_neural test=naive      AUC=0.6769  [uninformed]
+      train=dpe_neural test=helixsign  AUC=0.6216  [uninformed]
+      train=dpe_neural test=dpe_global AUC=0.5981  [uninformed]
+      train=dpe_neural test=dpe_gene   AUC=0.5991  [uninformed]
+      train=dpe_neural test=dpe_context AUC=0.5536  [uninformed]
+      train=dpe_neural test=dpe_neural AUC=0.5847  [INFORMED]
+
+  --- Seed 2026 ---
+    [1/2] k-mer XGBoost warden...
+      train=naive      test=naive      AUC=0.9996  [INFORMED]
+      train=naive      test=helixsign  AUC=0.4719  [uninformed]
+      train=naive      test=dpe_global AUC=0.5840  [uninformed]
+      train=naive      test=dpe_gene   AUC=0.5827  [uninformed]
+      train=naive      test=dpe_context AUC=0.5657  [uninformed]
+      train=naive      test=dpe_neural AUC=0.5846  [uninformed]
+      train=helixsign  test=naive      AUC=0.4722  [uninformed]
+      train=helixsign  test=helixsign  AUC=0.9191  [INFORMED]
+      train=helixsign  test=dpe_global AUC=0.6937  [uninformed]
+      train=helixsign  test=dpe_gene   AUC=0.7100  [uninformed]
+      train=helixsign  test=dpe_context AUC=0.6473  [uninformed]
+      train=helixsign  test=dpe_neural AUC=0.7076  [uninformed]
+      train=dpe_global test=naive      AUC=0.8379  [uninformed]
+      train=dpe_global test=helixsign  AUC=0.8305  [uninformed]
+      train=dpe_global test=dpe_global AUC=0.7979  [INFORMED]
+      train=dpe_global test=dpe_gene   AUC=0.7983  [uninformed]
+      train=dpe_global test=dpe_context AUC=0.7404  [uninformed]
+      train=dpe_global test=dpe_neural AUC=0.8046  [uninformed]
+      train=dpe_gene   test=naive      AUC=0.8630  [uninformed]
+      train=dpe_gene   test=helixsign  AUC=0.8199  [uninformed]
+      train=dpe_gene   test=dpe_global AUC=0.7934  [uninformed]
+      train=dpe_gene   test=dpe_gene   AUC=0.8112  [INFORMED]
+      train=dpe_gene   test=dpe_context AUC=0.7319  [uninformed]
+      train=dpe_gene   test=dpe_neural AUC=0.8067  [uninformed]
+      train=dpe_context test=naive      AUC=0.8168  [uninformed]
+      train=dpe_context test=helixsign  AUC=0.7808  [uninformed]
+      train=dpe_context test=dpe_global AUC=0.7707  [uninformed]
+      train=dpe_context test=dpe_gene   AUC=0.7753  [uninformed]
+      train=dpe_context test=dpe_context AUC=0.7302  [INFORMED]
+      train=dpe_context test=dpe_neural AUC=0.7717  [uninformed]
+      train=dpe_neural test=naive      AUC=0.8239  [uninformed]
+      train=dpe_neural test=helixsign  AUC=0.8194  [uninformed]
+      train=dpe_neural test=dpe_global AUC=0.7830  [uninformed]
+      train=dpe_neural test=dpe_gene   AUC=0.8036  [uninformed]
+      train=dpe_neural test=dpe_context AUC=0.7279  [uninformed]
+      train=dpe_neural test=dpe_neural AUC=0.8078  [INFORMED]
+    [2/2] 1D CNN warden...
+    Epoch   1/15  loss=0.6328  acc=0.6133
+    Epoch   2/15  loss=0.5883  acc=0.6546
+    Epoch   3/15  loss=0.5754  acc=0.6665
+    Epoch   4/15  loss=0.5665  acc=0.6746
+    Epoch   5/15  loss=0.5582  acc=0.6873
+    Epoch   6/15  loss=0.5441  acc=0.7027
+    Epoch   7/15  loss=0.5366  acc=0.7056
+    Epoch   8/15  loss=0.5129  acc=0.7329
+    Epoch   9/15  loss=0.4982  acc=0.7465
+    Epoch  10/15  loss=0.4794  acc=0.7527
+    Epoch  11/15  loss=0.4592  acc=0.7842
+    Epoch  12/15  loss=0.4346  acc=0.7992
+    Epoch  13/15  loss=0.4000  acc=0.8185
+    Epoch  14/15  loss=0.3802  acc=0.8298
+    Epoch  15/15  loss=0.3640  acc=0.8408
+      train=naive      test=naive      AUC=0.9661  [INFORMED]
+      train=naive      test=helixsign  AUC=0.5070  [uninformed]
+      train=naive      test=dpe_global AUC=0.4952  [uninformed]
+      train=naive      test=dpe_gene   AUC=0.4833  [uninformed]
+      train=naive      test=dpe_context AUC=0.4953  [uninformed]
+      train=naive      test=dpe_neural AUC=0.4784  [uninformed]
+    Epoch   1/15  loss=0.6755  acc=0.5648
+    Epoch   2/15  loss=0.6240  acc=0.6475
+    Epoch   3/15  loss=0.5844  acc=0.6921
+    Epoch   4/15  loss=0.5602  acc=0.7175
+    Epoch   5/15  loss=0.5257  acc=0.7444
+    Epoch   6/15  loss=0.4897  acc=0.7662
+    Epoch   7/15  loss=0.4517  acc=0.7944
+    Epoch   8/15  loss=0.4243  acc=0.8081
+    Epoch   9/15  loss=0.3771  acc=0.8402
+    Epoch  10/15  loss=0.3466  acc=0.8558
+    Epoch  11/15  loss=0.3131  acc=0.8740
+    Epoch  12/15  loss=0.2938  acc=0.8819
+    Epoch  13/15  loss=0.2449  acc=0.9021
+    Epoch  14/15  loss=0.2282  acc=0.9119
+    Epoch  15/15  loss=0.2142  acc=0.9183
+      train=helixsign  test=naive      AUC=0.4958  [uninformed]
+      train=helixsign  test=helixsign  AUC=0.7624  [INFORMED]
+      train=helixsign  test=dpe_global AUC=0.5651  [uninformed]
+      train=helixsign  test=dpe_gene   AUC=0.5782  [uninformed]
+      train=helixsign  test=dpe_context AUC=0.5473  [uninformed]
+      train=helixsign  test=dpe_neural AUC=0.5774  [uninformed]
+    Epoch   1/15  loss=0.6951  acc=0.5033
+    Epoch   2/15  loss=0.6860  acc=0.5502
+    Epoch   3/15  loss=0.6759  acc=0.5831
+    Epoch   4/15  loss=0.6577  acc=0.6119
+    Epoch   5/15  loss=0.6370  acc=0.6383
+    Epoch   6/15  loss=0.6174  acc=0.6608
+    Epoch   7/15  loss=0.5829  acc=0.7015
+    Epoch   8/15  loss=0.5511  acc=0.7248
+    Epoch   9/15  loss=0.5137  acc=0.7554
+    Epoch  10/15  loss=0.4744  acc=0.7837
+    Epoch  11/15  loss=0.4334  acc=0.8098
+    Epoch  12/15  loss=0.3925  acc=0.8296
+    Epoch  13/15  loss=0.3478  acc=0.8544
+    Epoch  14/15  loss=0.3159  acc=0.8683
+    Epoch  15/15  loss=0.2753  acc=0.8875
+      train=dpe_global test=naive      AUC=0.6351  [uninformed]
+      train=dpe_global test=helixsign  AUC=0.6275  [uninformed]
+      train=dpe_global test=dpe_global AUC=0.6087  [INFORMED]
+      train=dpe_global test=dpe_gene   AUC=0.6059  [uninformed]
+      train=dpe_global test=dpe_context AUC=0.5717  [uninformed]
+      train=dpe_global test=dpe_neural AUC=0.6006  [uninformed]
+    Epoch   1/15  loss=0.6940  acc=0.5067
+    Epoch   2/15  loss=0.6826  acc=0.5646
+    Epoch   3/15  loss=0.6691  acc=0.5904
+    Epoch   4/15  loss=0.6556  acc=0.6142
+    Epoch   5/15  loss=0.6364  acc=0.6410
+    Epoch   6/15  loss=0.6108  acc=0.6765
+    Epoch   7/15  loss=0.5859  acc=0.7052
+    Epoch   8/15  loss=0.5498  acc=0.7317
+    Epoch   9/15  loss=0.5134  acc=0.7590
+    Epoch  10/15  loss=0.4748  acc=0.7815
+    Epoch  11/15  loss=0.4300  acc=0.8056
+    Epoch  12/15  loss=0.3925  acc=0.8340
+    Epoch  13/15  loss=0.3523  acc=0.8512
+    Epoch  14/15  loss=0.3107  acc=0.8729
+    Epoch  15/15  loss=0.2815  acc=0.8910
+      train=dpe_gene   test=naive      AUC=0.6527  [uninformed]
+      train=dpe_gene   test=helixsign  AUC=0.6051  [uninformed]
+      train=dpe_gene   test=dpe_global AUC=0.6022  [uninformed]
+      train=dpe_gene   test=dpe_gene   AUC=0.6107  [INFORMED]
+      train=dpe_gene   test=dpe_context AUC=0.5662  [uninformed]
+      train=dpe_gene   test=dpe_neural AUC=0.5938  [uninformed]
+    Epoch   1/15  loss=0.6945  acc=0.4994
+    Epoch   2/15  loss=0.6905  acc=0.5310
+    Epoch   3/15  loss=0.6847  acc=0.5504
+    Epoch   4/15  loss=0.6792  acc=0.5677
+    Epoch   5/15  loss=0.6705  acc=0.5931
+    Epoch   6/15  loss=0.6541  acc=0.6121
+    Epoch   7/15  loss=0.6284  acc=0.6550
+    Epoch   8/15  loss=0.6051  acc=0.6808
+    Epoch   9/15  loss=0.5687  acc=0.7137
+    Epoch  10/15  loss=0.5272  acc=0.7492
+    Epoch  11/15  loss=0.5000  acc=0.7615
+    Epoch  12/15  loss=0.4517  acc=0.7983
+    Epoch  13/15  loss=0.4125  acc=0.8167
+    Epoch  14/15  loss=0.3728  acc=0.8417
+    Epoch  15/15  loss=0.3486  acc=0.8500
+      train=dpe_context test=naive      AUC=0.6506  [uninformed]
+      train=dpe_context test=helixsign  AUC=0.5924  [uninformed]
+      train=dpe_context test=dpe_global AUC=0.5582  [uninformed]
+      train=dpe_context test=dpe_gene   AUC=0.5761  [uninformed]
+      train=dpe_context test=dpe_context AUC=0.5551  [INFORMED]
+      train=dpe_context test=dpe_neural AUC=0.5725  [uninformed]
+    Epoch   1/15  loss=0.6950  acc=0.5040
+    Epoch   2/15  loss=0.6868  acc=0.5504
+    Epoch   3/15  loss=0.6749  acc=0.5783
+    Epoch   4/15  loss=0.6584  acc=0.6190
+    Epoch   5/15  loss=0.6336  acc=0.6531
+    Epoch   6/15  loss=0.6122  acc=0.6721
+    Epoch   7/15  loss=0.5838  acc=0.6998
+    Epoch   8/15  loss=0.5498  acc=0.7319
+    Epoch   9/15  loss=0.5230  acc=0.7523
+    Epoch  10/15  loss=0.4677  acc=0.7915
+    Epoch  11/15  loss=0.4324  acc=0.8113
+    Epoch  12/15  loss=0.3895  acc=0.8340
+    Epoch  13/15  loss=0.3708  acc=0.8433
+    Epoch  14/15  loss=0.3284  acc=0.8698
+    Epoch  15/15  loss=0.2948  acc=0.8810
+      train=dpe_neural test=naive      AUC=0.5386  [uninformed]
+      train=dpe_neural test=helixsign  AUC=0.5793  [uninformed]
+      train=dpe_neural test=dpe_global AUC=0.5698  [uninformed]
+      train=dpe_neural test=dpe_gene   AUC=0.5698  [uninformed]
+      train=dpe_neural test=dpe_context AUC=0.5505  [uninformed]
+      train=dpe_neural test=dpe_neural AUC=0.5713  [INFORMED]
+
+=== Aggregate AUC (mean over seeds) ===
+  kmer_detector
+    train_naive__test_naive              0.9996 ± 0.0000  [INFORMED]
+    train_naive__test_helixsign          0.4839 ± 0.0150  [uninformed]
+    train_naive__test_dpe_global         0.5847 ± 0.0052  [uninformed]
+    train_naive__test_dpe_gene           0.5840 ± 0.0078  [uninformed]
+    train_naive__test_dpe_context        0.5542 ± 0.0104  [uninformed]
+    train_naive__test_dpe_neural         0.5847 ± 0.0007  [uninformed]
+    train_helixsign__test_naive          0.4677 ± 0.0064  [uninformed]
+    train_helixsign__test_helixsign      0.9140 ± 0.0066  [INFORMED]
+    train_helixsign__test_dpe_global     0.6916 ± 0.0043  [uninformed]
+    train_helixsign__test_dpe_gene       0.6877 ± 0.0225  [uninformed]
+    train_helixsign__test_dpe_context    0.6448 ± 0.0039  [uninformed]
+    train_helixsign__test_dpe_neural     0.6910 ± 0.0184  [uninformed]
+    train_dpe_global__test_naive         0.8300 ± 0.0073  [uninformed]
+    train_dpe_global__test_helixsign     0.8183 ± 0.0106  [uninformed]
+    train_dpe_global__test_dpe_global    0.8054 ± 0.0097  [INFORMED]
+    train_dpe_global__test_dpe_gene      0.7902 ± 0.0074  [uninformed]
+    train_dpe_global__test_dpe_context   0.7404 ± 0.0111  [uninformed]
+    train_dpe_global__test_dpe_neural    0.7945 ± 0.0140  [uninformed]
+    train_dpe_gene__test_naive           0.8456 ± 0.0169  [uninformed]
+    train_dpe_gene__test_helixsign       0.8100 ± 0.0098  [uninformed]
+    train_dpe_gene__test_dpe_global      0.7991 ± 0.0066  [uninformed]
+    train_dpe_gene__test_dpe_gene        0.7953 ± 0.0138  [INFORMED]
+    train_dpe_gene__test_dpe_context     0.7297 ± 0.0031  [uninformed]
+    train_dpe_gene__test_dpe_neural      0.7921 ± 0.0132  [uninformed]
+    train_dpe_context__test_naive        0.7634 ± 0.0628  [uninformed]
+    train_dpe_context__test_helixsign    0.7787 ± 0.0052  [uninformed]
+    train_dpe_context__test_dpe_global   0.7775 ± 0.0070  [uninformed]
+    train_dpe_context__test_dpe_gene     0.7682 ± 0.0087  [uninformed]
+    train_dpe_context__test_dpe_context  0.7361 ± 0.0118  [INFORMED]
+    train_dpe_context__test_dpe_neural   0.7610 ± 0.0154  [uninformed]
+    train_dpe_neural__test_naive         0.8177 ± 0.0126  [uninformed]
+    train_dpe_neural__test_helixsign     0.8082 ± 0.0099  [uninformed]
+    train_dpe_neural__test_dpe_global    0.7967 ± 0.0138  [uninformed]
+    train_dpe_neural__test_dpe_gene      0.7874 ± 0.0158  [uninformed]
+    train_dpe_neural__test_dpe_context   0.7286 ± 0.0109  [uninformed]
+    train_dpe_neural__test_dpe_neural    0.7945 ± 0.0124  [INFORMED]
+  cnn_detector
+    train_naive__test_naive              0.9821 ± 0.0160  [INFORMED]
+    train_naive__test_helixsign          0.5180 ± 0.0118  [uninformed]
+    train_naive__test_dpe_global         0.5095 ± 0.0133  [uninformed]
+    train_naive__test_dpe_gene           0.5065 ± 0.0204  [uninformed]
+    train_naive__test_dpe_context        0.5005 ± 0.0105  [uninformed]
+    train_naive__test_dpe_neural         0.4979 ± 0.0285  [uninformed]
+    train_helixsign__test_naive          0.5324 ± 0.0547  [uninformed]
+    train_helixsign__test_helixsign      0.7572 ± 0.0116  [INFORMED]
+    train_helixsign__test_dpe_global     0.5619 ± 0.0133  [uninformed]
+    train_helixsign__test_dpe_gene       0.5717 ± 0.0203  [uninformed]
+    train_helixsign__test_dpe_context    0.5452 ± 0.0087  [uninformed]
+    train_helixsign__test_dpe_neural     0.5695 ± 0.0180  [uninformed]
+    train_dpe_global__test_naive         0.6185 ± 0.0148  [uninformed]
+    train_dpe_global__test_helixsign     0.6229 ± 0.0194  [uninformed]
+    train_dpe_global__test_dpe_global    0.6049 ± 0.0070  [INFORMED]
+    train_dpe_global__test_dpe_gene      0.6054 ± 0.0125  [uninformed]
+    train_dpe_global__test_dpe_context   0.5679 ± 0.0036  [uninformed]
+    train_dpe_global__test_dpe_neural    0.6072 ± 0.0121  [uninformed]
+    train_dpe_gene__test_naive           0.6736 ± 0.0183  [uninformed]
+    train_dpe_gene__test_helixsign       0.6147 ± 0.0119  [uninformed]
+    train_dpe_gene__test_dpe_global      0.6074 ± 0.0088  [uninformed]
+    train_dpe_gene__test_dpe_gene        0.6073 ± 0.0038  [INFORMED]
+    train_dpe_gene__test_dpe_context     0.5784 ± 0.0149  [uninformed]
+    train_dpe_gene__test_dpe_neural      0.5984 ± 0.0134  [uninformed]
+    train_dpe_context__test_naive        0.5955 ± 0.0549  [uninformed]
+    train_dpe_context__test_helixsign    0.5840 ± 0.0115  [uninformed]
+    train_dpe_context__test_dpe_global   0.5696 ± 0.0221  [uninformed]
+    train_dpe_context__test_dpe_gene     0.5766 ± 0.0085  [uninformed]
+    train_dpe_context__test_dpe_context  0.5625 ± 0.0071  [INFORMED]
+    train_dpe_context__test_dpe_neural   0.5718 ± 0.0061  [uninformed]
+    train_dpe_neural__test_naive         0.6290 ± 0.0784  [uninformed]
+    train_dpe_neural__test_helixsign     0.5984 ± 0.0214  [uninformed]
+    train_dpe_neural__test_dpe_global    0.5857 ± 0.0145  [uninformed]
+    train_dpe_neural__test_dpe_gene      0.5842 ± 0.0147  [uninformed]
+    train_dpe_neural__test_dpe_context   0.5580 ± 0.0104  [uninformed]
+    train_dpe_neural__test_dpe_neural    0.5854 ± 0.0145  [INFORMED]
+
+Results saved to D:\coding_files\HelixSign\ml\artifacts\informed_warden_v2.json

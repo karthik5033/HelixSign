@@ -1,0 +1,1538 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.14" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <meta name="author" content="" />
+  <meta name="author" content="" />
+  <title>Distribution-Preserving Synonymous DNA Watermarking Under Kerckhoffs Informed-Warden Steganalysis</title>
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    span.smallcaps{font-variant: small-caps;}
+    em, em em em, em em em em em {
+      font-style: italic;
+    }
+    em em, em em em em {
+      font-style: normal;
+    }
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }  </style>
+  <link rel="stylesheet" href="preview.css" />
+</head>
+<body>
+<header id="title-block-header">
+<h1 class="title">Distribution-Preserving Synonymous DNA Watermarking
+Under Kerckhoffs Informed-Warden Steganalysis</h1>
+<p class="author"></p>
+<p class="author"></p>
+<div class="abstract">
+<div class="abstract-title">Abstract</div>
+<p>Synonymous codon watermarking enables cryptographic provenance
+tracking in synthetic genes without altering the translated amino acid
+sequence. However, we demonstrate that standard evaluation protocols
+severely overestimate the stealth of heuristic codon-ranking watermarks.
+Under an <em>uninformed</em> benchmark where detectors are trained on a
+naive least-frequent-codon baseline, a frequency-ranked synonymous
+embedder (Bit 0
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>→</mo><annotation encoding="application/x-tex">\to</annotation></semantics></math>
+most frequent codon, Bit 1
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>→</mo><annotation encoding="application/x-tex">\to</annotation></semantics></math>
+second most frequent) yields near-chance detection (k-mer XGBoost ROC
+AUC
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.4806</mn><mo>±</mo><mn>0.0160</mn></mrow><annotation encoding="application/x-tex">0.4806 \pm 0.0160</annotation></semantics></math>;
+1D-CNN AUC
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.4824</mn><mo>±</mo><mn>0.0189</mn></mrow><annotation encoding="application/x-tex">0.4824 \pm 0.0189</annotation></semantics></math>
+on <em>Escherichia coli</em> K-12). Under a realistic
+<em>informed-warden</em> threat model following Kerckhoffs’s
+principle—where the adversary knows the embedding algorithm and observes
+stamped samples from disjoint genes and keys—the same scheme is readily
+exposed at
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.9132</mn><mo>±</mo><mn>0.0051</mn></mrow><annotation encoding="application/x-tex">0.9132 \pm 0.0051</annotation></semantics></math>
+k-mer AUC and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.7369</mn><mo>±</mo><mn>0.0291</mn></mrow><annotation encoding="application/x-tex">0.7369 \pm 0.0291</annotation></semantics></math>
+CNN AUC. To close this gap, we introduce a Distribution-Preserving
+Embedder (DPE) for DNA coding sequences based on keyed group-balanced
+block coding over synonymous codon combinations, paired with
+payload-level Reed–Solomon error correction over
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">G</mi><mi mathvariant="normal">F</mi></mrow><mo stretchy="false" form="prefix">(</mo><mn>256</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\mathrm{GF}(256)</annotation></semantics></math>.
+We formulate three statistical host models (genome-wide, non-carrier
+gene-conditional, and dicodon-context) and a fourth Neural Masked-Codon
+host model (NMC-DPE) trained via masked codon prediction over invariant
+amino acids and unmodified non-carrier sites. Across 2,400 training and
+568 held-out test genes in <em>E. coli</em> K-12, dicodon-context DPE
+reduces informed-warden detectability to
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.7388</mn><mo>±</mo><mn>0.0112</mn></mrow><annotation encoding="application/x-tex">0.7388 \pm 0.0112</annotation></semantics></math>
+(k-mer) and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.5590</mn><mo>±</mo><mn>0.0151</mn></mrow><annotation encoding="application/x-tex">0.5590 \pm 0.0151</annotation></semantics></math>
+(CNN) at 64 carrier sites, and down to
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0.5204</mn><annotation encoding="application/x-tex">0.5204</annotation></semantics></math>
+k-mer AUC at 8 carrier sites, while an exhaustive audit across 4,290
+coding sequences confirms zero protein identity violations over 765,026
+synonymous mutations.</p>
+</div>
+</header>
+<div class="IEEEkeywords">
+<p>DNA watermarking, biological steganography, synonymous codon
+substitution, distribution-preserving steganography, informed warden,
+Reed–Solomon codes, Kerckhoffs’s principle.</p>
+</div>
+<h1 id="introduction">Introduction</h1>
+<h2 id="background-and-context">Background and Context</h2>
+<p>The rapid expansion of synthetic biology, automated DNA synthesis,
+and engineered microbial strains has created an urgent need for
+verifiable intellectual property (IP) attribution and supply-chain
+provenance <span class="citation"
+data-cites="church2012 goldman2013 erlich2017"></span>. Unlike digital
+media, engineered genetic constructs propagate through living hosts,
+undergo horizontal transfer or deliberate redistribution, and accumulate
+evolutionary mutations and sequencing artifacts <span class="citation"
+data-cites="gibson2010"></span>. Embedding machine-readable ownership
+metadata directly inside DNA molecules offers a persistent provenance
+mechanism that travels with the physical biomaterial.</p>
+<p>Early DNA watermarking systems inserted exogenous non-coding
+oligonucleotides into intergenic regions or plasmid backbones <span
+class="citation" data-cites="heider2007"></span>. Because non-coding
+inserts lack selective pressure and present sharp sequence
+discontinuities against the host chassis, they are easily flagged by
+alignment tools and excised via restriction digestion or CRISPR–Cas
+editing without impairing host viability. To bind the watermark tightly
+to biological function, synonymous codon watermarking exploits the
+degeneracy of the genetic code: 18 of the 20 standard amino acids are
+encoded by two to six synonymous codons, allowing information to be
+embedded in the wobble choices of protein-coding sequences (CDS) while
+guaranteeing 100% primary amino acid identity <span class="citation"
+data-cites="liss2012 haughton2013"></span>.</p>
+<h2 id="problem-statement">Problem Statement</h2>
+<p>Despite guaranteeing protein invariance, deterministic or heuristic
+synonymous codon mappings distort the natural statistical structure of
+the host genome. A common baseline assigns Bit 0 to the
+highest-frequency synonymous codon and Bit 1 to the
+second-highest-frequency codon (henceforth <em>Rank-2 RSCU</em>). While
+this avoids rare codons and preserves high Codon Adaptation Index
+(CAI) <span class="citation" data-cites="sharp1987"></span>, it
+collapses every 3-, 4-, and 6-fold degenerate family onto two codons and
+forces a uniform 50/50 split between them regardless of native gene or
+sequence context.</p>
+<p>Crucially, we uncover a methodological pitfall in how such watermarks
+are benchmarked. When steganalytic classifiers
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math>-mer
+XGBoost or 1D convolutional neural networks) are trained to separate
+native genes from a <em>naive</em> least-frequent-codon baseline and
+then tested on Rank-2 RSCU, they collapse to coin-flip performance (ROC
+AUC
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>≈</mo><mn>0.48</mn></mrow><annotation encoding="application/x-tex">\approx 0.48</annotation></semantics></math>).
+This creates a false illusion of statistical undetectability: it
+measures distribution shift between two synthetic embedders rather than
+security against an informed adversary. Under Kerckhoffs’s
+principle <span class="citation" data-cites="kerckhoffs1883"></span>, a
+realistic warden knows the public embedding algorithm and can generate
+or collect watermarked samples, lacking only the secret key. Under this
+informed-warden threat model, Rank-2 RSCU is detected at
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>&gt;</mo><mn>0.91</mn></mrow><annotation encoding="application/x-tex">&gt;0.91</annotation></semantics></math>
+k-mer AUC.</p>
+<h2 id="contributions">Contributions</h2>
+<p>This paper presents HelixSign, a cryptographically authenticated and
+distribution-preserving DNA watermarking framework, with the following
+four contributions:</p>
+<ol>
+<li><p><strong>Kerckhoffs Informed-Warden Diagnosis:</strong> We
+construct a cross-scheme steganalysis benchmark
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>5</mn><mo>×</mo><mn>5</mn></mrow><annotation encoding="application/x-tex">5 \times 5</annotation></semantics></math>
+train-by-test matrix across 3 seeds on disjoint <em>E. coli</em> K-12
+gene partitions) and demonstrate that mis-specified (naive-trained)
+evaluation understates Rank-2 RSCU detectability by more than
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0.43</mn><annotation encoding="application/x-tex">0.43</annotation></semantics></math>
+AUC points
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0.4806</mn><annotation encoding="application/x-tex">0.4806</annotation></semantics></math>
+vs. <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0.9132</mn><annotation encoding="application/x-tex">0.9132</annotation></semantics></math>
+on
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math>-mer
+XGBoost).</p></li>
+<li><p><strong>Distribution-Preserving Embedding (DPE) for DNA:</strong>
+Adapting provably secure adaptive dynamic grouping (ADG) <span
+class="citation" data-cites="zhang2021adg"></span> to the synonymous
+codon manifold, we design keyed group-balanced block coding with bounded
+block length
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>≤</mo><mn>10</mn></mrow><annotation encoding="application/x-tex">\le 10</annotation></semantics></math>
+carriers) to contain mutation blast radius, exact keyless block
+decoding, and three hierarchical host models (<code>global</code>,
+<code>gene</code>, and dicodon <code>context</code>).</p></li>
+<li><p><strong>Neural Masked-Codon Host Model (NMC-DPE):</strong> We
+formulate a fourth DPE host model using a Transformer encoder over codon
+and amino acid embeddings that predicts each carrier site’s synonymous
+distribution exclusively from the invariant protein and unmodified
+non-carrier codons, ensuring exact encoder–decoder synchronization and
+relating model cross-entropy directly to Cachin’s
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>ϵ</mi><annotation encoding="application/x-tex">\epsilon</annotation></semantics></math>-security
+bound <span class="citation" data-cites="cachin1998"></span>.</p></li>
+<li><p><strong>End-to-End Verification and Empirical Audit:</strong> We
+integrate HKDF-SHA256 carrier selection, 16-bit truncated HMAC
+authentication, and systematic Reed–Solomon
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">R</mi><mi mathvariant="normal">S</mi></mrow><mo stretchy="false" form="prefix">(</mo><mn>16</mn><mo>,</mo><mn>8</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\mathrm{RS}(16,8)</annotation></semantics></math>
+error/erasure coding over
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">G</mi><mi mathvariant="normal">F</mi></mrow><mo stretchy="false" form="prefix">(</mo><mn>256</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\mathrm{GF}(256)</annotation></semantics></math> <span
+class="citation" data-cites="reed1960"></span>, and report exhaustive
+protein invariance
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>4</mn><mo>,</mo><mn>290</mn></mrow><annotation encoding="application/x-tex">4,290</annotation></semantics></math>
+CDS,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0</mn><annotation encoding="application/x-tex">0</annotation></semantics></math>
+violations), capacity–stealth trade-offs
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>8</mn><annotation encoding="application/x-tex">8</annotation></semantics></math>
+to
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>128</mn><annotation encoding="application/x-tex">128</annotation></semantics></math>
+carriers), and honest raw-channel substitution and indel
+benchmarks.</p></li>
+</ol>
+<h2 id="paper-organization">Paper Organization</h2>
+<p>Section <a href="#sec:related" data-reference-type="ref"
+data-reference="sec:related">2</a> reviews DNA watermarking,
+steganographic security, and statistical codon modeling. Section <a
+href="#sec:method" data-reference-type="ref"
+data-reference="sec:method">3</a> details the threat model, the DPE
+construction, NMC-DPE, and the cryptographic/ECC pipeline. Section <a
+href="#sec:setup" data-reference-type="ref"
+data-reference="sec:setup">4</a> describes the <em>E. coli</em> K-12
+corpus, detectors, and evaluation protocols. Section <a
+href="#sec:results" data-reference-type="ref"
+data-reference="sec:results">5</a> presents empirical results, followed
+by limitations in Section <a href="#sec:limitations"
+data-reference-type="ref" data-reference="sec:limitations">6</a> and
+conclusions in Section <a href="#sec:conclusion"
+data-reference-type="ref" data-reference="sec:conclusion">7</a>.</p>
+<h1 id="sec:related">Related Work</h1>
+<h2 id="biological-dna-watermarking">Biological DNA Watermarking</h2>
+<p>Non-coding DNA watermarking encodes bitstrings in artificial
+intergenic cassettes using base-to-bit alphabets flanked by PCR
+primers <span class="citation"
+data-cites="heider2007 gibson2010"></span>. While high-capacity,
+exogenous DNA is vulnerable to targeted excision and fails in
+protein-only constructs. To achieve functional invariance, Liss et
+al. <span class="citation" data-cites="liss2012"></span> embedded
+identifiers within synonymous codons of open reading frames, and
+Haughton and Balado <span class="citation"
+data-cites="haughton2013"></span> analyzed the information-theoretic
+capacity of synonymous channels under point mutations while framing
+codon selection as repetition or constrained coding. However,
+deterministic bit-to-codon assignments alter Relative Synonymous Codon
+Usage (RSCU) <span class="citation" data-cites="sharp1987"></span> and
+neighboring dicodon correlations, creating signatures detectable by
+compositional classifiers.</p>
+<h2 id="provably-secure-steganography-and-side-informed-coding">Provably
+Secure Steganography and Side-Informed Coding</h2>
+<p>Cachin <span class="citation" data-cites="cachin1998"></span>
+formalized passive warden steganography via the Kullback–Leibler (KL)
+divergence
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>D</mi><mrow><mi mathvariant="normal">K</mi><mi mathvariant="normal">L</mi></mrow></msub><mo stretchy="false" form="prefix">(</mo><msub><mi>P</mi><mtext mathvariant="normal">cover</mtext></msub><mo stretchy="false" form="postfix">∥</mo><msub><mi>P</mi><mtext mathvariant="normal">stego</mtext></msub><mo stretchy="false" form="postfix">)</mo><mo>≤</mo><mi>ϵ</mi></mrow><annotation encoding="application/x-tex">D_{\mathrm{KL}}(P_{\text{cover}} \| P_{\text{stego}}) \le \epsilon</annotation></semantics></math>,
+proving that a computationally unbounded adversary’s distinguishing
+advantage is bounded by
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msqrt><mrow><mi>ϵ</mi><mi>/</mi><mn>2</mn></mrow></msqrt><annotation encoding="application/x-tex">\sqrt{\epsilon / 2}</annotation></semantics></math>.
+In digital media, Syndrome-Trellis Codes (STCs) <span class="citation"
+data-cites="filler2011"></span> minimize additive distortion over cover
+elements, whereas modern generative steganography embeds ciphertext bits
+directly into generative sampling. Because stateless, exact
+distribution-preserving per-symbol coding is impossible for non-dyadic
+distributions by Kraft’s inequality, Zhang et al. <span class="citation"
+data-cites="zhang2021adg"></span> introduced Adaptive Dynamic Grouping
+(ADG), which partitions candidate tokens into probability-balanced
+groups so payload bits select the group and sampling selects within the
+group. Our DPE adapts this group-balanced principle to discrete
+synonymous codon blocks with an explicit key selecting the within-group
+outcome, while keeping blocks independent to bound biological error
+propagation.</p>
+<h2 id="steganalysis-and-threat-modeling">Steganalysis and Threat
+Modeling</h2>
+<p>Following Kerckhoffs’s principle <span class="citation"
+data-cites="kerckhoffs1883"></span>, modern media steganalysis assumes
+the warden knows the embedding algorithm and holds cover and stego
+corpora, lacking only the secret key <span class="citation"
+data-cites="fridrich2012"></span>. In genomic steganography, classifiers
+operating on overlapping
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math>-mer
+histograms <span class="citation" data-cites="chen2016xgboost"></span>
+and 1D convolutional architectures capture both marginal codon skew and
+short-range nucleotide dependencies. Evaluating a steganographic
+embedder solely against a mismatched baseline violates Kerckhoffs’s
+principle and mischaracterizes security.</p>
+<h1 id="sec:method">Proposed Method</h1>
+<figure id="fig:pipeline" data-latex-placement="t">
+<img src="figures/fig_pipeline.png" />
+<figcaption>End-to-end HelixSign architecture. On the sender path, a
+64-bit authenticated ownership payload is encoded via
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">R</mi><mi mathvariant="normal">S</mi></mrow><mo stretchy="false" form="prefix">(</mo><mn>16</mn><mo>,</mo><mn>8</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\mathrm{RS}(16,8)</annotation></semantics></math>
+over
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">G</mi><mi mathvariant="normal">F</mi></mrow><mo stretchy="false" form="prefix">(</mo><mn>256</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\mathrm{GF}(256)</annotation></semantics></math>
+and embedded into HKDF-keyed carrier loci using group-balanced DPE block
+coding that preserves 100% amino acid identity. On the receiver path,
+suspect constructs are aligned against the registry (when indels occur),
+decoded per block without the key, majority-voted across tiles, and
+verified via
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">R</mi><mi mathvariant="normal">S</mi></mrow><mo stretchy="false" form="prefix">(</mo><mn>16</mn><mo>,</mo><mn>8</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\mathrm{RS}(16,8)</annotation></semantics></math>
+and HMAC.</figcaption>
+</figure>
+<h2 id="threat-model-and-problem-formulation">Threat Model and Problem
+Formulation</h2>
+<p>Let
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>s</mi><mo>=</mo><mo stretchy="false" form="prefix">(</mo><msub><mi>c</mi><mn>1</mn></msub><mo>,</mo><msub><mi>c</mi><mn>2</mn></msub><mo>,</mo><mi>…</mi><mo>,</mo><msub><mi>c</mi><mi>L</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">s = (c_1, c_2, \dots, c_L)</annotation></semantics></math>
+be a native coding sequence of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>L</mi><annotation encoding="application/x-tex">L</annotation></semantics></math>
+sense codons translating to protein
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="script">𝒫</mi><mo stretchy="false" form="prefix">(</mo><mi>s</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mo stretchy="false" form="prefix">(</mo><msub><mi>a</mi><mn>1</mn></msub><mo>,</mo><mi>…</mi><mo>,</mo><msub><mi>a</mi><mi>L</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\mathcal{P}(s) = (a_1, \dots, a_L)</annotation></semantics></math>
+under NCBI Translation Table 11. Eligible carrier positions
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="script">ℰ</mi><mo stretchy="false" form="prefix">(</mo><mi>s</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mo stretchy="false" form="prefix">{</mo><mi>i</mi><mo>∈</mo><mo stretchy="false" form="prefix">{</mo><mn>1</mn><mo>,</mo><mi>…</mi><mo>,</mo><mi>L</mi><mo stretchy="false" form="postfix">}</mo><mo>:</mo><mo stretchy="false" form="prefix">|</mo><mi mathvariant="script">𝒮</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>a</mi><mi>i</mi></msub><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="prefix">|</mo><mo>≥</mo><mn>2</mn><mo stretchy="false" form="postfix">}</mo></mrow><annotation encoding="application/x-tex">\mathcal{E}(s) = \{i \in \{1,\dots,L\} : |\mathcal{S}(a_i)| \ge 2\}</annotation></semantics></math>
+exclude single-codon amino acids
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mtext mathvariant="normal">Met</mtext><mo>=</mo><mtext mathvariant="normal">ATG</mtext></mrow><annotation encoding="application/x-tex">\text{Met}=\text{ATG}</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mtext mathvariant="normal">Trp</mtext><mo>=</mo><mtext mathvariant="normal">TGG</mtext></mrow><annotation encoding="application/x-tex">\text{Trp}=\text{TGG}</annotation></semantics></math>)
+and stop codons, where
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="script">𝒮</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>a</mi><mi>i</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\mathcal{S}(a_i)</annotation></semantics></math>
+is the synonymous codon family of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>a</mi><mi>i</mi></msub><annotation encoding="application/x-tex">a_i</annotation></semantics></math>.
+Given a secret master key
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>K</mi><annotation encoding="application/x-tex">K</annotation></semantics></math>,
+a carrier selector samples a subset
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="script">𝒞</mi><mo>⊆</mo><mi mathvariant="script">ℰ</mi><mo stretchy="false" form="prefix">(</mo><mi>s</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\mathcal{C} \subseteq \mathcal{E}(s)</annotation></semantics></math>
+of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">|</mo><mi mathvariant="script">𝒞</mi><mo stretchy="false" form="prefix">|</mo><mo>=</mo><mi>M</mi></mrow><annotation encoding="application/x-tex">|\mathcal{C}| = M</annotation></semantics></math>
+positions and substitutes codons at
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>i</mi><mo>∈</mo><mi mathvariant="script">𝒞</mi></mrow><annotation encoding="application/x-tex">i \in \mathcal{C}</annotation></semantics></math>
+exclusively within
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="script">𝒮</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>a</mi><mi>i</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\mathcal{S}(a_i)</annotation></semantics></math>
+to produce stamped sequence
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>s</mi><mo>′</mo></msup><annotation encoding="application/x-tex">s&#39;</annotation></semantics></math>
+satisfying
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="script">𝒫</mi><mo stretchy="false" form="prefix">(</mo><msup><mi>s</mi><mo>′</mo></msup><mo stretchy="false" form="postfix">)</mo><mo>≡</mo><mi mathvariant="script">𝒫</mi><mo stretchy="false" form="prefix">(</mo><mi>s</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\mathcal{P}(s&#39;) \equiv \mathcal{P}(s)</annotation></semantics></math>.</p>
+<p>We adopt an <em>informed-warden</em> (Kerckhoffs) adversary
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi mathvariant="script">𝒜</mi><annotation encoding="application/x-tex">\mathcal{A}</annotation></semantics></math>
+that: (i) knows the exact embedding algorithm, host codon tables, and
+carrier count
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>M</mi><annotation encoding="application/x-tex">M</annotation></semantics></math>;
+(ii) possesses a training corpus of native genes and stamped genes
+produced by the same scheme under independent keys; and (iii) attempts
+to classify unseen held-out test genes (stamped with a fresh key) as
+native or watermarked. Security requires that
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>s</mi><mo>′</mo></msup><annotation encoding="application/x-tex">s&#39;</annotation></semantics></math>
+remain statistically close to native host sequences drawn from
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>P</mi><mtext mathvariant="normal">host</mtext></msub><annotation encoding="application/x-tex">P_{\text{host}}</annotation></semantics></math>
+while allowing exact payload recovery by an authorized verifier.</p>
+<h2 id="baseline-schemes-naive-and-rank-2-rscu">Baseline Schemes: Naive
+and Rank-2 RSCU</h2>
+<p>To isolate the effect of statistical matching, we compare against two
+non-distribution-preserving baselines:</p>
+<ul>
+<li><p><strong>Naive (Least-Frequent Codon):</strong> At each carrier
+site
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>i</mi><mo>∈</mo><mi mathvariant="script">𝒞</mi></mrow><annotation encoding="application/x-tex">i \in \mathcal{C}</annotation></semantics></math>,
+always substitutes the lowest-RSCU codon in
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="script">𝒮</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>a</mi><mi>i</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\mathcal{S}(a_i)</annotation></semantics></math>,
+creating a stark codon-bias anomaly as a sanity-check positive
+control.</p></li>
+<li><p><strong>Rank-2 RSCU (<code>helixsign</code>):</strong> Sorts
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="script">𝒮</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>a</mi><mi>i</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\mathcal{S}(a_i)</annotation></semantics></math>
+by host RSCU descending and maps bit
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0</mn><mo>↦</mo><mi mathvariant="script">𝒮</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>a</mi><mi>i</mi></msub><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="prefix">[</mo><mn>0</mn><mo stretchy="false" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">0 \mapsto \mathcal{S}(a_i)[0]</annotation></semantics></math>
+and bit
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>↦</mo><mi mathvariant="script">𝒮</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>a</mi><mi>i</mi></msub><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="prefix">[</mo><mn>1</mn><mo stretchy="false" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">1 \mapsto \mathcal{S}(a_i)[1]</annotation></semantics></math>.
+While avoiding rare codons, this deterministically eliminates all
+rank-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>≥</mo><mn>3</mn></mrow><annotation encoding="application/x-tex">\ge 3</annotation></semantics></math>
+synonyms (e.g., 4 of 6 Leucine, Serine, and Arginine codons) and forces
+equal usage of the top two codons.</p></li>
+</ul>
+<h2 id="distribution-preserving-embedding-dpe">Distribution-Preserving
+Embedding (DPE)</h2>
+<p>Exact, stateless, per-site distribution-preserving embedding is
+mathematically impossible whenever the host synonymous distribution
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>P</mi><mtext mathvariant="normal">host</mtext></msub><mo stretchy="false" form="prefix">(</mo><mi>⋅</mi><mo>∣</mo><msub><mi>a</mi><mi>i</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">P_{\text{host}}(\cdot \mid a_i)</annotation></semantics></math>
+is non-dyadic (i.e., probabilities are not integer powers of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mn>2</mn><mrow><mi>−</mi><mi>k</mi></mrow></msup><annotation encoding="application/x-tex">2^{-k}</annotation></semantics></math>),
+because an injective per-site code forms a prefix code constrained by
+Kraft’s equality. Conversely, stateful arithmetic coding across the
+entire gene achieves near-exact distribution matching, but a single
+biological point mutation desynchronizes the decoder state and corrupts
+every downstream bit.</p>
+<p>DPE resolves this trilemma by adapting ADG-style keyed group-balanced
+block coding <span class="citation" data-cites="zhang2021adg"></span> to
+independent blocks of consecutive carrier sites, as illustrated in
+Fig. <a href="#fig:dpe_grouping" data-reference-type="ref"
+data-reference="fig:dpe_grouping">2</a>.</p>
+<h3 id="block-partitioning">Block Partitioning</h3>
+<p>Given sorted carrier indices
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="script">𝒞</mi><mo>=</mo><mo stretchy="false" form="prefix">(</mo><msub><mi>i</mi><mn>1</mn></msub><mo>,</mo><mi>…</mi><mo>,</mo><msub><mi>i</mi><mi>M</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\mathcal{C} = (i_1, \dots, i_M)</annotation></semantics></math>,
+consecutive carriers are grouped into blocks
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>B</mi><mn>1</mn></msub><mo>,</mo><msub><mi>B</mi><mn>2</mn></msub><mo>,</mo><mi>…</mi></mrow><annotation encoding="application/x-tex">B_1, B_2, \dots</annotation></semantics></math>.
+A block
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>B</mi><mi>b</mi></msub><annotation encoding="application/x-tex">B_b</annotation></semantics></math>
+grows until either its Cartesian outcome cardinality
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mo>∏</mo><mrow><mi>j</mi><mo>∈</mo><msub><mi>B</mi><mi>b</mi></msub></mrow></msub><mo stretchy="false" form="prefix">|</mo><mi mathvariant="script">𝒮</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>a</mi><mi>j</mi></msub><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="prefix">|</mo></mrow><annotation encoding="application/x-tex">\prod_{j \in B_b} |\mathcal{S}(a_j)|</annotation></semantics></math>
+reaches
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>N</mi><mi mathvariant="normal">min</mi></msub><mo>=</mo><mn>256</mn></mrow><annotation encoding="application/x-tex">N_{\min} = 256</annotation></semantics></math>
+combinations or its length reaches
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>L</mi><mi mathvariant="normal">max</mi></msub><mo>=</mo><mn>10</mn></mrow><annotation encoding="application/x-tex">L_{\max} = 10</annotation></semantics></math>
+carrier sites. Because
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">|</mo><mi mathvariant="script">𝒮</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>a</mi><mi>j</mi></msub><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="prefix">|</mo></mrow><annotation encoding="application/x-tex">|\mathcal{S}(a_j)|</annotation></semantics></math>
+depends solely on the invariant amino acid
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>a</mi><mi>j</mi></msub><annotation encoding="application/x-tex">a_j</annotation></semantics></math>,
+encoder and decoder derive identical block boundaries without side
+information. Capping block length at
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>L</mi><mi mathvariant="normal">max</mi></msub><mo>=</mo><mn>10</mn></mrow><annotation encoding="application/x-tex">L_{\max} = 10</annotation></semantics></math>
+bounds the mutation blast radius: a nucleotide substitution inside
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>B</mi><mi>b</mi></msub><annotation encoding="application/x-tex">B_b</annotation></semantics></math>
+damages at most one block, which the outer Reed–Solomon code observes as
+a localized burst erasure/error.</p>
+<h3
+id="group-balanced-coding-and-keyed-within-group-sampling">Group-Balanced
+Coding and Keyed Within-Group Sampling</h3>
+<p>For a block
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>B</mi><mi>b</mi></msub><annotation encoding="application/x-tex">B_b</annotation></semantics></math>
+of length
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>m</mi><annotation encoding="application/x-tex">m</annotation></semantics></math>,
+let
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi mathvariant="normal">Ω</mi><mi>b</mi></msub><mo>=</mo><msubsup><mo>∏</mo><mrow><mi>j</mi><mo>=</mo><mn>1</mn></mrow><mi>m</mi></msubsup><mi mathvariant="script">𝒮</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>a</mi><msub><mi>i</mi><mi>j</mi></msub></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\Omega_b = \prod_{j=1}^{m} \mathcal{S}(a_{i_j})</annotation></semantics></math>
+be the
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>=</mo><mo stretchy="false" form="prefix">|</mo><msub><mi mathvariant="normal">Ω</mi><mi>b</mi></msub><mo stretchy="false" form="prefix">|</mo></mrow><annotation encoding="application/x-tex">n = |\Omega_b|</annotation></semantics></math>
+valid synonymous codon tuples, each assigned joint host probability
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>p</mi><mi>o</mi></msub><mo>=</mo><msubsup><mo>∏</mo><mrow><mi>j</mi><mo>=</mo><mn>1</mn></mrow><mi>m</mi></msubsup><msub><mi>P</mi><mtext mathvariant="normal">host</mtext></msub><mo stretchy="false" form="prefix">(</mo><msub><mi>c</mi><mi>j</mi></msub><mo>∣</mo><msub><mi>a</mi><msub><mi>i</mi><mi>j</mi></msub></msub><mo>,</mo><msub><mtext mathvariant="normal">ctx</mtext><mi>j</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">p_o = \prod_{j=1}^{m} P_{\text{host}}(c_j \mid a_{i_j}, \text{ctx}_j)</annotation></semantics></math>
+for
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>o</mi><mo>∈</mo><msub><mi mathvariant="normal">Ω</mi><mi>b</mi></msub></mrow><annotation encoding="application/x-tex">o \in \Omega_b</annotation></semantics></math>.
+Given a stealth–capacity slack parameter
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>s</mi><mo>≥</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">s \ge 0</annotation></semantics></math>
+(default
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>s</mi><mo>=</mo><mn>6</mn></mrow><annotation encoding="application/x-tex">s = 6</annotation></semantics></math>
+bits), the block carries
+<math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>t</mi><mi>b</mi></msub><mo>=</mo><mrow><mi mathvariant="normal">max</mi><mo>&#8289;</mo></mrow><mspace width="-0.167em"></mspace><mrow><mo stretchy="true" form="prefix">(</mo><mn>0</mn><mo>,</mo><mspace width="0.278em"></mspace><mo stretchy="false" form="prefix">⌊</mo><msub><mrow><mi mathvariant="normal">log</mi><mo>&#8289;</mo></mrow><mn>2</mn></msub><mi>n</mi><mo stretchy="false" form="postfix">⌋</mo><mo>−</mo><mi>s</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\begin{equation}
+t_b = \max\!\left(0,\; \lfloor \log_2 n \rfloor - s\right)
+\label{eq:block_bits}
+\end{equation}</annotation></semantics></math> payload bits,
+corresponding to
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mn>2</mn><msub><mi>t</mi><mi>b</mi></msub></msup><annotation encoding="application/x-tex">2^{t_b}</annotation></semantics></math>
+groups. Outcomes
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>o</mi><mo>∈</mo><msub><mi mathvariant="normal">Ω</mi><mi>b</mi></msub></mrow><annotation encoding="application/x-tex">o \in \Omega_b</annotation></semantics></math>
+are sorted in descending order of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>p</mi><mi>o</mi></msub><annotation encoding="application/x-tex">p_o</annotation></semantics></math>
+and partitioned into
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mn>2</mn><msub><mi>t</mi><mi>b</mi></msub></msup><annotation encoding="application/x-tex">2^{t_b}</annotation></semantics></math>
+groups
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">{</mo><msub><mi>G</mi><mn>0</mn></msub><mo>,</mo><mi>…</mi><mo>,</mo><msub><mi>G</mi><mrow><msup><mn>2</mn><msub><mi>t</mi><mi>b</mi></msub></msup><mo>−</mo><mn>1</mn></mrow></msub><mo stretchy="false" form="postfix">}</mo></mrow><annotation encoding="application/x-tex">\{G_0, \dots, G_{2^{t_b}-1}\}</annotation></semantics></math>
+via longest-processing-time (LPT) greedy assignment: the first
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mn>2</mn><msub><mi>t</mi><mi>b</mi></msub></msup><annotation encoding="application/x-tex">2^{t_b}</annotation></semantics></math>
+heaviest outcomes seed the groups (preventing empty unencodable bit
+patterns), and each remaining outcome is placed in the group with the
+smallest cumulative probability mass
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>W</mi><mi>g</mi></msub><mo>=</mo><msub><mo>∑</mo><mrow><mi>o</mi><mo>∈</mo><msub><mi>G</mi><mi>g</mi></msub></mrow></msub><msub><mi>p</mi><mi>o</mi></msub></mrow><annotation encoding="application/x-tex">W_g = \sum_{o \in G_g} p_o</annotation></semantics></math>.</p>
+<p>To embed
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>t</mi><mi>b</mi></msub><annotation encoding="application/x-tex">t_b</annotation></semantics></math>
+uniform (encrypted/MAC-protected) payload bits representing integer
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>g</mi><mo>∈</mo><mo stretchy="false" form="prefix">{</mo><mn>0</mn><mo>,</mo><mi>…</mi><mo>,</mo><msup><mn>2</mn><msub><mi>t</mi><mi>b</mi></msub></msup><mo>−</mo><mn>1</mn><mo stretchy="false" form="postfix">}</mo></mrow><annotation encoding="application/x-tex">g \in \{0, \dots, 2^{t_b}-1\}</annotation></semantics></math>,
+the encoder selects group
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>G</mi><mi>g</mi></msub><annotation encoding="application/x-tex">G_g</annotation></semantics></math>
+and draws an outcome
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>o</mi><mo>*</mo></msup><mo>∈</mo><msub><mi>G</mi><mi>g</mi></msub></mrow><annotation encoding="application/x-tex">o^* \in G_g</annotation></semantics></math>
+using a keyed pseudorandom uniform variate
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>u</mi><mi>b</mi></msub><mo>=</mo><mrow><mi mathvariant="normal">S</mi><mi mathvariant="normal">H</mi><mi mathvariant="normal">A</mi><mn mathvariant="normal">256</mn></mrow><mo stretchy="false" form="prefix">(</mo><mi>K</mi><mspace width="0.167em"></mspace><mo stretchy="false" form="postfix">∥</mo><mspace width="0.167em"></mspace><mtext mathvariant="monospace">&quot;|𝚍𝚙𝚎|&quot;</mtext><mspace width="0.167em"></mspace><mo stretchy="false" form="postfix">∥</mo><mspace width="0.167em"></mspace><mi>b</mi><msub><mo stretchy="false" form="postfix">)</mo><mrow><mn>0</mn><mo>:</mo><mn>64</mn></mrow></msub><mi>/</mi><msup><mn>2</mn><mn>64</mn></msup><mo>∈</mo><mo stretchy="false" form="prefix">[</mo><mn>0</mn><mo>,</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">u_b = \mathrm{SHA256}(K \,\|\, \texttt{&quot;|dpe|&quot;} \,\|\, b)_{0:64} / 2^{64} \in [0,1)</annotation></semantics></math>
+with probability
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>p</mi><msup><mi>o</mi><mo>*</mo></msup></msub><mi>/</mi><msub><mi>W</mi><mi>g</mi></msub></mrow><annotation encoding="application/x-tex">p_{o^*} / W_g</annotation></semantics></math>.
+Decoding requires only
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>B</mi><mi>b</mi></msub><annotation encoding="application/x-tex">B_b</annotation></semantics></math>
+and the host model (not
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>K</mi><annotation encoding="application/x-tex">K</annotation></semantics></math>):
+the verifier looks up the observed tuple
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>o</mi><mo>*</mo></msup><mo>∈</mo><msub><mi mathvariant="normal">Ω</mi><mi>b</mi></msub></mrow><annotation encoding="application/x-tex">o^* \in \Omega_b</annotation></semantics></math>
+and recovers its unique group index
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>g</mi><annotation encoding="application/x-tex">g</annotation></semantics></math>
+losslessly.</p>
+<h3 id="measured-security-bound">Measured Security Bound</h3>
+<p>An adversary without
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>K</mi><annotation encoding="application/x-tex">K</annotation></semantics></math>
+observes outcome
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>o</mi><mo>∈</mo><msub><mi>G</mi><mi>g</mi></msub></mrow><annotation encoding="application/x-tex">o \in G_g</annotation></semantics></math>
+with marginal probability
+<math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>q</mi><mi>o</mi></msub><mo>=</mo><msup><mn>2</mn><mrow><mi>−</mi><msub><mi>t</mi><mi>b</mi></msub></mrow></msup><mo>⋅</mo><mfrac><msub><mi>p</mi><mi>o</mi></msub><msub><mi>W</mi><mi>g</mi></msub></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">\begin{equation}
+q_o = 2^{-t_b} \cdot \frac{p_o}{W_g}.
+\end{equation}</annotation></semantics></math> Whenever
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>W</mi><mi>g</mi></msub><mo>=</mo><msup><mn>2</mn><mrow><mi>−</mi><msub><mi>t</mi><mi>b</mi></msub></mrow></msup></mrow><annotation encoding="application/x-tex">W_g = 2^{-t_b}</annotation></semantics></math>
+for all
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>g</mi><annotation encoding="application/x-tex">g</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>q</mi><mi>o</mi></msub><mo>=</mo><msub><mi>p</mi><mi>o</mi></msub></mrow><annotation encoding="application/x-tex">q_o = p_o</annotation></semantics></math>
+identically. More generally, the worst-case log-probability distortion
+is bounded directly by the measured group imbalance:
+<math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi mathvariant="normal">Δ</mi><mi mathvariant="normal">max</mi></msub><mo>=</mo><munder><mi mathvariant="normal">max</mi><mi>g</mi></munder><mrow><mo stretchy="true" form="prefix">|</mo><msub><mrow><mi mathvariant="normal">log</mi><mo>&#8289;</mo></mrow><mn>2</mn></msub><mspace width="-0.167em"></mspace><mrow><mo stretchy="true" form="prefix">(</mo><msup><mn>2</mn><msub><mi>t</mi><mi>b</mi></msub></msup><msub><mi>W</mi><mi>g</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo stretchy="true" form="postfix">|</mo></mrow><mo>,</mo></mrow><annotation encoding="application/x-tex">\begin{equation}
+\Delta_{\max} = \max_{g} \left| \log_2 \!\left(2^{t_b} W_g\right) \right|,
+\label{eq:imbalance}
+\end{equation}</annotation></semantics></math> providing a computable,
+distribution-level security guarantee controlled by slack
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>s</mi><annotation encoding="application/x-tex">s</annotation></semantics></math>.
+Larger
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>s</mi><annotation encoding="application/x-tex">s</annotation></semantics></math>
+increases the number of outcomes per group, driving
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>W</mi><mi>g</mi></msub><mo>→</mo><msup><mn>2</mn><mrow><mi>−</mi><msub><mi>t</mi><mi>b</mi></msub></mrow></msup></mrow><annotation encoding="application/x-tex">W_g \to 2^{-t_b}</annotation></semantics></math>
+at the cost of lower bits-per-site rate.</p>
+<figure id="fig:dpe_grouping" data-latex-placement="t">
+<img src="figures/fig_dpe_grouping.png" />
+<figcaption>Illustrative DPE group-balanced block coding for
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mn>2</mn><mi>t</mi></msup><mo>=</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">2^{t}=2</annotation></semantics></math>
+groups
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>t</mi><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">t=1</annotation></semantics></math>
+payload bit). Block codon outcomes are sorted by host probability
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>p</mi><mi>o</mi></msub><annotation encoding="application/x-tex">p_o</annotation></semantics></math>
+and partitioned via LPT greedy assignment into balanced groups of mass
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>W</mi><mi>g</mi></msub><mo>≈</mo><msup><mn>2</mn><mrow><mi>−</mi><mi>t</mi></mrow></msup></mrow><annotation encoding="application/x-tex">W_g \approx 2^{-t}</annotation></semantics></math>.
+Payload bits choose the group, a secret-keyed draw selects the emitted
+tuple proportional to
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>p</mi><mi>o</mi></msub><mi>/</mi><msub><mi>W</mi><mi>g</mi></msub></mrow><annotation encoding="application/x-tex">p_o/W_g</annotation></semantics></math>,
+and decoding maps the tuple back to
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>g</mi><annotation encoding="application/x-tex">g</annotation></semantics></math>
+without the key.</figcaption>
+</figure>
+<h3 id="three-statistical-host-models">Three Statistical Host
+Models</h3>
+<p>The stealth of DPE is limited by how accurately
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>P</mi><mtext mathvariant="normal">host</mtext></msub><annotation encoding="application/x-tex">P_{\text{host}}</annotation></semantics></math>
+reflects real coding DNA:</p>
+<ul>
+<li><p><strong><code>global</code> Mode:</strong> Uses genome-wide codon
+counts per synonymous family across the host organism. Matches marginal
+codon frequencies only.</p></li>
+<li><p><strong><code>gene</code> Mode:</strong> Real genes exhibit
+gene-specific codon bias (e.g., high vs. low expression). We estimate
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>P</mi><mtext mathvariant="normal">gene</mtext></msub><mo stretchy="false" form="prefix">(</mo><mi>c</mi><mo>∣</mo><mi>a</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">P_{\text{gene}}(c \mid a)</annotation></semantics></math>
+by counting codons strictly at <em>non-carrier</em> sites
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>i</mi><mo>∉</mo><mi mathvariant="script">𝒞</mi></mrow><annotation encoding="application/x-tex">i \notin \mathcal{C}</annotation></semantics></math>
+and smoothing toward the global prior with weight
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>α</mi><mtext mathvariant="normal">gene</mtext></msub><mo>=</mo><mn>8.0</mn></mrow><annotation encoding="application/x-tex">\alpha_{\text{gene}} = 8.0</annotation></semantics></math>:
+<math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>P</mi><mtext mathvariant="normal">gene</mtext></msub><mo stretchy="false" form="prefix">(</mo><mi>c</mi><mo>∣</mo><mi>a</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mfrac><mrow><msub><mi>α</mi><mtext mathvariant="normal">gene</mtext></msub><mspace width="0.167em"></mspace><msub><mi>P</mi><mtext mathvariant="normal">global</mtext></msub><mo stretchy="false" form="prefix">(</mo><mi>c</mi><mo>∣</mo><mi>a</mi><mo stretchy="false" form="postfix">)</mo><mo>+</mo><msub><mrow><mi mathvariant="normal">c</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">u</mi><mi mathvariant="normal">n</mi><mi mathvariant="normal">t</mi></mrow><mrow><mo>∉</mo><mi mathvariant="script">𝒞</mi></mrow></msub><mo stretchy="false" form="prefix">(</mo><mi>c</mi><mo stretchy="false" form="postfix">)</mo></mrow><mrow><munder><mo>∑</mo><mrow><msup><mi>c</mi><mo>′</mo></msup><mo>∈</mo><mi mathvariant="script">𝒮</mi><mo stretchy="false" form="prefix">(</mo><mi>a</mi><mo stretchy="false" form="postfix">)</mo></mrow></munder><mo minsize="120%" maxsize="120%" stretchy="true" form="prefix">(</mo><msub><mi>α</mi><mtext mathvariant="normal">gene</mtext></msub><mspace width="0.167em"></mspace><msub><mi>P</mi><mtext mathvariant="normal">global</mtext></msub><mo stretchy="false" form="prefix">(</mo><msup><mi>c</mi><mo>′</mo></msup><mo>∣</mo><mi>a</mi><mo stretchy="false" form="postfix">)</mo><mo>+</mo><msub><mrow><mi mathvariant="normal">c</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">u</mi><mi mathvariant="normal">n</mi><mi mathvariant="normal">t</mi></mrow><mrow><mo>∉</mo><mi mathvariant="script">𝒞</mi></mrow></msub><mo stretchy="false" form="prefix">(</mo><msup><mi>c</mi><mo>′</mo></msup><mo stretchy="false" form="postfix">)</mo><mo minsize="120%" maxsize="120%" stretchy="true" form="postfix">)</mo></mrow></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">\begin{equation}
+    P_{\text{gene}}(c \mid a) = \frac{\alpha_{\text{gene}}\, P_{\text{global}}(c \mid a) + \mathrm{count}_{\notin \mathcal{C}}(c)}{\sum_{c&#39; \in \mathcal{S}(a)} \bigl(\alpha_{\text{gene}}\, P_{\text{global}}(c&#39; \mid a) + \mathrm{count}_{\notin \mathcal{C}}(c&#39;)\bigr)}.
+\end{equation}</annotation></semantics></math> Because embedding never
+alters non-carrier sites, encoder and decoder reproduce
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>P</mi><mtext mathvariant="normal">gene</mtext></msub><annotation encoding="application/x-tex">P_{\text{gene}}</annotation></semantics></math>
+identically with zero side channel.</p></li>
+<li><p><strong><code>context</code> Mode:</strong> A
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math>-mer
+detector inspects junctions across adjacent codons. We condition each
+site on its preceding codon
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>c</mi><mtext mathvariant="normal">prev</mtext></msub><annotation encoding="application/x-tex">c_{\text{prev}}</annotation></semantics></math>
+using a host dicodon table
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>P</mi><mtext mathvariant="normal">di</mtext></msub><mo stretchy="false" form="prefix">(</mo><mi>c</mi><mo>∣</mo><msub><mi>c</mi><mtext mathvariant="normal">prev</mtext></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">P_{\text{di}}(c \mid c_{\text{prev}})</annotation></semantics></math>
+estimated on the training split, smoothed toward
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>P</mi><mtext mathvariant="normal">gene</mtext></msub><mo stretchy="false" form="prefix">(</mo><mi>c</mi><mo>∣</mo><mi>a</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">P_{\text{gene}}(c \mid a)</annotation></semantics></math>
+with weight
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>α</mi><mtext mathvariant="normal">ctx</mtext></msub><mo>=</mo><mn>16.0</mn></mrow><annotation encoding="application/x-tex">\alpha_{\text{ctx}} = 16.0</annotation></semantics></math>.
+Inside a block containing adjacent carriers, probabilities chain along
+the block; both encoder and decoder condition on the <em>stamped</em>
+preceding codon so they remain synchronized.</p></li>
+</ul>
+<h2 id="sec:nmc">Neural Masked-Codon Host Model (NMC-DPE)</h2>
+<p>While <code>context</code> mode captures first-order dicodon
+transitions, real genes exhibit longer-range codon correlations, local
+GC-content modulation, and position-dependent translation-ramp
+preferences that a bigram table cannot represent. To capture full-gene
+context without introducing encoder–decoder state drift, we propose a
+fourth DPE host mode: the <strong>Neural Masked-Codon Host Model
+(NMC-DPE)</strong>.</p>
+<h3 id="architecture">Architecture</h3>
+<p>NMC-DPE is a lightweight bidirectional Transformer encoder <span
+class="citation" data-cites="vaswani2017"></span> operating at codon
+resolution over a CDS of length
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>L</mi><annotation encoding="application/x-tex">L</annotation></semantics></math>.
+At every position
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>i</mi><mo>∈</mo><mo stretchy="false" form="prefix">{</mo><mn>1</mn><mo>,</mo><mi>…</mi><mo>,</mo><mi>L</mi><mo stretchy="false" form="postfix">}</mo></mrow><annotation encoding="application/x-tex">i \in \{1,\dots,L\}</annotation></semantics></math>,
+the input representation sums three learned embeddings:
+<math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mi mathvariant="bold-italic">𝒉</mi><mi>i</mi><mrow><mo stretchy="false" form="prefix">(</mo><mn>0</mn><mo stretchy="false" form="postfix">)</mo></mrow></msubsup><mo>=</mo><msub><mi mathvariant="bold-italic">𝑬</mi><mtext mathvariant="normal">codon</mtext></msub><mo stretchy="false" form="prefix">(</mo><msub><mover><mi>c</mi><mo accent="true">̃</mo></mover><mi>i</mi></msub><mo stretchy="false" form="postfix">)</mo><mo>+</mo><msub><mi mathvariant="bold-italic">𝑬</mi><mtext mathvariant="normal">aa</mtext></msub><mo stretchy="false" form="prefix">(</mo><msub><mi>a</mi><mi>i</mi></msub><mo stretchy="false" form="postfix">)</mo><mo>+</mo><msub><mi mathvariant="bold-italic">𝑬</mi><mtext mathvariant="normal">pos</mtext></msub><mo stretchy="false" form="prefix">(</mo><mi>i</mi><mo stretchy="false" form="postfix">)</mo><mo>,</mo></mrow><annotation encoding="application/x-tex">\begin{equation}
+\mathbf{h}_i^{(0)} = \mathbf{E}_{\text{codon}}(\tilde{c}_i) + \mathbf{E}_{\text{aa}}(a_i) + \mathbf{E}_{\text{pos}}(i),
+\end{equation}</annotation></semantics></math> where
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mover><mi>c</mi><mo accent="true">̃</mo></mover><mi>i</mi></msub><mo>=</mo><mtext mathvariant="monospace">[𝙼𝙰𝚂𝙺]</mtext></mrow><annotation encoding="application/x-tex">\tilde{c}_i = \texttt{[MASK]}</annotation></semantics></math>
+for all carrier sites
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>i</mi><mo>∈</mo><mi mathvariant="script">𝒞</mi></mrow><annotation encoding="application/x-tex">i \in \mathcal{C}</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mover><mi>c</mi><mo accent="true">̃</mo></mover><mi>i</mi></msub><mo>=</mo><msub><mi>c</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">\tilde{c}_i = c_i</annotation></semantics></math>
+for all non-carrier sites
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>i</mi><mo>∉</mo><mi mathvariant="script">𝒞</mi></mrow><annotation encoding="application/x-tex">i \notin \mathcal{C}</annotation></semantics></math>,
+while the true amino acid
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>a</mi><mi>i</mi></msub><annotation encoding="application/x-tex">a_i</annotation></semantics></math>
+is supplied unmasked at <em>every</em> position (including carriers).
+The model uses
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>d</mi><mtext mathvariant="normal">model</mtext></msub><mo>=</mo><mn>192</mn></mrow><annotation encoding="application/x-tex">d_{\text{model}}=192</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>4</mn><annotation encoding="application/x-tex">4</annotation></semantics></math>
+Transformer encoder layers,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>6</mn><annotation encoding="application/x-tex">6</annotation></semantics></math>
+attention heads, feed-forward width
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>768</mn><annotation encoding="application/x-tex">768</annotation></semantics></math>,
+dropout
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0.1</mn><annotation encoding="application/x-tex">0.1</annotation></semantics></math>,
+and a maximum context of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>1024</mn><annotation encoding="application/x-tex">1024</annotation></semantics></math>
+codons.</p>
+<p>Passing
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi mathvariant="bold-italic">𝑯</mi><mrow><mo stretchy="false" form="prefix">(</mo><mn>0</mn><mo stretchy="false" form="postfix">)</mo></mrow></msup><annotation encoding="application/x-tex">\mathbf{H}^{(0)}</annotation></semantics></math>
+through
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>N</mi><mtext mathvariant="normal">enc</mtext></msub><annotation encoding="application/x-tex">N_{\text{enc}}</annotation></semantics></math>
+self-attention encoder layers produces contextualized representations
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msubsup><mi mathvariant="bold-italic">𝒉</mi><mi>i</mi><mrow><mo stretchy="false" form="prefix">(</mo><msub><mi>N</mi><mtext mathvariant="normal">enc</mtext></msub><mo stretchy="false" form="postfix">)</mo></mrow></msubsup><annotation encoding="application/x-tex">\mathbf{h}_i^{(N_{\text{enc}})}</annotation></semantics></math>
+for each carrier site
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>i</mi><mo>∈</mo><mi mathvariant="script">𝒞</mi></mrow><annotation encoding="application/x-tex">i \in \mathcal{C}</annotation></semantics></math>.
+A linear projection maps
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msubsup><mi mathvariant="bold-italic">𝒉</mi><mi>i</mi><mrow><mo stretchy="false" form="prefix">(</mo><msub><mi>N</mi><mtext mathvariant="normal">enc</mtext></msub><mo stretchy="false" form="postfix">)</mo></mrow></msubsup><annotation encoding="application/x-tex">\mathbf{h}_i^{(N_{\text{enc}})}</annotation></semantics></math>
+to 64 codon logits
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi mathvariant="bold-italic">𝒛</mi><mi>i</mi></msub><mo>∈</mo><msup><mi mathvariant="double-struck">ℝ</mi><mn>64</mn></msup></mrow><annotation encoding="application/x-tex">\mathbf{z}_i \in \mathbb{R}^{64}</annotation></semantics></math>,
+which are strictly restricted to the valid synonymous family
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="script">𝒮</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>a</mi><mi>i</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\mathcal{S}(a_i)</annotation></semantics></math>
+via masked softmax:
+<math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>P</mi><mtext mathvariant="normal">NMC</mtext></msub><mo stretchy="false" form="prefix">(</mo><mi>c</mi><mo>∣</mo><msub><mi>a</mi><mi>i</mi></msub><mo>,</mo><msub><mi>s</mi><mrow><mi>\</mi><mi mathvariant="script">𝒞</mi></mrow></msub><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mfrac><mrow><mrow><mi mathvariant="normal">exp</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><msub><mi>z</mi><mrow><mi>i</mi><mo>,</mo><mi>c</mi></mrow></msub><mo stretchy="false" form="postfix">)</mo></mrow><mrow><munder><mo>∑</mo><mrow><msup><mi>c</mi><mo>′</mo></msup><mo>∈</mo><mi mathvariant="script">𝒮</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>a</mi><mi>i</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow></munder><mrow><mi mathvariant="normal">exp</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><msub><mi>z</mi><mrow><mi>i</mi><mo>,</mo><msup><mi>c</mi><mo>′</mo></msup></mrow></msub><mo stretchy="false" form="postfix">)</mo></mrow></mfrac><mo>,</mo><mspace width="1.0em"></mspace><mi>c</mi><mo>∈</mo><mi mathvariant="script">𝒮</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>a</mi><mi>i</mi></msub><mo stretchy="false" form="postfix">)</mo><mo>,</mo></mrow><annotation encoding="application/x-tex">\begin{equation}
+P_{\text{NMC}}(c \mid a_i, s_{\setminus \mathcal{C}}) = \frac{\exp(z_{i,c})}{\sum_{c&#39; \in \mathcal{S}(a_i)} \exp(z_{i,c&#39;})}, \quad c \in \mathcal{S}(a_i),
+\end{equation}</annotation></semantics></math> with
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>P</mi><mtext mathvariant="normal">NMC</mtext></msub><mo stretchy="false" form="prefix">(</mo><mi>c</mi><mo>∣</mo><msub><mi>a</mi><mi>i</mi></msub><mo>,</mo><msub><mi>s</mi><mrow><mi>\</mi><mi mathvariant="script">𝒞</mi></mrow></msub><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">P_{\text{NMC}}(c \mid a_i, s_{\setminus \mathcal{C}}) = 0</annotation></semantics></math>
+for all
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>c</mi><mo>∉</mo><mi mathvariant="script">𝒮</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>a</mi><mi>i</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">c \notin \mathcal{S}(a_i)</annotation></semantics></math>.</p>
+<h3 id="synchronization-invariance">Synchronization Invariance</h3>
+<p>Because synonymous watermarking preserves both the protein sequence
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><msub><mi>a</mi><mn>1</mn></msub><mo>,</mo><mi>…</mi><mo>,</mo><msub><mi>a</mi><mi>L</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(a_1,\dots,a_L)</annotation></semantics></math>
+and every non-carrier codon
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>s</mi><mrow><mi>\</mi><mi mathvariant="script">𝒞</mi></mrow></msub><mo>=</mo><mo stretchy="false" form="prefix">{</mo><msub><mi>c</mi><mi>j</mi></msub><mo>:</mo><mi>j</mi><mo>∉</mo><mi mathvariant="script">𝒞</mi><mo stretchy="false" form="postfix">}</mo></mrow><annotation encoding="application/x-tex">s_{\setminus \mathcal{C}} = \{c_j : j \notin \mathcal{C}\}</annotation></semantics></math>,
+the Transformer’s input
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mover><mi mathvariant="bold-italic">𝒄</mi><mo accent="true">̃</mo></mover><mo>,</mo><mi mathvariant="bold-italic">𝒂</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(\tilde{\mathbf{c}}, \mathbf{a})</annotation></semantics></math>
+is <em>invariant</em> under embedding:
+<math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>P</mi><mtext mathvariant="normal">NMC</mtext></msub><mo stretchy="false" form="prefix">(</mo><mi>c</mi><mo>∣</mo><msub><mi>a</mi><mi>i</mi></msub><mo>,</mo><msubsup><mi>s</mi><mrow><mi>\</mi><mi mathvariant="script">𝒞</mi></mrow><mo>′</mo></msubsup><mo stretchy="false" form="postfix">)</mo><mo>≡</mo><msub><mi>P</mi><mtext mathvariant="normal">NMC</mtext></msub><mo stretchy="false" form="prefix">(</mo><mi>c</mi><mo>∣</mo><msub><mi>a</mi><mi>i</mi></msub><mo>,</mo><msub><mi>s</mi><mrow><mi>\</mi><mi mathvariant="script">𝒞</mi></mrow></msub><mo stretchy="false" form="postfix">)</mo><mi>.</mi></mrow><annotation encoding="application/x-tex">\begin{equation}
+P_{\text{NMC}}(c \mid a_i, s&#39;_{\setminus \mathcal{C}}) \equiv P_{\text{NMC}}(c \mid a_i, s_{\setminus \mathcal{C}}).
+\end{equation}</annotation></semantics></math> Consequently, the encoder
+and decoder compute bit-for-bit identical conditional probability tables
+at every carrier site in a single forward pass, eliminating sequential
+chaining across carriers within a block while conditioning
+simultaneously on bidirectional gene context.</p>
+<h3 id="training-objective-and-relation-to-cachin-security">Training
+Objective and Relation to Cachin Security</h3>
+<p>The model is trained on the disjoint training split of native <em>E.
+coli</em> K-12 genes by randomly masking approximately
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>20</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">20\%</annotation></semantics></math>
+of eligible codon positions per gene (preserving all amino acid tokens)
+and minimizing the masked cross-entropy loss in bits per site:
+<math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi mathvariant="script">ℒ</mi><mtext mathvariant="normal">NMC</mtext></msub><mo>=</mo><mi>−</mi><msub><mi mathvariant="double-struck">𝔼</mi><mrow><mi>s</mi><mo>∼</mo><msub><mi>P</mi><mtext mathvariant="normal">host</mtext></msub><mo>,</mo><mspace width="0.167em"></mspace><mi mathvariant="script">ℳ</mi></mrow></msub><mrow><mo stretchy="true" form="prefix">[</mo><mfrac><mn>1</mn><mrow><mo stretchy="false" form="prefix">|</mo><mi mathvariant="script">ℳ</mi><mo stretchy="false" form="prefix">|</mo></mrow></mfrac><munder><mo>∑</mo><mrow><mi>i</mi><mo>∈</mo><mi mathvariant="script">ℳ</mi></mrow></munder><msub><mrow><mi mathvariant="normal">log</mi><mo>&#8289;</mo></mrow><mn>2</mn></msub><msub><mi>P</mi><mtext mathvariant="normal">NMC</mtext></msub><mo stretchy="false" form="prefix">(</mo><msub><mi>c</mi><mi>i</mi></msub><mo>∣</mo><msub><mi>a</mi><mi>i</mi></msub><mo>,</mo><msub><mi>s</mi><mrow><mi>\</mi><mi mathvariant="script">ℳ</mi></mrow></msub><mo stretchy="false" form="postfix">)</mo><mo stretchy="true" form="postfix">]</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">\begin{equation}
+\mathcal{L}_{\text{NMC}} = -\mathbb{E}_{s \sim P_{\text{host}},\, \mathcal{M}} \left[ \frac{1}{|\mathcal{M}|} \sum_{i \in \mathcal{M}} \log_2 P_{\text{NMC}}(c_i \mid a_i, s_{\setminus \mathcal{M}}) \right].
+\end{equation}</annotation></semantics></math> Since
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi mathvariant="script">ℒ</mi><mtext mathvariant="normal">NMC</mtext></msub><mo>=</mo><mi>H</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>P</mi><mtext mathvariant="normal">host</mtext></msub><mo>∣</mo><mi>a</mi><mo>,</mo><msub><mi>s</mi><mrow><mi>\</mi><mi mathvariant="script">ℳ</mi></mrow></msub><mo stretchy="false" form="postfix">)</mo><mo>+</mo><msub><mi>D</mi><mrow><mi mathvariant="normal">K</mi><mi mathvariant="normal">L</mi></mrow></msub><mo stretchy="false" form="prefix">(</mo><msub><mi>P</mi><mtext mathvariant="normal">host</mtext></msub><mo stretchy="false" form="postfix">∥</mo><msub><mi>P</mi><mtext mathvariant="normal">NMC</mtext></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\mathcal{L}_{\text{NMC}} = H(P_{\text{host}} \mid a, s_{\setminus \mathcal{M}}) + D_{\mathrm{KL}}(P_{\text{host}} \| P_{\text{NMC}})</annotation></semantics></math>,
+minimizing cross-entropy directly tightens Cachin’s KL
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>ϵ</mi><annotation encoding="application/x-tex">\epsilon</annotation></semantics></math>-security
+bound <span class="citation" data-cites="cachin1998"></span> between
+native and DPE-sampled carrier distributions. We train for
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>60</mn><annotation encoding="application/x-tex">60</annotation></semantics></math>
+epochs with Adam at learning rate
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>3</mn><mo>×</mo><msup><mn>10</mn><mrow><mi>−</mi><mn>4</mn></mrow></msup></mrow><annotation encoding="application/x-tex">3\times10^{-4}</annotation></semantics></math>,
+batch size
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>8</mn><annotation encoding="application/x-tex">8</annotation></semantics></math>,
+and a
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>20</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">20\%</annotation></semantics></math>
+masking rate on the
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mo>,</mo><mn>655</mn></mrow><annotation encoding="application/x-tex">2{,}655</annotation></semantics></math>
+training-split genes, selecting the checkpoint with the lowest
+validation cross-entropy. The best held-out value is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>1.5302</mn><annotation encoding="application/x-tex">1.5302</annotation></semantics></math>
+bits/site, against
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>1.5349</mn><annotation encoding="application/x-tex">1.5349</annotation></semantics></math>
+for the dicodon-context table and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>1.5721</mn><annotation encoding="application/x-tex">1.5721</annotation></semantics></math>
+for the genome-wide table, over the same
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>34</mn><mo>,</mo><mn>321</mn></mrow><annotation encoding="application/x-tex">34{,}321</annotation></semantics></math>
+masked validation sites.</p>
+<h2
+id="full-system-integration-cryptography-ecc-and-cross-media-provenance">Full
+System Integration: Cryptography, ECC, and Cross-Media Provenance</h2>
+<p>In the complete HelixSign platform (Fig. <a href="#fig:pipeline"
+data-reference-type="ref" data-reference="fig:pipeline">1</a>),
+ownership metadata is packed into a compact 64-bit payload consisting of
+16-bit owner, project, and batch codes followed by a 16-bit truncated
+HMAC-SHA256 tag computed under a per-owner key
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>K</mi><mtext mathvariant="normal">own</mtext></msub><mo>=</mo><mrow><mi mathvariant="normal">H</mi><mi mathvariant="normal">K</mi><mi mathvariant="normal">D</mi><mi mathvariant="normal">F</mi></mrow><mo stretchy="false" form="prefix">(</mo><mtext mathvariant="normal">MASTER_KEY</mtext><mo>,</mo><mtext mathvariant="normal">owner</mtext><mo>,</mo><mtext mathvariant="normal">&quot;HelixSign-Carrier-v1&quot;</mtext><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">K_{\text{own}} = \mathrm{HKDF}(\text{MASTER\_KEY}, \text{owner}, \text{&quot;HelixSign-Carrier-v1&quot;})</annotation></semantics></math>.
+Systematic Reed–Solomon
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">R</mi><mi mathvariant="normal">S</mi></mrow><mo stretchy="false" form="prefix">(</mo><mn>16</mn><mo>,</mo><mn>8</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\mathrm{RS}(16,8)</annotation></semantics></math>
+encoding over
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">G</mi><mi mathvariant="normal">F</mi></mrow><mo stretchy="false" form="prefix">(</mo><msup><mn>2</mn><mn>8</mn></msup><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\mathrm{GF}(2^8)</annotation></semantics></math>
+with primitive polynomial
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><msup><mi>x</mi><mn>8</mn></msup><mo>+</mo><msup><mi>x</mi><mn>4</mn></msup><mo>+</mo><msup><mi>x</mi><mn>3</mn></msup><mo>+</mo><msup><mi>x</mi><mn>2</mn></msup><mo>+</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">p(x) = x^8 + x^4 + x^3 + x^2 + 1</annotation></semantics></math>
+(<code>0x11D</code>) and first root
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>α</mi><mn>0</mn></msup><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">\alpha^0 = 1</annotation></semantics></math>
+appends 8 parity bytes to form a 128-bit codeword capable of correcting
+up to
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>t</mi><mo>=</mo><mn>4</mn></mrow><annotation encoding="application/x-tex">t=4</annotation></semantics></math>
+symbol errors or
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>e</mi><mo>=</mo><mn>8</mn></mrow><annotation encoding="application/x-tex">e=8</annotation></semantics></math>
+erasures
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mi>t</mi><mo>+</mo><mi>e</mi><mo>≤</mo><mn>8</mn></mrow><annotation encoding="application/x-tex">2t+e \le 8</annotation></semantics></math>) <span
+class="citation" data-cites="reed1960"></span>. Carrier positions are
+selected by Fisher–Yates shuffling all eligible codons with an HMAC-DRBG
+seeded by
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">H</mi><mi mathvariant="normal">K</mi><mi mathvariant="normal">D</mi><mi mathvariant="normal">F</mi></mrow><mo stretchy="false" form="prefix">(</mo><mtext mathvariant="normal">MASTER_KEY</mtext><mo>,</mo><mtext mathvariant="normal">seq_len</mtext><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\mathrm{HKDF}(\text{MASTER\_KEY}, \text{seq\_len})</annotation></semantics></math>,
+and the codeword is tiled across available carriers with
+confidence-weighted majority voting on decode; a reference ML codec also
+defines a 24-bit <code>0xF9AE45</code> sync preamble and 16-bit CRC-8
+header (<code>0x07</code>) for unaligned framing. For indel-damaged
+submissions, a SQLite provenance registry stores SHA-256 sequence
+digests and supports banded Needleman–Wunsch alignment to map surviving
+triplets to nucleotide <code>carrierStartOffsets</code> (marking
+ruptured triplets as explicit erasures). The platform also pairs
+biological sequence stamping with a companion client-side cross-media
+watermarking studio supporting encrypted pixel-level image steganography
+with crop-resilient tiling, audio, and PDF provenance.</p>
+<h1 id="sec:setup">Experimental Setup</h1>
+<h2 id="corpus-and-leak-free-partitioning">Corpus and Leak-Free
+Partitioning</h2>
+<p>All experiments use <em>Escherichia coli</em> K-12 MG1655 coding
+sequences (NCBI RefSeq <code>NC_000913.3</code>, Translation Table 11).
+The raw codon usage table aggregates
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>4</mn><mo>,</mo><mn>300</mn></mrow><annotation encoding="application/x-tex">4,300</annotation></semantics></math>
+CDS
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>,</mo><mn>330</mn><mo>,</mo><mn>036</mn></mrow><annotation encoding="application/x-tex">1,330,036</annotation></semantics></math>
+sense codons;
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>18</mn><annotation encoding="application/x-tex">18</annotation></semantics></math>
+eligible amino acids; Met and Trp excluded). For machine learning and
+steganalysis, sequences of length
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>≥</mo><mn>300</mn><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> bp</mtext></mrow></mrow><annotation encoding="application/x-tex">\ge 300\text{ bp}</annotation></semantics></math>
+over
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">{</mo><mi>A</mi><mo>,</mo><mi>C</mi><mo>,</mo><mi>G</mi><mo>,</mo><mi>T</mi><mo stretchy="false" form="postfix">}</mo></mrow><annotation encoding="application/x-tex">\{A,C,G,T\}</annotation></semantics></math>
+are partitioned at the gene level into
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mo>,</mo><mn>400</mn></mrow><annotation encoding="application/x-tex">2,400</annotation></semantics></math>
+training genes,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>548</mn><annotation encoding="application/x-tex">548</annotation></semantics></math>
+validation genes, and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>568</mn><annotation encoding="application/x-tex">568</annotation></semantics></math>
+held-out test genes. An automated split-integrity audit confirms zero
+gene-ID overlap across train, validation, and test sets, and strictly
+excludes the five noise-benchmark test genes (<code>b3920</code>,
+<code>b1703</code>, <code>b2022</code>, <code>b0930</code>,
+<code>b0568</code>, spanning
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>600</mn><mtext mathvariant="normal">–</mtext><mn>2</mn><mo>,</mo><mn>973</mn><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> nt</mtext></mrow></mrow><annotation encoding="application/x-tex">600\text{--}2,973\text{ nt}</annotation></semantics></math>)
+from training and validation. The dicodon table for <code>context</code>
+mode is counted exclusively over the train split
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mo>,</mo><mn>655</mn></mrow><annotation encoding="application/x-tex">2,655</annotation></semantics></math>
+train-split genes,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>915</mn><mo>,</mo><mn>585</mn></mrow><annotation encoding="application/x-tex">915,585</annotation></semantics></math>
+consecutive codon pairs).</p>
+<h2 id="steganalysis-detectors-and-kerckhoffs-benchmark">Steganalysis
+Detectors and Kerckhoffs Benchmark</h2>
+<p>We evaluate statistical detectability using two complementary warden
+architectures:</p>
+<ol>
+<li><p><strong><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math>-mer
+XGBoost Detector:</strong> Extracts normalized overlapping
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math>-mer
+frequency histograms for
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi><mo>∈</mo><mo stretchy="false" form="prefix">{</mo><mn>3</mn><mo>,</mo><mn>4</mn><mo>,</mo><mn>6</mn><mo stretchy="false" form="postfix">}</mo></mrow><annotation encoding="application/x-tex">k \in \{3, 4, 6\}</annotation></semantics></math>
+(feature dimension
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mn>4</mn><mn>3</mn></msup><mo>+</mo><msup><mn>4</mn><mn>4</mn></msup><mo>+</mo><msup><mn>4</mn><mn>6</mn></msup><mo>=</mo><mn>4</mn><mo>,</mo><mn>416</mn></mrow><annotation encoding="application/x-tex">4^3 + 4^4 + 4^6 = 4,416</annotation></semantics></math>)
+and trains an XGBoost classifier <span class="citation"
+data-cites="chen2016xgboost"></span>
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>200</mn><annotation encoding="application/x-tex">200</annotation></semantics></math>
+trees, max depth
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>6</mn><annotation encoding="application/x-tex">6</annotation></semantics></math>,
+learning rate
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0.1</mn><annotation encoding="application/x-tex">0.1</annotation></semantics></math>).</p></li>
+<li><p><strong>1D-CNN Detector:</strong> One-hot encodes
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>256</mn><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> bp</mtext></mrow></mrow><annotation encoding="application/x-tex">256\text{ bp}</annotation></semantics></math>
+DNA windows
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>4</mn><mo>×</mo><mn>256</mn></mrow><annotation encoding="application/x-tex">4 \times 256</annotation></semantics></math>)
+through three 1D convolutional blocks
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>32</mn><mo>×</mo><mn>7</mn></mrow><annotation encoding="application/x-tex">32 \times 7</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>64</mn><mo>×</mo><mn>5</mn></mrow><annotation encoding="application/x-tex">64 \times 5</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>128</mn><mo>×</mo><mn>3</mn></mrow><annotation encoding="application/x-tex">128 \times 3</annotation></semantics></math>
+with BatchNorm, ReLU, and MaxPool), global average pooling, and a
+64-unit MLP head with
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0.3</mn><annotation encoding="application/x-tex">0.3</annotation></semantics></math>
+dropout, trained for
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>15</mn><annotation encoding="application/x-tex">15</annotation></semantics></math>
+epochs with Adam
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mtext mathvariant="normal">lr</mtext><mo>=</mo><msup><mn>10</mn><mrow><mi>−</mi><mn>3</mn></mrow></msup></mrow><annotation encoding="application/x-tex">\text{lr}=10^{-3}</annotation></semantics></math>)
+on random windows and scored at test time by maximum probability over
+overlapping windows (stride
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>128</mn><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> bp</mtext></mrow></mrow><annotation encoding="application/x-tex">128\text{ bp}</annotation></semantics></math>).</p></li>
+</ol>
+<p>To construct the Kerckhoffs informed-warden matrix, we evaluate five
+schemes (<code>naive</code>, <code>helixsign</code>,
+<code>dpe_global</code>, <code>dpe_gene</code>,
+<code>dpe_context</code>) across three random seeds
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">{</mo><mn>42</mn><mo>,</mo><mn>100</mn><mo>,</mo><mn>2026</mn><mo stretchy="false" form="postfix">}</mo></mrow><annotation encoding="application/x-tex">\{42, 100, 2026\}</annotation></semantics></math>)
+with
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>M</mi><mo>=</mo><mn>64</mn></mrow><annotation encoding="application/x-tex">M=64</annotation></semantics></math>
+carrier sites and DPE slack
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>s</mi><mo>=</mo><mn>6</mn></mrow><annotation encoding="application/x-tex">s=6</annotation></semantics></math>
+bits. Crucially, training and test corpora use distinct secret key seeds
+(‘train_key‘ vs. ‘train_key + 500‘) and disjoint gene sets, ensuring the
+warden learns algorithmic artifacts rather than memorized keys or
+genes.</p>
+<h2
+id="invariance-capacitystealth-sweep-and-noise-benchmarks">Invariance,
+Capacity–Stealth Sweep, and Noise Benchmarks</h2>
+<ul>
+<li><p><strong>Exhaustive Protein Invariance Audit:</strong> Embeds
+alternating bits across all eligible positions of all
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>4</mn><mo>,</mo><mn>290</mn></mrow><annotation encoding="application/x-tex">4,290</annotation></semantics></math>
+clean CDS in <em>E. coli</em> K-12 MG1655 and verifies exact Table 11
+translation equality and homopolymer creation
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>&gt;</mo><mn>4</mn><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> bp</mtext></mrow></mrow><annotation encoding="application/x-tex">&gt;4\text{ bp}</annotation></semantics></math>).</p></li>
+<li><p><strong>Capacity–Stealth Sweep:</strong> Evaluates an informed
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math>-mer
+XGBoost warden against <code>dpe_context</code>
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>s</mi><mo>=</mo><mn>6</mn></mrow><annotation encoding="application/x-tex">s=6</annotation></semantics></math>,
+seed
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>42</mn><annotation encoding="application/x-tex">42</annotation></semantics></math>)
+as carrier count varies over
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>M</mi><mo>∈</mo><mo stretchy="false" form="prefix">{</mo><mn>8</mn><mo>,</mo><mn>16</mn><mo>,</mo><mn>32</mn><mo>,</mo><mn>64</mn><mo>,</mo><mn>128</mn><mo stretchy="false" form="postfix">}</mo></mrow><annotation encoding="application/x-tex">M \in \{8, 16, 32, 64, 128\}</annotation></semantics></math>
+sites per gene.</p></li>
+<li><p><strong>Channel Noise Benchmark:</strong> Evaluates raw (pre-ECC)
+bit recovery and erasure rates over the five test genes
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>64</mn><annotation encoding="application/x-tex">64</annotation></semantics></math>
+bits/gene,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>30</mn><annotation encoding="application/x-tex">30</annotation></semantics></math>
+Monte Carlo trials per gene per rate) under: (i) substitutions at
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>p</mi><mi>s</mi></msub><mo>∈</mo><mo stretchy="false" form="prefix">{</mo><mn>0.1</mn><mi>%</mi><mo>,</mo><mn>0.5</mn><mi>%</mi><mo>,</mo><mn>1</mn><mi>%</mi><mo>,</mo><mn>2</mn><mi>%</mi><mo>,</mo><mn>3</mn><mi>%</mi><mo>,</mo><mn>5</mn><mi>%</mi><mo stretchy="false" form="postfix">}</mo></mrow><annotation encoding="application/x-tex">p_s \in \{0.1\%, 0.5\%, 1\%, 2\%, 3\%, 5\%\}</annotation></semantics></math>
+with
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mo>:</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">2{:}1</annotation></semantics></math>
+transition-to-transversion bias; and (ii) insertion-only, deletion-only,
+and combined indels at
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>p</mi><mi>i</mi></msub><mo>∈</mo><mo stretchy="false" form="prefix">{</mo><mn>0.1</mn><mi>%</mi><mo>,</mo><mn>0.5</mn><mi>%</mi><mo>,</mo><mn>1</mn><mi>%</mi><mo>,</mo><mn>2</mn><mi>%</mi><mo stretchy="false" form="postfix">}</mo></mrow><annotation encoding="application/x-tex">p_i \in \{0.1\%, 0.5\%, 1\%, 2\%\}</annotation></semantics></math>.
+Indel recovery uses a conservative global Needleman–Wunsch
+frame-integrity gate (<code>Bio.Align.PairwiseAligner</code>): if
+<em>any</em> original codon start is displaced from modulo-3 alignment,
+all
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>64</mn><annotation encoding="application/x-tex">64</annotation></semantics></math>
+bits are flagged as erasures.</p></li>
+</ul>
+<h1 id="sec:results">Results and Discussion</h1>
+<h2 id="exhaustive-protein-invariance">Exhaustive Protein
+Invariance</h2>
+<p>Across all
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>4</mn><mo>,</mo><mn>290</mn></mrow><annotation encoding="application/x-tex">4,290</annotation></semantics></math>
+verified <em>E. coli</em> K-12 CDS
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0</mn><annotation encoding="application/x-tex">0</annotation></semantics></math>
+skipped), full-capacity embedding evaluated
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>765</mn><mo>,</mo><mn>026</mn></mrow><annotation encoding="application/x-tex">765,026</annotation></semantics></math>
+synonymous codon mutations in
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>6.07</mn><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> s</mtext></mrow></mrow><annotation encoding="application/x-tex">6.07\text{ s}</annotation></semantics></math>
+with <strong>zero amino acid translation violations</strong>
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>100.0</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">100.0\%</annotation></semantics></math>
+protein identity). Unconstrained full-capacity substitution created
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>192</mn><annotation encoding="application/x-tex">192</annotation></semantics></math>
+new homopolymer runs exceeding
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>4</mn><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> bp</mtext></mrow></mrow><annotation encoding="application/x-tex">4\text{ bp}</annotation></semantics></math>
+across the
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>4</mn><mo>,</mo><mn>290</mn></mrow><annotation encoding="application/x-tex">4,290</annotation></semantics></math>
+genes, motivating synthesis-safety filtering at the embedder/API
+boundary.</p>
+<h2 id="the-informed-warden-finding-and-cross-scheme-matrix">The
+Informed-Warden Finding and Cross-Scheme Matrix</h2>
+<p>Table <a href="#tab:warden_summary" data-reference-type="ref"
+data-reference="tab:warden_summary">1</a> and Fig. <a
+href="#fig:informed_vs_uninformed" data-reference-type="ref"
+data-reference="fig:informed_vs_uninformed">4</a> expose the sharp
+divergence between mis-specified (naive-trained) and informed-warden
+evaluation, while Fig. <a href="#fig:warden_heatmap"
+data-reference-type="ref" data-reference="fig:warden_heatmap">3</a>
+presents the full
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>5</mn><mo>×</mo><mn>5</mn></mrow><annotation encoding="application/x-tex">5 \times 5</annotation></semantics></math>
+cross-scheme ROC AUC matrices.</p>
+<table id="tab:warden_summary">
+<caption>Informed-Warden vs. Naive-Trained ROC AUC
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mtext mathvariant="normal">mean</mtext><mo>±</mo><mtext mathvariant="normal">std</mtext></mrow><annotation encoding="application/x-tex">\text{mean} \pm \text{std}</annotation></semantics></math>
+over 3 seeds;
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>M</mi><mo>=</mo><mn>64</mn></mrow><annotation encoding="application/x-tex">M=64</annotation></semantics></math>
+carriers,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>s</mi><mo>=</mo><mn>6</mn></mrow><annotation encoding="application/x-tex">s=6</annotation></semantics></math>
+slack)</caption>
+<thead>
+<tr>
+<th style="text-align: left;"></th>
+<th colspan="2"
+style="text-align: center;"><strong><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math>-mer
+XGBoost AUC</strong></th>
+<th colspan="2" style="text-align: center;"><strong>1D-CNN
+AUC</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><span>2-3</span> (lr)<span>4-5</span>
+<strong>Scheme</strong></td>
+<td
+style="text-align: center;"><strong>Uninformed<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi></mi><mo>†</mo></msup><annotation encoding="application/x-tex">^\dagger</annotation></semantics></math></strong></td>
+<td style="text-align: center;"><strong>Informed</strong></td>
+<td
+style="text-align: center;"><strong>Uninformed<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi></mi><mo>†</mo></msup><annotation encoding="application/x-tex">^\dagger</annotation></semantics></math></strong></td>
+<td style="text-align: center;"><strong>Informed</strong></td>
+</tr>
+<tr>
+<td style="text-align: left;">Naive (rarest)</td>
+<td
+style="text-align: center;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.4701</mn><mo>±</mo><mn>0.014</mn></mrow><annotation encoding="application/x-tex">0.4701 \pm 0.014</annotation></semantics></math></td>
+<td
+style="text-align: center;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.9996</mn><mo>±</mo><mn>0.000</mn></mrow><annotation encoding="application/x-tex">0.9996 \pm 0.000</annotation></semantics></math></td>
+<td
+style="text-align: center;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.5153</mn><mo>±</mo><mn>0.065</mn></mrow><annotation encoding="application/x-tex">0.5153 \pm 0.065</annotation></semantics></math></td>
+<td
+style="text-align: center;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.9736</mn><mo>±</mo><mn>0.032</mn></mrow><annotation encoding="application/x-tex">0.9736 \pm 0.032</annotation></semantics></math></td>
+</tr>
+<tr>
+<td style="text-align: left;">Rank-2 RSCU</td>
+<td
+style="text-align: center;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.4806</mn><mo>±</mo><mn>0.016</mn></mrow><annotation encoding="application/x-tex">0.4806 \pm 0.016</annotation></semantics></math></td>
+<td
+style="text-align: center;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.9132</mn><mo>±</mo><mn>0.005</mn></mrow><annotation encoding="application/x-tex">0.9132 \pm 0.005</annotation></semantics></math></td>
+<td
+style="text-align: center;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.4824</mn><mo>±</mo><mn>0.019</mn></mrow><annotation encoding="application/x-tex">0.4824 \pm 0.019</annotation></semantics></math></td>
+<td
+style="text-align: center;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.7369</mn><mo>±</mo><mn>0.029</mn></mrow><annotation encoding="application/x-tex">0.7369 \pm 0.029</annotation></semantics></math></td>
+</tr>
+<tr>
+<td style="text-align: left;">DPE-Global</td>
+<td
+style="text-align: center;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.5832</mn><mo>±</mo><mn>0.005</mn></mrow><annotation encoding="application/x-tex">0.5832 \pm 0.005</annotation></semantics></math></td>
+<td
+style="text-align: center;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.8032</mn><mo>±</mo><mn>0.005</mn></mrow><annotation encoding="application/x-tex">0.8032 \pm 0.005</annotation></semantics></math></td>
+<td
+style="text-align: center;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.5051</mn><mo>±</mo><mn>0.016</mn></mrow><annotation encoding="application/x-tex">0.5051 \pm 0.016</annotation></semantics></math></td>
+<td
+style="text-align: center;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.6066</mn><mo>±</mo><mn>0.021</mn></mrow><annotation encoding="application/x-tex">0.6066 \pm 0.021</annotation></semantics></math></td>
+</tr>
+<tr>
+<td style="text-align: left;">DPE-Gene</td>
+<td
+style="text-align: center;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.5832</mn><mo>±</mo><mn>0.009</mn></mrow><annotation encoding="application/x-tex">0.5832 \pm 0.009</annotation></semantics></math></td>
+<td
+style="text-align: center;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.7962</mn><mo>±</mo><mn>0.010</mn></mrow><annotation encoding="application/x-tex">0.7962 \pm 0.010</annotation></semantics></math></td>
+<td
+style="text-align: center;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.5028</mn><mo>±</mo><mn>0.011</mn></mrow><annotation encoding="application/x-tex">0.5028 \pm 0.011</annotation></semantics></math></td>
+<td
+style="text-align: center;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.5977</mn><mo>±</mo><mn>0.016</mn></mrow><annotation encoding="application/x-tex">0.5977 \pm 0.016</annotation></semantics></math></td>
+</tr>
+<tr>
+<td style="text-align: left;">DPE-Context</td>
+<td
+style="text-align: center;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.5523</mn><mo>±</mo><mn>0.009</mn></mrow><annotation encoding="application/x-tex">0.5523 \pm 0.009</annotation></semantics></math></td>
+<td
+style="text-align: center;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.7388</mn><mo>±</mo><mn>0.011</mn></mrow><annotation encoding="application/x-tex">0.7388 \pm 0.011</annotation></semantics></math></td>
+<td
+style="text-align: center;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.5029</mn><mo>±</mo><mn>0.018</mn></mrow><annotation encoding="application/x-tex">0.5029 \pm 0.018</annotation></semantics></math></td>
+<td
+style="text-align: center;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.5590</mn><mo>±</mo><mn>0.015</mn></mrow><annotation encoding="application/x-tex">0.5590 \pm 0.015</annotation></semantics></math></td>
+</tr>
+<tr>
+<td style="text-align: left;">NMC-DPE</td>
+<td
+style="text-align: center;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0.5847</mn><annotation encoding="application/x-tex">0.5847</annotation></semantics></math></td>
+<td
+style="text-align: center;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0.7945</mn><annotation encoding="application/x-tex">0.7945</annotation></semantics></math></td>
+<td
+style="text-align: center;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0.4979</mn><annotation encoding="application/x-tex">0.4979</annotation></semantics></math></td>
+<td
+style="text-align: center;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0.5854</mn><annotation encoding="application/x-tex">0.5854</annotation></semantics></math></td>
+</tr>
+<tr>
+<td colspan="5"
+style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi></mi><mo>†</mo></msup><annotation encoding="application/x-tex">^\dagger</annotation></semantics></math>Trained
+on <code>naive</code> for all non-naive schemes; trained on
+<code>helixsign</code> for <code>naive</code>.</td>
+</tr>
+</tbody>
+</table>
+<figure id="fig:warden_heatmap" data-latex-placement="t">
+<img src="figures/fig_warden_heatmap.png" />
+<figcaption>Kerckhoffs
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>5</mn><mo>×</mo><mn>5</mn></mrow><annotation encoding="application/x-tex">5 \times 5</annotation></semantics></math>
+steganalysis matrix (mean ROC AUC over 3 seeds on 568 held-out test
+genes) for (a)
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math>-mer
+XGBoost and (b) 1D CNN. Highlighted diagonals denote the informed warden
+(trained on the target scheme with an independent key); off-diagonals
+denote mis-specified wardens.</figcaption>
+</figure>
+<figure id="fig:informed_vs_uninformed" data-latex-placement="t">
+<img src="figures/fig_informed_vs_uninformed.png" />
+<figcaption>Mis-specified (naive-trained) versus Kerckhoffs
+informed-warden ROC AUC across all five evaluated schemes for (a)
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math>-mer
+XGBoost and (b) 1D CNN. Error bars indicate standard deviation across
+seeds
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">{</mo><mn>42</mn><mo>,</mo><mn>100</mn><mo>,</mo><mn>2026</mn><mo stretchy="false" form="postfix">}</mo></mrow><annotation encoding="application/x-tex">\{42, 100, 2026\}</annotation></semantics></math>.</figcaption>
+</figure>
+<p>Under the original uninformed benchmark
+(<code>eval_results.json</code>), detectors trained on
+<code>naive</code> scored
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.9996</mn><mo>±</mo><mn>0.0000</mn></mrow><annotation encoding="application/x-tex">0.9996 \pm 0.0000</annotation></semantics></math>
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math>-mer)
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.9955</mn><mo>±</mo><mn>0.0064</mn></mrow><annotation encoding="application/x-tex">0.9955 \pm 0.0064</annotation></semantics></math>
+(CNN) on <code>naive</code> test sequences, but scored
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.4775</mn><mo>±</mo><mn>0.0122</mn></mrow><annotation encoding="application/x-tex">0.4775 \pm 0.0122</annotation></semantics></math>
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math>-mer)
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.5032</mn><mo>±</mo><mn>0.0263</mn></mrow><annotation encoding="application/x-tex">0.5032 \pm 0.0263</annotation></semantics></math>
+(CNN) on Rank-2 RSCU (<code>helixsign</code>). In the informed-warden
+benchmark, the same cross-scheme cells remain near random chance
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.4806</mn><mo>±</mo><mn>0.0160</mn></mrow><annotation encoding="application/x-tex">0.4806 \pm 0.0160</annotation></semantics></math>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math>-mer,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.4824</mn><mo>±</mo><mn>0.0189</mn></mrow><annotation encoding="application/x-tex">0.4824 \pm 0.0189</annotation></semantics></math>
+CNN). However, once the warden trains on Rank-2 RSCU samples itself,
+detection jumps to
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.9132</mn><mo>±</mo><mn>0.0051</mn></mrow><annotation encoding="application/x-tex">0.9132 \pm 0.0051</annotation></semantics></math>
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math>-mer)
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.7369</mn><mo>±</mo><mn>0.0291</mn></mrow><annotation encoding="application/x-tex">0.7369 \pm 0.0291</annotation></semantics></math>
+(CNN). This confirms that uninformed cross-scheme testing measures only
+signature dissimilarity from an artificial baseline, not statistical
+stealth.</p>
+<h2 id="effect-of-dpe-host-models-and-nmc-dpe">Effect of DPE Host Models
+and NMC-DPE</h2>
+<p>Replacing deterministic Rank-2 RSCU with group-balanced DPE
+substantially reduces informed-warden detectability across every host
+model tier (Table <a href="#tab:warden_summary"
+data-reference-type="ref" data-reference="tab:warden_summary">1</a>). On
+the
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math>-mer
+warden at
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>M</mi><mo>=</mo><mn>64</mn></mrow><annotation encoding="application/x-tex">M=64</annotation></semantics></math>
+carriers, matching genome-wide marginals (<code>dpe_global</code>)
+lowers AUC from
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0.9132</mn><annotation encoding="application/x-tex">0.9132</annotation></semantics></math>
+to
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.8032</mn><mo>±</mo><mn>0.0055</mn></mrow><annotation encoding="application/x-tex">0.8032 \pm 0.0055</annotation></semantics></math>,
+gene-conditional marginals (<code>dpe_gene</code>) yield
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.7962</mn><mo>±</mo><mn>0.0100</mn></mrow><annotation encoding="application/x-tex">0.7962 \pm 0.0100</annotation></semantics></math>,
+and dicodon context (<code>dpe_context</code>) reduces AUC further to
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.7388</mn><mo>±</mo><mn>0.0112</mn></mrow><annotation encoding="application/x-tex">0.7388 \pm 0.0112</annotation></semantics></math>—an
+overall
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0.1744</mn><annotation encoding="application/x-tex">0.1744</annotation></semantics></math>
+AUC drop. On the 1D-CNN warden, <code>dpe_context</code> drops informed
+AUC from
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0.7369</mn><annotation encoding="application/x-tex">0.7369</annotation></semantics></math>
+down to
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.5590</mn><mo>±</mo><mn>0.0151</mn></mrow><annotation encoding="application/x-tex">0.5590 \pm 0.0151</annotation></semantics></math>,
+within
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0.06</mn><annotation encoding="application/x-tex">0.06</annotation></semantics></math>
+of random guessing.</p>
+<p>Notably, the residual
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0.7388</mn><annotation encoding="application/x-tex">0.7388</annotation></semantics></math>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math>-mer
+AUC of <code>dpe_context</code> at
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>M</mi><mo>=</mo><mn>64</mn></mrow><annotation encoding="application/x-tex">M=64</annotation></semantics></math>
+indicates that
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>4</mn><annotation encoding="application/x-tex">4</annotation></semantics></math>-mers
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>6</mn><annotation encoding="application/x-tex">6</annotation></semantics></math>-mers
+still detect higher-order correlations beyond adjacent dicodons, as well
+as residual group imbalance at
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>s</mi><mo>=</mo><mn>6</mn></mrow><annotation encoding="application/x-tex">s=6</annotation></semantics></math>
+slack. NMC-DPE is designed to model full-sequence bidirectional codon
+context conditioned on non-carrier sites; its measured outcome is that
+the better host model does <em>not</em> translate into better stealth:
+informed-warden AUC rises to
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0.7945</mn><annotation encoding="application/x-tex">0.7945</annotation></semantics></math>
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math>-mer)
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0.5854</mn><annotation encoding="application/x-tex">0.5854</annotation></semantics></math>
+(1D-CNN), above dicodon-context DPE.</p>
+<h2 id="capacitystealth-trade-off">Capacity–Stealth Trade-Off</h2>
+<p>Figure <a href="#fig:sweep" data-reference-type="ref"
+data-reference="fig:sweep">5</a> and Table <a href="#tab:sweep"
+data-reference-type="ref" data-reference="tab:sweep">2</a> report the
+capacity–stealth frontier of <code>dpe_context</code>
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>s</mi><mo>=</mo><mn>6</mn></mrow><annotation encoding="application/x-tex">s=6</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>≈</mo><mn>0.46</mn></mrow><annotation encoding="application/x-tex">\approx 0.46</annotation></semantics></math>
+bits/site) against an informed
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math>-mer
+XGBoost warden as the number of carrier sites
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>M</mi><annotation encoding="application/x-tex">M</annotation></semantics></math>
+increases from
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>8</mn><annotation encoding="application/x-tex">8</annotation></semantics></math>
+to
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>128</mn><annotation encoding="application/x-tex">128</annotation></semantics></math>
+(seed
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>42</mn><annotation encoding="application/x-tex">42</annotation></semantics></math>).
+At
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>M</mi><mo>=</mo><mn>8</mn></mrow><annotation encoding="application/x-tex">M=8</annotation></semantics></math>
+carriers, the watermark is nearly indistinguishable from native <em>E.
+coli</em> genes (AUC
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0.5204</mn><annotation encoding="application/x-tex">0.5204</annotation></semantics></math>,
+accuracy
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>51.50</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">51.50\%</annotation></semantics></math>).
+Detectability rises smoothly with embedded capacity:
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0.5422</mn><annotation encoding="application/x-tex">0.5422</annotation></semantics></math>
+at
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>M</mi><mo>=</mo><mn>16</mn></mrow><annotation encoding="application/x-tex">M=16</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0.6117</mn><annotation encoding="application/x-tex">0.6117</annotation></semantics></math>
+at
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>M</mi><mo>=</mo><mn>32</mn></mrow><annotation encoding="application/x-tex">M=32</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0.7316</mn><annotation encoding="application/x-tex">0.7316</annotation></semantics></math>
+at
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>M</mi><mo>=</mo><mn>64</mn></mrow><annotation encoding="application/x-tex">M=64</annotation></semantics></math>,
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0.8501</mn><annotation encoding="application/x-tex">0.8501</annotation></semantics></math>
+at
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>M</mi><mo>=</mo><mn>128</mn></mrow><annotation encoding="application/x-tex">M=128</annotation></semantics></math>.
+Thus, practitioners can trade payload redundancy against statistical
+stealth by choosing
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>M</mi><annotation encoding="application/x-tex">M</annotation></semantics></math>
+according to threat exposure.</p>
+<table id="tab:sweep">
+<caption>Capacity–Stealth Frontier for <code>dpe_context</code>
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>s</mi><mo>=</mo><mn>6</mn></mrow><annotation encoding="application/x-tex">s=6</annotation></semantics></math>,
+seed 42,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math>-mer
+XGBoost Informed Warden)</caption>
+<thead>
+<tr>
+<th style="text-align: center;"><strong>Carrier Sites
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>M</mi><annotation encoding="application/x-tex">M</annotation></semantics></math>)</strong></th>
+<th style="text-align: center;"><strong>Approx. Raw Bits</strong></th>
+<th style="text-align: center;"><strong>Informed
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math>-mer
+AUC</strong></th>
+<th style="text-align: center;"><strong>Warden Accuracy</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: center;">8</td>
+<td
+style="text-align: center;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>∼</mo><mn>3.7</mn></mrow><annotation encoding="application/x-tex">\sim 3.7</annotation></semantics></math></td>
+<td style="text-align: center;">0.5204</td>
+<td style="text-align: center;">0.5150</td>
+</tr>
+<tr>
+<td style="text-align: center;">16</td>
+<td
+style="text-align: center;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>∼</mo><mn>7.4</mn></mrow><annotation encoding="application/x-tex">\sim 7.4</annotation></semantics></math></td>
+<td style="text-align: center;">0.5422</td>
+<td style="text-align: center;">0.5308</td>
+</tr>
+<tr>
+<td style="text-align: center;">32</td>
+<td
+style="text-align: center;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>∼</mo><mn>14.7</mn></mrow><annotation encoding="application/x-tex">\sim 14.7</annotation></semantics></math></td>
+<td style="text-align: center;">0.6117</td>
+<td style="text-align: center;">0.5678</td>
+</tr>
+<tr>
+<td style="text-align: center;">64</td>
+<td
+style="text-align: center;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>∼</mo><mn>29.4</mn></mrow><annotation encoding="application/x-tex">\sim 29.4</annotation></semantics></math></td>
+<td style="text-align: center;">0.7316</td>
+<td style="text-align: center;">0.6655</td>
+</tr>
+<tr>
+<td style="text-align: center;">128</td>
+<td
+style="text-align: center;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>∼</mo><mn>58.9</mn></mrow><annotation encoding="application/x-tex">\sim 58.9</annotation></semantics></math></td>
+<td style="text-align: center;">0.8501</td>
+<td style="text-align: center;">0.7861</td>
+</tr>
+</tbody>
+</table>
+<figure id="fig:sweep" data-latex-placement="t">
+<img src="figures/fig_sweep.png" style="width:3.5in" />
+<figcaption>Capacity–stealth trade-off for <code>dpe_context</code>
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>s</mi><mo>=</mo><mn>6</mn></mrow><annotation encoding="application/x-tex">s=6</annotation></semantics></math>,
+seed 42). Informed
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math>-mer
+XGBoost AUC and classification accuracy rise monotonically as more
+carrier sites are stamped per gene.</figcaption>
+</figure>
+<h2 id="channel-noise-robustness-and-indel-limitations">Channel Noise
+Robustness and Indel Limitations</h2>
+<p>Figure <a href="#fig:noise" data-reference-type="ref"
+data-reference="fig:noise">6</a> and Table <a href="#tab:noise"
+data-reference-type="ref" data-reference="tab:noise">3</a> summarize raw
+(pre-ECC) bit recovery over five <em>E. coli</em> test genes
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>30</mn><annotation encoding="application/x-tex">30</annotation></semantics></math>
+Monte Carlo trials each,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>64</mn><annotation encoding="application/x-tex">64</annotation></semantics></math>
+bits/gene). Under substitution noise, raw extraction degrades gracefully
+because reading frames stay intact: recovery is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>100.00</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">100.00\%</annotation></semantics></math>
+at
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.1</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">0.1\%</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>99.45</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">99.45\%</annotation></semantics></math>
+at
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.5</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">0.5\%</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>97.67</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">97.67\%</annotation></semantics></math>
+at
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1.0</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">1.0\%</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>96.88</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">96.88\%</annotation></semantics></math>
+at
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2.0</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">2.0\%</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>95.00</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">95.00\%</annotation></semantics></math>
+at
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>3.0</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">3.0\%</annotation></semantics></math>,
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>92.86</mn><mi>%</mi><mo>±</mo><mn>1.06</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">92.86\% \pm 1.06\%</annotation></semantics></math>
+(raw BER
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>7.14</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">7.14\%</annotation></semantics></math>)
+even at
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>5.0</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">5.0\%</annotation></semantics></math>
+per-base substitution rate—well within the correction budget of tiled
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">R</mi><mi mathvariant="normal">S</mi></mrow><mo stretchy="false" form="prefix">(</mo><mn>16</mn><mo>,</mo><mn>8</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\mathrm{RS}(16,8)</annotation></semantics></math>.</p>
+<table id="tab:noise">
+<caption>Raw (Pre-ECC) Recovery and Erasure Rates Across Biological
+Noise Channels (5 Genes
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>×</mi><annotation encoding="application/x-tex">\times</annotation></semantics></math>
+30 Trials)</caption>
+<thead>
+<tr>
+<th style="text-align: left;"><strong>Channel</strong></th>
+<th style="text-align: center;"><strong>Rate</strong></th>
+<th style="text-align: center;"><strong>Mean Recovery</strong></th>
+<th style="text-align: center;"><strong>Mean Erasure</strong></th>
+<th style="text-align: center;"><strong>Non-Erased BER</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">Substitution</td>
+<td style="text-align: center;">0.1%</td>
+<td
+style="text-align: center;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>100.0</mn><mi>%</mi><mo>±</mo><mn>0.0</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">100.0\% \pm 0.0\%</annotation></semantics></math></td>
+<td style="text-align: center;">0.0%</td>
+<td style="text-align: center;">0.00%</td>
+</tr>
+<tr>
+<td style="text-align: left;">Substitution</td>
+<td style="text-align: center;">0.5%</td>
+<td
+style="text-align: center;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>99.5</mn><mi>%</mi><mo>±</mo><mn>0.1</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">99.5\% \pm 0.1\%</annotation></semantics></math></td>
+<td style="text-align: center;">0.0%</td>
+<td style="text-align: center;">0.55%</td>
+</tr>
+<tr>
+<td style="text-align: left;">Substitution</td>
+<td style="text-align: center;">1.0%</td>
+<td
+style="text-align: center;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>97.7</mn><mi>%</mi><mo>±</mo><mn>0.2</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">97.7\% \pm 0.2\%</annotation></semantics></math></td>
+<td style="text-align: center;">0.0%</td>
+<td style="text-align: center;">2.33%</td>
+</tr>
+<tr>
+<td style="text-align: left;">Substitution</td>
+<td style="text-align: center;">2.0%</td>
+<td
+style="text-align: center;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>96.9</mn><mi>%</mi><mo>±</mo><mn>0.3</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">96.9\% \pm 0.3\%</annotation></semantics></math></td>
+<td style="text-align: center;">0.0%</td>
+<td style="text-align: center;">3.13%</td>
+</tr>
+<tr>
+<td style="text-align: left;">Substitution</td>
+<td style="text-align: center;">3.0%</td>
+<td
+style="text-align: center;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>95.0</mn><mi>%</mi><mo>±</mo><mn>0.5</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">95.0\% \pm 0.5\%</annotation></semantics></math></td>
+<td style="text-align: center;">0.0%</td>
+<td style="text-align: center;">5.00%</td>
+</tr>
+<tr>
+<td style="text-align: left;">Substitution</td>
+<td style="text-align: center;">5.0%</td>
+<td
+style="text-align: center;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>92.9</mn><mi>%</mi><mo>±</mo><mn>1.1</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">92.9\% \pm 1.1\%</annotation></semantics></math></td>
+<td style="text-align: center;">0.0%</td>
+<td style="text-align: center;">7.14%</td>
+</tr>
+<tr>
+<td style="text-align: left;">Insertion-only</td>
+<td style="text-align: center;">0.1%</td>
+<td
+style="text-align: center;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>28.0</mn><mi>%</mi><mo>±</mo><mn>16.8</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">28.0\% \pm 16.8\%</annotation></semantics></math></td>
+<td style="text-align: center;">72.0%</td>
+<td style="text-align: center;">0.00%</td>
+</tr>
+<tr>
+<td style="text-align: left;">Insertion-only</td>
+<td style="text-align: center;">0.5%</td>
+<td
+style="text-align: center;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.7</mn><mi>%</mi><mo>±</mo><mn>1.5</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">0.7\% \pm 1.5\%</annotation></semantics></math></td>
+<td style="text-align: center;">99.3%</td>
+<td style="text-align: center;">0.00%</td>
+</tr>
+<tr>
+<td style="text-align: left;">Insertion-only</td>
+<td style="text-align: center;">1.0%</td>
+<td
+style="text-align: center;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.0</mn><mi>%</mi><mo>±</mo><mn>0.0</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">0.0\% \pm 0.0\%</annotation></semantics></math></td>
+<td style="text-align: center;">100.0%</td>
+<td style="text-align: center;">—</td>
+</tr>
+<tr>
+<td style="text-align: left;">Deletion-only</td>
+<td style="text-align: center;">0.1%</td>
+<td
+style="text-align: center;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>28.7</mn><mi>%</mi><mo>±</mo><mn>17.3</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">28.7\% \pm 17.3\%</annotation></semantics></math></td>
+<td style="text-align: center;">71.3%</td>
+<td style="text-align: center;">0.00%</td>
+</tr>
+<tr>
+<td style="text-align: left;">Deletion-only</td>
+<td style="text-align: center;">0.5%</td>
+<td
+style="text-align: center;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.7</mn><mi>%</mi><mo>±</mo><mn>1.5</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">0.7\% \pm 1.5\%</annotation></semantics></math></td>
+<td style="text-align: center;">99.3%</td>
+<td style="text-align: center;">0.00%</td>
+</tr>
+<tr>
+<td style="text-align: left;">Deletion-only</td>
+<td style="text-align: center;">1.0%</td>
+<td
+style="text-align: center;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.0</mn><mi>%</mi><mo>±</mo><mn>0.0</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">0.0\% \pm 0.0\%</annotation></semantics></math></td>
+<td style="text-align: center;">100.0%</td>
+<td style="text-align: center;">—</td>
+</tr>
+<tr>
+<td style="text-align: left;">Combined Indel</td>
+<td style="text-align: center;">0.1%</td>
+<td
+style="text-align: center;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>45.0</mn><mi>%</mi><mo>±</mo><mn>18.0</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">45.0\% \pm 18.0\%</annotation></semantics></math></td>
+<td style="text-align: center;">54.7%</td>
+<td style="text-align: center;">0.69%</td>
+</tr>
+<tr>
+<td style="text-align: left;">Combined Indel</td>
+<td style="text-align: center;">0.5%</td>
+<td
+style="text-align: center;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>16.8</mn><mi>%</mi><mo>±</mo><mn>10.4</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">16.8\% \pm 10.4\%</annotation></semantics></math></td>
+<td style="text-align: center;">80.0%</td>
+<td style="text-align: center;">17.96%</td>
+</tr>
+<tr>
+<td style="text-align: left;">Combined Indel</td>
+<td style="text-align: center;">1.0%</td>
+<td
+style="text-align: center;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>12.6</mn><mi>%</mi><mo>±</mo><mn>5.4</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">12.6\% \pm 5.4\%</annotation></semantics></math></td>
+<td style="text-align: center;">84.7%</td>
+<td style="text-align: center;">18.78%</td>
+</tr>
+<tr>
+<td style="text-align: left;">Combined Indel</td>
+<td style="text-align: center;">2.0%</td>
+<td
+style="text-align: center;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>5.8</mn><mi>%</mi><mo>±</mo><mn>4.1</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">5.8\% \pm 4.1\%</annotation></semantics></math></td>
+<td style="text-align: center;">92.0%</td>
+<td style="text-align: center;">24.79%</td>
+</tr>
+</tbody>
+</table>
+<figure id="fig:noise" data-latex-placement="t">
+<img src="figures/fig_noise.png" />
+<figcaption>Raw (pre-ECC) channel robustness macro-averaged over five
+<em>E. coli</em> test genes
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>600</mn><mtext mathvariant="normal">–</mtext><mn>2</mn><mo>,</mo><mn>973</mn><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> nt</mtext></mrow></mrow><annotation encoding="application/x-tex">600\text{--}2,973\text{ nt}</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>30</mn><annotation encoding="application/x-tex">30</annotation></semantics></math>
+trials/gene). (a) Under nucleotide substitutions, raw bit recovery
+remains
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>&gt;</mo><mn>92.8</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">&gt;92.8\%</annotation></semantics></math>
+up to
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>5</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">5\%</annotation></semantics></math>
+mutation rate. (b) Under indels without reference-assisted per-carrier
+realignment, the conservative global frame-integrity gate causes rapid
+erasure above
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.1</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">0.1\%</annotation></semantics></math>
+indel rate.</figcaption>
+</figure>
+<p>By contrast, indels pose a fundamental physical barrier to unaligned
+codon extraction. Under the conservative global frame-integrity gate, a
+single frameshifting indel anywhere in a
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>600</mn><mtext mathvariant="normal">–</mtext><mn>2</mn><mo>,</mo><mn>973</mn><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> nt</mtext></mrow></mrow><annotation encoding="application/x-tex">600\text{--}2,973\text{ nt}</annotation></semantics></math>
+gene displaces downstream codon starts and marks all
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>64</mn><annotation encoding="application/x-tex">64</annotation></semantics></math>
+bits as erasures. Consequently, at
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.1</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">0.1\%</annotation></semantics></math>
+per-base rate, insertion-only and deletion-only recovery drop to
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>28.0</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">28.0\%</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>28.7</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">28.7\%</annotation></semantics></math>,
+and collapse to
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.7</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">0.7\%</annotation></semantics></math>
+at
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.5</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">0.5\%</annotation></semantics></math>
+rate and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.0</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">0.0\%</annotation></semantics></math>
+at
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>≥</mo><mn>1.0</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">\ge 1.0\%</annotation></semantics></math>.
+Combined indels exhibit higher apparent recovery
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>45.0</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">45.0\%</annotation></semantics></math>
+at
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.1</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">0.1\%</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>16.8</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">16.8\%</annotation></semantics></math>
+at
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.5</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">0.5\%</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>5.8</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">5.8\%</annotation></semantics></math>
+at
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2.0</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">2.0\%</annotation></semantics></math>)
+because compensating
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>+</mi><mn>1</mn></mrow><annotation encoding="application/x-tex">+1</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mn>1</mn></mrow><annotation encoding="application/x-tex">-1</annotation></semantics></math>
+events occasionally restore modulo-3 reading alignment downstream while
+still corrupting non-erased bits (up to
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>24.79</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">24.79\%</annotation></semantics></math>
+non-erased BER at
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2.0</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">2.0\%</annotation></semantics></math>).
+These results confirm that Reed–Solomon ECC alone cannot survive indels
+without synchronization recovery and per-carrier nucleotide offset
+mapping (<code>carrierStartOffsets</code> via registry-assisted banded
+alignment).</p>
+<h1 id="sec:limitations">Limitations</h1>
+<p>Several limitations bound the claims of this study:</p>
+<ol>
+<li><p><strong>Biological Fitness Not Wet-Lab Validated:</strong>
+Stealth here refers strictly to statistical indistinguishability under
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math>-mer
+and 1D-CNN detectors. Secondary mRNA folding energy, tRNA adaptation,
+ribosome stalling, and <em>in vivo</em> expression yield were not
+experimentally assayed.</p></li>
+<li><p><strong>DPE Rate Overhead vs. ECC Budget:</strong> At slack
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>s</mi><mo>=</mo><mn>6</mn></mrow><annotation encoding="application/x-tex">s=6</annotation></semantics></math>
+bits, <code>dpe_context</code> yields
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>≈</mo><mn>0.46</mn></mrow><annotation encoding="application/x-tex">\approx 0.46</annotation></semantics></math>
+bits/site, requiring
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>∼</mo><mn>278</mn></mrow><annotation encoding="application/x-tex">\sim 278</annotation></semantics></math>
+carrier sites to embed a full 128-bit
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">R</mi><mi mathvariant="normal">S</mi></mrow><mo stretchy="false" form="prefix">(</mo><mn>16</mn><mo>,</mo><mn>8</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\mathrm{RS}(16,8)</annotation></semantics></math>
+codeword; shorter genes
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>&lt;</mo><mn>600</mn><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> nt</mtext></mrow></mrow><annotation encoding="application/x-tex">&lt;600\text{ nt}</annotation></semantics></math>)
+have insufficient capacity for high-slack DPE without reducing
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>s</mi><annotation encoding="application/x-tex">s</annotation></semantics></math>
+or payload size.</p></li>
+<li><p><strong>Host Scope:</strong> All empirical steganalysis and
+dicodon models were trained and evaluated on <em>E. coli</em> K-12;
+eukaryotic or high-GC organisms require host-specific codon and neural
+models.</p></li>
+<li><p><strong>Indel Synchronization:</strong> Standalone extraction
+without a registry reference or synchronization markers fails under
+moderate indel noise
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>&gt;</mo><mn>0.1</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">&gt;0.1\%</annotation></semantics></math>
+per base), and DPE block tables require all codons within an observed
+block to be intact to decode that block’s
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>t</mi><mi>b</mi></msub><annotation encoding="application/x-tex">t_b</annotation></semantics></math>
+bits.</p></li>
+</ol>
+<h1 id="sec:conclusion">Conclusion and Future Work</h1>
+<p>We demonstrated that evaluating synonymous DNA watermarks against
+mis-specified naive baselines creates a misleading impression of
+stealth: Rank-2 RSCU appears near-random
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0.4806</mn><annotation encoding="application/x-tex">0.4806</annotation></semantics></math>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math>-mer
+AUC) to a naive-trained detector yet is exposed at
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0.9132</mn><annotation encoding="application/x-tex">0.9132</annotation></semantics></math>
+AUC by a Kerckhoffs informed warden. To address this, we introduced
+Distribution-Preserving Embedding (DPE) via keyed group-balanced block
+coding over synonymous codon combinations, reducing informed-warden
+detectability to
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0.7388</mn><annotation encoding="application/x-tex">0.7388</annotation></semantics></math>
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math>-mer)
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0.5590</mn><annotation encoding="application/x-tex">0.5590</annotation></semantics></math>
+(1D-CNN) in dicodon-context mode while preserving 100% protein identity
+across 4,290 <em>E. coli</em> genes. We further specified NMC-DPE, a
+Transformer masked-codon host model synchronized exclusively on
+invariant amino acids and unmodified non-carrier codons, which lowered
+host-model cross-entropy only marginally
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>1.5302</mn><annotation encoding="application/x-tex">1.5302</annotation></semantics></math>
+vs. <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>1.5349</mn><annotation encoding="application/x-tex">1.5349</annotation></semantics></math>
+bits/site) and <em>raised</em> informed-warden detectability to
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0.7945</mn><annotation encoding="application/x-tex">0.7945</annotation></semantics></math>
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math>-mer)
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0.5854</mn><annotation encoding="application/x-tex">0.5854</annotation></semantics></math>
+(1D-CNN); combined with a measured group-imbalance bound of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0.005</mn><annotation encoding="application/x-tex">0.005</annotation></semantics></math>
+bits at
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>s</mi><mo>=</mo><mn>6</mn></mrow><annotation encoding="application/x-tex">s=6</annotation></semantics></math>,
+this indicates the residual leak is not first-order codon distribution.
+Future work will benchmark end-to-end post-ECC recovery under DPE block
+erasures, incorporate mRNA folding and homopolymer constraints directly
+into block outcome filtering, and extend NMC-DPE across multi-organism
+genomic corpora.</p>
+<div class="thebibliography">
+<p><span>00</span></p>
+<p>G. M. Church, Y. Gao, and S. Kosuri, “Next-generation digital
+information storage in DNA,” <em>Science</em>, vol. 337, no. 6102,
+p. 1628, Sep. 2012.</p>
+<p>N. Goldman, P. Bertone, S. Chen, C. Dessimoz, E. M. LeProust,
+B. Sipos, and E. Birney, “Towards practical, high-capacity,
+low-maintenance information storage in synthesized DNA,”
+<em>Nature</em>, vol. 494, no. 7435, pp. 77–80, Feb. 2013.</p>
+<p>Y. Erlich and D. Zielinski, “DNA Fountain enables a robust and
+efficient storage architecture,” <em>Science</em>, vol. 355, no. 6328,
+pp. 950–954, Mar. 2017.</p>
+<p>D. G. Gibson <em>et al.</em>, “Creation of a bacterial cell
+controlled by a chemically synthesized genome,” <em>Science</em>,
+vol. 329, no. 5987, pp. 52–56, Jul. 2010.</p>
+<p>D. Heider and A. Barnekow, “DNA-based watermarks using the DNA-Crypt
+algorithm,” <em>BMC Bioinformatics</em>, vol. 8, no. 1, p. 176, May
+2007.</p>
+<p>M. Liss, D. Daubert, K. Brunner, K. Kliche, U. Hammes, A. Leiherer,
+and R. Wagner, “Embedding permanent watermarks in synthetic genes,”
+<em>PLoS ONE</em>, vol. 7, no. 8, p. e42465, Aug. 2012.</p>
+<p>D. Haughton and F. Balado, “Performance of DNA watermarking codes
+under the presence of mutations,” <em>BMC Bioinformatics</em>, vol. 14,
+no. 1, p. 121, Apr. 2013.</p>
+<p>J. E. Gallegos, C. Rogers, A. C. Brouillard, and J. Peccoud,
+“Integrating signatures into synthetic plasmids for provenance
+tracking,” <em>ACS Synthetic Biology</em>, 2020.</p>
+<p>P. M. Sharp and W.-H. Li, “The codon Adaptation Index—a measure of
+directional synonymous codon usage bias, and its potential
+applications,” <em>Nucleic Acids Research</em>, vol. 15, no. 3,
+pp. 1281–1295, Feb. 1987.</p>
+<p>A. Kerckhoffs, “La cryptographie militaire,” <em>Journal des Sciences
+Militaires</em>, vol. IX, pp. 5–38, Jan. 1883.</p>
+<p>C. Cachin, “An information-theoretic model for steganography,” in
+<em>Proc. Int. Workshop on Information Hiding (IH)</em>, Lecture Notes
+in Computer Science, vol. 1525, Springer, 1998, pp. 306–318.</p>
+<p>T. Filler, J. Judas, and J. Fridrich, “Minimizing additive distortion
+in steganography using syndrome-trellis codes,” <em>IEEE Trans.
+Information Forensics and Security</em>, vol. 6, no. 3, pp. 920–935,
+Sep. 2011.</p>
+<p>S. Zhang, Z. Yang, J. Yang, and Y. Huang, “Provably secure generative
+linguistic steganography,” in <em>Findings of the Association for
+Computational Linguistics: ACL-IJCNLP</em>, 2021, pp. 3046–3055.</p>
+<p>J. Fridrich and J. Kodovský, “Rich models for steganalysis of digital
+images,” <em>IEEE Trans. Information Forensics and Security</em>,
+vol. 7, no. 3, pp. 868–882, Jun. 2012.</p>
+<p>I. S. Reed and G. Solomon, “Polynomial codes over certain finite
+fields,” <em>J. Society for Industrial and Applied Mathematics</em>,
+vol. 8, no. 2, pp. 300–304, Jun. 1960.</p>
+<p>T. Chen and C. Guestrin, “XGBoost: A scalable tree boosting system,”
+in <em>Proc. 22nd ACM SIGKDD Int. Conf. Knowledge Discovery and Data
+Mining</em>, Aug. 2016, pp. 785–794.</p>
+<p>A. Vaswani <em>et al.</em>, “Attention is all you need,” in
+<em>Advances in Neural Information Processing Systems (NeurIPS)</em>,
+vol. 30, 2017, pp. 5998–6008.</p>
+</div>
+</body>
+</html>
