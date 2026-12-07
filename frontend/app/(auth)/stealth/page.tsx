@@ -13,7 +13,7 @@ import {
   ReferenceLine,
   Legend,
 } from "recharts";
-import { EyeOff, RefreshCw, ArrowRight } from "lucide-react";
+import { EyeOff, RefreshCw, ArrowRight, AlertTriangle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { EmptyConstructState } from "@/components/shared/EmptyConstructState";
@@ -58,7 +58,7 @@ export default function StealthPage() {
       <div className="p-6 max-w-5xl mx-auto w-full">
         <EmptyConstructState
           title="No Stamped Sequence Loaded"
-          description="Stamp a coding sequence first to evaluate its k-mer XGBoost and 1D-CNN detector scores against a naive baseline."
+          description="Stamp a coding sequence first to evaluate its k-mer XGBoost and 1D-CNN detector probabilities against a naive baseline."
           icon={EyeOff}
         />
       </div>
@@ -71,7 +71,10 @@ export default function StealthPage() {
   const cnnNaive = result?.naiveTag?.cnnDetectorProb;
   const kmerWildtype = result?.wildtype?.kmerDetectorProb;
   const cnnWildtype = result?.wildtype?.cnnDetectorProb;
-  const helixAuc = result?.helixSign?.aucScore;
+
+  const isStub = result?.scoreSource === "synthetic-stub";
+  const activeEmbedder = result?.benchmark?.activeEmbedder;
+  const activeEmbedderInformedKmerAuc = result?.benchmark?.activeEmbedderInformedKmerAuc;
 
   const chartData = result
     ? [
@@ -96,10 +99,10 @@ export default function StealthPage() {
         <div>
           <p className="text-xs font-medium text-[#f97316] mb-1">Step 3 of 5</p>
           <h1 className="text-2xl font-semibold tracking-tight text-[#171717]">
-            Stealth Evaluation (Detector Comparison)
+            Stealth Evaluation (Detector Probabilities)
           </h1>
           <p className="text-sm text-[#6b7280] mt-1">
-            Compare synthetic-detection probability on <strong>{construct.geneName}</strong> against a naive watermark baseline. Target score is near 0.50 (indistinguishable from natural DNA).
+            Per-sequence detector probabilities on <strong>{construct.geneName}</strong> compared with a naive baseline, alongside corpus-level detectability under the informed-warden model.
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2 shrink-0">
@@ -115,6 +118,27 @@ export default function StealthPage() {
         </div>
       </div>
 
+      {isStub && (
+        <div
+          role="alert"
+          className="p-4 rounded-xl border border-[#f97316] bg-[#fff7ed] text-xs text-[#171717] flex items-start gap-3"
+        >
+          <AlertTriangle className="w-4 h-4 text-[#f97316] shrink-0 mt-0.5" />
+          <div className="space-y-1">
+            <p className="font-semibold">
+              Synthetic Stub Probabilities Active (scoreSource: synthetic-stub)
+            </p>
+            <p className="text-[#6b7280] leading-relaxed">
+              No ML detector service is currently attached, so the per-sequence detector scores shown below are deterministic hash-derived placeholders. They are not measurements. Attach the FastAPI ML service to score individual sequences with the trained k-mer and 1D-CNN detectors, or inspect the frozen{" "}
+              <Link href="/benchmark" className="text-[#f97316] font-medium underline">
+                Steganalysis benchmark
+              </Link>{" "}
+              for real corpus measurements.
+            </p>
+          </div>
+        </div>
+      )}
+
       {errorMsg && (
         <div className="p-3 rounded-lg border border-[#f97316] bg-[#fff7ed] text-xs text-[#171717]">
           {errorMsg}
@@ -125,36 +149,41 @@ export default function StealthPage() {
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         <Card>
           <CardContent className="p-5">
-            <span className="text-xs text-[#6b7280] block">k-mer XGBoost Score (Stamped)</span>
+            <span className="text-xs text-[#6b7280] block">k-mer XGBoost Probability (Stamped)</span>
             <span className="text-2xl font-semibold font-mono text-[#171717] mt-1 block">
-              {kmerStamped !== undefined ? kmerStamped.toFixed(3) : "—"}
+              {kmerStamped !== undefined ? `${(kmerStamped * 100).toFixed(1)}% (${kmerStamped.toFixed(3)})` : "—"}
             </span>
             <span className="text-xs text-[#6b7280] mt-1 block">
-              {kmerWildtype !== undefined ? `WT: ${kmerWildtype.toFixed(3)} · ` : ""}
-              {kmerNaive !== undefined ? `Naive: ${kmerNaive.toFixed(3)}` : "Awaiting run"}
+              {kmerWildtype !== undefined ? `WT prob: ${kmerWildtype.toFixed(3)} · ` : ""}
+              {kmerNaive !== undefined ? `Naive prob: ${kmerNaive.toFixed(3)}` : "Awaiting run"}
             </span>
           </CardContent>
         </Card>
         <Card>
           <CardContent className="p-5">
-            <span className="text-xs text-[#6b7280] block">1D-CNN Score (Stamped)</span>
+            <span className="text-xs text-[#6b7280] block">1D-CNN Probability (Stamped)</span>
             <span className="text-2xl font-semibold font-mono text-[#171717] mt-1 block">
-              {cnnStamped !== undefined ? cnnStamped.toFixed(3) : "—"}
+              {cnnStamped !== undefined ? `${(cnnStamped * 100).toFixed(1)}% (${cnnStamped.toFixed(3)})` : "—"}
             </span>
             <span className="text-xs text-[#6b7280] mt-1 block">
-              {cnnWildtype !== undefined ? `WT: ${cnnWildtype.toFixed(3)} · ` : ""}
-              {cnnNaive !== undefined ? `Naive: ${cnnNaive.toFixed(3)}` : "Awaiting run"}
+              {cnnWildtype !== undefined ? `WT prob: ${cnnWildtype.toFixed(3)} · ` : ""}
+              {cnnNaive !== undefined ? `Naive prob: ${cnnNaive.toFixed(3)}` : "Awaiting run"}
             </span>
           </CardContent>
         </Card>
         <Card>
           <CardContent className="p-5">
-            <span className="text-xs text-[#6b7280] block">Measured Stealth AUC (vs. Wildtype)</span>
+            <span className="text-xs text-[#6b7280] block">
+              Corpus-Level Detectability (Active Embedder{activeEmbedder ? `: ${activeEmbedder}` : ""})
+            </span>
             <span className="text-2xl font-semibold font-mono text-[#f97316] mt-1 block">
-              {helixAuc !== undefined ? helixAuc.toFixed(3) : "—"}
+              {activeEmbedderInformedKmerAuc != null ? activeEmbedderInformedKmerAuc.toFixed(4) : "—"}
             </span>
             <span className="text-xs text-[#6b7280] mt-1 block">
-              Target ≈ 0.500 (indistinguishable from WT)
+              Informed-warden k-mer AUC ·{" "}
+              <Link href="/benchmark" className="text-[#f97316] font-medium underline hover:text-[#ea580c]">
+                Full benchmark &rarr;
+              </Link>
             </span>
           </CardContent>
         </Card>
@@ -163,9 +192,15 @@ export default function StealthPage() {
       {/* Comparison Bar Chart */}
       <Card>
         <CardHeader className="pb-3 border-b border-[#e5e7eb]">
-          <CardTitle className="text-sm">Detection Probability: Wildtype vs. HelixSign Stamped vs. Naive Baseline</CardTitle>
+          <CardTitle className="text-sm">
+            Per-Sequence Detector Probability: Wildtype vs. HelixSign Stamped vs. Naive Baseline
+          </CardTitle>
           <CardDescription className="text-xs">
-            Stealth succeeds when HelixSign Stamped matches Wildtype closely while Naive Baseline spikes toward 1.00.
+            Detector output probabilities (0.0 to 1.0) on this construct. AUC is a corpus-level metric reported separately on the{" "}
+            <Link href="/benchmark" className="text-[#f97316] underline">
+              benchmark page
+            </Link>
+            .
           </CardDescription>
         </CardHeader>
         <CardContent className="pt-6">
@@ -185,7 +220,7 @@ export default function StealthPage() {
                   }}
                 />
                 <Legend wrapperStyle={{ fontSize: "12px" }} />
-                <ReferenceLine y={0.5} stroke="#f97316" strokeDasharray="4 4" label={{ value: "0.50 Chance", fill: "#f97316", fontSize: 11, position: "right" }} />
+                <ReferenceLine y={0.5} stroke="#f97316" strokeDasharray="4 4" label={{ value: "50% prob", fill: "#f97316", fontSize: 11, position: "right" }} />
                 {kmerWildtype !== undefined && (
                   <Bar dataKey="Wildtype" fill="#f97316" radius={[6, 6, 0, 0]} maxBarSize={56} />
                 )}
@@ -196,6 +231,65 @@ export default function StealthPage() {
           </div>
         </CardContent>
       </Card>
+
+      {/* Corpus Benchmark Context */}
+      {result?.benchmark && (
+        <Card>
+          <CardHeader className="pb-3 border-b border-[#e5e7eb] flex flex-row items-center justify-between gap-4">
+            <div>
+              <CardTitle className="text-sm">Corpus-Level Informed-Warden Context</CardTitle>
+              <CardDescription className="text-xs mt-1">
+                {result.benchmark.threatModel}
+              </CardDescription>
+            </div>
+            <Link href="/benchmark" className="shrink-0">
+              <Button variant="outline" size="sm" className="text-xs gap-1.5 whitespace-nowrap">
+                View Full Benchmark <ArrowRight className="w-3.5 h-3.5" />
+              </Button>
+            </Link>
+          </CardHeader>
+          <CardContent className="pt-4 space-y-3 text-xs">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              {result.benchmark.schemes.map((s) => (
+                <div
+                  key={s.scheme}
+                  className={`p-3.5 rounded-lg border ${
+                    s.scheme === result.benchmark?.activeEmbedder
+                      ? "border-[#f97316] bg-[#fff7ed]"
+                      : "border-[#e5e7eb] bg-[#fafafa]"
+                  }`}
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="font-semibold text-[#171717]">{s.label}</span>
+                    {s.scheme === result.benchmark?.activeEmbedder && (
+                      <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-[#ffffff] border border-[#f97316] text-[#f97316]">
+                        Active Embedder
+                      </span>
+                    )}
+                  </div>
+                  <div className="mt-2 flex flex-wrap gap-4 font-mono text-[11px] text-[#6b7280]">
+                    <span>
+                      Informed k-mer AUC:{" "}
+                      <strong className="text-[#171717]">{s.informedKmerAuc.toFixed(4)}</strong>
+                    </span>
+                    <span>
+                      Informed CNN AUC:{" "}
+                      <strong className="text-[#171717]">{s.informedCnnAuc.toFixed(4)}</strong>
+                    </span>
+                  </div>
+                </div>
+              ))}
+            </div>
+            {result.benchmark.caveats?.length > 0 && (
+              <ul className="space-y-1 text-[#6b7280] list-disc pl-5">
+                {result.benchmark.caveats.map((c, idx) => (
+                  <li key={idx}>{c}</li>
+                ))}
+              </ul>
+            )}
+          </CardContent>
+        </Card>
+      )}
     </div>
   );
 }

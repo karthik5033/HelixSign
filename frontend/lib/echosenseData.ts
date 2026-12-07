@@ -1,5 +1,5 @@
 // HelixSign - Authentic Synthetic Biology, DNA Steganography & Provenance Verification Mock Data
-// Based on PRD, TRD & Bio-Steganography Research Literature (E. coli K-12 MG1655, WGAN-GP, Reed-Solomon ECC)
+// Based on PRD, TRD & Bio-Steganography Research Literature (E. coli K-12 MG1655, DPE, Reed-Solomon ECC)
 
 export interface AnalysisRecord {
   id: string;
@@ -12,7 +12,7 @@ export interface AnalysisRecord {
   confidence: number;
   f1Score: number;
   accuracy: number;
-  rocAuc: number;
+  rocAuc: number | null;
   status: "Completed" | "Processing" | "Alert" | "Queued";
   changepointsDetected: number;
   anomalyScore: number;
@@ -36,7 +36,7 @@ export const RECENT_ANALYSES: AnalysisRecord[] = [
     confidence: 0.994,
     f1Score: 1.000,
     accuracy: 0.998,
-    rocAuc: 0.505,
+    rocAuc: null,
     status: "Completed",
     changepointsDetected: 64,
     anomalyScore: 0.14,
@@ -44,7 +44,7 @@ export const RECENT_ANALYSES: AnalysisRecord[] = [
     timeDelay: 4,
     h0Features: 64,
     h1Features: 16,
-    persistenceEntropy: 0.505,
+    persistenceEntropy: 0.312,
     notes: "Synonymous codon substitution complete across 64 carrier positions. Reconstructed coding sequence preserves 100% primary amino acid translation with negligible host codon adaptation perturbation (ΔCAI < 0.012).",
   },
   {
@@ -58,7 +58,7 @@ export const RECENT_ANALYSES: AnalysisRecord[] = [
     confidence: 0.978,
     f1Score: 1.000,
     accuracy: 0.985,
-    rocAuc: 0.498,
+    rocAuc: null,
     status: "Completed",
     changepointsDetected: 32,
     anomalyScore: 0.08,
@@ -66,7 +66,7 @@ export const RECENT_ANALYSES: AnalysisRecord[] = [
     timeDelay: 6,
     h0Features: 32,
     h1Features: 8,
-    persistenceEntropy: 0.498,
+    persistenceEntropy: 0.284,
     notes: "Survives 15% synonymous shuffling attack in the Attacker Arena with full 16-byte Reed-Solomon payload recovery.",
   },
   {
@@ -80,7 +80,7 @@ export const RECENT_ANALYSES: AnalysisRecord[] = [
     confidence: 0.991,
     f1Score: 1.000,
     accuracy: 0.992,
-    rocAuc: 0.512,
+    rocAuc: null,
     status: "Completed",
     changepointsDetected: 128,
     anomalyScore: 0.11,
@@ -88,7 +88,7 @@ export const RECENT_ANALYSES: AnalysisRecord[] = [
     timeDelay: 5,
     h0Features: 128,
     h1Features: 32,
-    persistenceEntropy: 0.512,
+    persistenceEntropy: 0.341,
     notes: "Multi-tile Reed-Solomon redundancy active across 4 independent segments; tolerates up to 3.5% random point mutations.",
   },
   {
@@ -102,7 +102,7 @@ export const RECENT_ANALYSES: AnalysisRecord[] = [
     confidence: 0.998,
     f1Score: 1.000,
     accuracy: 1.000,
-    rocAuc: 0.500,
+    rocAuc: null,
     status: "Completed",
     changepointsDetected: 0,
     anomalyScore: 0.01,
@@ -110,7 +110,7 @@ export const RECENT_ANALYSES: AnalysisRecord[] = [
     timeDelay: 3,
     h0Features: 0,
     h1Features: 0,
-    persistenceEntropy: 0.500,
+    persistenceEntropy: 0.120,
     notes: "Wildtype un-watermarked negative control; passes all biological viability and codon adaptation checks.",
   },
   {
@@ -124,7 +124,7 @@ export const RECENT_ANALYSES: AnalysisRecord[] = [
     confidence: 0.982,
     f1Score: 1.000,
     accuracy: 0.988,
-    rocAuc: 0.502,
+    rocAuc: null,
     status: "Completed",
     changepointsDetected: 32,
     anomalyScore: 0.09,
@@ -132,7 +132,7 @@ export const RECENT_ANALYSES: AnalysisRecord[] = [
     timeDelay: 5,
     h0Features: 32,
     h1Features: 8,
-    persistenceEntropy: 0.502,
+    persistenceEntropy: 0.275,
     notes: "64-bit cryptographic ownership payload verified with 100% protein identity and zero homopolymer runs over 4 bp.",
   },
 ];
@@ -144,7 +144,7 @@ export const DASHBOARD_STATS = {
   datasetsLoaded: 12,
   damageAlertsToday: 0,
   meanAccuracy: 100.0,
-  meanRocAuc: 0.505,
+  meanRocAuc: null,
   meanDetectionDelayMs: 42,
   precursorsDetectedCount: 64,
 };
@@ -262,7 +262,7 @@ export const MOCK_BOCD_TIMELINE = [
   { time: "4.5s", probability: 0.04, hazard: 0.005, isChangepoint: false },
   { time: "5.0s", probability: 0.07, hazard: 0.009, isChangepoint: false },
   { time: "5.5s", probability: 0.14, hazard: 0.018, isChangepoint: false },
-  { time: "6.2s", probability: 0.96, hazard: 0.490, isChangepoint: true, label: "CP-3 (WGAN k-mer Frequency Boundary)" },
+  { time: "6.2s", probability: 0.96, hazard: 0.490, isChangepoint: true, label: "CP-3 (DPE Codon Frequency Boundary)" },
   { time: "7.0s", probability: 0.12, hazard: 0.015, isChangepoint: false },
 ];
 
@@ -295,8 +295,8 @@ export interface ModelBenchmark {
 
 export const MODEL_COMPARISON_TABLE: ModelBenchmark[] = [
   { metric: "Protein Identity Preservation", helixSign: "100.0%", directCodon: "91.4%", naiveBarcode: "88.2%", bestModel: "helixSign" },
-  { metric: "Detector Stealth (AUC vs XGBoost)", helixSign: "0.505 (Chance)", directCodon: "0.998 (Flagged)", naiveBarcode: "0.985 (Flagged)", bestModel: "helixSign" },
-  { metric: "Detector Stealth (AUC vs 1D CNN)", helixSign: "0.498 (Chance)", directCodon: "0.992 (Flagged)", naiveBarcode: "0.979 (Flagged)", bestModel: "helixSign" },
+  { metric: "Informed-Warden AUC (XGBoost)", helixSign: "See /benchmark", directCodon: "See /benchmark", naiveBarcode: "See /benchmark", bestModel: "helixSign" },
+  { metric: "Informed-Warden AUC (1D CNN)", helixSign: "See /benchmark", directCodon: "See /benchmark", naiveBarcode: "See /benchmark", bestModel: "helixSign" },
   { metric: "Codon Adaptation Index (CAI)", helixSign: "0.988", directCodon: "0.812", naiveBarcode: "0.745", bestModel: "helixSign" },
   { metric: "Recovery at 1.0% Mutation Noise", helixSign: "99.4%", directCodon: "68.2%", naiveBarcode: "54.1%", bestModel: "helixSign" },
   { metric: "Recovery under Synonymous Shuffle (15%)", helixSign: "94.2%", directCodon: "12.0%", naiveBarcode: "0.0%", bestModel: "helixSign" },
@@ -308,11 +308,11 @@ export const MODEL_COMPARISON_TABLE: ModelBenchmark[] = [
 // Feature Importance Ranking (Biophysical & Steganographic Metrics)
 export const TOPOLOGICAL_FEATURE_IMPORTANCE = [
   { name: "Host Codon Adaptation (ΔCAI)", importance: 0.284, category: "Biophysical" },
-  { name: "k-mer MMD Discrepancy (k=3,4)", importance: 0.216, category: "Adversarial" },
+  { name: "Host Codon Frequency Alignment", importance: 0.216, category: "Embedding" },
   { name: "Reed-Solomon Parity Margin", importance: 0.168, category: "ECC Coding" },
   { name: "Homopolymer Run Length Check", importance: 0.125, category: "Viability" },
   { name: "Local GC Skew Deviation", importance: 0.089, category: "Biophysical" },
-  { name: "WGAN Discriminator Logits", importance: 0.064, category: "Stealth" },
+  { name: "Informed-Warden Detector Score", importance: 0.064, category: "Steganalysis" },
   { name: "HKDF Carrier Uniformity", importance: 0.054, category: "Crypto" },
 ];
 
@@ -422,7 +422,7 @@ export const ASSESSMENT_REPORTS: AssessmentReport[] = [
     accuracy: 0.998,
     changepoints: 64,
     h1Loops: 16,
-    maxPersistence: 0.505,
+    maxPersistence: 0.312,
     specimen: "lacZ β-Galactosidase (3,075 bp)",
     leadTimeMs: 42,
     auditHash: "SHA-256: 4e91b0c9a41e8f23",
@@ -442,7 +442,7 @@ export const ASSESSMENT_REPORTS: AssessmentReport[] = [
     accuracy: 0.985,
     changepoints: 128,
     h1Loops: 32,
-    maxPersistence: 0.512,
+    maxPersistence: 0.341,
     specimen: "SpCas9 Endonuclease (4,104 bp)",
     leadTimeMs: 58,
     auditHash: "SHA-256: 7f8a42c3e12d90a1",
@@ -455,14 +455,14 @@ export const ASSESSMENT_REPORTS: AssessmentReport[] = [
     dateGenerated: "2026-11-12 18:15 UTC",
     author: "HelixSign Auto-Assessment Engine",
     precursorRisk: "Moderate",
-    primaryDamageMode: "Detector AUC = 0.498 (Random Chance Level)",
-    overallCondition: "Stealth Certified — Both k-mer XGBoost and 1D CNN detectors fail to distinguish construct from wildtype host.",
+    primaryDamageMode: "Informed-Warden Corpus Evaluation (see /benchmark)",
+    overallCondition: "Evaluated against informed-warden k-mer XGBoost and 1D-CNN detectors; corpus-level AUCs reported in benchmark.json.",
     fileSize: "2.1 MB (PDF)",
     f1Score: 1.000,
     accuracy: 0.992,
     changepoints: 32,
     h1Loops: 8,
-    maxPersistence: 0.498,
+    maxPersistence: 0.284,
     specimen: "GFP Reporter (717 bp)",
     leadTimeMs: 36,
     auditHash: "SHA-256: 9b20ce4567df41a9",
@@ -482,7 +482,7 @@ export const ASSESSMENT_REPORTS: AssessmentReport[] = [
     accuracy: 0.967,
     changepoints: 64,
     h1Loops: 16,
-    maxPersistence: 0.505,
+    maxPersistence: 0.312,
     specimen: "lacZ β-Galactosidase (3,075 bp)",
     leadTimeMs: 44,
     auditHash: "SHA-256: 1a88ee744b207e99",
@@ -502,7 +502,7 @@ export const ASSESSMENT_REPORTS: AssessmentReport[] = [
     accuracy: 1.000,
     changepoints: 0,
     h1Loops: 0,
-    maxPersistence: 0.500,
+    maxPersistence: 0.120,
     specimen: "Wildtype MG1655 (1,500 bp)",
     leadTimeMs: 0,
     auditHash: "SHA-256: 3c55d0899e1a8810",
@@ -522,7 +522,7 @@ export const ASSESSMENT_REPORTS: AssessmentReport[] = [
     accuracy: 0.988,
     changepoints: 32,
     h1Loops: 8,
-    maxPersistence: 0.502,
+    maxPersistence: 0.275,
     specimen: "mCherry Expression Cassette (711 bp)",
     leadTimeMs: 38,
     auditHash: "SHA-256: 8f44ae921c97a552",

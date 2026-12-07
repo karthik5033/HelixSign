@@ -57,7 +57,7 @@ const CARRIER_LOCI: CarrierLocus[] = [
     tag: "Project Byte 2",
     metric: "Host Matched",
     story:
-      "WGAN-GP realism refinement preserves natural E. coli k-mer frequencies so biosecurity 1D-CNN & XGBoost detectors score it like wild-type DNA.",
+      "The distribution-preserving embedder (DPE) samples synonymous carrier codons to match native E. coli codon statistics while preserving 100% protein identity.",
   },
   {
     bpIndex: 12,
@@ -840,7 +840,7 @@ export function RealisticDnaModel() {
             Cryptographic IP ownership, engineered into the wobble base
           </h3>
           <p className="text-xs text-[#6b7280] mt-1 leading-relaxed">
-            HelixSign embeds a signed 64-bit provenance payload (Owner · Project · Batch · MAC) across HKDF-keyed 3rd-position wobble bases, protected by Reed-Solomon <span className="font-mono text-[#171717]">RS(16,8)</span> and refined via WGAN-GP to match native <span className="italic">E. coli</span> codon kinetics.
+            HelixSign embeds a signed 64-bit provenance payload (Owner · Project · Batch · MAC) across HKDF-keyed 3rd-position wobble bases, protected by Reed-Solomon <span className="font-mono text-[#171717]">RS(16,8)</span> over GF(256) and sampled by a distribution-preserving embedder (DPE) to match native <span className="italic">E. coli</span> codon statistics.
           </p>
         </div>
 

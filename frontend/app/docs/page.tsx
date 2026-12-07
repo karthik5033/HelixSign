@@ -59,7 +59,7 @@ const ICON_MAP: Record<string, React.ElementType> = {
 const FRAMEWORK_PILLS = [
  { name: "Python SDK", badge: "v2.0", color: "text-[#6b7280] border-[#e5e7eb] bg-[#fafafa]" },
  { name: "reedsolo GF(2⁸)", badge: "RS(16,8)", color: "text-[#171717] border-[#e5e7eb] bg-[#fafafa]" },
- { name: "PyTorch", badge: "WGAN-GP", color: "text-[#6b7280] border-[#e5e7eb] bg-[#fafafa]" },
+ { name: "PyTorch", badge: "1D-CNN", color: "text-[#6b7280] border-[#e5e7eb] bg-[#fafafa]" },
  { name: "FastAPI", badge: "REST", color: "text-teal-400 border-teal-500/30 bg-teal-500/10" },
  { name: "Biopython", badge: "SeqIO", color: "text-[#6b7280] border-[#e5e7eb] bg-[#fafafa]" },
  { name: "Table 11", badge: "Bacterial", color: "text-orange-400 border-orange-500/30 bg-orange-500/10" },

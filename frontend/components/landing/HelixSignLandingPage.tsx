@@ -68,9 +68,9 @@ function PipelinePreviewGrid() {
           <span className="text-xs text-[#6b7280] mt-1 block">Survives mutations &amp; indels</span>
         </div>
         <div className="p-4 rounded-xl border border-[#e5e7eb] bg-[#fafafa]">
-          <span className="text-xs text-[#6b7280] block">Stealth Score</span>
-          <span className="text-2xl font-semibold font-mono text-[#f97316] mt-1 block">Undetectable</span>
-          <span className="text-xs text-[#6b7280] mt-1 block">Matches natural host DNA</span>
+          <span className="text-xs text-[#6b7280] block">Codon Embedding</span>
+          <span className="text-2xl font-semibold font-mono text-[#171717] mt-1 block">DPE + HKDF</span>
+          <span className="text-xs text-[#6b7280] mt-1 block">Matches host codon statistics</span>
         </div>
         <div className="p-4 rounded-xl border border-[#e5e7eb] bg-[#fafafa]">
           <span className="text-xs text-[#6b7280] block">Origin Lookup</span>
@@ -99,7 +99,7 @@ import {
 // Scientific and Engineering Stacks for HelixSign
 const FRAMEWORKS = [
  { name: "Python", icon: PythonLogo },
- { name: "PyTorch (WGAN-GP)", icon: PyTorchLogo },
+ { name: "PyTorch (1D-CNN)", icon: PyTorchLogo },
  { name: "Biopython SeqIO", icon: BiopythonLogo },
  { name: "reedsolo GF(2⁸)", icon: ReedSoloLogo },
  { name: "NumPy", icon: NumPyLogo },
@@ -147,8 +147,8 @@ const SECURITY_CARDS = [
  ),
  },
  {
- title: "WGAN-GP Realism Refiner",
- desc: "Adversarial k-mer distribution matching (λ=10) forces biosecurity 1D-CNN and LSTM classifier detection AUC to chance (0.505).",
+ title: "Distribution-Preserving Embedder",
+ desc: "Samples carrier codons to match host codon usage statistics while preserving 100% protein identity; audited under an informed-warden model.",
  icon: (
  <svg className="w-4 h-4 text-[#f97316]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
  <circle cx="12" cy="12" r="10" />
@@ -213,16 +213,42 @@ const SECURITY_CARDS = [
  },
 ];
 
-// Scale Stat Cards
-const SCALE_STATS = [
+// Scale Stat Cards (non-AUC static metrics; benchmark AUC is injected from /benchmark.json)
+const BASE_SCALE_STATS = [
  { value: "100.0%", label: "Protein Invariance" },
  { value: "64 Loci", label: "Synonymous Carriers" },
- { value: "RS(16,8)", label: "GF(2⁸) Reed-Solomon" },
- { value: "0.505", label: "Stealth AUC (Chance)" },
+ { value: "RS(16,8)", label: "GF(256) Reed-Solomon" },
  { value: "1,025", label: "lacZ Benchmark Codons" },
  { value: "0.988", label: "Host CAI Score" },
  { value: "+0.14%", label: "Local GC Drift" },
 ];
+
+interface BenchmarkSchemeSummary {
+ scheme: string;
+ label: string;
+ description: string;
+ kmer: { informedAuc: number; informedStd: number | null; uninformedAucBest: number };
+ cnn: { informedAuc: number; informedStd: number | null; uninformedAucBest: number };
+}
+
+interface BenchmarkJsonData {
+ generated: string;
+ threatModel: string;
+ corpus: {
+  host: string;
+  trainGenes: number;
+  testGenes: number;
+  seeds: number[];
+  partitioning: string;
+ };
+ schemes: BenchmarkSchemeSummary[];
+ capacityStealthFrontier: {
+  note: string;
+  bitsPerSiteApprox: number;
+  points: Array<{ carrierSites: number; informedAuc: number; slackBits: number }>;
+ };
+ caveats: string[];
+}
 
 // Pricing & Deployment Tiers
 const PRICING_PLANS = [
@@ -264,69 +290,7 @@ const PRICING_PLANS = [
  },
 ];
 
-// Benchmark Models Arena Data
-const BENCHMARK_MODELS = [
- {
- model: "HelixSign (Our Framework)",
- cost: "12 ms",
- overall: "100.0%",
- auth: "0.505",
- tables: "99.8%",
- functions: "99.4%",
- storage: "0.988",
- sites: "+0.14%",
- messaging: "t=4 sym",
- highlight: true,
- },
- {
- model: "Direct Codon Injection",
- cost: "4 ms",
- overall: "100.0%",
- auth: "0.892",
- tables: "88.5%",
- functions: "78.2%",
- storage: "0.812",
- sites: "+4.20%",
- messaging: "0 sym",
- highlight: false,
- },
- {
- model: "Random Synonymous (No RS)",
- cost: "8 ms",
- overall: "100.0%",
- auth: "0.865",
- tables: "91.0%",
- functions: "62.4%",
- storage: "0.840",
- sites: "+2.80%",
- messaging: "0 sym",
- highlight: false,
- },
- {
- model: "Homopolymer Unchecked",
- cost: "3 ms",
- overall: "100.0%",
- auth: "0.841",
- tables: "74.0%",
- functions: "55.1%",
- storage: "0.795",
- sites: "+5.10%",
- messaging: "0 sym",
- highlight: false,
- },
- {
- model: "Unkeyed Deterministic",
- cost: "6 ms",
- overall: "100.0%",
- auth: "0.920",
- tables: "94.2%",
- functions: "48.0%",
- storage: "0.890",
- sites: "+1.90%",
- messaging: "1 sym",
- highlight: false,
- },
-];
+// Benchmark schemes are loaded at runtime from /benchmark.json
 
 const CONSOLE_DEMO_QUERIES = [
  {
@@ -337,24 +301,24 @@ const CONSOLE_DEMO_QUERIES = [
  step1Metric: "Entropy = 7.994 bits • 64 loci",
  step2Name: "reedsolo.encode_rs16_8(owner='ApexBio', payload=64b)",
  step2Metric: "t=4 symbol error correction • GF(2⁸)",
- response: "Construct verified. 64 synonymous carrier codons assigned across reading frames. Mean CAI = 0.988, stealth AUC = 0.505 against biosecurity detection model.",
+ response: "Construct verified. 64 synonymous carrier codons assigned across reading frames via HKDF key derivation. Mean CAI = 0.988, 100% protein identity preserved.",
  sql: "SELECT locus_id, from_codon, to_codon, amino_acid, wi, rs_symbol FROM lacz_stealth_eval",
  tableName: "lacz_stealth_eval",
  totalRows: "1,025 codons logged • 64 carrier loci",
  carrierRows: [
- { id: "LOC-014", locus: 14, from: "GAG", to: "GAA", aa: "Glu (E)", wi: 0.988, rsHex: "0x7E", status: "Stealth Pass", desc: "Wobble base transition in catalytic cleft" },
- { id: "LOC-028", locus: 28, from: "CTG", to: "CTA", aa: "Leu (L)", wi: 0.965, rsHex: "0x3B", status: "Stealth Pass", desc: "Beta-turn motif preserving tetramer packing" },
- { id: "LOC-042", locus: 42, from: "GTG", to: "GTA", aa: "Val (V)", wi: 0.972, rsHex: "0xA4", status: "Stealth Pass", desc: "Hydrophobic core synonymous transition" },
- { id: "LOC-058", locus: 58, from: "GCG", to: "GCA", aa: "Ala (A)", wi: 0.980, rsHex: "0x1F", status: "Stealth Pass", desc: "Surface loop codon at native adaptiveness" },
- { id: "LOC-075", locus: 75, from: "ACC", to: "ACA", aa: "Thr (T)", wi: 0.962, rsHex: "0x52", status: "Stealth Pass", desc: "Subunit contact linker flexibility maintained" },
- { id: "LOC-092", locus: 92, from: "CGT", to: "CGC", aa: "Arg (R)", wi: 0.991, rsHex: "0x8D", status: "Stealth Pass", desc: "High-expression codon preserves translation rate" },
- { id: "LOC-110", locus: 110, from: "GAT", to: "GAC", aa: "Asp (D)", wi: 0.985, rsHex: "0x43", status: "Stealth Pass", desc: "Electrostatic coordination loop invariant" },
- { id: "LOC-128", locus: 128, from: "TTT", to: "TTC", aa: "Phe (F)", wi: 0.974, rsHex: "0x9B", status: "Stealth Pass", desc: "Aromatic sidechain packing invariant" },
+ { id: "LOC-014", locus: 14, from: "GAG", to: "GAA", aa: "Glu (E)", wi: 0.988, rsHex: "0x7E", status: "100% AA Match", desc: "Wobble base transition in catalytic cleft" },
+ { id: "LOC-028", locus: 28, from: "CTG", to: "CTA", aa: "Leu (L)", wi: 0.965, rsHex: "0x3B", status: "100% AA Match", desc: "Beta-turn motif preserving tetramer packing" },
+ { id: "LOC-042", locus: 42, from: "GTG", to: "GTA", aa: "Val (V)", wi: 0.972, rsHex: "0xA4", status: "100% AA Match", desc: "Hydrophobic core synonymous transition" },
+ { id: "LOC-058", locus: 58, from: "GCG", to: "GCA", aa: "Ala (A)", wi: 0.980, rsHex: "0x1F", status: "100% AA Match", desc: "Surface loop codon at native adaptiveness" },
+ { id: "LOC-075", locus: 75, from: "ACC", to: "ACA", aa: "Thr (T)", wi: 0.962, rsHex: "0x52", status: "100% AA Match", desc: "Subunit contact linker flexibility maintained" },
+ { id: "LOC-092", locus: 92, from: "CGT", to: "CGC", aa: "Arg (R)", wi: 0.991, rsHex: "0x8D", status: "100% AA Match", desc: "High-expression codon preserves translation rate" },
+ { id: "LOC-110", locus: 110, from: "GAT", to: "GAC", aa: "Asp (D)", wi: 0.985, rsHex: "0x43", status: "100% AA Match", desc: "Electrostatic coordination loop invariant" },
+ { id: "LOC-128", locus: 128, from: "TTT", to: "TTC", aa: "Phe (F)", wi: 0.974, rsHex: "0x9B", status: "100% AA Match", desc: "Aromatic sidechain packing invariant" },
  ],
  events: [
- { id: "KMER-01", mode: "Hexamer Freq Dist", amp: "p = 0.98", h1: "Host Invariant", freq: "Stealth Pass", isCritical: false, wavePath: "M0,10 L15,10 L18,3 L22,17 L25,10 L60,10" },
- { id: "KMER-02", mode: "Codon Pair Bias", amp: "Z = -0.08", h1: "Host Invariant", freq: "Stealth Pass", isCritical: false, wavePath: "M0,10 L15,10 L18,5 L22,15 L25,10 L60,10" },
- { id: "KMER-03", mode: "1D-CNN Detection", amp: "AUC 0.505", h1: "Undetectable", freq: "Stealth Pass", isCritical: false, wavePath: "M0,10 L15,10 L18,4 L22,16 L25,10 L60,10" },
+ { id: "CODON-01", mode: "Host Codon Usage", amp: "CAI 0.988", h1: "Table 11 Match", freq: "DPE Pass", isCritical: false, wavePath: "M0,10 L15,10 L18,3 L22,17 L25,10 L60,10" },
+ { id: "CODON-02", mode: "GC & Homopolymer", amp: "ΔGC +0.14%", h1: "Max 4 bp run", freq: "DPE Pass", isCritical: false, wavePath: "M0,10 L15,10 L18,5 L22,15 L25,10 L60,10" },
+ { id: "AUDIT-03", mode: "Informed Warden", amp: "See /benchmark", h1: "Corpus Benchmark", freq: "Audited", isCritical: false, wavePath: "M0,10 L15,10 L18,4 L22,16 L25,10 L60,10" },
  ]
  },
  {
@@ -370,47 +334,47 @@ const CONSOLE_DEMO_QUERIES = [
  tableName: "sfgfp_stealth_eval",
  totalRows: "239 codons logged • 32 carrier loci",
  carrierRows: [
- { id: "LOC-008", locus: 8, from: "AAA", to: "AAG", aa: "Lys (K)", wi: 0.980, rsHex: "0x91", status: "Stealth Pass", desc: "N-terminal cap codon preserved for initiation" },
- { id: "LOC-016", locus: 16, from: "GAG", to: "GAA", aa: "Glu (E)", wi: 0.991, rsHex: "0x22", status: "Stealth Pass", desc: "Beta-strand 1 surface residue invariant" },
- { id: "LOC-032", locus: 32, from: "CTG", to: "CTA", aa: "Leu (L)", wi: 0.966, rsHex: "0x64", status: "Stealth Pass", desc: "Beta-barrel core interior packing residue" },
- { id: "LOC-048", locus: 48, from: "GTG", to: "GTA", aa: "Val (V)", wi: 0.974, rsHex: "0xC8", status: "Stealth Pass", desc: "Beta-barrel exterior loop residue" },
- { id: "LOC-065", locus: 65, from: "TCT", to: "TCC", aa: "Ser (S)", wi: 0.985, rsHex: "0x05", status: "Stealth Pass", desc: "Chromophore triad autocatalytic maturation safe" },
- { id: "LOC-080", locus: 80, from: "GAT", to: "GAC", aa: "Asp (D)", wi: 0.988, rsHex: "0x3D", status: "Stealth Pass", desc: "Stabilizes 11-stranded anti-parallel beta barrel" },
- { id: "LOC-096", locus: 96, from: "ACC", to: "ACA", aa: "Thr (T)", wi: 0.960, rsHex: "0x6A", status: "Stealth Pass", desc: "Quantum yield invariant; zero emission shift" },
- { id: "LOC-112", locus: 112, from: "CGT", to: "CGC", aa: "Arg (R)", wi: 0.993, rsHex: "0x9F", status: "Stealth Pass", desc: "Solvent-exposed surface salt bridge contact" },
+ { id: "LOC-008", locus: 8, from: "AAA", to: "AAG", aa: "Lys (K)", wi: 0.980, rsHex: "0x91", status: "100% AA Match", desc: "N-terminal cap codon preserved for initiation" },
+ { id: "LOC-016", locus: 16, from: "GAG", to: "GAA", aa: "Glu (E)", wi: 0.991, rsHex: "0x22", status: "100% AA Match", desc: "Beta-strand 1 surface residue invariant" },
+ { id: "LOC-032", locus: 32, from: "CTG", to: "CTA", aa: "Leu (L)", wi: 0.966, rsHex: "0x64", status: "100% AA Match", desc: "Beta-barrel core interior packing residue" },
+ { id: "LOC-048", locus: 48, from: "GTG", to: "GTA", aa: "Val (V)", wi: 0.974, rsHex: "0xC8", status: "100% AA Match", desc: "Beta-barrel exterior loop residue" },
+ { id: "LOC-065", locus: 65, from: "TCT", to: "TCC", aa: "Ser (S)", wi: 0.985, rsHex: "0x05", status: "100% AA Match", desc: "Chromophore triad autocatalytic maturation safe" },
+ { id: "LOC-080", locus: 80, from: "GAT", to: "GAC", aa: "Asp (D)", wi: 0.988, rsHex: "0x3D", status: "100% AA Match", desc: "Stabilizes 11-stranded anti-parallel beta barrel" },
+ { id: "LOC-096", locus: 96, from: "ACC", to: "ACA", aa: "Thr (T)", wi: 0.960, rsHex: "0x6A", status: "100% AA Match", desc: "Quantum yield invariant; zero emission shift" },
+ { id: "LOC-112", locus: 112, from: "CGT", to: "CGC", aa: "Arg (R)", wi: 0.993, rsHex: "0x9F", status: "100% AA Match", desc: "Solvent-exposed surface salt bridge contact" },
  ],
  events: [
- { id: "KMER-01", mode: "Hexamer Freq Dist", amp: "p = 0.97", h1: "Host Invariant", freq: "Stealth Pass", isCritical: false, wavePath: "M0,10 L15,10 L18,6 L22,14 L25,10 L60,10" },
- { id: "KMER-02", mode: "Codon Pair Bias", amp: "Z = -0.05", h1: "Host Invariant", freq: "Stealth Pass", isCritical: false, wavePath: "M0,10 L15,10 L18,2 L22,18 L25,10 L60,10" },
- { id: "KMER-03", mode: "1D-CNN Detection", amp: "AUC 0.503", h1: "Undetectable", freq: "Stealth Pass", isCritical: false, wavePath: "M0,10 L15,10 L18,5 L22,15 L25,10 L60,10" },
+ { id: "CODON-01", mode: "Host Codon Usage", amp: "CAI 0.986", h1: "Table 11 Match", freq: "DPE Pass", isCritical: false, wavePath: "M0,10 L15,10 L18,6 L22,14 L25,10 L60,10" },
+ { id: "CODON-02", mode: "GC & Homopolymer", amp: "ΔGC +0.11%", h1: "Max 4 bp run", freq: "DPE Pass", isCritical: false, wavePath: "M0,10 L15,10 L18,2 L22,18 L25,10 L60,10" },
+ { id: "AUDIT-03", mode: "Informed Warden", amp: "See /benchmark", h1: "Corpus Benchmark", freq: "Audited", isCritical: false, wavePath: "M0,10 L15,10 L18,5 L22,15 L25,10 L60,10" },
  ]
  },
  {
- query: "Run WGAN-GP discriminator against stamped SpCas9 endonuclease construct. Check k-mer divergence.",
+ query: "Embed provenance into SpCas9 endonuclease via DPE and inspect informed-warden detector probabilities.",
  construct: "SpCas9 (4,104 bp)",
- model: "WGAN-GP Refiner",
- step1Name: "discriminator.evaluate_kmer_divergence(k=6, host='E. coli')",
- step1Metric: "MMD divergence = 0.0018 • 12ms",
- step2Name: "wgan_refiner.minimize_distribution_distance(iterations=50)",
- step2Metric: "Wasserstein distance = 0.042 • converged",
- response: "Construct matches host wildtype sequence distribution within 99.7% statistical confidence. Biosecurity 1D-CNN classifier scores construct at AUC 0.505 (exact chance level). Watermark is cryptographically invisible.",
+ model: "DPE + Detectors",
+ step1Name: "dpe.sample_host_codons(host='E. coli K-12', carrier_sites=64)",
+ step1Metric: "Host Table 11 matched • 12ms",
+ step2Name: "detectors.score_sequence(kmer_xgb, cnn_1d)",
+ step2Metric: "Per-sequence probs computed",
+ response: "Construct stamped with 100.0% amino acid translation identity. Carrier codons sampled by the distribution-preserving embedder (DPE) to match host codon statistics; corpus-level AUCs are published in /benchmark.",
  sql: "SELECT locus_id, from_codon, to_codon, amino_acid, wi, rs_symbol FROM spcas9_stealth_eval",
  tableName: "spcas9_stealth_eval",
  totalRows: "1,368 codons logged • 128 carrier loci",
  carrierRows: [
- { id: "LOC-010", locus: 10, from: "GAT", to: "GAC", aa: "Asp (D)", wi: 0.985, rsHex: "0x12", status: "Stealth Pass", desc: "Adjacent to D10A RuvC-I endonuclease active center" },
- { id: "LOC-034", locus: 34, from: "AAA", to: "AAG", aa: "Lys (K)", wi: 0.978, rsHex: "0x54", status: "Stealth Pass", desc: "Maintains bridge helix contact with sgRNA scaffold" },
- { id: "LOC-076", locus: 76, from: "GAG", to: "GAA", aa: "Glu (E)", wi: 0.989, rsHex: "0x89", status: "Stealth Pass", desc: "REC1 lobe synonymous wobble preserving DNA duplex" },
- { id: "LOC-115", locus: 115, from: "CTG", to: "CTA", aa: "Leu (L)", wi: 0.968, rsHex: "0xFE", status: "Stealth Pass", desc: "Conserved residue inside Cas9-gRNA RNP core" },
- { id: "LOC-182", locus: 182, from: "GTG", to: "GTA", aa: "Val (V)", wi: 0.975, rsHex: "0x33", status: "Stealth Pass", desc: "Preserves thermal stability in gRNA seed pocket" },
- { id: "LOC-245", locus: 245, from: "CGT", to: "CGC", aa: "Arg (R)", wi: 0.992, rsHex: "0x77", status: "Stealth Pass", desc: "Arginine rich bridge helix codon at optimal rate" },
- { id: "LOC-310", locus: 310, from: "ACC", to: "ACA", aa: "Thr (T)", wi: 0.964, rsHex: "0xAA", status: "Stealth Pass", desc: "Maintains linker flexibility between lobes" },
- { id: "LOC-840", locus: 840, from: "CAC", to: "CAT", aa: "His (H)", wi: 0.986, rsHex: "0x4B", status: "Stealth Pass", desc: "H840 codon within HNH nuclease cleavage domain" },
+ { id: "LOC-010", locus: 10, from: "GAT", to: "GAC", aa: "Asp (D)", wi: 0.985, rsHex: "0x12", status: "100% AA Match", desc: "Adjacent to D10A RuvC-I endonuclease active center" },
+ { id: "LOC-034", locus: 34, from: "AAA", to: "AAG", aa: "Lys (K)", wi: 0.978, rsHex: "0x54", status: "100% AA Match", desc: "Maintains bridge helix contact with sgRNA scaffold" },
+ { id: "LOC-076", locus: 76, from: "GAG", to: "GAA", aa: "Glu (E)", wi: 0.989, rsHex: "0x89", status: "100% AA Match", desc: "REC1 lobe synonymous wobble preserving DNA duplex" },
+ { id: "LOC-115", locus: 115, from: "CTG", to: "CTA", aa: "Leu (L)", wi: 0.968, rsHex: "0xFE", status: "100% AA Match", desc: "Conserved residue inside Cas9-gRNA RNP core" },
+ { id: "LOC-182", locus: 182, from: "GTG", to: "GTA", aa: "Val (V)", wi: 0.975, rsHex: "0x33", status: "100% AA Match", desc: "Preserves thermal stability in gRNA seed pocket" },
+ { id: "LOC-245", locus: 245, from: "CGT", to: "CGC", aa: "Arg (R)", wi: 0.992, rsHex: "0x77", status: "100% AA Match", desc: "Arginine rich bridge helix codon at optimal rate" },
+ { id: "LOC-310", locus: 310, from: "ACC", to: "ACA", aa: "Thr (T)", wi: 0.964, rsHex: "0xAA", status: "100% AA Match", desc: "Maintains linker flexibility between lobes" },
+ { id: "LOC-840", locus: 840, from: "CAC", to: "CAT", aa: "His (H)", wi: 0.986, rsHex: "0x4B", status: "100% AA Match", desc: "H840 codon within HNH nuclease cleavage domain" },
  ],
  events: [
- { id: "KMER-01", mode: "Hexamer Freq Dist", amp: "p = 0.96", h1: "Host Invariant", freq: "Stealth Pass", isCritical: false, wavePath: "M0,10 L15,10 L18,4 L22,16 L25,10 L60,10" },
- { id: "KMER-02", mode: "Codon Pair Bias", amp: "Z = -0.12", h1: "Host Invariant", freq: "Stealth Pass", isCritical: false, wavePath: "M0,10 L15,10 L18,5 L22,15 L25,10 L60,10" },
- { id: "KMER-03", mode: "1D-CNN Detection", amp: "AUC 0.505", h1: "Undetectable", freq: "Stealth Pass", isCritical: false, wavePath: "M0,10 L15,10 L18,3 L22,17 L25,10 L60,10" },
+ { id: "CODON-01", mode: "Host Codon Usage", amp: "CAI 0.989", h1: "Table 11 Match", freq: "DPE Pass", isCritical: false, wavePath: "M0,10 L15,10 L18,4 L22,16 L25,10 L60,10" },
+ { id: "CODON-02", mode: "GC & Homopolymer", amp: "ΔGC +0.16%", h1: "Max 4 bp run", freq: "DPE Pass", isCritical: false, wavePath: "M0,10 L15,10 L18,5 L22,15 L25,10 L60,10" },
+ { id: "AUDIT-03", mode: "Informed Warden", amp: "See /benchmark", h1: "Corpus Benchmark", freq: "Audited", isCritical: false, wavePath: "M0,10 L15,10 L18,3 L22,17 L25,10 L60,10" },
  ]
  }
 ];
@@ -427,7 +391,21 @@ export default function HelixSignLandingPage() {
  const [stealthRunLength, setStealthRunLength] = useState<number>(84);
  const [isStealthStreaming, setIsStealthStreaming] = useState<boolean>(true);
  const [stealthTick, setStealthTick] = useState<number>(0);
- const [selectedStealthMetric, setSelectedStealthMetric] = useState<"mmd" | "critic" | "gp" | "auc" | null>(null);
+ const [selectedStealthMetric, setSelectedStealthMetric] = useState<"dpe" | "kmer" | "cnn" | "frontier" | null>(null);
+ const [benchmark, setBenchmark] = useState<BenchmarkJsonData | null>(null);
+
+ useEffect(() => {
+  let active = true;
+  fetch("/benchmark.json")
+   .then((r) => (r.ok ? (r.json() as Promise<BenchmarkJsonData>) : null))
+   .then((json) => {
+    if (active && json) setBenchmark(json);
+   })
+   .catch(() => {});
+  return () => {
+   active = false;
+  };
+ }, []);
  const [pinnedLocus, setPinnedLocus] = useState<{
  x: number;
  y: number;
@@ -516,25 +494,25 @@ export default function HelixSignLandingPage() {
  {
  category: "SCALE" as const,
  target: "mmd",
- label: "7 / 9 · Match Natural DNA Spectra",
+ label: "7 / 9 · Match Host Codon Usage",
  narrative:
- "WGAN-GP + k-mer MMD refinement aligns hexamer frequencies with wild-type E. coli so no statistical watermark signature leaks.",
+ "Distribution-preserving embedding samples carrier codons to match native E. coli codon frequencies while keeping protein identity at 100%.",
  dwell: 5500,
  },
  {
  category: "SCALE" as const,
  target: "tour-wgan-auc",
- label: "8 / 9 · Pass AI Stealth Detectors",
+ label: "8 / 9 · Informed-Warden Benchmark",
  narrative:
- "Trained 1D-CNN and XGBoost biosecurity detectors score AUC = 0.505 (random chance), confirming natural-looking DNA.",
+ "Measures detectability against k-mer XGBoost and 1D-CNN detectors trained under the informed-warden threat model; full results live in /benchmark.",
  dwell: 5500,
  },
  {
  category: "SCALE" as const,
  target: "tour-viz-roc",
- label: "9 / 9 · Final Translation & ROC Proof",
+ label: "9 / 9 · Capacity vs. Stealth Frontier",
  narrative:
- "Verifies 100% amino acid identity alongside the ROC curve—ready for synthesis and sub-second registry provenance.",
+ "Shows how informed-warden detectability rises with carrier count — ready for synthesis and sub-second registry provenance.",
  dwell: 5800,
  },
  ],
@@ -639,7 +617,7 @@ export default function HelixSignLandingPage() {
  return () => clearInterval(timer);
  }, []);
 
- // Slow, steady simulation loop for WGAN-GP Realism Refiner & Codon Scanner
+ // Slow, steady simulation loop for DPE & Codon Scanner
  useEffect(() => {
  if (!isStealthStreaming) return;
  const timer = setInterval(() => {
@@ -655,25 +633,30 @@ export default function HelixSignLandingPage() {
  return () => clearInterval(timer);
  }, [isStealthStreaming]);
 
- // WGAN-GP Realism & Invariance Metrics (dynamically derived + steady live micro-drift)
- const drift = Math.sin(stealthTick * 0.6);
- const wganStep = 1428 + stealthTick;
- const criticLoss = parseFloat((-0.0142 + drift * 0.0004).toFixed(4));
+ const dpeStep = 1428 + stealthTick;
 
  // Safely extract kmer & cnn probabilities handling direct, nested or partial stealth payloads
  const stealthData = (construct.stealthResult as any)?.data || construct.stealthResult;
  const rawKmerProb = stealthData?.kmerProbability;
  const rawCnnProb = stealthData?.cnnProbability;
- const kmerProb = typeof rawKmerProb === "number" && !isNaN(rawKmerProb) ? rawKmerProb : 0.05;
- const cnnProb = typeof rawCnnProb === "number" && !isNaN(rawCnnProb) ? rawCnnProb : 0.505;
+ const kmerProb = typeof rawKmerProb === "number" && !isNaN(rawKmerProb) ? rawKmerProb : null;
+ const cnnProb = typeof rawCnnProb === "number" && !isNaN(rawCnnProb) ? rawCnnProb : null;
 
- const wassersteinDist = hasActiveConstruct && construct.stealthResult
- ? parseFloat((kmerProb * 0.003 + Math.abs(drift) * 0.0002).toFixed(4))
- : parseFloat((0.0018 + Math.abs(drift) * 0.0002).toFixed(4));
- const gradientPenaltyNorm = parseFloat((10.0 + drift * 0.04).toFixed(2));
- const cnnDetectionAuc = hasActiveConstruct && construct.stealthResult
- ? parseFloat(Math.min(0.999, Math.max(0.501, cnnProb + drift * 0.002)).toFixed(3))
- : parseFloat((0.505 + drift * 0.002).toFixed(3));
+ const helixScheme = benchmark?.schemes?.find((s) => s.scheme === "helixsign");
+ const naiveScheme = benchmark?.schemes?.find((s) => s.scheme === "naive");
+ const frontierPoints = benchmark?.capacityStealthFrontier?.points ?? [];
+ const minFrontierPt = frontierPoints[0];
+ const maxFrontierPt = frontierPoints[frontierPoints.length - 1];
+ const scaleStats = useMemo(() => {
+  const kmerAucStr = helixScheme ? helixScheme.kmer.informedAuc.toFixed(4) : "—";
+  return [
+   BASE_SCALE_STATS[0],
+   BASE_SCALE_STATS[1],
+   BASE_SCALE_STATS[2],
+   { value: kmerAucStr, label: "Informed k-mer AUC" },
+   ...BASE_SCALE_STATS.slice(3),
+  ];
+ }, [helixScheme]);
  const [activeScanIdx, setActiveScanIdx] = useState<number>(0);
  const [selectedStoryChapter, setSelectedStoryChapter] = useState<number>(0);
  const [selectedRsByte, setSelectedRsByte] = useState<number | null>(null);
@@ -729,50 +712,33 @@ export default function HelixSignLandingPage() {
  return `${adaptivenessPath} L ${last.x.toFixed(1)} 105 L ${first.x.toFixed(1)} 105 Z`;
  }, [adaptivenessPoints, adaptivenessPath]);
 
- const rocPoints = useMemo(() => {
- const pts = [];
- for (let i = 0; i <= 24; i++) {
- const fpr = i / 24;
- const tpr = Math.min(1.0, fpr + 4 * 0.005 * fpr * (1 - fpr));
- const x = 60 + fpr * 420;
- const y = 105 - tpr * 90;
- pts.push({ x, y, fpr, tpr });
- }
- return pts;
- }, []);
+ const frontierSvgPoints = useMemo(() => {
+ if (frontierPoints.length === 0) return [];
+ const maxSites = Math.max(...frontierPoints.map((p) => p.carrierSites));
+ return frontierPoints.map((pt) => {
+  const x = 60 + (pt.carrierSites / (maxSites * 1.08)) * 420;
+  const clamped = Math.max(0.4, Math.min(1.0, pt.informedAuc));
+  const y = 15 + ((1.0 - clamped) / 0.6) * 90;
+  return { ...pt, x, y };
+ });
+ }, [frontierPoints]);
 
- const rocPath = useMemo(() => {
- return rocPoints.map((pt, i) => `${i === 0 ? "M" : "L"} ${pt.x.toFixed(1)} ${pt.y.toFixed(1)}`).join(" ");
- }, [rocPoints]);
-
- const naiveRocPoints = useMemo(() => {
- const pts = [];
- for (let i = 0; i <= 24; i++) {
- const fpr = i / 24;
- const tpr = Math.min(1.0, Math.pow(fpr, 0.24));
- const x = 60 + fpr * 420;
- const y = 105 - tpr * 90;
- pts.push({ x, y, fpr, tpr });
- }
- return pts;
- }, []);
-
- const naiveRocPath = useMemo(() => {
- return naiveRocPoints.map((pt, i) => `${i === 0 ? "M" : "L"} ${pt.x.toFixed(1)} ${pt.y.toFixed(1)}`).join(" ");
- }, [naiveRocPoints]);
+ const frontierSvgPath = useMemo(() => {
+ return frontierSvgPoints.map((pt, i) => `${i === 0 ? "M" : "L"} ${pt.x.toFixed(1)} ${pt.y.toFixed(1)}`).join(" ");
+ }, [frontierSvgPoints]);
 
   const consoleQueries = useMemo(() => {
     if (hasActiveConstruct && construct.sequence) {
       const activeConstructLabel = `${construct.geneName || "Active"} (${construct.sequence.length.toLocaleString()} bp)`;
       const activeQuery = {
-        query: `Run WGAN-GP discriminator against active ${construct.geneName || "custom CDS"} construct. Verify k-mer invariance and synonymous carrier allocation.`,
+        query: `Run DPE embedding & detector scoring on active ${construct.geneName || "custom CDS"} construct. Verify synonymous carrier allocation.`,
         construct: activeConstructLabel,
-        model: "WGAN-GP Refiner",
-        step1Name: "discriminator.evaluate_kmer_divergence(k=6, host='E. coli')",
-        step1Metric: `k-mer prob = ${kmerProb.toFixed(4)} • 14ms`,
-        step2Name: "wgan_refiner.minimize_distribution_distance(iterations=50)",
-        step2Metric: "W₁ = 0.0018 • converged",
-        response: `Construct matches host wildtype sequence distribution within 99.7% confidence. Biosecurity 1D-CNN classifier scores construct at AUC ${cnnProb.toFixed(3)} (exact chance level). Watermark is cryptographically invisible with 0.00% peptide drift.`,
+        model: "DPE + Detectors",
+        step1Name: "dpe.sample_host_codons(host='E. coli K-12', hkdf=True)",
+        step1Metric: `k-mer prob = ${kmerProb !== null ? kmerProb.toFixed(3) : "—"} • 14ms`,
+        step2Name: "detectors.score_sequence(kmer_xgb, cnn_1d)",
+        step2Metric: `CNN prob = ${cnnProb !== null ? cnnProb.toFixed(3) : "—"}`,
+        response: `Construct stamped with 100.0% amino acid translation identity. Per-sequence detector probabilities computed (${kmerProb !== null ? `k-mer: ${kmerProb.toFixed(3)}, CNN: ${cnnProb?.toFixed(3) ?? "—"}` : "see /stealth"}); corpus-level AUCs are published in /benchmark.`,
         sql: `SELECT locus_id, from_codon, to_codon, amino_acid, wi, rs_symbol FROM active_construct_eval`,
         tableName: "active_construct_eval",
         totalRows: `${Math.floor(construct.sequence.length / 3).toLocaleString()} codons logged • ${construct.mutations.length} carrier loci`,
@@ -784,13 +750,13 @@ export default function HelixSignLandingPage() {
           aa: m.aminoAcid,
           wi: m.wi,
           rsHex: `0x${((idx * 17 + 23) % 256).toString(16).toUpperCase().padStart(2, "0")}`,
-          status: "Stealth Pass",
+          status: "100% AA Match",
           desc: `Synonymous ${m.aminoAcid} wobble mutation preserving reading frame`,
         })),
         events: [
-          { id: "KMER-01", mode: "Hexamer Freq Dist", amp: `p = ${(1 - kmerProb).toFixed(2)}`, h1: "Host Invariant", freq: "Stealth Pass", isCritical: false, wavePath: "M0,10 L15,10 L18,4 L22,16 L25,10 L60,10" },
-          { id: "KMER-02", mode: "Codon Pair Bias", amp: "Z = -0.08", h1: "Host Invariant", freq: "Stealth Pass", isCritical: false, wavePath: "M0,10 L15,10 L18,5 L22,15 L25,10 L60,10" },
-          { id: "KMER-03", mode: "1D-CNN Detection", amp: `AUC ${cnnProb.toFixed(3)}`, h1: "Undetectable", freq: "Stealth Pass", isCritical: false, wavePath: "M0,10 L15,10 L18,3 L22,17 L25,10 L60,10" },
+          { id: "CODON-01", mode: "Host Codon Usage", amp: `CAI ${construct.caiScore.toFixed(3)}`, h1: "Table 11 Match", freq: "DPE Pass", isCritical: false, wavePath: "M0,10 L15,10 L18,4 L22,16 L25,10 L60,10" },
+          { id: "DET-02", mode: "k-mer XGBoost", amp: kmerProb !== null ? `prob ${kmerProb.toFixed(3)}` : "Awaiting run", h1: "Sequence Score", freq: "Measured", isCritical: false, wavePath: "M0,10 L15,10 L18,5 L22,15 L25,10 L60,10" },
+          { id: "DET-03", mode: "1D-CNN Detector", amp: cnnProb !== null ? `prob ${cnnProb.toFixed(3)}` : "Awaiting run", h1: "Sequence Score", freq: "Measured", isCritical: false, wavePath: "M0,10 L15,10 L18,3 L22,17 L25,10 L60,10" },
         ],
       };
       const deduped = CONSOLE_DEMO_QUERIES.filter(
@@ -928,6 +894,9 @@ export default function HelixSignLandingPage() {
  <Link href="/architecture" className="hover:text-[#171717] transition-colors duration-150">
  Architecture
  </Link>
+ <Link href="/benchmark" className="hover:text-[#171717] transition-colors duration-150">
+ Benchmark
+ </Link>
  <Link href="/docs" className="hover:text-[#171717] transition-colors duration-150">
  Docs
  </Link>
@@ -987,7 +956,7 @@ export default function HelixSignLandingPage() {
 
  {/* Subtitle */}
  <p className="mt-5 text-[15px] sm:text-[16px] text-[#6b7280] font-normal max-w-[640px] mx-auto leading-[1.6]">
- HelixSign embeds error-corrected cryptographic ownership watermarks inside synonymous codons of synthetic DNA — preserving primary amino acid sequences while evading deep learning biosecurity detectors.
+ HelixSign embeds error-corrected cryptographic ownership watermarks inside synonymous codons of synthetic DNA using keyed HKDF carrier selection, Reed-Solomon GF(256) ECC, and a distribution-preserving embedder — with 100% protein identity and open informed-warden benchmarks.
  </p>
 
  {/* Action Buttons */}
@@ -999,16 +968,16 @@ export default function HelixSignLandingPage() {
  Explore Products
  </Link>
  <Link
- href="/docs"
+ href="/benchmark"
  className="bg-[#ffffff] hover:bg-[#fafafa] border border-[#e5e7eb] text-[#171717] font-medium px-5 py-2.5 rounded-lg transition-colors duration-150 text-sm whitespace-nowrap"
  >
- View Docs
+ Steganalysis Benchmark
  </Link>
  </div>
 
  {/* Reed-Solomon Caption */}
  <div className="mt-6 text-[#6b7280] text-xs font-normal">
- Reed-Solomon RS(16,8) &amp; WGAN-GP Realism Engine included
+ Keyed HKDF carrier selection, Reed-Solomon RS(16,8) over GF(256), and Distribution-Preserving Embedder included
  </div>
 
  {/* ========================================================= */}
@@ -1196,34 +1165,34 @@ export default function HelixSignLandingPage() {
  <InteractiveCodonDegeneracyConsole />
  </div>
 
- {/* ROW 2: WGAN-GP REFINER & INVARIANCE VISUALIZER */}
+ {/* ROW 2: DISTRIBUTION-PRESERVING EMBEDDER & INVARIANCE VISUALIZER */}
  <div className="relative grid grid-cols-1 lg:grid-cols-12 gap-6 mt-6 text-left">
  
  <div className="absolute -top-16 -left-16 w-[550px] h-[450px] bg-[radial-gradient(ellipse_at_center,rgba(255,85,0,0.10)_0%,rgba(194,65,12,0.03)_55%,transparent_75%)] pointer-events-none -z-10 blur-3xl" />
 
- {/* WGAN REFINER CARD */}
+ {/* DPE EMBEDDER CARD */}
  <div className="lg:col-span-5 p-6 rounded-2xl border border-[#e5e7eb] bg-[#ffffff] flex flex-col justify-between group hover:border-[#e5e7eb] transition-all">
  <div>
  <div className="flex items-center gap-2.5 text-[#171717] font-bold text-lg">
  <div className="w-6 h-6 rounded-md bg-[#fff7ed] border border-[#f97316] flex items-center justify-center text-[#f97316] shrink-0">
  <Zap className="w-3.5 h-3.5 fill-current" />
  </div>
- <span>WGAN-GP Realism Refiner</span>
+ <span>Distribution-Preserving Embedder</span>
  </div>
  <p className="mt-2 text-xs text-[#6b7280] leading-relaxed">
- Adversarial k-mer distribution matching with λ=10 Gradient Penalty forces biosecurity 1D-CNN and LSTM classifier detection AUC to chance (0.505).
+ Samples carrier codons to match host codon statistics with 100% protein identity, and reports corpus-level detectability under an informed-warden threat model.
  </p>
 
  <div className="mt-6 rounded-xl border border-[#e5e7eb] bg-[#ffffff] p-4 space-y-3">
  <div className="flex items-center justify-between text-xs">
  <div className="flex items-center gap-2">
- <span className="font-semibold text-[#171717]">Biosecurity Stealth Engine</span>
+ <span className="font-semibold text-[#171717]">Codon-Context DPE</span>
  <span className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-mono font-semibold ${
  hasActiveConstruct
  ? "bg-[#fff7ed] text-[#f97316] border border-[#f97316] "
  : "bg-secondary text-muted-foreground border border-border"
  }`}>
- {hasActiveConstruct ? `STEALTH ACTIVE • ${construct.geneName || "Construct"}` : "STEALTH IDLE • AWAITING INPUT"}
+ {hasActiveConstruct ? `ACTIVE • ${construct.geneName || "Construct"}` : "CORPUS BENCHMARK"}
  </span>
  </div>
  <button
@@ -1244,70 +1213,79 @@ export default function HelixSignLandingPage() {
  </button>
  </div>
  <p className="text-[11px] text-[#6b7280]">
- Gradient-penalized Wasserstein critic minimizing k-mer earth mover distance
+ Measured informed-warden AUCs loaded from <span className="font-mono">/benchmark.json</span>
  </p>
 
- {/* Live Animated k-mer Distribution Minimization Equalizer */}
+ {/* Capacity/Stealth Frontier Bars from benchmark.json */}
  <button
  type="button"
- onClick={() => setSelectedStealthMetric((m) => (m === "mmd" ? null : "mmd"))}
+ onClick={() => setSelectedStealthMetric((m) => (m === "frontier" ? null : "frontier"))}
  className="w-full text-left p-2.5 rounded-lg bg-[#fafafa] hover:bg-[#f4f4f5]/70 border border-[#e5e7eb] space-y-1.5 transition-colors cursor-pointer"
  >
  <div className="flex items-center justify-between text-[10px] font-mono text-[#6b7280]">
- <span>k-mer Hexamer MMD Spectrum (Step #{wganStep})</span>
- <span className="text-[#f97316] font-bold">W₁ = {wassersteinDist.toFixed(4)}</span>
+ <span>Capacity/Stealth Frontier ({frontierPoints.length || 0} levels)</span>
+ <span className="text-[#f97316] font-bold">
+ {minFrontierPt && maxFrontierPt
+  ? `${minFrontierPt.carrierSites}–${maxFrontierPt.carrierSites} sites`
+  : "Loading..."}
+ </span>
  </div>
- <div className="flex items-end justify-between h-7 px-1 pt-1 gap-1">
- {Array.from({ length: 14 }).map((_, i) => {
- const baselineHeights = [14, 18, 12, 16, 20, 15, 12, 19, 14, 16, 13, 17, 12, 14];
- const wave = Math.round(Math.sin((stealthTick + i) * 0.7) * 3);
- const barHeight = Math.max(
- 6,
- Math.min(24, (hasActiveConstruct ? baselineHeights[i % baselineHeights.length] : 11) + (isStealthStreaming ? wave : 0))
- );
- return (
- <div
- key={i}
- className="flex-1 bg-gradient-to-t from-[#f97316]/40 to-[#f97316] rounded-t transition-all duration-700 ease-out"
- style={{ height: `${barHeight}px` }}
- />
- );
+ <div className="flex items-end justify-between h-7 px-1 pt-1 gap-1.5">
+ {(frontierPoints.length > 0
+  ? frontierPoints
+  : [{ carrierSites: 8, informedAuc: 0, slackBits: 0 }]
+ ).map((pt) => {
+  const barHeight = Math.max(6, Math.min(24, Math.round(pt.informedAuc * 24)));
+  return (
+  <div
+  key={pt.carrierSites}
+  className="flex-1 bg-gradient-to-t from-[#f97316]/40 to-[#f97316] rounded-t transition-all duration-500"
+  style={{ height: `${barHeight}px` }}
+  title={`${pt.carrierSites} sites: AUC ${pt.informedAuc.toFixed(4)}`}
+  />
+  );
  })}
  </div>
  </button>
 
- {/* Continuously Streaming Metrics (Clickable for What Happened Popup) */}
+ {/* Measured Corpus Metrics (from benchmark.json) */}
  <div className="space-y-1.5 pt-1 text-xs font-mono">
  <button
  type="button"
- onClick={() => setSelectedStealthMetric((m) => (m === "critic" ? null : "critic"))}
+ onClick={() => setSelectedStealthMetric((m) => (m === "dpe" ? null : "dpe"))}
  className={`w-full flex items-center justify-between p-2 rounded border transition-colors cursor-pointer ${
- selectedStealthMetric === "critic" ? "bg-[#fff7ed] border-[#f97316]" : "bg-[#fafafa] hover:bg-[#f4f4f5]/70 border-[#e5e7eb]"
+ selectedStealthMetric === "dpe" ? "bg-[#fff7ed] border-[#f97316]" : "bg-[#fafafa] hover:bg-[#f4f4f5]/70 border-[#e5e7eb]"
  }`}
  >
- <span className="text-[#6b7280]">Critic Loss (D_loss)</span>
- <span className="text-[#171717] font-semibold">{criticLoss.toFixed(4)} (Converged)</span>
+ <span className="text-[#6b7280]">DPE ({minFrontierPt ? `${minFrontierPt.carrierSites} sites` : "low cap"}) k-mer AUC</span>
+ <span className="text-[#171717] font-semibold">
+ {minFrontierPt ? minFrontierPt.informedAuc.toFixed(4) : "—"}
+ </span>
  </button>
  <button
  type="button"
- onClick={() => setSelectedStealthMetric((m) => (m === "gp" ? null : "gp"))}
+ onClick={() => setSelectedStealthMetric((m) => (m === "kmer" ? null : "kmer"))}
  className={`w-full flex items-center justify-between p-2 rounded border transition-colors cursor-pointer ${
- selectedStealthMetric === "gp" ? "bg-[#fff7ed] border-[#f97316]" : "bg-[#fafafa] hover:bg-[#f4f4f5]/70 border-[#e5e7eb]"
+ selectedStealthMetric === "kmer" ? "bg-[#fff7ed] border-[#f97316]" : "bg-[#fafafa] hover:bg-[#f4f4f5]/70 border-[#e5e7eb]"
  }`}
  >
- <span className="text-[#6b7280]">Gradient Penalty (λ)</span>
- <span className="text-[#171717] font-bold">λ = {gradientPenaltyNorm.toFixed(2)}</span>
+ <span className="text-[#6b7280]">Rank-2 RSCU k-mer AUC</span>
+ <span className="text-[#171717] font-bold">
+ {helixScheme ? helixScheme.kmer.informedAuc.toFixed(4) : "—"}
+ </span>
  </button>
  <button
  type="button"
  data-tour-target="tour-wgan-auc"
- onClick={() => setSelectedStealthMetric((m) => (m === "auc" ? null : "auc"))}
+ onClick={() => setSelectedStealthMetric((m) => (m === "cnn" ? null : "cnn"))}
  className={`w-full flex items-center justify-between p-2 rounded border transition-colors cursor-pointer ${
- selectedStealthMetric === "auc" ? "bg-[#fff7ed] border-[#f97316]" : "bg-[#fafafa] hover:bg-[#f4f4f5]/70 border-[#e5e7eb]"
+ selectedStealthMetric === "cnn" ? "bg-[#fff7ed] border-[#f97316]" : "bg-[#fafafa] hover:bg-[#f4f4f5]/70 border-[#e5e7eb]"
  }`}
  >
- <span className="text-[#6b7280]">1D-CNN Biosecurity AUC</span>
- <span className="text-[#f97316] font-bold">{cnnDetectionAuc.toFixed(3)} (Undetectable)</span>
+ <span className="text-[#6b7280]">Rank-2 RSCU 1D-CNN AUC</span>
+ <span className="text-[#f97316] font-bold">
+ {helixScheme ? helixScheme.cnn.informedAuc.toFixed(4) : "—"}
+ </span>
  </button>
  </div>
 
@@ -1316,10 +1294,10 @@ export default function HelixSignLandingPage() {
  <div className="p-2.5 rounded-lg border border-[#f97316]/50 bg-[#fff7ed] text-[11px] text-[#171717] space-y-1 animate-in fade-in duration-300">
  <div className="flex items-center justify-between font-mono font-semibold text-[10px] text-[#f97316]">
  <span>
- {selectedStealthMetric === "mmd" && "HEXAMER MMD SPECTRUM EVENT"}
- {selectedStealthMetric === "critic" && "WASSERSTEIN CRITIC CONVERGENCE"}
- {selectedStealthMetric === "gp" && "1-LIPSCHITZ GRADIENT PENALTY"}
- {selectedStealthMetric === "auc" && "BIOSECURITY CLASSIFIER EVASION"}
+ {selectedStealthMetric === "frontier" && "CAPACITY VS. STEALTH FRONTIER"}
+ {selectedStealthMetric === "dpe" && "CODON-CONTEXT DPE"}
+ {selectedStealthMetric === "kmer" && "INFORMED k-MER XGBOOST WARDEN"}
+ {selectedStealthMetric === "cnn" && "INFORMED 1D-CNN WARDEN"}
  </span>
  <button
  type="button"
@@ -1330,26 +1308,32 @@ export default function HelixSignLandingPage() {
  </button>
  </div>
  <p className="text-[11px] text-[#6b7280] leading-relaxed">
- {selectedStealthMetric === "mmd" &&
- `6-mer frequency bins aligned with native E. coli spectra (W₁ = ${wassersteinDist.toFixed(4)}).`}
- {selectedStealthMetric === "critic" &&
- `Critic loss stabilized around ${criticLoss.toFixed(4)}, confirming synthetic codons match wild-type distributions.`}
- {selectedStealthMetric === "gp" &&
- `Gradient penalty λ = ${gradientPenaltyNorm.toFixed(2)} enforces smooth 1-Lipschitz bounds during refinement.`}
- {selectedStealthMetric === "auc" &&
- `1D-CNN classifier AUC dropped to ${cnnDetectionAuc.toFixed(3)} — statistically indistinguishable from unwatermarked DNA.`}
+ {selectedStealthMetric === "frontier" &&
+  (benchmark?.capacityStealthFrontier?.note || "Detectability rises with carrier sites per gene.")}
+ {selectedStealthMetric === "dpe" &&
+  (minFrontierPt
+   ? `At ${minFrontierPt.carrierSites} carrier sites, informed k-mer AUC is ${minFrontierPt.informedAuc.toFixed(4)}; at ${maxFrontierPt?.carrierSites} sites it rises to ${maxFrontierPt?.informedAuc.toFixed(4)}.`
+   : "Carrier codons are sampled to match host codon statistics.")}
+ {selectedStealthMetric === "kmer" &&
+  (helixScheme
+   ? `Under the informed-warden model on ${benchmark?.corpus.testGenes} test genes, k-mer XGBoost achieves ${helixScheme.kmer.informedAuc.toFixed(4)} AUC on Rank-2 RSCU.`
+   : "Informed-warden k-mer XGBoost benchmark.")}
+ {selectedStealthMetric === "cnn" &&
+  (helixScheme
+   ? `Under the informed-warden model, the 1D-CNN achieves ${helixScheme.cnn.informedAuc.toFixed(4)} AUC on Rank-2 RSCU.`
+   : "Informed-warden 1D-CNN benchmark.")}
  </p>
  </div>
  )}
 
- {/* 4-Step Refinement Pipeline Status */}
+ {/* 4-Step Pipeline Status */}
  <div className="pt-1 text-[10px] font-mono text-[#6b7280] flex items-center justify-between gap-2">
  <span className="text-[#6b7280] shrink-0">Pipeline State:</span>
  <span className="text-[#171717] font-semibold truncate">
- {activeStealthStep === 0 && "1. Sampling native 6-mer spectra"}
- {activeStealthStep === 1 && "2. Wasserstein Critic backprop (λ=10)"}
- {activeStealthStep === 2 && "3. Synonymous wobble optimization"}
- {activeStealthStep === 3 && "4. Biosecurity classifier invariant"}
+ {activeStealthStep === 0 && "1. HKDF carrier locus permutation"}
+ {activeStealthStep === 1 && "2. Reed-Solomon GF(256) encoding"}
+ {activeStealthStep === 2 && "3. DPE host codon sampling"}
+ {activeStealthStep === 3 && "4. 100% protein translation proof"}
  </span>
  </div>
  </div>
@@ -1369,7 +1353,7 @@ export default function HelixSignLandingPage() {
  <span>Interactive Invariance &amp; Stealth Visualizer</span>
  </div>
  <p className="mt-1 text-xs text-[#6b7280]">
- Real-time biological codon adaptiveness, Reed-Solomon codewords, and biosecurity ROC analysis
+ Real-time biological codon adaptiveness, Reed-Solomon codewords, and informed-warden capacity frontier
  </p>
  </div>
 
@@ -1405,7 +1389,7 @@ export default function HelixSignLandingPage() {
  : "text-[#6b7280] hover:text-[#171717]"
  }`}
  >
- Biosecurity ROC / AUC
+ Capacity vs. Stealth
  </button>
  </div>
  </div>
@@ -1587,7 +1571,7 @@ export default function HelixSignLandingPage() {
 
  <div className="grid grid-cols-4 sm:grid-cols-8 gap-2 pt-1">
  {Array.from({ length: 16 }).map((_, idx) => {
- const isWaveActive = (wganStep % 16) === idx;
+ const isWaveActive = (dpeStep % 16) === idx;
  const isParity = idx >= 8;
  const isSelected = selectedRsByte === idx;
 
@@ -1625,61 +1609,40 @@ export default function HelixSignLandingPage() {
  <div className="flex items-center justify-between text-xs font-mono">
  <span className="text-[#171717] font-semibold flex items-center gap-1.5">
  <TrendingUp className="w-3.5 h-3.5 text-[#f97316]" />
- 1D-CNN Biosecurity Discriminator Detection ROC Curve
+ DPE Capacity vs. Stealth Frontier (/benchmark.json)
  </span>
- <span className="text-[#6b7280] font-semibold">HelixSign AUC = 0.505 (Chance)</span>
+ <Link href="/benchmark" className="text-[#f97316] font-semibold hover:underline">
+ Full Benchmark &rarr;
+ </Link>
  </div>
 
  <svg viewBox="0 0 540 120" className="w-full h-28 overflow-visible select-none">
  <line x1="60" y1="105" x2="480" y2="105" stroke="#e5e7eb" strokeWidth="1" />
  <line x1="60" y1="15" x2="60" y2="105" stroke="#e5e7eb" strokeWidth="1" />
- 
- {/* Diagonal Chance Line (AUC = 0.500) */}
- <line x1="60" y1="105" x2="480" y2="15" stroke="#52525b" strokeWidth="1" strokeDasharray="3 3" />
- 
- {/* Unprotected Naive Watermark ROC Curve (Red Dashed, AUC = 0.892) */}
- <path
- d={naiveRocPath}
- fill="none"
- stroke="#171717"
- strokeWidth="1.8"
- strokeDasharray="4 3"
- opacity="0.85"
- />
+ {/* Coin flip line at 0.5 */}
+ <line x1="60" y1="90" x2="480" y2="90" stroke="#f97316" strokeWidth="1" strokeDasharray="3 3" />
+ <text x="64" y="86" fill="#f97316" fontSize="8" fontFamily="monospace">coin flip</text>
 
- {/* Dynamic Empirical HelixSign WGAN-GP Classifier ROC Curve (AUC = 0.505) */}
- <path
- d={rocPath}
- fill="none"
- stroke="#f97316"
- strokeWidth="2.4"
- />
-
- {/* Traveling Evaluation Tracer Point */}
- {(() => {
- const tracerIdx = wganStep % rocPoints.length;
- const pt = rocPoints[tracerIdx];
- if (!pt) return null;
- return (
- <g>
- <circle cx={pt.x} cy={pt.y} r="5" fill="#f97316" stroke="#FFFFFF" strokeWidth="1.5" />
- <circle cx={pt.x} cy={pt.y} r="9" fill="none" stroke="#f97316" strokeWidth="1" className="" />
+ {frontierSvgPath && (
+ <path d={frontierSvgPath} fill="none" stroke="#171717" strokeWidth="2.2" />
+ )}
+ {frontierSvgPoints.map((pt) => (
+ <g key={pt.carrierSites}>
+ <circle cx={pt.x} cy={pt.y} r="4" fill="#f97316" stroke="#FFFFFF" strokeWidth="1.5" />
+ <text x={pt.x} y={116} textAnchor="middle" fill="#6b7280" fontSize="8" fontFamily="monospace">
+ {pt.carrierSites}
+ </text>
+ <text x={pt.x} y={pt.y - 7} textAnchor="middle" fill="#171717" fontSize="8" fontFamily="monospace">
+ {pt.informedAuc.toFixed(2)}
+ </text>
  </g>
- );
- })()}
-
- <text x="75" y="32" fill="#171717" fontSize="8.5" fontFamily="monospace" fontWeight="bold">
- Naive Stego AUC = 0.892 (Flagged by IDT/Twist)
- </text>
- <text x="260" y="70" fill="#f97316" fontSize="9" fontFamily="monospace" fontWeight="bold">
- HelixSign WGAN-GP AUC = 0.505 (Stealth)
- </text>
+ ))}
  </svg>
 
  <div className="flex items-center justify-between text-[10px] font-mono text-[#6b7280]">
- <span className="text-[#6b7280]">■ Naive: Flagged</span>
- <span className="text-[#f97316]">■ HelixSign: Undetectable</span>
- <span className="text-[#6b7280]">--- Chance Baseline (AUC 0.500)</span>
+ <span>x: carrierSites</span>
+ <span>y: informedAuc (0.4 – 1.0)</span>
+ <span className="text-[#f97316]">--- coin flip</span>
  </div>
  </div>
  )}
@@ -1688,9 +1651,9 @@ export default function HelixSignLandingPage() {
 
  {/* Bottom Info Bar */}
  <div className="mt-4 pt-3 border-t border-[#e5e7eb] flex items-center justify-between text-xs text-[#6b7280]">
- <span className="font-mono text-[11px]">Table 11 Codec &bull; Galois Field GF(2⁸) &bull; WGAN-GP</span>
- <Link href="/stamp" className="text-[#171717] hover:text-[#171717] font-medium flex items-center gap-1 group">
- <span>Explore Full Steganography Pipeline</span>
+ <span className="font-mono text-[11px]">Table 11 Codec &bull; Galois Field GF(256) &bull; DPE + HKDF</span>
+ <Link href="/benchmark" className="text-[#171717] hover:text-[#171717] font-medium flex items-center gap-1 group">
+ <span>View Steganalysis Benchmark</span>
  <span className="group-hover:translate-x-0.5 transition-transform">&rarr;</span>
  </Link>
  </div>
@@ -1698,7 +1661,7 @@ export default function HelixSignLandingPage() {
  </div>
 
  {/* ========================================================= */}
- {/* THE BIOSECURITY PROVENANCE STORY: HOW HELIXSIGN WORKS */}
+ {/* THE INFORMED-WARDEN STEGANALYSIS STORY */}
  {/* ========================================================= */}
  <div className="mt-6 p-6 rounded-2xl border border-[#e5e7eb] bg-[#ffffff] text-left">
  <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-4 border-b border-[#e5e7eb]">
@@ -1707,8 +1670,8 @@ export default function HelixSignLandingPage() {
  <BookOpen className="w-4 h-4" />
  </div>
  <div>
- <h3 className="text-[#171717] font-bold text-base">The Biosecurity Provenance Story</h3>
- <p className="text-xs text-[#6b7280]">Why watermarked synthetic DNA gets blocked by gene foundries, and how HelixSign makes it mathematically invisible.</p>
+ <h3 className="text-[#171717] font-bold text-base">The Informed-Warden Steganalysis Story</h3>
+ <p className="text-xs text-[#6b7280]">How detectability depends on the threat model, carrier count, and host codon statistics.</p>
  </div>
  </div>
  </div>
@@ -1716,9 +1679,9 @@ export default function HelixSignLandingPage() {
  {/* 3-Step Visual Story Progress Strip */}
  <div className="grid grid-cols-3 gap-2 pt-4">
  {[
- { id: 0, step: "STAGE 01", label: "Naive Tag Flagged", badge: "AUC 0.892" },
- { id: 1, step: "STAGE 02", label: "WGAN-GP Refinement", badge: "λ = 10.0" },
- { id: 2, step: "STAGE 03", label: "Foundry Cleared", badge: "AUC 0.505" },
+ { id: 0, step: "STAGE 01", label: "Naive Codon Control", badge: naiveScheme ? `AUC ${naiveScheme.kmer.informedAuc.toFixed(4)}` : "Control" },
+ { id: 1, step: "STAGE 02", label: "Rank-2 RSCU vs. DPE", badge: helixScheme ? `AUC ${helixScheme.kmer.informedAuc.toFixed(4)}` : "Codon DPE" },
+ { id: 2, step: "STAGE 03", label: "Capacity vs. Stealth", badge: minFrontierPt ? `AUC ${minFrontierPt.informedAuc.toFixed(4)}` : "Frontier" },
  ].map((item) => {
  const active = selectedStoryChapter === item.id;
  return (
@@ -1744,7 +1707,7 @@ export default function HelixSignLandingPage() {
  })}
  </div>
 
- {/* Chapter Body with Smooth Video-like Transition */}
+ {/* Chapter Body */}
  <div
  key={selectedStoryChapter}
  className="pt-5 grid grid-cols-1 lg:grid-cols-12 gap-6 text-xs leading-relaxed animate-in fade-in slide-in-from-bottom-1 duration-500"
@@ -1753,32 +1716,33 @@ export default function HelixSignLandingPage() {
  <>
  <div className="lg:col-span-7 space-y-2.5 flex flex-col justify-center">
  <span className="text-[11px] font-mono uppercase tracking-wider text-[#f97316] font-bold flex items-center gap-1.5">
- <AlertTriangle className="w-3.5 h-3.5" /> Chapter 1: The Biosecurity Screening Veto
+ <AlertTriangle className="w-3.5 h-3.5" /> Chapter 1: Naive Codon Replacement
  </span>
  <p className="text-[#171717]">
- Commercial gene synthesis providers (Twist Bioscience, IDT, GenScript) screen every incoming DNA sequence against international biosecurity pathogen databases. Their automated biosecurity pipelines employ <strong className="text-[#171717]">1D-CNNs and k-mer distribution analyzers</strong> to detect engineered constructs.
+ Always picking the rarest synonymous codon creates a strong statistical shift that both <strong className="text-[#171717]">k-mer XGBoost and 1D-CNN detectors</strong> identify almost perfectly on disjoint <em className="italic">E. coli</em> K-12 test genes.
  </p>
  <p className="text-[#6b7280]">
- When traditional DNA watermarking algorithms inject static bytes, they disrupt native hexamer and codon-pair frequencies. Even though the primary protein is preserved, the construct&apos;s statistical signature stands out with <strong className="text-[#171717] font-mono">Classifier AUC &gt; 0.89</strong>, triggering automated factory holds and synthesis rejection.
+ Notably, a detector trained on a different scheme (mis-specified warden) scores near random guessing even on this naive control — showing why evaluating against an informed warden trained on the actual scheme is essential.
  </p>
  </div>
  <div className="lg:col-span-5 p-4 rounded-xl border border-[#f97316]/40 bg-[#fff7ed]/50 font-mono text-[11px] space-y-3 flex flex-col justify-center">
  <div className="flex items-center justify-between">
- <span className="text-[#6b7280]">Naive Stego Detection</span>
- <span className="px-2 py-0.5 rounded bg-[#ffffff] border border-[#f97316] text-[#f97316] font-bold">AUC 0.892 · FAIL</span>
+ <span className="text-[#6b7280]">Informed k-mer AUC</span>
+ <span className="px-2 py-0.5 rounded bg-[#ffffff] border border-[#f97316] text-[#f97316] font-bold">
+ {naiveScheme ? naiveScheme.kmer.informedAuc.toFixed(4) : "—"}
+ </span>
  </div>
- <div className="space-y-1">
- <div className="flex justify-between text-[10px] text-[#6b7280]">
- <span>0.50 (Natural)</span>
- <span>1.00 (Flagged)</span>
- </div>
- <div className="h-2 w-full rounded-full bg-[#ffffff] border border-[#e5e7eb] overflow-hidden">
- <div className="h-full bg-[#f97316] rounded-full transition-all duration-700" style={{ width: "89%" }} />
- </div>
+ <div className="flex items-center justify-between">
+ <span className="text-[#6b7280]">Informed 1D-CNN AUC</span>
+ <span className="text-[#171717] font-bold">
+ {naiveScheme ? naiveScheme.cnn.informedAuc.toFixed(4) : "—"}
+ </span>
  </div>
  <div className="flex justify-between text-[#6b7280] pt-1 border-t border-[#e5e7eb]">
- <span>Synthesis Outcome</span>
- <span className="text-[#171717] font-bold">Flagged &amp; Rejected</span>
+ <span>Mis-specified k-mer AUC</span>
+ <span className="text-[#171717] font-bold">
+ {naiveScheme ? naiveScheme.kmer.uninformedAucBest.toFixed(4) : "—"}
+ </span>
  </div>
  </div>
  </>
@@ -1788,32 +1752,31 @@ export default function HelixSignLandingPage() {
  <>
  <div className="lg:col-span-7 space-y-2.5 flex flex-col justify-center">
  <span className="text-[11px] font-mono uppercase tracking-wider text-[#f97316] font-bold flex items-center gap-1.5">
- <Sparkles className="w-3.5 h-3.5" /> Chapter 2: The WGAN-GP Adversarial Antidote
+ <Sparkles className="w-3.5 h-3.5" /> Chapter 2: Rank-2 RSCU vs. Distribution-Preserving DPE
  </span>
  <p className="text-[#171717]">
- HelixSign eliminates this vulnerability by training a <strong className="text-[#171717]">Wasserstein GAN with 1-Lipschitz Gradient Penalty (λ = 10)</strong> against the host organism&apos;s native RefSeq genome (such as <em>E. coli</em> K-12).
+ Mapping bit 0 to the most frequent synonymous codon and bit 1 to the second most frequent lowers 1D-CNN detectability relative to naive encoding, but an informed k-mer warden still detects the scheme reliably.
  </p>
  <p className="text-[#6b7280]">
- The generator evaluates synonymous codon families where multiple codons translate to the exact same amino acid. By enforcing strict translation efficiency bounds (<strong className="text-[#171717] font-mono">w_i ≥ 0.85</strong>), the WGAN-GP refiner adjusts 3rd-base wobble positions until the k-mer density <strong className="text-[#171717]">mathematically mirrors wildtype DNA</strong>.
+ The <strong className="text-[#171717]">distribution-preserving embedder (DPE)</strong> replaces deterministic rank-2 mapping with sampling conditioned on host codon frequencies, while keyed HKDF selection and Reed-Solomon RS(16,8) over GF(256) protect the payload.
  </p>
  </div>
  <div className="lg:col-span-5 p-4 rounded-xl border border-[#e5e7eb] bg-[#fafafa] font-mono text-[11px] space-y-3 flex flex-col justify-center">
  <div className="flex items-center justify-between">
- <span className="text-[#6b7280]">Wasserstein Distance (W₁)</span>
- <span className="px-2 py-0.5 rounded bg-[#ffffff] border border-[#e5e7eb] text-[#171717] font-bold">{wassersteinDist.toFixed(4)}</span>
+ <span className="text-[#6b7280]">Rank-2 Informed k-mer AUC</span>
+ <span className="px-2 py-0.5 rounded bg-[#ffffff] border border-[#e5e7eb] text-[#171717] font-bold">
+ {helixScheme ? helixScheme.kmer.informedAuc.toFixed(4) : "—"}
+ </span>
  </div>
- <div className="space-y-1">
- <div className="flex justify-between text-[10px] text-[#6b7280]">
- <span>1-Lipschitz Convergence</span>
- <span className="text-[#f97316]">98.2%</span>
- </div>
- <div className="h-2 w-full rounded-full bg-[#ffffff] border border-[#e5e7eb] overflow-hidden">
- <div className="h-full bg-[#171717] rounded-full transition-all duration-700" style={{ width: "98%" }} />
- </div>
+ <div className="flex items-center justify-between">
+ <span className="text-[#6b7280]">Rank-2 Informed CNN AUC</span>
+ <span className="text-[#171717] font-bold">
+ {helixScheme ? helixScheme.cnn.informedAuc.toFixed(4) : "—"}
+ </span>
  </div>
  <div className="flex justify-between text-[#6b7280] pt-1 border-t border-[#e5e7eb]">
- <span>Gradient Penalty</span>
- <span className="text-[#171717] font-bold">λ = {gradientPenaltyNorm.toFixed(2)} (Optimal)</span>
+ <span>Protein Identity</span>
+ <span className="text-[#171717] font-bold">100.0% Invariant</span>
  </div>
  </div>
  </>
@@ -1823,32 +1786,41 @@ export default function HelixSignLandingPage() {
  <>
  <div className="lg:col-span-7 space-y-2.5 flex flex-col justify-center">
  <span className="text-[11px] font-mono uppercase tracking-wider text-[#f97316] font-bold flex items-center gap-1.5">
- <ShieldCheck className="w-3.5 h-3.5" /> Chapter 3: Silent Provenance &amp; Complete Verification
+ <ShieldCheck className="w-3.5 h-3.5" /> Chapter 3: The Capacity / Stealth Frontier
  </span>
  <p className="text-[#171717]">
- The result is a biosecurity classifier score of <strong className="text-[#171717] font-mono">AUC = 0.505 (pure chance level)</strong>. Biosecurity 1D-CNN discriminators cannot distinguish watermarked constructs from wildtype gene sequences.
+ Against the codon-context DPE, detectability scales directly with the number of carrier sites embedded per gene. Low carrier counts remain near coin-flip AUC, while larger payloads become increasingly detectable.
  </p>
  <p className="text-[#6b7280]">
- The construct synthesizes seamlessly on Twist and IDT platforms with <strong className="text-[#171717]">100% identical primary amino acid folding</strong>. Embedded across 64 carrier loci is a Galois Field GF(2⁸) Reed-Solomon RS(16,8) watermark that survives up to 300 bacterial generations and decodes in sub-second analysis.
+ Explore the full measured frontier and methodological caveats on the{" "}
+ <Link href="/benchmark" className="text-[#f97316] font-medium underline">
+ Steganalysis benchmark
+ </Link>{" "}
+ page.
  </p>
  </div>
  <div className="lg:col-span-5 p-4 rounded-xl border border-[#e5e7eb] bg-[#fafafa] font-mono text-[11px] space-y-3 flex flex-col justify-center">
  <div className="flex items-center justify-between">
- <span className="text-[#6b7280]">Biosecurity Stealth AUC</span>
- <span className="px-2 py-0.5 rounded bg-[#fff7ed] border border-[#f97316] text-[#f97316] font-bold">0.505 · CHANCE</span>
+ <span className="text-[#6b7280]">
+ {minFrontierPt ? `${minFrontierPt.carrierSites} Carrier Sites` : "Low Capacity"}
+ </span>
+ <span className="px-2 py-0.5 rounded bg-[#fff7ed] border border-[#f97316] text-[#f97316] font-bold">
+ {minFrontierPt ? `AUC ${minFrontierPt.informedAuc.toFixed(4)}` : "—"}
+ </span>
  </div>
- <div className="space-y-1">
- <div className="flex justify-between text-[10px] text-[#6b7280]">
- <span>Peptide Identity</span>
- <span className="text-[#171717] font-semibold">100.0% Invariant</span>
- </div>
- <div className="h-2 w-full rounded-full bg-[#ffffff] border border-[#e5e7eb] overflow-hidden">
- <div className="h-full bg-[#f97316] rounded-full transition-all duration-700" style={{ width: "50%" }} />
- </div>
+ <div className="flex items-center justify-between">
+ <span className="text-[#6b7280]">
+ {maxFrontierPt ? `${maxFrontierPt.carrierSites} Carrier Sites` : "High Capacity"}
+ </span>
+ <span className="text-[#171717] font-bold">
+ {maxFrontierPt ? `AUC ${maxFrontierPt.informedAuc.toFixed(4)}` : "—"}
+ </span>
  </div>
  <div className="flex justify-between text-[#6b7280] pt-1 border-t border-[#e5e7eb]">
- <span>Foundry Clearance</span>
- <span className="text-[#171717] font-bold">Instant Synthesis Pass</span>
+ <span>Throughput</span>
+ <span className="text-[#171717] font-bold">
+ ~{benchmark?.capacityStealthFrontier?.bitsPerSiteApprox ?? "—"} bits/site
+ </span>
  </div>
  </div>
  </>
@@ -2229,7 +2201,7 @@ export default function HelixSignLandingPage() {
  {inspectorMode === "carriers" ? (
  <div key={`carriers-${consoleQueryIdx}`} className="space-y-2 animate-in fade-in duration-500">
  {(currQuery.carrierRows || []).slice(0, 4).map((row, idx) => {
- const isStreamingActive = (wganStep % Math.min(4, currQuery.carrierRows?.length || 1)) === idx;
+ const isStreamingActive = (dpeStep % Math.min(4, currQuery.carrierRows?.length || 1)) === idx;
  const isSelected = selectedEventIdx === idx;
  return (
  <div
@@ -2339,7 +2311,7 @@ export default function HelixSignLandingPage() {
  <div className="flex items-center gap-4 text-[11px] text-[#6b7280]">
  <span className="text-[#171717]">Target: <strong className="text-[#171717]">{consoleQueries[consoleQueryIdx]?.construct || "Construct"}</strong></span>
  <span>•</span>
- <span>WGAN-GP Stealth: <strong className="text-[#6b7280]">AUC 0.505</strong></span>
+ <span>Pipeline: <strong className="text-[#6b7280]">HKDF + RS(16,8) + DPE</strong></span>
  <span>•</span>
  <span>Reed-Solomon: <strong className="text-[#f97316]">0x7E Verified</strong></span>
  </div>
@@ -2366,12 +2338,12 @@ export default function HelixSignLandingPage() {
  <p className="text-[#6b7280]">$ pip install helixsign-bio</p>
  <p className="text-[#f97316] mt-1">$ helixsign stamp --input ./puc19_lacz.fasta --owner &quot;ApexBio&quot; --ecc rs16_8</p>
  <p className="text-[#171717] mt-2 font-medium">✓ In silico translation verified: 1,025 / 1,025 codons match primary sequence</p>
- <p className="text-[#6b7280]">✓ 64 synonymous carrier codons embedded (Stealth AUC: 0.505)</p>
+ <p className="text-[#6b7280]">✓ 64 synonymous carrier codons embedded (100% protein identity)</p>
  </div>
 
  <div className="mt-8 flex flex-wrap items-center justify-center gap-6 text-[#6b7280]">
  <span className="font-mono text-xs flex items-center gap-1.5"><PythonLogo className="w-3.5 h-3.5" /> Python 3.11+</span>
- <span className="font-mono text-xs flex items-center gap-1.5"><PyTorchLogo className="w-3.5 h-3.5" /> PyTorch (WGAN-GP)</span>
+ <span className="font-mono text-xs flex items-center gap-1.5"><PyTorchLogo className="w-3.5 h-3.5" /> PyTorch (1D-CNN)</span>
  <span className="font-mono text-xs flex items-center gap-1.5"><BiopythonLogo className="w-3.5 h-3.5" /> Biopython SeqIO</span>
  <span className="font-mono text-xs flex items-center gap-1.5"><ReedSoloLogo className="w-3.5 h-3.5" /> reedsolo GF(2⁸)</span>
  <span className="font-mono text-xs flex items-center gap-1.5"><NumPyLogo className="w-3.5 h-3.5" /> NumPy</span>
@@ -2383,19 +2355,19 @@ export default function HelixSignLandingPage() {
  </div>
  </div>
 
- {/* Model Benchmark Arena Table */}
+ {/* Model Benchmark Arena Table (loaded from /benchmark.json) */}
  <div className="mt-20 rounded-2xl border border-[#e5e7eb] bg-[#ffffff] p-6 text-left">
  <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-6 border-b border-[#e5e7eb]">
  <div>
  <div className="flex items-center gap-2">
- <span className="text-lg font-bold text-[#171717]">Steganographic Benchmark Arena</span>
+ <span className="text-lg font-bold text-[#171717]">Steganalysis Benchmark (Informed Warden)</span>
  </div>
  <p className="mt-1 text-xs text-[#6b7280] max-w-xl">
- Comparing HelixSign against direct codon injection, unkeyed methods, and unchecked baselines across synthetic biology datasets.
+ {benchmark ? benchmark.threatModel : "Loading /benchmark.json..."}
  </p>
  </div>
 
- <Link href="/stealth" className="px-4 py-2 rounded-lg border border-[#e5e7eb] bg-[#ffffff] hover:bg-[#f4f4f5] text-xs font-semibold text-[#171717] transition-colors cursor-pointer self-start md:self-auto">
+ <Link href="/benchmark" className="px-4 py-2 rounded-lg border border-[#e5e7eb] bg-[#ffffff] hover:bg-[#f4f4f5] text-xs font-semibold text-[#171717] transition-colors cursor-pointer self-start md:self-auto">
  View full benchmark
  </Link>
  </div>
@@ -2404,37 +2376,34 @@ export default function HelixSignLandingPage() {
  <table className="w-full text-left font-mono text-xs">
  <thead className="border-b border-[#e5e7eb] text-[#6b7280] uppercase tracking-wider text-[10px]">
  <tr>
- <th className="py-3 px-2 font-semibold">Model / Framework</th>
- <th className="py-3 px-2 font-semibold text-right">Decode Time</th>
- <th className="py-3 px-2 font-semibold text-right">Protein Invariance</th>
- <th className="py-3 px-2 font-semibold text-right">Stealth AUC</th>
- <th className="py-3 px-2 font-semibold text-right">Synthesis Pass</th>
- <th className="py-3 px-2 font-semibold text-right">Seq Recovery</th>
- <th className="py-3 px-2 font-semibold text-right">Host CAI</th>
- <th className="py-3 px-2 font-semibold text-right">Local ΔGC</th>
- <th className="py-3 px-2 font-semibold text-right">Error Tolerance</th>
+ <th className="py-3 px-2 font-semibold">Scheme</th>
+ <th className="py-3 px-2 font-semibold">Description</th>
+ <th className="py-3 px-2 font-semibold text-right">Informed k-mer AUC</th>
+ <th className="py-3 px-2 font-semibold text-right">Informed CNN AUC</th>
+ <th className="py-3 px-2 font-semibold text-right text-[#9ca3af]">Mis-specified k-mer</th>
  </tr>
  </thead>
- <tbody className="divide-y divide-zinc-800/60 text-[#171717]">
- {BENCHMARK_MODELS.map((m, idx) => (
+ <tbody className="divide-y divide-[#e5e7eb] text-[#171717]">
+ {(benchmark?.schemes ?? []).map((s) => (
  <tr
- key={idx}
+ key={s.scheme}
  className={`hover:bg-[#fafafa] transition-colors ${
- m.highlight ? "bg-[#fff7ed] text-[#171717]" : ""
+ s.scheme === "helixsign" ? "bg-[#fff7ed]" : ""
  }`}
  >
- <td className="py-3 px-2 font-semibold text-[#171717] flex items-center gap-2">
- {m.highlight && <span className="w-1.5 h-1.5 rounded-full bg-[#171717]" />}
- <span>{m.model}</span>
+ <td className="py-3 px-2 font-semibold text-[#171717] whitespace-nowrap">{s.label}</td>
+ <td className="py-3 px-2 font-sans text-[#6b7280]">{s.description}</td>
+ <td className="py-3 px-2 text-right font-semibold text-[#171717] whitespace-nowrap">
+ {s.kmer.informedAuc.toFixed(4)}
+ {s.kmer.informedStd !== null ? ` ± ${s.kmer.informedStd.toFixed(4)}` : ""}
  </td>
- <td className="py-3 px-2 text-right text-[#6b7280]">{m.cost}</td>
- <td className="py-3 px-2 text-right font-semibold text-[#171717]">{m.overall}</td>
- <td className="py-3 px-2 text-right text-[#171717]">{m.auth}</td>
- <td className="py-3 px-2 text-right text-[#171717]">{m.tables}</td>
- <td className="py-3 px-2 text-right text-[#171717]">{m.functions}</td>
- <td className="py-3 px-2 text-right text-[#171717]">{m.storage}</td>
- <td className="py-3 px-2 text-right text-[#171717]">{m.sites}</td>
- <td className="py-3 px-2 text-right font-semibold text-[#f97316]">{m.messaging}</td>
+ <td className="py-3 px-2 text-right font-semibold text-[#171717] whitespace-nowrap">
+ {s.cnn.informedAuc.toFixed(4)}
+ {s.cnn.informedStd !== null ? ` ± ${s.cnn.informedStd.toFixed(4)}` : ""}
+ </td>
+ <td className="py-3 px-2 text-right text-[#9ca3af] whitespace-nowrap">
+ {s.kmer.uninformedAucBest.toFixed(4)}
+ </td>
  </tr>
  ))}
  </tbody>
@@ -2614,7 +2583,7 @@ export default function HelixSignLandingPage() {
  </h2>
 
  <p className="mt-4 text-sm sm:text-base text-[#6b7280] font-normal max-w-2xl mx-auto leading-relaxed">
- From biosecurity evasion testing to synthesis validation and cryptographic provenance verification.
+ From informed-warden steganalysis to synthesis validation and cryptographic provenance verification.
  </p>
 
  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mt-12 text-left">
@@ -2662,7 +2631,7 @@ export default function HelixSignLandingPage() {
  </div>
  <div className="flex items-center gap-2 text-[#171717]">
  <CheckCircle2 className="w-4 h-4 text-[#6b7280]" />
- <span>Biosecurity Stealth (AUC 0.505)</span>
+ <span>Informed-Warden Benchmarks</span>
  </div>
  </div>
 
@@ -2788,7 +2757,7 @@ export default function HelixSignLandingPage() {
  </h2>
 
  <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-3 mt-14">
- {SCALE_STATS.map((stat, idx) => (
+ {scaleStats.map((stat, idx) => (
  <div
  key={idx}
  className="p-4 rounded-xl border border-[#e5e7eb] bg-[#ffffff] hover:border-[#e5e7eb] transition-all"
@@ -2876,7 +2845,7 @@ export default function HelixSignLandingPage() {
  </div>
 
  <p className="mt-5 text-xs text-[#6b7280] leading-relaxed">
- Peer-reviewed mathematical proofs on 100% amino acid sequence invariance, host CAI kinetics preservation, and WGAN-GP biosecurity stealth.
+ Mathematical invariants on 100% amino acid sequence preservation, host CAI kinetics, and informed-warden steganalysis benchmarks.
  </p>
  </div>
 
@@ -2987,7 +2956,8 @@ export default function HelixSignLandingPage() {
  <div><Link href="/registry" className="hover:text-[#171717] transition-colors">Overview</Link></div>
  <div><Link href="/stamp" className="hover:text-[#171717] transition-colors">Stamp Studio</Link></div>
  <div><Link href="/stamp" className="hover:text-[#171717] transition-colors">Steganographic Pipeline</Link></div>
- <div><Link href="/stealth" className="hover:text-[#171717] transition-colors">Stealth Benchmarks</Link></div>
+ <div><Link href="/benchmark" className="hover:text-[#171717] transition-colors">Steganalysis Benchmark</Link></div>
+ <div><Link href="/stealth" className="hover:text-[#171717] transition-colors">Detector Check</Link></div>
  <div><Link href="/stress" className="hover:text-[#171717] transition-colors">Channel Stress Lab</Link></div>
  <div><Link href="/registry" className="hover:text-[#171717] transition-colors">Genomic CDS Datasets</Link></div>
  <div><Link href="/verify" className="hover:text-[#171717] transition-colors">Provenance Registry</Link></div>
@@ -3003,9 +2973,9 @@ export default function HelixSignLandingPage() {
  <div><Link href="/docs" className="hover:text-[#171717] transition-colors">Abstract &amp; PRD</Link></div>
  <div><Link href="/docs" className="hover:text-[#171717] transition-colors">Synonymous Codon Manifold</Link></div>
  <div><Link href="/docs" className="hover:text-[#171717] transition-colors">Reed-Solomon RS(16,8)</Link></div>
- <div><Link href="/docs" className="hover:text-[#171717] transition-colors">WGAN-GP Realism Refiner</Link></div>
+ <div><Link href="/docs?topic=dpe-embedder" className="hover:text-[#171717] transition-colors">Distribution-Preserving DPE</Link></div>
  <div><Link href="/docs" className="hover:text-[#171717] transition-colors">HKDF-SHA256 Dispersion</Link></div>
- <div><Link href="/docs" className="hover:text-[#171717] transition-colors">Biosecurity Stealth AUC</Link></div>
+ <div><Link href="/benchmark" className="hover:text-[#171717] transition-colors">Informed-Warden AUC</Link></div>
  <div><Link href="/docs" className="hover:text-[#171717] transition-colors">In Silico Peptide Invariance</Link></div>
  </div>
  </div>

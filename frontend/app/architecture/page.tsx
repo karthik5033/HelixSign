@@ -18,16 +18,16 @@ const PIPELINE_STEPS = [
   },
   {
     step: "02",
-    title: "Keyed Synonymous Codon Embedder",
+    title: "Keyed HKDF & Distribution-Preserving Embedder",
     detail:
-      "Uses HKDF-SHA256 to select carrier codon indices and substitutes synonymous codons from the host table (E. coli K-12 Table 11), guaranteeing 100.0% amino acid identity.",
+      "Uses HKDF-SHA256 to select carrier codon indices and applies synonymous codon substitution with a distribution-preserving embedder (DPE) that samples carrier codons to match host codon statistics, guaranteeing 100.0% protein identity.",
     endpoint: "POST /ml/embed",
   },
   {
     step: "03",
-    title: "Held-Out Steganalysis Detectors",
+    title: "Informed-Warden Steganalysis Detectors",
     detail:
-      "Evaluates statistical naturalness against a naive encoding baseline using held-out k-mer XGBoost and 1D-CNN classifiers (target AUC near 0.50).",
+      "Scores stamped sequences using held-out k-mer XGBoost and 1D-CNN classifiers; corpus-level detectability under the informed-warden threat model is published in /benchmark.",
     endpoint: "POST /api/stealth -> POST /ml/detect",
   },
   {
@@ -49,6 +49,9 @@ export default function ArchitecturePage() {
             <AppLogo size="md" />
           </Link>
           <div className="flex items-center gap-3">
+            <Link href="/benchmark" className="text-xs font-medium text-[#6b7280] hover:text-[#171717]">
+              Benchmark
+            </Link>
             <Link href="/docs" className="text-xs font-medium text-[#6b7280] hover:text-[#171717]">
               Docs
             </Link>
@@ -66,10 +69,10 @@ export default function ArchitecturePage() {
         <div className="space-y-2 border-b border-[#e5e7eb] pb-6">
           <p className="text-xs font-medium text-[#f97316]">System Architecture</p>
           <h1 className="text-3xl font-semibold tracking-tight text-[#171717]">
-            Hybrid Classical-Neural DNA Watermarking Pipeline
+            Keyed Synonymous DNA Watermarking Pipeline
           </h1>
           <p className="text-sm text-[#6b7280] max-w-2xl">
-            End-to-end architecture combining Reed-Solomon GF(2^8) error correction, HKDF-keyed synonymous codon substitution, and held-out steganalysis evaluation.
+            End-to-end architecture combining Reed-Solomon GF(256) error correction, HKDF-keyed carrier selection, synonymous codon substitution with 100% protein identity, and a distribution-preserving embedder (DPE).
           </p>
         </div>
 

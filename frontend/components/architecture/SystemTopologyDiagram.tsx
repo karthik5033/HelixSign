@@ -71,20 +71,20 @@ const SUBSYSTEM_SPECS: Record<string, SubsystemInfo> = {
  description:
  "Encodes provenance metadata (owner, project, batch, ECDSA signature) into redundant Galois Field codewords to guarantee survival through biological noise.",
  },
- wgan: {
- id: "wgan",
- name: "WGAN-GP Codon Manifold Refiner",
- layer: "Layer 4: Adversarial Stealth Refiner",
- throughput: "128-dim k-mer embedding space",
- latency: "< 8.4 ms GPU inference",
+ dpe: {
+ id: "dpe",
+ name: "Distribution-Preserving Embedder (DPE)",
+ layer: "Layer 4: Synonymous Codon Sampling",
+ throughput: "Host-matched codon tables",
+ latency: "< 8.4 ms CPU inference",
  specs: [
- "Wasserstein GAN with gradient penalty (λ = 10)",
- "Minimizes Maximum Mean Discrepancy (MMD) across 3-mer / 4-mer spectra",
- "Maintains strict protein invariance (0 amino acid mutations)",
- "Forces detector classification AUC to chance level (AUC ≈ 0.505)",
+ "Samples carrier codons to match native host codon statistics",
+ "Enforces homopolymer ceiling (≤ 4 bp) and local GC tolerance",
+ "Maintains strict protein invariance (100% amino acid identity)",
+ "Evaluated under informed-warden k-mer and 1D-CNN benchmarks (/benchmark)",
  ],
  description:
- "Adversarially tunes synonymous codon choices so the engineered construct matches host genome statistical distributions, defeating deep learning detectors.",
+ "Selects synonymous codons at HKDF-keyed carrier positions by sampling from host codon frequency distributions while preserving 100% protein identity.",
  },
  registry: {
  id: "registry",
@@ -104,8 +104,8 @@ const SUBSYSTEM_SPECS: Record<string, SubsystemInfo> = {
 };
 
 export function SystemTopologyDiagram() {
- const [selectedSubsystem, setSelectedSubsystem] = useState<string>("wgan");
- const active = SUBSYSTEM_SPECS[selectedSubsystem] || SUBSYSTEM_SPECS.wgan;
+ const [selectedSubsystem, setSelectedSubsystem] = useState<string>("dpe");
+ const active = SUBSYSTEM_SPECS[selectedSubsystem] || SUBSYSTEM_SPECS.dpe;
 
  return (
  <div className="space-y-6">
@@ -206,11 +206,11 @@ export function SystemTopologyDiagram() {
  </div>
  </div>
 
- {/* Layer 4: WGAN-GP Refiner */}
+ {/* Layer 4: Distribution-Preserving Embedder */}
  <div
- onClick={() => setSelectedSubsystem("wgan")}
+ onClick={() => setSelectedSubsystem("dpe")}
  className={`p-4 rounded-xl border transition-all cursor-pointer flex flex-col justify-between ${
- selectedSubsystem === "wgan"
+ selectedSubsystem === "dpe"
  ? "border-[#f97316] bg-[#fff7ed] "
  : "border-[#e5e7eb] bg-[#fafafa] hover:border-[#e5e7eb]"
  }`}
@@ -222,13 +222,13 @@ export function SystemTopologyDiagram() {
  </span>
  <ShieldCheck className="w-4 h-4 text-[#6b7280]" />
  </div>
- <h4 className="text-xs font-bold text-[#171717]">WGAN-GP Refiner</h4>
+ <h4 className="text-xs font-bold text-[#171717]">Distribution-Preserving DPE</h4>
  <p className="text-[11px] text-[#6b7280] mt-1 leading-relaxed">
- Codon manifold tuning (AUC ≈ 0.505).
+ Host-matched synonymous codon sampling.
  </p>
  </div>
  <div className="pt-3 border-t border-[#e5e7eb] mt-3 flex items-center justify-between text-[10px] font-mono text-[#6b7280]">
- <span>Stealth MMD</span>
+ <span>100% Protein ID</span>
  <span className="text-[#6b7280] font-bold">&lt; 8.4 ms</span>
  </div>
  </div>
@@ -269,7 +269,7 @@ export function SystemTopologyDiagram() {
  <ArrowRight className="w-3.5 h-3.5" />
  <span>Reed-Solomon Redundancy</span>
  <ArrowRight className="w-3.5 h-3.5" />
- <span>WGAN-GP Codon Manifold</span>
+ <span>DPE Codon Sampling</span>
  <ArrowRight className="w-3.5 h-3.5" />
  <span>Verified Provenance Ledger</span>
  </div>

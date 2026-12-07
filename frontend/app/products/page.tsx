@@ -44,7 +44,7 @@ export default function ProductsPage() {
             Explore Our Watermarking &amp; Steganography Products
           </h1>
           <p className="text-sm text-[#6b7280] max-w-2xl">
-            Choose a workspace below to embed invisible ownership watermarks into biological DNA sequences or digital images &amp; files.
+            Choose a workspace below to embed error-corrected ownership watermarks into biological DNA sequences or digital images &amp; files.
           </p>
         </div>
 
@@ -69,8 +69,8 @@ export default function ProductsPage() {
             <CardContent className="pt-4 space-y-4">
               <ul className="text-xs text-[#6b7280] space-y-1.5">
                 <li>• 100% protein identity &amp; host codon adaptation check</li>
-                <li>• Reed-Solomon RS(16,8) recovery under 5% mutation noise</li>
-                <li>• k-mer &amp; 1D-CNN stealth evaluation + forensic trace</li>
+                <li>• Reed-Solomon RS(16,8) over GF(256) with keyed HKDF carrier selection</li>
+                <li>• Distribution-preserving embedder (DPE) + informed-warden benchmarks</li>
               </ul>
               <Link href="/stamp" className="block pt-1">
                 <Button className="w-full bg-[#171717] hover:bg-[#262626] text-[#ffffff] text-xs h-9 gap-2">

@@ -1,9 +1,9 @@
 <div align="center">
 
 # 🧬 HelixSign
-### Adversarial Steganography & Provenance Verification for Synthetic Biology
+### Synonymous Codon Watermarking & Provenance Verification for Synthetic Biology
 
-**An undetectable, damage-resistant ownership watermark engineered into the synonymous codon manifold of synthetic genes—backed by 100% protein preservation proofs, empirical stealth evaluation, and an interactive adversarial red-teaming arena.**
+**A damage-resistant ownership watermark engineered into the synonymous codon choices of synthetic genes—combining keyed HKDF carrier selection, Reed-Solomon error correction over GF(256), 100% protein identity preservation, a distribution-preserving embedder (DPE), and informed-warden steganalysis benchmarks.**
 
 [![Next.js 15](https://img.shields.io/badge/Frontend-Next.js%2015%20%7C%20React%2019-000000?style=for-the-badge&logo=next.js&logoColor=white)](https://nextjs.org/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.7-3178C6?style=for-the-badge&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
@@ -18,53 +18,86 @@
 
 ## 🔬 Executive Summary
 
-Biotechnology enterprises, academic institutions, and synthetic biology developers invest billions of dollars engineering high-performance genetic constructs, metabolic pathways, and microbial strains. Once biological physical samples or in-silico sequences are distributed, **proving intellectual property ownership and tracing misappropriated constructs is notoriously difficult**.
+Biotechnology enterprises, academic institutions, and synthetic biology developers invest heavily in engineering genetic constructs, metabolic pathways, and microbial strains. Once physical samples or *in-silico* sequences are distributed, **proving intellectual property ownership and tracing misappropriated constructs is difficult**.
 
-Traditional biological watermarking methods introduce foreign non-coding barcodes, disrupt native host regulatory profiles, or introduce fatal metabolic overhead. Furthermore, biological evolution and malicious adversaries can easily identify, mutate, or excise naive tags.
+Traditional biological watermarking methods insert foreign non-coding barcodes or naive synonymous substitutions that create obvious statistical anomalies.
 
-**HelixSign** solves the biological provenance dilemma. It embeds cryptographically signed, error-corrected ownership payloads into the **synonymous codon choices** of protein-coding sequences (CDS). Because codon substitutions are strictly synonymous, the expressed amino acid sequence remains **100% mathematically and functionally identical**. To guarantee covert stealth, an **Adversarial Realism Refiner (WGAN-GP + $k$-mer MMD)** nudges codon selections to statistically replicate native host genome kinetics (*Escherichia coli* K-12), evading state-of-the-art machine learning biosecurity detectors.
+**HelixSign** embeds cryptographically signed, error-corrected ownership payloads into the **synonymous codon choices** of protein-coding sequences (CDS). Because codon substitutions are strictly synonymous, the expressed amino acid sequence remains **100% identical**. Carrier positions are chosen via **keyed HKDF permutation**, payloads are protected with **Reed-Solomon error correction over $\text{GF}(256)$**, and a **distribution-preserving embedder (DPE)** samples carrier codons to match native host codon statistics (*Escherichia coli* K-12). Rather than claiming universal undetectability, HelixSign publishes its measured detectability and capacity-versus-stealth trade-offs under an **informed-warden** threat model in [`frontend/public/benchmark.json`](frontend/public/benchmark.json).
 
 ---
 
 ## 📊 The Research Gap & State of the Art
 
-Prior literature has proposed watermarking plasmids or synthetic genes, but significant technical and empirical gaps remain unaddressed:
+Prior literature has proposed watermarking plasmids or synthetic genes, with differing trade-offs in protein preservation, statistical detectability, and tooling:
 
-| System / Prior Art | Year / Venue | Primary Mechanism | Protein Identity | Measured Stealth vs AI Detectors | Interactive Red-Team Suite | Deployable Product Layer |
+| System / Prior Art | Year / Venue | Primary Mechanism | Protein Identity | Informed-Warden Detectability | Interactive Red-Team Suite | Deployable Product Layer |
 | :--- | :--- | :--- | :---: | :---: | :---: | :---: |
-| **Heider & Barnekow** | *BMC Bioinformatics (2007)* | Non-coding DNA barcode | ❌ Disrupted | ❌ None (Rule-based) | ❌ None | ❌ Script only |
-| **Liss et al.** | *PLOS ONE (2012)* | Basic synonymous steganography | ✅ 100% | ❌ None (Heuristic) | ❌ None | ❌ Research paper |
+| **Heider & Barnekow** | *BMC Bioinformatics (2007)* | Non-coding DNA barcode | ❌ Disrupted | ❌ Rule-based | ❌ None | ❌ Script only |
+| **Liss et al.** | *PLOS ONE (2012)* | Basic synonymous steganography | ✅ 100% | ❌ Heuristic | ❌ None | ❌ Research paper |
 | **Gallegos et al. (Peccoud Lab)** | *ACS Synth. Biol. (2020)* | Plasmid digital signature | ❌ Extra bases | ❌ High visibility | ❌ None | ⚠️ Pilot CLI |
 | **DNAMark / CentralMark** | *NeurIPS (2025)* | Generative language model watermarks | ⚠️ Probabilistic | ⚠️ Partial | ❌ Static evaluation | ❌ Library only |
 | **SynthID-Bio (DeepMind)** | *Google DeepMind (2026)* | ProteinMPNN amino acid nudging | ❌ Alters Protein | ⚠️ Sequence level | ❌ None | ⚠️ Internal tool |
-| **🧬 HelixSign (Ours)** | **2026** | **Adversarial Synonymous Steganography (WGAN-GP + RS ECC)** | **✅ 100% Invariant** | **✅ Measured ($AUC \approx 0.50$)** | **✅ Attacker Arena (5 vectors)** | **✅ Full Enterprise Platform** |
+| **🧬 HelixSign (Ours)** | **2026** | **Keyed HKDF + RS(16,8) over GF(256) + Codon DPE** | **✅ 100% Invariant** | **Rank-2 RSCU: k-mer AUC $0.9132 \pm 0.0051$, CNN AUC $0.7503 \pm 0.0068$; DPE (8–128 sites): k-mer AUC $0.5204$–$0.8501$** | **✅ Attacker Arena (5 vectors)** | **✅ Full Web Platform & API** |
 
 ### Critical Failure Modes in Existing Solutions:
-1. **Exogenous Sequence Vulnerability:** Non-coding barcode inserts introduce distinct sequence signatures easily identified by basic sequence alignment (BLAST) and stripped via CRISPR-Cas or restriction digestion without impacting host cell viability.
-2. **Translational Perturbation:** Approaches that modify amino acid sequences (e.g., SynthID-Bio) risk altering enzyme tertiary folding kinetics, binding affinity, or catalytic efficiency.
-3. **Statistical Detectability:** Naive synonymous replacement creates severe codon bias anomalies, abnormal GC skew, and unnatural local homopolymers, rendering tags trivial to detect by biosecurity screening models.
-4. **Evolutionary Degradation:** Normal biological replication drift (substitutions, insertions, deletions) and targeted synonymous re-encoding attacks degrade naive watermarks.
+1. **Exogenous Sequence Vulnerability:** Non-coding barcode inserts introduce distinct sequence signatures easily identified by sequence alignment (BLAST) and excised via CRISPR-Cas or restriction digestion without impacting host cell viability.
+2. **Translational Perturbation:** Approaches that modify amino acid sequences risk altering enzyme folding kinetics, binding affinity, or catalytic efficiency.
+3. **Statistical Detectability:** Naive synonymous replacement (e.g., always choosing the rarest synonymous codon) creates strong codon bias shifts detected at $0.9996$ k-mer AUC and $0.9886 \pm 0.0184$ 1D-CNN AUC.
+4. **Evolutionary Degradation:** Replication drift (substitutions, insertions, deletions) and targeted synonymous re-encoding attacks degrade uncoded watermarks.
 
 ---
 
-## 💡 Scientific Novelty & Core Innovations
+## 💡 Core Mechanisms
 
 ### 1. Zero-Perturbation Functional Invariant ($\mathcal{P}(s') \equiv \mathcal{P}(s)$)
-By restricting the watermarking action space strictly to the synonymous codon manifold of degenerate amino acids, HelixSign guarantees that the translated protein sequence $\mathcal{P}(s')$ of the watermarked construct is **bit-for-bit identical** to the un-watermarked wildtype $\mathcal{P}(s)$. 
+By restricting the watermarking action space strictly to the synonymous codon manifold of degenerate amino acids, HelixSign guarantees that the translated protein sequence $\mathcal{P}(s')$ of the watermarked construct is **100% identical** to the un-watermarked wildtype $\mathcal{P}(s)$.
 
-### 2. Adversarially Trained Realism (WGAN-GP + $k$-mer MMD)
-Rather than selecting codons via naive frequency mapping, HelixSign employs a conditional **Wasserstein Generative Adversarial Network with Gradient Penalty (WGAN-GP)** regularized by **Maximum Mean Discrepancy (MMD)** over $k$-mer frequency spectra ($k \in \{3, 4, 6\}$). The generator optimizes the selection of synonymous codons such that the resulting sequence distribution $\mathbb{P}_{\text{stamped}}$ is indistinguishable from the native host genome distribution $\mathbb{P}_{\text{host}}$:
-
-$$\min_{G} \max_{D \in \mathcal{D}} \underset{x \sim \mathbb{P}_{\text{host}}}{\mathbb{E}}[D(x)] - \underset{\tilde{x} \sim \mathbb{P}_{\text{stamped}}}{\mathbb{E}}[D(\tilde{x})] - \lambda_{\text{GP}} \underset{\hat{x} \sim \mathbb{P}_{\hat{x}}}{\mathbb{E}} \left[ \left( \|\nabla_{\hat{x}} D(\hat{x})\|_2 - 1 \right)^2 \right] + \lambda_{\text{MMD}} \mathcal{L}_{\text{MMD}}(\mathbb{P}_{\text{stamped}}, \mathbb{P}_{\text{host}})$$
+### 2. Distribution-Preserving Embedder (DPE)
+To reduce statistical bias relative to naive or deterministic rank-2 codon mapping, the DPE samples synonymous codons at carrier positions to match native host codon usage statistics (*Escherichia coli* K-12) while respecting homopolymer and GC constraints. As shown in the capacity/stealth frontier below, statistical detectability depends directly on how many carrier sites are embedded per gene.
 
 ### 3. Keyed Cryptographic Carrier Permutation
-To prevent unauthorized extraction or localized tampering, carrier codon positions are selected via an **HKDF (HMAC-based Extract-and-Expand Key Derivation Function)** initialized with a master enterprise secret and construct metadata. Without the private key, an adversary cannot determine which codons carry payload bits versus background host adaptation.
+To prevent unauthorized extraction or localized tampering, carrier codon positions are selected via an **HKDF (HMAC-based Extract-and-Expand Key Derivation Function)** initialized with a master secret and construct metadata. Without the private key, an adversary cannot determine which codons carry payload bits versus background host adaptation.
 
 ### 4. Burst-Resistant Reed-Solomon Error Correction Code (ECC)
-Payloads are mapped into Galois Field $\text{GF}(2^8)$ codewords with configurable parity (e.g., 8 payload bytes + 8 parity bytes = 16-byte block). Codewords are pseudo-randomly interleaved and repeated (tiled) across the coding sequence, enabling full payload recovery even after severe point mutation clusters or frameshifting indel noise.
+Payloads are mapped into Galois Field $\text{GF}(256)$ codewords with configurable parity (e.g., 8 payload bytes + 8 parity bytes = 16-byte block). Codewords are pseudo-randomly interleaved and tiled across the coding sequence, enabling payload recovery after point mutations or indel noise.
 
-### 5. Measured Stealth & Interactive Red-Team Arena
-HelixSign does not merely claim stealth; it **measures** stealth. It provides side-by-side empirical evaluations against two distinct machine learning detectors (a $k$-mer XGBoost classifier and a deep 1D Convolutional Neural Network). Furthermore, an interactive **Attacker Arena** red-teams the construct against 5 real-world attack vectors.
+### 5. Empirical Steganalysis & Interactive Red-Team Arena
+HelixSign evaluates watermarked sequences using two detector architectures ($k$-mer XGBoost and a 1D Convolutional Neural Network) and publishes frozen corpus-level benchmarks under an informed-warden threat model alongside an interactive **Attacker Arena** covering 5 sequence-level attack vectors.
+
+---
+
+## 🛡️ Threat Model
+
+HelixSign is evaluated under an **informed-warden** threat model (recorded in [`frontend/public/benchmark.json`](frontend/public/benchmark.json)):
+
+> Adversary knows the embedding algorithm and holds stamped samples; only the key (carrier positions + payload bits) is secret. Detectors are trained on the same scheme they are evaluated on, with a different watermark key and disjoint genes.
+
+- **Evaluation corpus:** *Escherichia coli* K-12, `2,400` train genes and `568` test genes (`gene-level; test genes never seen in training`), evaluated across seeds `42`, `100`, and `2026`.
+- **Why earlier near-chance (`0.50`) claims were wrong:** Earlier evaluations scored detectors trained on a *different* watermark scheme than the one under test (a **mis-specified** warden). When trained on the wrong scheme, detectors collapse to roughly coin-flip accuracy (`0.4806` k-mer and `0.4874` CNN on Rank-2 RSCU; `0.4701` k-mer and `0.5308` CNN on Naive). Under the proper informed-warden model, detectors are far stronger:
+
+| Scheme | Description | Informed k-mer AUC | Informed 1D-CNN AUC | Mis-specified k-mer AUC | Mis-specified 1D-CNN AUC |
+| :--- | :--- | :---: | :---: | :---: | :---: |
+| **Naive (least-frequent codon)** | Deliberately detectable control: always picks the rarest synonymous codon. | `0.9996` | `0.9886 ± 0.0184` | `0.4701` | `0.5308` |
+| **Rank-2 RSCU (original HelixSign)** | Bit 0 to the most frequent synonymous codon, bit 1 to the second most frequent. | `0.9132 ± 0.0051` | `0.7503 ± 0.0068` | `0.4806` | `0.4874` |
+
+### Caveats
+- AUC is a property of a corpus, not of a single sequence; there is no per-request stealth AUC.
+- Each detector is trained on the same scheme it is scored against, with a different watermark key and disjoint genes (informed-warden model).
+- Stealth here means statistical indistinguishability only. The biological cost of the substitutions (mRNA folding, tRNA adaptation, expression) is not measured yet.
+
+---
+
+## 📈 Capacity vs. Stealth
+
+Informed $k$-mer warden against the codon-context DPE (~`0.46` bits/site approx), varying how many carrier sites a gene uses. Detectability rises with payload size:
+
+| Carrier Sites | Informed k-mer AUC | Slack Bits |
+| :---: | :---: | :---: |
+| `8` | `0.5204` | `6` |
+| `16` | `0.5422` | `6` |
+| `32` | `0.6117` | `6` |
+| `64` | `0.7316` | `6` |
+| `128` | `0.8501` | `6` |
 
 ---
 
@@ -86,27 +119,27 @@ flowchart TD
     subgraph CryptoECC ["2. Cryptographic Framing & Coding"]
         HKDF["HKDF Key Derivation<br/>K = HKDF(MasterSecret, OwnerCode)"]:::cryptoStyle
         MAC["16-bit Keyed Truncated HMAC"]:::cryptoStyle
-        ECC["Reed-Solomon Encoder<br/>GF(2^8) [8 Data + 8 Parity]"]:::cryptoStyle
+        ECC["Reed-Solomon Encoder<br/>GF(256) [8 Data + 8 Parity]"]:::cryptoStyle
         Permute["Carrier Codon Permutation<br/>Pseudorandom Indices (PRNG_K)"]:::cryptoStyle
     end
 
-    subgraph AdversarialEngine ["3. Adversarial Embedding & Refinement"]
+    subgraph EmbeddingEngine ["3. Synonymous Codon Embedding"]
         SynFilter["Synonymous Degeneracy Filter<br/>Exclude Met(ATG) & Trp(TGG)"]:::mlStyle
-        Embed["Bit-to-Codon Manifold Mapper"]:::mlStyle
-        WGAN["WGAN-GP Realism Refiner<br/>k-mer MMD Regularizer"]:::mlStyle
+        Embed["Bit-to-Codon Carrier Mapper"]:::mlStyle
+        DPE["Distribution-Preserving Embedder (DPE)<br/>Host Codon Frequency Sampling"]:::mlStyle
         ProofCheck{"Protein Invariant Check<br/>P(s') == P(s) ?"}:::mlStyle
     end
 
     subgraph Distribution ["4. Artifact Generation & Storage"]
         FASTA["Stamped FASTA Sequence"]:::storageStyle
-        Registry[("Supabase Postgres Registry<br/>SHA-256 Sequence Ledger")]:::storageStyle
+        Registry[("Provenance Registry<br/>SHA-256 Sequence Ledger")]:::storageStyle
     end
 
     subgraph VerificationPath ["5. Verification & Red-Teaming Suite"]
         Suspect["Suspect / Mutated Construct"]:::resultStyle
         AlignExtract["Carrier Extraction & Alignment"]:::resultStyle
         RSDecode["Reed-Solomon Decoder<br/>Error & Erasure Correction"]:::resultStyle
-        Detectors["Stealth Check<br/>XGBoost & 1D CNN Detectors"]:::resultStyle
+        Detectors["Detector Evaluation<br/>XGBoost & 1D CNN Probabilities"]:::resultStyle
         Arena["Attacker Arena<br/>Mutation, Trimming, Shuffling"]:::resultStyle
     end
 
@@ -120,8 +153,8 @@ flowchart TD
     CDS --> SynFilter
     SynFilter --> Embed
     Permute --> Embed
-    Embed --> WGAN
-    WGAN --> ProofCheck
+    Embed --> DPE
+    DPE --> ProofCheck
     ProofCheck -- "Verified (100% Identity)" --> FASTA
     ProofCheck -- "Verified" --> Registry
 
@@ -137,7 +170,7 @@ flowchart TD
 
 ## 🔄 Cryptographic & Biological Data Flow
 
-The following sequence diagram details the interaction between client requests, cryptographic framing, machine learning model refinement, and database persistence:
+The following sequence diagram details the interaction between client requests, cryptographic framing, synonymous codon embedding, and database persistence:
 
 ```mermaid
 sequenceDiagram
@@ -145,8 +178,8 @@ sequenceDiagram
     actor User as Biotech Researcher
     participant UI as HelixSign Web App (Next.js)
     participant API as Backend Orchestrator (Node/TS)
-    participant ML as ML Inference Engine (PyTorch/FastAPI)
-    participant DB as Provenance Ledger (Supabase)
+    participant ML as ML Inference Engine (FastAPI)
+    participant DB as Provenance Ledger (DB)
 
     User->>UI: Submit CDS + [Owner, Project, Batch]
     UI->>API: POST /api/stamp { sequence, owner, project, batch }
@@ -154,16 +187,16 @@ sequenceDiagram
     rect rgb(26, 32, 44)
         Note over API: Cryptographic & Coding Stage
         API->>API: Pack 64-bit Payload [Owner(16) | Project(16) | Batch(16) | MAC(16)]
-        API->>API: Encode RS(16, 8) in GF(2^8) -> 128-bit Codeword
+        API->>API: Encode RS(16, 8) in GF(256) -> 128-bit Codeword
         API->>API: Derive Carrier Permutation via HKDF(MasterKey, OwnerCode)
     end
 
     API->>ML: POST /ml/embed { sequence, codewordBits, carrierPositions }
     
     rect rgb(45, 55, 72)
-        Note over ML: Biological Invariant & ML Refinement
-        ML->>ML: Map bits to synonymous codon pairs
-        ML->>ML: Apply WGAN-GP Realism Refiner & k-mer MMD
+        Note over ML: Biological Invariant & DPE Sampling
+        ML->>ML: Filter degenerate synonymous codon loci
+        ML->>ML: Sample carrier codons via Distribution-Preserving Embedder (DPE)
         ML->>ML: Assert Biopython: translate(s') == translate(s)
         ML->>ML: Compute CAI similarity, GC delta, homopolymer stats
     end
@@ -182,9 +215,9 @@ sequenceDiagram
 
 ---
 
-## 🥊 Threat Model & Red-Teaming Arena
+## 🥊 Robustness & Red-Teaming Arena
 
-HelixSign is modeled against an informed, computationally capable biological adversary:
+HelixSign tests watermark survivability against sequence-level channel noise and tampering:
 
 ```mermaid
 graph LR
@@ -197,10 +230,10 @@ graph LR
     end
 
     subgraph DefenseMechanism ["HelixSign Defense Architecture"]
-        D1["Reed-Solomon ECC Parity (GF(2^8))"]
+        D1["Reed-Solomon ECC Parity (GF(256))"]
         D2["Interleaved Multi-Tile Redundancy"]
         D3["HKDF Keyed Carrier Concealment"]
-        D4["WGAN-GP Host-Matched Statistics"]
+        D4["Distribution-Preserving Host Sampling"]
         D5["Registry-Assisted Genomic Alignment"]
     end
 
@@ -211,86 +244,66 @@ graph LR
     A5 --> D3
 ```
 
-### Empirical Survival Benchmarks
-
-| Attack Vector | Simulated Real-World Threat | Intensity Tested | Protein Function Preserved? | Watermark Recovery Rate |
-| :--- | :--- | :---: | :---: | :---: |
-| **Substitution Noise** | Evolutionary drift, PCR fidelity errors | $1.0\%$ | ⚠️ Variable | **$99.4\%$** |
-| **Substitution Noise** | High-mutation host passaging | $3.0\%$ | ⚠️ Severe | **$88.4\%$** |
-| **Terminal Trimming** | Exonuclease degradation, vector subcloning | $30\text{ nt}$ | ❌ Non-viable | **$100.0\%$ (Tiled)** |
-| **Contiguous Deletion** | Domain deletion, non-essential excision | $45\text{ nt}$ | ❌ Non-viable | **$93.1\%$ (Tiled)** |
-| **Synonymous Shuffle** | Adversarial red-teaming (protein intact) | $15.0\%$ | **✅ 100% Intact** | **$94.2\%$** |
-| **Synonymous Re-encode** | Global codon optimization software | $25.0\%$ | **✅ 100% Intact** | **$78.5\%$** |
-
 ---
 
 ## 💻 The Platform Application Suite
 
-HelixSign is exposed through an enterprise-grade web platform and REST API:
+HelixSign is exposed through a Next.js web workspace and REST API:
 
-### 1. 🧬 Stamp Studio
+### 1. 🧬 Stamp Studio (`/stamp`)
 - **Input:** Wildtype CDS (FASTA/raw text) and ownership credentials.
-- **Proof Panel:** Side-by-side amino acid sequence verification proving **$100.0\%$ protein preservation**.
-- **Mutation Track:** Dynamic sequence visualizer highlighting precisely which synonymous codons were modified.
-- **Biophysical Validation:** Delta GC% analysis ($\pm 0.3\%$), host Codon Adaptation Index (CAI) retention score, and homopolymer safety guards ($\le 4\text{ bp}$).
+- **Proof Panel:** Side-by-side amino acid sequence verification proving **100.0% protein preservation**.
+- **Mutation Track:** Dynamic sequence visualizer highlighting which synonymous codons were modified.
+- **Biophysical Validation:** Delta GC% analysis, host Codon Adaptation Index (CAI) score, and homopolymer safety guards.
 
-### 2. 🔍 Authenticator & Verification
+### 2. 🔍 Authenticator & Verification (`/verify`)
 - **Input:** Suspect, contaminated, or recovered sequence.
-- **Output:** Decoded provenance credentials (Owner, Project, Batch ID), Reed-Solomon symbol error correction metrics, and statistical tamper confidence.
+- **Output:** Decoded provenance credentials (Owner, Project, Batch ID), Reed-Solomon symbol error correction metrics, and confidence score.
 
-### 3. 🛡️ Stealth Inspector
-- Dual-detector empirical validation comparing HelixSign against a naive watermarked baseline:
-  - **Detector 1 ($k$-mer Frequency + XGBoost):** Naive AUC $= 0.998$ vs. HelixSign AUC $= 0.505$ (equivalent to random chance).
-  - **Detector 2 (1D Deep CNN):** Naive AUC $= 0.985$ vs. HelixSign AUC $= 0.498$.
+### 3. 🛡️ Stealth Check (`/stealth`) & Steganalysis Benchmark (`/benchmark`)
+- **Per-sequence detector probabilities (`/stealth`):** Queries the $k$-mer XGBoost and 1D-CNN detectors on the active construct (probabilities only; displays an explicit warning banner when `scoreSource === 'synthetic-stub'` indicates no ML service is attached).
+- **Corpus benchmark (`/benchmark`):** Loads [`frontend/public/benchmark.json`](frontend/public/benchmark.json) to display the informed-warden scheme AUCs, mis-specified detector baseline, capacity-versus-stealth frontier chart, and caveats.
 
-### 4. ⚡ Stress Lab
-- Interactive sliders for real-time channel simulation (Substitution Rate: $0.1\% - 5.0\%$, Indel Rate: $0.1\% - 2.0\%$).
-- Generates empirical Monte Carlo recovery curves across $N = 30$ trials, demonstrating the exact operational breakdown boundary.
+### 4. ⚡ Stress & Attacks (`/stress`)
+- Interactive sliders for channel simulation (Substitution Rate: $0.1\% - 5.0\%$, Indel Rate: $0.0\% - 2.0\%$) and 5 attack vectors (point mutation, synonymous recoding, synonymous shuffling, end trimming, block deletion).
 
-### 5. ⚔️ Attacker Arena
-- Interactive red-teaming simulator allowing users to subject watermarked constructs to real-time adversarial mutations, synonymous shuffling, and end trimming to observe watermark survivability.
-
-### 6. 🛰️ Forensic Trace ("Shazam for Strains")
-- Queries suspect unknown sequences against the central cryptographic registry, utilizing local genomic alignment and $k$-mer hashing to identify candidate source strains and highlight suspected tampered regions.
-
-### 7. 📜 Provenance Registry Ledger
-- Persistent audit ledger recording SHA-256 sequence integrity hashes, timestamps, ownership metadata, and capacity utilization.
+### 5. 📜 Provenance Registry Ledger (`/registry`)
+- Persistent ledger recording SHA-256 sequence integrity hashes, timestamps, ownership metadata, and capacity utilization, plus reference *E. coli* and reporter gene presets.
 
 ---
 
 ## 📁 Repository Layout & Monorepo Isolation
 
-HelixSign is organized as an isolated, conflict-free monorepo divided across three specialized domains:
+HelixSign is organized across three isolated domains:
 
 ```
 HelixSign/
-├── frontend/                       # [Person 1] Next.js 15, React 19, Tailwind, Recharts
-│   ├── app/                        # App Router routes (/stamp, /verify, /arena, /trace)
-│   ├── components/                 # Sequence viewers, codon diff visualizer, gauges
-│   └── lib/                        # Client state & mock provider
+├── frontend/                       # Next.js 15, React 19, Tailwind, Recharts
+│   ├── app/                        # App Router routes (/stamp, /verify, /stealth, /benchmark, /stress, /registry)
+│   ├── components/                 # Sequence viewers, codon diff visualizer, command palette
+│   ├── public/benchmark.json       # Frozen informed-warden steganalysis benchmark data
+│   └── lib/                        # Client state & API client
 │
-├── backend/                        # [Person 2] Next.js TypeScript API & Orchestration
+├── backend/                        # Next.js TypeScript API & Orchestration
 │   ├── src/app/api/                # REST endpoints (/stamp, /verify, /stealth, etc.)
 │   ├── src/core/                   # HKDF crypto, 64-bit payload packaging, RS(16,8) ECC
 │   ├── src/attacks/                # Attack Arena mutation and shuffling engine
-│   └── src/services/               # Supabase database client & ML service proxy
+│   └── src/services/               # Database client, benchmark loader & ML service proxy
 │
-├── ml/                             # [Person 3] Python 3.11 Deep Learning & Data Engine
+├── ml/                             # Python Deep Learning & Evaluation Engine
 │   ├── data/                       # E. coli K-12 reference genome & codon usage tables
-│   ├── genestamp_ml/               # Biopython translation, embedder, extractors
+│   ├── genestamp_ml/               # Biopython translation, DPE embedder, extractors
 │   │   └── detectors/              # k-mer XGBoost and 1D CNN detectors
-│   ├── training/                   # WGAN-GP training pipeline & evaluation scripts
-│   └── api/                        # Lightweight FastAPI inference microservice (:8000)
+│   ├── training/                   # Detector training & informed-warden benchmark scripts
+│   └── api/                        # FastAPI inference microservice (:8000)
 │
-├── contracts/                      # [Shared] Frozen API Specifications
+├── contracts/                      # Frozen API Specifications
 │   ├── api-spec.json               # OpenAPI 3.1.0 Contract
 │   └── fixtures/                   # Deterministic JSON mock responses
 │
 ├── docs/                           # Documentation & Reference Papers
-│   ├── guides/                     # PRDs, TRDs, and Developer Manuals
-│   └── papers/                     # Research Proposals & Prototypes
-├── HOW_TO_RUN.md                   # Copy-paste terminal commands to run everything
-└── README.md                       # Master Architecture & Scientific Showcase
+├── HOW_TO_RUN.md                   # Terminal commands to run everything
+└── README.md                       # Architecture & Empirical Overview
 ```
 
 ---
@@ -333,18 +346,18 @@ npm run dev
 
 ## 🔒 Security, Ethics & Biosecurity Dual-Use Statement
 
-HelixSign is developed strictly for **authorized intellectual property provenance, anti-counterfeiting, and academic/commercial strain verification**. 
-- It is **not** designed to evade biosecurity screening protocols or disguise restricted agents.
-- Carrier locations are keyed; authorized screening providers equipped with master auditing keys can verify construct authenticity instantly.
+HelixSign is developed strictly for **authorized intellectual property provenance, anti-counterfeiting, and academic/commercial strain verification**.
+- It is **not** designed to bypass biosecurity screening protocols or disguise restricted agents.
+- Carrier locations are keyed; authorized screening providers equipped with master auditing keys can verify construct authenticity.
 - For additional ethical standards and disclosure policies, refer to [SECURITY.md](file:///d:/coding_files/HelixSign/SECURITY.md).
 
 ---
 
 ## 👥 Development Team & Governance
 
-- **Person 1 (Frontend Lead):** UI/UX Design, Interactive Sequence Diff Viewer, Recharts Analytics ([03-FRONTEND_GUIDE.md](docs/guides/03-FRONTEND_GUIDE.md))
-- **Person 2 (Backend Lead):** HKDF Cryptography, Reed-Solomon Coding, Attack Arena Engine, Supabase Persistence ([04-BACKEND_GUIDE.md](docs/guides/04-BACKEND_GUIDE.md))
-- **Person 3 (ML & Data Lead):** *E. coli* Genomic Data Prep, WGAN-GP Realism Refiner, XGBoost & CNN Detectors ([05-ML_DATA_GUIDE.md](docs/guides/05-ML_DATA_GUIDE.md))
+- **Person 1 (Frontend Lead):** UI/UX Design, Interactive Sequence Diff Viewer, Benchmark & Analytics ([03-FRONTEND_GUIDE.md](docs/guides/03-FRONTEND_GUIDE.md))
+- **Person 2 (Backend Lead):** HKDF Cryptography, Reed-Solomon Coding, Attack Arena Engine, Registry Persistence ([04-BACKEND_GUIDE.md](docs/guides/04-BACKEND_GUIDE.md))
+- **Person 3 (ML & Data Lead):** *E. coli* Genomic Data Prep, Distribution-Preserving Embedder, XGBoost & CNN Detectors ([05-ML_DATA_GUIDE.md](docs/guides/05-ML_DATA_GUIDE.md))
 - **Architecture & Rules:** [RULES_OF_ENGAGEMENT.md](docs/guides/RULES_OF_ENGAGEMENT.md) & [06-MONITORING_AND_INTEGRATION_GUIDE.md](docs/guides/06-MONITORING_AND_INTEGRATION_GUIDE.md)
 
 ---

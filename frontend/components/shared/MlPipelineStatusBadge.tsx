@@ -57,7 +57,7 @@ export function MlPipelineStatusBadge({ compact = false }: { compact?: boolean }
       <div className="hidden sm:flex items-center gap-2 text-[11px] font-mono border-l border-[#e5e7eb] pl-2">
         <span className="text-[#6b7280] flex items-center gap-1">
           <ShieldCheck className="h-3 w-3 text-[#171717]" strokeWidth={1.5} />
-          Critic AUC: <strong className="text-[#171717]">0.505 (Chance)</strong>
+          Embedder: <strong className="text-[#171717]">HKDF + DPE</strong>
         </span>
         <span className="text-[#6b7280] flex items-center gap-1">
           <Zap className="h-3 w-3 text-[#f97316]" strokeWidth={1.5} />

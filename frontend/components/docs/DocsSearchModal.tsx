@@ -50,7 +50,7 @@ export function DocsSearchModal({ isOpen, onClose, onSelectTopic }: DocsSearchMo
  <Search className="w-4 h-4 text-[#6b7280] shrink-0" />
  <input
  type="text"
- placeholder="Search documentation (e.g. Reed-Solomon, Codon Codec, WGAN-GP, REST API)..."
+ placeholder="Search documentation (e.g. Reed-Solomon, Codon Codec, DPE, REST API)..."
  value={query}
  onChange={(e) => setQuery(e.target.value)}
  autoFocus

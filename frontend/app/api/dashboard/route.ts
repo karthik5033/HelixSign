@@ -35,9 +35,17 @@ export async function GET(request: Request) {
   const meanF1 = parseFloat(
     (RECENT_ANALYSES.reduce((acc, a) => acc + a.f1Score, 0) / totalAnalyses).toFixed(3)
   );
-  const meanRocAuc = parseFloat(
-    (RECENT_ANALYSES.reduce((acc, a) => acc + a.rocAuc, 0) / totalAnalyses).toFixed(3)
+  // rocAuc is null on records with no measured AUC: a single analysis has no
+  // AUC, which is only defined over a labelled corpus. Average what exists and
+  // report null rather than inventing a figure when nothing does.
+  const scoredAucs = RECENT_ANALYSES.map((a) => a.rocAuc).filter(
+    (value): value is number => value !== null
   );
+  const meanRocAuc = scoredAucs.length
+    ? parseFloat(
+        (scoredAucs.reduce((acc, value) => acc + value, 0) / scoredAucs.length).toFixed(3)
+      )
+    : null;
   const totalChangepoints = RECENT_ANALYSES.reduce((acc, a) => acc + a.changepointsDetected, 0);
 
   // 2. DNA Steganography & Mutagenic Stress Progression Data

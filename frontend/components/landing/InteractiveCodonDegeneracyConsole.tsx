@@ -305,8 +305,8 @@ export function InteractiveCodonDegeneracyConsole() {
     },
     {
       target: "mmd",
-      label: "Check Pairwise k-mer MMD",
-      narrative: "Comparing k-mer divergence distance against wildtype DNA",
+      label: "Check Host Codon Alignment",
+      narrative: "Comparing synonymous codon frequencies against wildtype host statistics",
       execute: () => setSelectedDbTab("vectors"),
       dwell: 3000,
     },
@@ -813,7 +813,7 @@ export function InteractiveCodonDegeneracyConsole() {
  }`}
  >
  <Sparkles className="w-3.5 h-3.5" />
- <span>Pairwise k-mer MMD</span>
+ <span>Host Codon Profile</span>
  </button>
  </div>
  </div>
@@ -977,32 +977,29 @@ export function InteractiveCodonDegeneracyConsole() {
  </div>
  )}
 
-          {/* TAB 3: PAIRWISE K-MER MMD */}
+          {/* TAB 3: HOST CODON ALIGNMENT */}
           {selectedDbTab === "vectors" && (
             <div key="tab-vectors" className="p-3.5 space-y-2.5 font-mono animate-in fade-in slide-in-from-bottom-2 duration-500">
  <div className="flex items-center justify-between text-[11px]">
- <span className="text-[#171717] font-semibold">Pairwise k-mer MMD Divergence Distance</span>
- <span className="text-[10px] text-[#171717] font-mono">p = 0.94 (Uniform)</span>
+ <span className="text-[#171717] font-semibold">Host Codon Usage Alignment (Table 11)</span>
+ <span className="text-[10px] text-[#171717] font-mono">100% Protein Identity</span>
  </div>
 
- <div className="grid grid-cols-5 gap-1 text-center text-[10px]">
- <div className="p-1.5 text-[#6b7280] font-bold">Construct</div>
+ <div className="grid grid-cols-4 gap-1 text-center text-[10px]">
+ <div className="p-1.5 text-[#6b7280] font-bold">Sequence</div>
  <div className="p-1.5 text-[#6b7280] font-bold">Wildtype</div>
- <div className="p-1.5 text-[#6b7280] font-bold">Stamped</div>
- <div className="p-1.5 text-[#6b7280] font-bold">WGAN Ref</div>
+ <div className="p-1.5 text-[#6b7280] font-bold">DPE Stamped</div>
  <div className="p-1.5 text-[#6b7280] font-bold">Naive Tag</div>
 
- <div className="p-1.5 text-[#6b7280] font-bold text-left">Wildtype</div>
- <div className="p-1.5 rounded bg-[#fafafa] border border-[#e5e7eb] text-[#171717]">0.000</div>
- <div className="p-1.5 rounded bg-[#ffffff] border border-[#e5e7eb] text-[#f97316] font-semibold">0.002</div>
- <div className="p-1.5 rounded bg-[#ffffff] border border-[#e5e7eb] text-[#171717]">0.001</div>
- <div className="p-1.5 rounded bg-[#fff7ed] border border-[#f97316]/30 text-[#f97316] font-bold">0.820</div>
+ <div className="p-1.5 text-[#6b7280] font-bold text-left">Mean CAI</div>
+ <div className="p-1.5 rounded bg-[#fafafa] border border-[#e5e7eb] text-[#171717]">1.000</div>
+ <div className="p-1.5 rounded bg-[#ffffff] border border-[#e5e7eb] text-[#f97316] font-semibold">0.988</div>
+ <div className="p-1.5 rounded bg-[#fff7ed] border border-[#f97316]/30 text-[#f97316] font-bold">0.642</div>
 
- <div className="p-1.5 text-[#6b7280] font-bold text-left">Stamped</div>
- <div className="p-1.5 rounded bg-[#ffffff] border border-[#e5e7eb] text-[#f97316] font-semibold">0.002</div>
- <div className="p-1.5 rounded bg-[#fafafa] border border-[#e5e7eb] text-[#171717]">0.000</div>
- <div className="p-1.5 rounded bg-[#ffffff] border border-[#e5e7eb] text-[#171717]">0.001</div>
- <div className="p-1.5 rounded bg-[#fff7ed] border border-[#f97316]/30 text-[#f97316] font-bold">0.818</div>
+ <div className="p-1.5 text-[#6b7280] font-bold text-left">Protein Match</div>
+ <div className="p-1.5 rounded bg-[#fafafa] border border-[#e5e7eb] text-[#171717]">100.0%</div>
+ <div className="p-1.5 rounded bg-[#ffffff] border border-[#e5e7eb] text-[#f97316] font-semibold">100.0%</div>
+ <div className="p-1.5 rounded bg-[#fafafa] border border-[#e5e7eb] text-[#171717]">100.0%</div>
  </div>
  </div>
  )}

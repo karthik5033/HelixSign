@@ -96,8 +96,9 @@ export function ConstructProvider({ children }: { children: ReactNode }) {
               const sd = parsed.stealthResult.data || parsed.stealthResult;
               parsed.stealthResult = {
                 ...sd,
-                kmerProbability: typeof sd.kmerProbability === "number" ? sd.kmerProbability : 0.05,
-                cnnProbability: typeof sd.cnnProbability === "number" ? sd.cnnProbability : 0.505,
+                scoreSource: sd.scoreSource === "ml-service" ? "ml-service" : "synthetic-stub",
+                kmerProbability: typeof sd.kmerProbability === "number" ? sd.kmerProbability : 0,
+                cnnProbability: typeof sd.cnnProbability === "number" ? sd.cnnProbability : 0,
               };
             }
             setConstruct(parsed);
@@ -169,18 +170,22 @@ export function ConstructProvider({ children }: { children: ReactNode }) {
       stealthResult: stealth
         ? {
             ...((stealth as any).data || stealth),
+            scoreSource:
+              ((stealth as any).data?.scoreSource || (stealth as any).scoreSource) === "ml-service"
+                ? "ml-service"
+                : "synthetic-stub",
             kmerProbability:
               typeof (stealth as any).kmerProbability === "number"
                 ? (stealth as any).kmerProbability
                 : typeof (stealth as any).data?.kmerProbability === "number"
                 ? (stealth as any).data.kmerProbability
-                : 0.05,
+                : 0,
             cnnProbability:
               typeof (stealth as any).cnnProbability === "number"
                 ? (stealth as any).cnnProbability
                 : typeof (stealth as any).data?.cnnProbability === "number"
                 ? (stealth as any).data.cnnProbability
-                : 0.505,
+                : 0,
           }
         : null,
       mutations: muts,

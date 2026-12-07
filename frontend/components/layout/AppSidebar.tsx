@@ -29,6 +29,7 @@ export const NAV_ITEMS = [
   { label: "3. Stealth Check", href: "/stealth", icon: EyeOff },
   { label: "4. Stress & Attacks", href: "/stress", icon: Activity },
   { label: "5. Registry", href: "/registry", icon: Database },
+  { label: "Benchmark", href: "/benchmark", icon: BarChart3 },
   { label: "Settings", href: "/settings", icon: Sliders },
 ];
 

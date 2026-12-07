@@ -67,8 +67,8 @@ export const DOCS_NAV_GROUPS: NavGroup[] = [
       { id: "vietoris-rips", label: "Vietoris-Rips Homology", iconName: "Share2" },
       { id: "betti-curves", label: "Betti Invariants & Barcodes", iconName: "BarChart3" },
       { id: "wave-localization", label: "Carrier Locus Mapping", iconName: "Crosshair" },
-      { id: "wgan-stealth", label: "Adversarial Stealth (WGAN)", iconName: "Activity" },
-      { id: "model-benchmarks", label: "Stealth Benchmark Matrix", iconName: "ShieldCheck" },
+      { id: "dpe-embedder", label: "Distribution-Preserving DPE", iconName: "Activity" },
+      { id: "model-benchmarks", label: "Steganalysis Benchmark", iconName: "ShieldCheck" },
     ],
   },
   {
@@ -90,26 +90,26 @@ export const DOC_ARTICLES: Record<string, DocArticle> = {
     subcategory: "GETTING STARTED",
     title: "HelixSign Platform Documentation",
     readingTime: "2 min read",
-    lead: "HelixSign is a production-grade, function-invariant DNA steganography and provenance verification platform for synthetic biology. It embeds tamper-evident cryptographic ownership watermarks inside synonymous codon choices of engineered genes with zero amino acid displacement.",
-    badges: ["v2.6.0", "FastAPI v0.110", "WGAN-GP Critic", "Reed-Solomon RS(16,8)"],
+    lead: "HelixSign is a function-invariant DNA steganography and provenance verification platform for synthetic biology. It embeds tamper-evident cryptographic ownership watermarks inside synonymous codon choices of engineered genes with 100% protein identity.",
+    badges: ["v2.6.0", "FastAPI v0.110", "Distribution-Preserving DPE", "Reed-Solomon RS(16,8)"],
     content: {
-      overviewText: "Traditional genetic watermarking inserts non-coding barcodes or naive bit substitutions that either disrupt open reading frames, alter translated proteins, or introduce high-frequency k-mer anomalies easily flagged by biosecurity screening classifiers. HelixSign solves this by embedding cryptographic provenance payloads across the degenerate synonymous codon manifold, strictly guaranteeing 0 amino acid substitutions while maintaining undetectable host codon adaptation profiles (Stealth AUC ≈ 0.505).",
+      overviewText: "Traditional genetic watermarking inserts non-coding barcodes or naive bit substitutions that either disrupt open reading frames, alter translated proteins, or introduce codon bias anomalies. HelixSign embeds error-corrected provenance payloads using keyed HKDF carrier selection, Reed-Solomon RS(16,8) over GF(256), synonymous codon substitution with 100% protein identity, and a distribution-preserving embedder (DPE) that samples carrier codons to match host codon statistics. Corpus-level detectability under an informed-warden threat model is reported on /benchmark.",
       keyPoints: [
         {
           title: "Primary Sequence Preservation",
-          description: "All modifications occur exclusively within synonymous codon degeneracies. The translated peptide sequence is mathematically identical to wildtype target.",
+          description: "All modifications occur exclusively within synonymous codon degeneracies. The translated peptide sequence is 100% identical to the wildtype target.",
         },
         {
-          title: "Reed-Solomon RS(16,8) Error Correction",
-          description: "Encodes payloads over Galois Field GF(2⁸) with t=4 symbol error correction, tolerating up to 3.5% mutagenic point drift and PCR synthesis errors.",
+          title: "Reed-Solomon RS(16,8) over GF(256)",
+          description: "Encodes payloads over Galois Field GF(256) with t=4 symbol error correction, tolerating point drift and PCR synthesis errors.",
         },
         {
-          title: "WGAN-GP Adversarial Stealth",
-          description: "Trained against 1D CNN and XGBoost k-mer biosecurity detectors, driving classification discrimination Area Under Curve (AUC) to chance level (~0.50).",
+          title: "Distribution-Preserving Embedder (DPE)",
+          description: "Samples carrier codons to match host codon statistics while respecting homopolymer and GC constraints; detectability increases with carrier count under an informed warden (see /benchmark).",
         },
         {
           title: "Cryptographic HKDF Keyed Allocation",
-          description: "Carrier loci are pseudorandomly distributed using RFC 5869 HKDF-SHA256, preventing unauthorized reverse-engineering or localized excision.",
+          description: "Carrier loci are pseudorandomly distributed using RFC 5869 HKDF-SHA256, preventing unauthorized extraction without the key.",
         },
       ],
       callout: {
@@ -138,9 +138,9 @@ stamped = hs.stamp(
     host="ecoli_k12"
 )
 
-# 4. Verify identity proof and stealth
+# 4. Verify identity proof and carrier edits
 assert stamped.protein_identity == 1.000, "Protein violated!"
-print(f"Stamped {len(stamped.mutations)} synonymous codons | Stealth AUC: {stamped.stealth_auc:.3f}")`,
+print(f"Stamped {len(stamped.mutations)} synonymous codons | Protein identity: {stamped.protein_identity:.1%}")`,
         curl: `# Stamp CDS sequence via REST API
 curl -X POST https://api.helixsign.bio/v1/stamp \\
   -H "Authorization: Bearer hs_live_sec_9941a82" \\
@@ -173,7 +173,7 @@ if (result.status === "VERIFIED") {
       relatedTopics: [
         { id: "quickstart", title: "Quick Start Guide", desc: "Get up and running in under 3 minutes with Python or cURL." },
         { id: "takens-embedding", title: "Codon Manifold Embedding", desc: "Mathematical formulation of degenerate synonymous codon spaces." },
-        { id: "wgan-stealth", title: "Adversarial Stealth", desc: "WGAN-GP critic training and biosecurity detector evasion." },
+        { id: "dpe-embedder", title: "Distribution-Preserving DPE", desc: "Sampling carrier codons to match host codon statistics and capacity/stealth trade-offs." },
       ],
     },
   },
@@ -192,7 +192,7 @@ if (result.status === "VERIFIED") {
       keyPoints: [
         {
           title: "Step 1: Install Python SDK",
-          description: "Install the official library including Biopython, reedsolo, and PyTorch WGAN-GP inference.",
+          description: "Install the official library including Biopython, reedsolo, and PyTorch detector inference.",
         },
         {
           title: "Step 2: Ingest and Validate Open Reading Frame",
@@ -225,7 +225,7 @@ result = hs.pipeline.stamp(
 print(f"Status:             {result.status}")
 print(f"Protein Identity:   {result.protein_identity:.1%}")
 print(f"Carriers Modified:  {len(result.synonymous_diffs)}")
-print(f"Stealth Detector:   {result.stealth_auc:.3f} AUC (Chance)")`,
+print(f"Codeword ECC:       RS(16,8) GF(256)")`,
         curl: `# Health check
 curl -s https://api.helixsign.bio/v1/health
 
@@ -250,10 +250,10 @@ curl -X POST https://api.helixsign.bio/v1/stealth \\
     subcategory: "SYSTEM BLUEPRINT",
     title: "System Architecture",
     readingTime: "4 min read",
-    lead: "Detailed blueprint of the 5-layer HelixSign architecture: Sequence Ingestion, Key Derivation, Galois Field RS Codec, WGAN-GP Codon Manifold Refiner, and Provenance Registry.",
-    badges: ["Microservices", "FastAPI", "WGAN-GP", "PostgreSQL / Redis"],
+    lead: "Detailed blueprint of the 5-layer HelixSign architecture: Sequence Ingestion, HKDF Key Derivation, Galois Field RS(16,8) Codec, Distribution-Preserving Embedder (DPE), and Provenance Registry.",
+    badges: ["Microservices", "FastAPI", "DPE", "SQLite / Postgres"],
     content: {
-      overviewText: "HelixSign is structured as an end-to-end pipeline designed for high-throughput synthetic biology pipelines, DNA foundry synthesis workflows, and automated biosecurity audit logging.",
+      overviewText: "HelixSign is structured as an end-to-end pipeline designed for synthetic biology provenance workflows, DNA synthesis checks, and informed-warden steganalysis auditing.",
       keyPoints: [
         {
           title: "Layer 1: Ingestion & Biophysical Validation",
@@ -261,19 +261,19 @@ curl -X POST https://api.helixsign.bio/v1/stealth \\
         },
         {
           title: "Layer 2: Keyed HKDF Allocation",
-          description: "Cryptographically disperses carrier codons across reading frames to eliminate localized k-mer clustering.",
+          description: "Cryptographically disperses carrier codons across reading frames using HKDF-SHA256.",
         },
         {
-          title: "Layer 3: Reed-Solomon GF(2⁸) ECC",
+          title: "Layer 3: Reed-Solomon GF(256) ECC",
           description: "Interleaves payload data with parity symbols, correcting up to 4 symbol corruptions per 16-symbol codeword tile.",
         },
         {
-          title: "Layer 4: Adversarial Codon Manifold Refiner",
-          description: "WGAN-GP critic minimizes sequence MMD against host distributions, achieving empirical detector evasion (AUC ≈ 0.505).",
+          title: "Layer 4: Distribution-Preserving Embedder (DPE)",
+          description: "Samples carrier codons to match host codon statistics while preserving 100% protein identity; see /benchmark for informed-warden AUCs.",
         },
         {
           title: "Layer 5: Provenance Registry Ledger",
-          description: "Issues ECDSA P-256 signed provenance certificates with SHA-256 sequence integrity hashes for immutable IP defense.",
+          description: "Issues provenance records with SHA-256 sequence integrity hashes for IP auditing.",
         },
       ],
       tableData: {
@@ -282,8 +282,8 @@ curl -X POST https://api.helixsign.bio/v1/stealth \\
           ["Layer 1", "FASTA/GenBank Parser", "50,000 bp / construct", "< 25 ms", "100% In-Frame Modulo-3"],
           ["Layer 2", "HKDF Carrier PRNG", "256-bit Key Entropy", "< 1.2 ms", "Anti-Clustering Spacing ≥ 12 nt"],
           ["Layer 3", "Reed-Solomon RS(16,8)", "16-byte Codewords", "< 0.4 ms", "Corrects 4 Corruptions / Tile"],
-          ["Layer 4", "WGAN-GP Refiner", "128-dim k-mer space", "< 8.4 ms", "Stealth AUC ≈ 0.505"],
-          ["Layer 5", "Provenance Ledger", "1,500 req / sec", "< 12 ms", "ECDSA Signed SHA-256 Seal"],
+          ["Layer 4", "Distribution-Preserving DPE", "Table 11 Host Stats", "< 8.4 ms", "100% Protein Identity"],
+          ["Layer 5", "Provenance Ledger", "1,500 req / sec", "< 12 ms", "SHA-256 Integrity Seal"],
         ],
       },
     },
@@ -392,17 +392,17 @@ helixsign redteam --input lacZ_stamped.fasta --attack shuffle --intensity 0.15`,
     },
   },
 
-  "wgan-stealth": {
-    id: "wgan-stealth",
+  "dpe-embedder": {
+    id: "dpe-embedder",
     category: "PIPELINE CORE",
-    categoryTitle: "MACHINE LEARNING",
-    subcategory: "ADVERSARIAL STEALTH",
-    title: "WGAN-GP Adversarial Stealth Refiner",
+    categoryTitle: "EMBEDDING",
+    subcategory: "HOST DISTRIBUTION SAMPLING",
+    title: "Distribution-Preserving Embedder (DPE)",
     readingTime: "4 min read",
-    lead: "Wasserstein GAN critic network with gradient penalty (λ = 10) optimizing synonymous codon choices to match host k-mer frequency distributions.",
-    badges: ["WGAN-GP", "MMD Tuning", "Stealth AUC ≈ 0.505"],
+    lead: "Samples synonymous carrier codons to match host codon usage statistics while maintaining 100% protein identity, with capacity-versus-stealth trade-offs measured under an informed warden.",
+    badges: ["DPE", "Host Codon Stats", "Informed-Warden Audited"],
     content: {
-      overviewText: "Naive watermarks get caught by machine learning detectors with near 100% confidence. HelixSign trains a WGAN-GP critic network on E. coli K-12 RefSeq CDS libraries to adversarially minimize Maximum Mean Discrepancy (MMD) across 3-mer and 4-mer spectra, driving detector classification AUC to chance level (0.505).",
+      overviewText: "Under an informed-warden threat model (where the detector knows the embedding algorithm, holds stamped samples, and lacks only the secret HKDF key), statistical detectability rises with the number of carrier sites embedded per gene. The distribution-preserving embedder (DPE) samples synonymous codons at carrier loci to match native host codon statistics, and the full corpus-level AUC table and capacity/stealth frontier are published live on /benchmark.",
     },
   },
 
@@ -411,12 +411,12 @@ helixsign redteam --input lacZ_stamped.fasta --attack shuffle --intensity 0.15`,
     category: "PIPELINE CORE",
     categoryTitle: "BENCHMARKING",
     subcategory: "VALIDATION",
-    title: "Stealth & Resilience Benchmark Matrix",
+    title: "Steganalysis Benchmark Matrix",
     readingTime: "3 min read",
-    lead: "Comprehensive quantitative matrix comparing HelixSign against Naive Codebook Tagging and Exogenous Barcode insertions across protein identity, detector AUC, and noise resilience.",
-    badges: ["Benchmarking", "Cross-Validation", "XGBoost & 1D CNN"],
+    lead: "Informed-warden steganalysis comparing watermarking schemes and carrier capacities on Escherichia coli K-12 genes across k-mer XGBoost and 1D-CNN detectors.",
+    badges: ["Benchmarking", "Informed Warden", "XGBoost & 1D CNN"],
     content: {
-      overviewText: "Evaluated across 4,312 E. coli K-12 genes and synthetic BioBrick standards. HelixSign outperforms all existing techniques by providing simultaneous 100% protein invariance, chance-level detector stealth, and 99.4% recovery under biological mutation noise.",
+      overviewText: "Evaluated on disjoint train/test gene splits of Escherichia coli K-12 across multiple random seeds. Detectors trained on a different scheme (mis-specified) behave near random guessing, whereas properly matched informed-warden detectors reveal the true detectability and capacity-versus-stealth frontier. Visit /benchmark to inspect the measured figures directly from benchmark.json.",
     },
   },
 

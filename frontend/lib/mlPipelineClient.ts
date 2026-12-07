@@ -57,24 +57,47 @@ export interface VerifyResult {
   } | null;
 }
 
+export interface StealthBenchmarkScheme {
+  scheme: string;
+  label: string;
+  informedKmerAuc: number;
+  informedCnnAuc: number;
+  uninformedKmerAuc: number;
+}
+
+export interface StealthBenchmarkSummary {
+  threatModel: string;
+  generated: string;
+  corpus: {
+    host: string;
+    trainGenes: number;
+    testGenes: number;
+    seeds: number[];
+    partitioning: string;
+  };
+  schemes: StealthBenchmarkScheme[];
+  activeEmbedder: string;
+  activeEmbedderInformedKmerAuc: number | null;
+  caveats: string[];
+}
+
 export interface StealthResult {
+  scoreSource: "ml-service" | "synthetic-stub";
   kmerProbability: number;
   cnnProbability: number;
   wildtype?: {
     kmerDetectorProb: number;
     cnnDetectorProb: number;
-    aucScore: number;
   };
   naiveTag?: {
     kmerDetectorProb: number;
     cnnDetectorProb: number;
-    aucScore: number;
   };
   helixSign?: {
     kmerDetectorProb: number;
     cnnDetectorProb: number;
-    aucScore: number;
   };
+  benchmark?: StealthBenchmarkSummary;
   degraded?: boolean;
 }
 
@@ -221,19 +244,15 @@ export async function runStealthCheck(
     }),
   });
   const data = res?.data ?? res;
-  if (data?.helixSign) {
-    return {
-      kmerProbability: data.helixSign.kmerDetectorProb,
-      cnnProbability: data.helixSign.cnnDetectorProb,
-      wildtype: data.wildtype,
-      naiveTag: data.naiveTag,
-      helixSign: data.helixSign,
-    };
-  }
   return {
-    kmerProbability: data?.kmerProbability,
-    cnnProbability: data?.cnnProbability,
-    ...(typeof data === "object" ? data : {}),
+    scoreSource: data?.scoreSource === "ml-service" ? "ml-service" : "synthetic-stub",
+    kmerProbability: data?.helixSign?.kmerDetectorProb ?? data?.kmerProbability ?? 0,
+    cnnProbability: data?.helixSign?.cnnDetectorProb ?? data?.cnnProbability ?? 0,
+    wildtype: data?.wildtype,
+    naiveTag: data?.naiveTag,
+    helixSign: data?.helixSign,
+    benchmark: data?.benchmark,
+    degraded: data?.degraded,
   };
 }
 

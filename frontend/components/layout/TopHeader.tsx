@@ -9,6 +9,7 @@ import {
   BookOpen,
   ChevronRight,
   Dna,
+  BarChart3,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import dynamic from "next/dynamic";
@@ -31,6 +32,7 @@ export function TopHeader() {
     if (pathname.includes("/stealth")) return "Stealth Evaluation";
     if (pathname.includes("/stress")) return "Sequencing Noise & Attack Testing";
     if (pathname.includes("/registry")) return "Watermark Registry & Reference Genes";
+    if (pathname.includes("/benchmark")) return "Steganalysis Benchmark";
     if (pathname.includes("/settings")) return "Host Organism & API Settings";
     if (pathname.includes("/architecture")) return "Architecture";
     if (pathname.includes("/docs")) return "Documentation";
@@ -80,6 +82,13 @@ export function TopHeader() {
               <Dna className="w-3.5 h-3.5" strokeWidth={1.5} />
               <span>Stamp Sequence</span>
             </Button>
+          </Link>
+          <Link
+            href="/benchmark"
+            className="text-xs text-[#6b7280] hover:text-[#171717] px-2.5 py-1.5 rounded-lg hover:bg-[#f4f4f5] transition-colors duration-150 flex items-center gap-1.5 font-medium"
+          >
+            <BarChart3 className="h-3.5 w-3.5" strokeWidth={1.5} />
+            <span className="hidden sm:inline">Benchmark</span>
           </Link>
           <Link
             href="/architecture"

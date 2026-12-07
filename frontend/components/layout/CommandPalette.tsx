@@ -96,24 +96,24 @@ export const DEEP_SEARCH_INDEX: DeepSearchItem[] = [
  // CODON MANIFOLDS & AI
  // --------------------------------------------------------------------------
  {
- id: "ai-wgan-gp",
- title: "WGAN-GP Realistic Sequence Synthesizer",
- description: "Wasserstein-1 generator matching host k-mer distribution with gradient penalty (λ=10) for detector stealth",
- href: "/stealth",
+ id: "ai-dpe-embedder",
+ title: "Distribution-Preserving Embedder (DPE)",
+ description: "Samples synonymous carrier codons to match host codon usage statistics with 100% protein identity",
+ href: "/stamp",
  category: "Codon Manifolds & AI",
- keywords: ["wgan", "wgan-gp", "wasserstein", "gradient penalty", "generator", "discriminator", "k-mer", "stealth"],
+ keywords: ["dpe", "distribution-preserving", "codon sampling", "host frequency", "synonymous", "embedder"],
  icon: Zap,
- tag: "W₁ = 0.012",
+ tag: "Host Matched",
  },
  {
  id: "ai-stealth-bench",
- title: "Stealth Benchmarking vs AI Detectors (AUC ~ 0.505)",
- description: "Empirical evaluation proving indistinguishability from wildtype host DNA against XGBoost, 1D CNN, and ESM-2",
- href: "/stealth",
+ title: "Benchmark — Steganalysis & Capacity Frontier",
+ description: "Informed-warden k-mer XGBoost and 1D-CNN detector AUCs and capacity/stealth frontier from benchmark.json",
+ href: "/benchmark",
  category: "Codon Manifolds & AI",
- keywords: ["stealth", "ai detector", "auc", "roc", "xgboost", "cnn", "esm-2", "benchmarking", "classifier"],
+ keywords: ["benchmark", "steganalysis", "informed warden", "auc", "roc", "xgboost", "cnn", "frontier", "capacity", "stealth"],
  icon: GitCompare,
- tag: "AUC = 0.505",
+ tag: "Benchmark",
  },
  {
  id: "ai-cai-engine",
@@ -278,7 +278,7 @@ export const DEEP_SEARCH_INDEX: DeepSearchItem[] = [
  {
  id: "arch-topology",
  title: "System Topology & Security Architecture",
- description: "Construct Ingestion layer, WGAN-GP Refiner, Reed-Solomon Codec, and Provenance Registry",
+ description: "Construct Ingestion layer, HKDF Carrier Selection, Reed-Solomon Codec, Distribution-Preserving Embedder, and Provenance Registry",
  href: "/architecture",
  category: "Architecture & Docs",
  keywords: ["architecture", "topology", "system blueprint", "layers", "stego engine", "system design"],
@@ -394,7 +394,7 @@ export function CommandPalette({ isOpen, onClose }: CommandPaletteProps) {
  <input
  ref={inputRef}
  type="text"
- placeholder="Search constructs, carrier codons, Reed-Solomon, WGAN-GP, CAI, audit reports..."
+ placeholder="Search constructs, carrier codons, Reed-Solomon, DPE, benchmark, CAI, audit reports..."
  value={query}
  onChange={(e) => setQuery(e.target.value)}
  className="w-full bg-transparent text-sm text-[#171717] placeholder:text-[#9ca3af] focus:outline-none font-sans"

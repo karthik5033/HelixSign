@@ -252,15 +252,15 @@ export default function SettingsPage() {
  };
 
  // -------------------------------------------------------------
- // TAB 2: WGAN-GP & CODON MANIFOLD HYPERPARAMETERS
+ // TAB 2: DPE & CODON MANIFOLD HYPERPARAMETERS
  // -------------------------------------------------------------
  const [embeddingDimD, setEmbeddingDimD] = useState(3);
  const [kmerLength, setKmerLength] = useState(3);
  const [complexType, setComplexType] = useState<"vietoris-rips" | "alpha">("vietoris-rips");
  const [filtrationMaxEpsilon, setFiltrationMaxEpsilon] = useState(1.20);
  const [minPersistenceThreshold, setMinPersistenceThreshold] = useState(0.12);
- const [wganLambdaGp, setWganLambdaGp] = useState(10);
- const [criticIterations, setCriticIterations] = useState(5);
+ const [dpeCarrierBudget, setDpeCarrierBudget] = useState(32);
+ const [dpeSlackBits, setDpeSlackBits] = useState(6);
 
  useEffect(() => {
  const savedPipeline = window.localStorage.getItem("helixsign-pipeline-settings");
@@ -273,16 +273,16 @@ export default function SettingsPage() {
  complexType: "vietoris-rips" | "alpha";
  filtrationMaxEpsilon: number;
  minPersistenceThreshold: number;
- wganLambdaGp: number;
- criticIterations: number;
+ dpeCarrierBudget: number;
+ dpeSlackBits: number;
  }>;
  if (typeof saved.embeddingDimD === "number") setEmbeddingDimD(saved.embeddingDimD);
  if (typeof saved.kmerLength === "number") setKmerLength(saved.kmerLength);
  if (saved.complexType) setComplexType(saved.complexType);
  if (typeof saved.filtrationMaxEpsilon === "number") setFiltrationMaxEpsilon(saved.filtrationMaxEpsilon);
  if (typeof saved.minPersistenceThreshold === "number") setMinPersistenceThreshold(saved.minPersistenceThreshold);
- if (typeof saved.wganLambdaGp === "number") setWganLambdaGp(saved.wganLambdaGp);
- if (typeof saved.criticIterations === "number") setCriticIterations(saved.criticIterations);
+ if (typeof saved.dpeCarrierBudget === "number") setDpeCarrierBudget(saved.dpeCarrierBudget);
+ if (typeof saved.dpeSlackBits === "number") setDpeSlackBits(saved.dpeSlackBits);
  } catch {
  window.localStorage.removeItem("helixsign-pipeline-settings");
  }
@@ -297,11 +297,11 @@ export default function SettingsPage() {
  complexType,
  filtrationMaxEpsilon,
  minPersistenceThreshold,
- wganLambdaGp,
- criticIterations,
+ dpeCarrierBudget,
+ dpeSlackBits,
  })
  );
- showToast("WGAN-GP and codon manifold defaults saved for this workspace.");
+ showToast("DPE and codon manifold defaults saved for this workspace.");
  };
 
  // -------------------------------------------------------------
@@ -394,7 +394,7 @@ export default function SettingsPage() {
  }`}
  >
  <Cpu className="w-4 h-4 text-primary" />
- 2. WGAN-GP &amp; Codon Manifold
+ 2. DPE &amp; Codon Manifold
  </button>
  <button
  onClick={() => setActiveTab("notifications")}
@@ -714,7 +714,7 @@ export default function SettingsPage() {
  : "border-[#e5e7eb] text-[#6b7280] bg-[#fafafa]"
  }`}
  >
- {!hasActiveConstruct ? "Awaiting Input" : klDivergenceValue < 0.015 ? "Stealth Verified" : "Elevated Risk"}
+ {!hasActiveConstruct ? "Awaiting Input" : klDivergenceValue < 0.015 ? "Host Matched" : "Elevated Shift"}
  </Badge>
  </div>
  </div>
@@ -735,7 +735,7 @@ export default function SettingsPage() {
  )}
 
  {/* ------------------------------------------------------------- */}
- {/* TAB 2: WGAN-GP HYPERPARAMETERS */}
+ {/* TAB 2: DPE & CODON MANIFOLD HYPERPARAMETERS */}
  {/* ------------------------------------------------------------- */}
  {activeTab === "pipeline" && (
  <Card className="border border-border bg-card p-6 shadow-none space-y-6">
@@ -743,14 +743,14 @@ export default function SettingsPage() {
  <div className="flex items-center justify-between">
  <div>
  <CardTitle className="text-base font-bold text-foreground">
- WGAN-GP &amp; Codon Manifold Hyperparameters
+ Distribution-Preserving Embedder &amp; Codon Manifold
  </CardTitle>
  <CardDescription className="text-xs mt-0.5">
- Wasserstein-1 generator loss, gradient penalty weighting (λ=10), and k-mer distribution matching
+ Carrier-site capacity budget, host codon sampling parameters, and manifold evaluation settings
  </CardDescription>
  </div>
  <Badge variant="outline" className="font-mono text-xs border-border text-muted-foreground">
- PyTorch &bull; WGAN-GP
+ HKDF + DPE
  </Badge>
  </div>
  </CardHeader>
@@ -814,43 +814,43 @@ export default function SettingsPage() {
  </div>
  </div>
 
- {/* WGAN Gradient Penalty & Critic Steps */}
+ {/* DPE Carrier Budget & Slack Bits */}
  <div className="grid grid-cols-2 gap-4 pt-2 border-t border-border/40">
  <div className="space-y-1.5">
  <div className="flex items-center justify-between font-mono text-[11px]">
- <span className="text-muted-foreground">Gradient Penalty Weight (λ):</span>
- <span className="text-foreground font-bold">λ = {wganLambdaGp}</span>
+ <span className="text-muted-foreground">DPE Carrier Site Budget:</span>
+ <span className="text-foreground font-bold">{dpeCarrierBudget} sites</span>
  </div>
  <input
  type="range"
- min={5}
- max={20}
- step={1}
- value={wganLambdaGp}
- onChange={(e) => setWganLambdaGp(Number(e.target.value))}
+ min={8}
+ max={128}
+ step={8}
+ value={dpeCarrierBudget}
+ onChange={(e) => setDpeCarrierBudget(Number(e.target.value))}
  className="w-full accent-primary cursor-pointer h-1.5 bg-muted rounded-lg"
  />
  <span className="text-[10px] text-muted-foreground block">
- Enforces 1-Lipschitz continuity on discriminator
+ Higher carrier counts increase capacity and informed-warden detectability (see /benchmark)
  </span>
  </div>
 
  <div className="space-y-1.5">
  <div className="flex items-center justify-between font-mono text-[11px]">
- <span className="text-muted-foreground">Critic Iterations (n_critic):</span>
- <span className="text-foreground font-bold">{criticIterations} steps</span>
+ <span className="text-muted-foreground">Sampling Slack Bits:</span>
+ <span className="text-foreground font-bold">{dpeSlackBits} bits</span>
  </div>
  <input
  type="range"
- min={1}
- max={10}
+ min={2}
+ max={12}
  step={1}
- value={criticIterations}
- onChange={(e) => setCriticIterations(Number(e.target.value))}
+ value={dpeSlackBits}
+ onChange={(e) => setDpeSlackBits(Number(e.target.value))}
  className="w-full accent-primary cursor-pointer h-1.5 bg-muted rounded-lg"
  />
  <span className="text-[10px] text-muted-foreground block">
- Discriminator updates per generator step
+ Degrees of freedom for matching host codon usage frequencies
  </span>
  </div>
  </div>
@@ -876,12 +876,12 @@ export default function SettingsPage() {
 
  <div className="space-y-2 text-[11px]">
  <div className="flex justify-between">
- <span className="text-muted-foreground">Kantorovich Distance (W₁):</span>
- <span className="font-semibold text-foreground">0.012 (Optimal Stealth)</span>
+ <span className="text-muted-foreground">Embedding Mode:</span>
+ <span className="font-semibold text-foreground">Codon-Context DPE</span>
  </div>
  <div className="flex justify-between">
- <span className="text-muted-foreground">Bottleneck Distance (dB):</span>
- <span className="font-bold text-foreground">0.054</span>
+ <span className="text-muted-foreground">Benchmark Reference:</span>
+ <Link href="/benchmark" className="font-bold text-[#f97316] underline">View /benchmark</Link>
  </div>
  <div className="flex justify-between">
  <span className="text-muted-foreground">Homology Betti Dimensions:</span>
@@ -955,7 +955,7 @@ export default function SettingsPage() {
  {/* Branch 2: Sequence Tamper Divergence */}
  <div className="p-3.5 rounded-xl border border-border bg-muted/20 space-y-2">
  <div className="flex items-center justify-between font-mono text-[11px]">
- <span className="font-bold text-foreground">Branch 2: 1-Wasserstein Tamper Divergence (W₁)</span>
+ <span className="font-bold text-foreground">Branch 2: k-mer Frequency Tamper Divergence</span>
  <span className="text-foreground font-bold">W₁ &ge; {tamperDivergenceThreshold.toFixed(3)}</span>
  </div>
  <input

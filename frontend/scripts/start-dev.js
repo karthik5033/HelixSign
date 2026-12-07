@@ -42,7 +42,15 @@ function killPort(port) {
 
 function cleanTmpFiles() {
   try {
-    const devPath = path.join(process.cwd(), '.next', 'static', 'development');
+    const nextDir = path.join(process.cwd(), '.next');
+    const buildIdPath = path.join(nextDir, 'BUILD_ID');
+    if (fs.existsSync(buildIdPath)) {
+      // A prior `next build` leaves production manifests/chunks that break `next dev`
+      // with `__webpack_modules__[moduleId] is not a function`.
+      fs.rmSync(nextDir, { recursive: true, force: true });
+      return;
+    }
+    const devPath = path.join(nextDir, 'static', 'development');
     if (fs.existsSync(devPath)) {
       fs.rmSync(devPath, { recursive: true, force: true });
     }
