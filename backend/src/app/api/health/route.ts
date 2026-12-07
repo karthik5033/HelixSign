@@ -16,7 +16,9 @@ export const GET = withErrorHandling(async (): Promise<Response> => {
   const body: HealthResponse = {
     status: 'ok',
     version: SERVICE_VERSION,
-    stubsActive: isStubMode(),
+    // Stubs are in use whenever the ML service cannot be reached, regardless
+    // of what the configured mode claims.
+    stubsActive: isStubMode() || !mlServiceConnected,
     mlServiceConnected,
     databaseConnected,
   };

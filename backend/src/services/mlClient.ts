@@ -37,6 +37,13 @@ export interface MlExtractResult {
 export interface MlDetectResult {
   kmerProbability: number;
   cnnProbability: number;
+  /**
+   * Where these numbers came from, reported rather than inferred. Stub mode
+   * used to be guessed from process.env.VERCEL, which is not reliably '1' in
+   * a route handler at runtime: the service could fall back to stubs while
+   * still claiming the scores were measured. Callers must surface this.
+   */
+  source: 'ml-service' | 'stub';
 }
 
 export interface MlChannelResult {
@@ -153,13 +160,17 @@ function stubDetect(sequence: string): MlDetectResult {
   return {
     kmerProbability: Number(kmer.toFixed(4)),
     cnnProbability: Number(cnn.toFixed(4)),
+    source: 'stub',
   };
 }
 
 export async function detect(sequence: string, naiveBaseline = false): Promise<MlDetectResult> {
   if (!isStubMode()) {
     try {
-      return await postJson<MlDetectResult>('/ml/detect', { sequence });
+      const scores = await postJson<Omit<MlDetectResult, 'source'>>('/ml/detect', {
+        sequence,
+      });
+      return { ...scores, source: 'ml-service' };
     } catch (error) {
       console.warn('[helixsign] ML detect unavailable; using stub detector:', error);
     }
@@ -170,6 +181,7 @@ export async function detect(sequence: string, naiveBaseline = false): Promise<M
     return {
       kmerProbability: Number((0.975 + (digest[0] / 255) * 0.02).toFixed(4)),
       cnnProbability: Number((0.968 + (digest[1] / 255) * 0.025).toFixed(4)),
+      source: 'stub',
     };
   }
   return stubDetect(sequence);

@@ -1,5 +1,4 @@
 import type { StealthRequest, StealthResponse } from '@/types';
-import { isStubMode } from '@/lib/env';
 import { detect, naiveEncode } from './mlClient';
 import { getBenchmark, getScheme } from './benchmarkService';
 
@@ -34,12 +33,17 @@ export async function runStealthCheck(input: StealthRequest): Promise<StealthRes
     status: 'success',
     data: {
       /**
-       * Where the probabilities came from. With no ML service attached the
-       * backend falls back to a deterministic stub whose outputs are derived
-       * from a hash of the sequence — they are placeholders, not measurements,
-       * and the UI must say so.
+       * Where the probabilities came from, as reported by the ML client that
+       * produced them. With no ML service reachable the backend falls back to
+       * a deterministic stub whose outputs are derived from a hash of the
+       * sequence — they are placeholders, not measurements, and the UI must
+       * say so. If any score in this response is a stub, the whole response
+       * is marked as such.
        */
-      scoreSource: isStubMode() ? 'synthetic-stub' : 'ml-service',
+      scoreSource:
+        helixScores.source === 'stub' || naiveScores.source === 'stub'
+          ? 'synthetic-stub'
+          : 'ml-service',
       kmerProbability: round(helixScores.kmerProbability),
       cnnProbability: round(helixScores.cnnProbability),
       ...(wildtypeScores

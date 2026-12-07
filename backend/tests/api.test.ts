@@ -105,8 +105,12 @@ describe('API contract', () => {
     );
     const body = StealthResponseSchema.parse(await readJson(response));
 
-    // Per-sequence detector probabilities are reported, and their provenance.
-    expect(body.data.scoreSource).toMatch(/^(ml-service|synthetic-stub)$/);
+    // Provenance must reflect what actually produced the numbers. No ML
+    // service runs in the test environment, so every score here is a stub and
+    // the response must say so. Inferring this from an env var instead of the
+    // client's own report let the deployed backend label stub scores as
+    // measurements.
+    expect(body.data.scoreSource).toBe('synthetic-stub');
     expect(body.data.naiveTag.kmerDetectorProb).toBeGreaterThan(0.9);
 
     // A single sequence has no AUC; the schema must not carry one.

@@ -38,3 +38,19 @@ D:\coding_files\HelixSign\ml\.venv\Lib\site-packages\xgboost\training.py:200: Us
 Parameters: { "use_label_encoder" } are not used.
 
   bst.update(dtrain, iteration=i, fobj=obj)
+D:\coding_files\HelixSign\ml\.venv\Lib\site-packages\xgboost\training.py:200: UserWarning: [01:48:47] WARNING: C:\actions-runner\_work\xgboost\xgboost\src\learner.cc:794: 
+Parameters: { "use_label_encoder" } are not used.
+
+  bst.update(dtrain, iteration=i, fobj=obj)
+D:\coding_files\HelixSign\ml\.venv\Lib\site-packages\xgboost\training.py:200: UserWarning: [01:49:32] WARNING: C:\actions-runner\_work\xgboost\xgboost\src\learner.cc:794: 
+Parameters: { "use_label_encoder" } are not used.
+
+  bst.update(dtrain, iteration=i, fobj=obj)
+D:\coding_files\HelixSign\ml\.venv\Lib\site-packages\xgboost\training.py:200: UserWarning: [01:50:32] WARNING: C:\actions-runner\_work\xgboost\xgboost\src\learner.cc:794: 
+Parameters: { "use_label_encoder" } are not used.
+
+  bst.update(dtrain, iteration=i, fobj=obj)
+D:\coding_files\HelixSign\ml\.venv\Lib\site-packages\xgboost\training.py:200: UserWarning: [01:51:55] WARNING: C:\actions-runner\_work\xgboost\xgboost\src\learner.cc:794: 
+Parameters: { "use_label_encoder" } are not used.
+
+  bst.update(dtrain, iteration=i, fobj=obj)
