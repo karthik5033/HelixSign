@@ -376,7 +376,8 @@ export async function extractImageLsb(
 
 /**
  * Embeds encrypted payloads across a repeating grid of self-contained tiles.
- * Survives severe geometric cropping (e.g. 80-95% of image cropped away) and localized editing.
+ * Survives cropping down to one tile (48-96 px square) and localized drawing, as long as the
+ * pixels stay lossless (PNG, no resize/rotate/JPEG).
  */
 export async function embedCropResilientTiles(
   canvas: HTMLCanvasElement,
@@ -440,20 +441,18 @@ export async function embedCropResilientTiles(
     throw new Error("Image dimensions too small to fit a crop-resilient tile. Use Universal Polyglot Container mode.");
   }
 
-  // Embed packet repeatedly in EVERY tileSize x tileSize tile across the image
-  for (let ty = 0; ty <= H - tileSize; ty += tileSize) {
-    for (let tx = 0; tx <= W - tileSize; tx += tileSize) {
-      let bitIdx = 0;
-      for (let y = ty; y < ty + tileSize && bitIdx < packetBits; y++) {
-        for (let x = tx; x < tx + tileSize && bitIdx < packetBits; x++) {
-          const pixelOffset = (y * W + x) * 4;
-          for (let c = 0; c < 3 && bitIdx < packetBits; c++) {
-            const byte = packet[Math.floor(bitIdx / 8)];
-            const bit = (byte >> (7 - (bitIdx % 8))) & 1;
-            data[pixelOffset + c] = (data[pixelOffset + c] & 0xfe) | bit;
-            bitIdx++;
-          }
-        }
+  // Embed packet periodically over the WHOLE image (partial edge tiles included), so any
+  // crop of at least tileSize x tileSize holds every packet bit somewhere (see extractor).
+  for (let y = 0; y < H; y++) {
+    const ly = y % tileSize;
+    for (let x = 0; x < W; x++) {
+      const base = (ly * tileSize + (x % tileSize)) * 3;
+      if (base >= packetBits) continue;
+      const pixelOffset = (y * W + x) * 4;
+      for (let c = 0; c < 3 && base + c < packetBits; c++) {
+        const bitIdx = base + c;
+        const bit = (packet[bitIdx >> 3] >> (7 - (bitIdx % 8))) & 1;
+        data[pixelOffset + c] = (data[pixelOffset + c] & 0xfe) | bit;
       }
     }
   }
@@ -472,8 +471,8 @@ export async function embedCropResilientTiles(
 }
 
 /**
- * Extracts payload from crop-resilient distributed tiles, even after arbitrary cropping,
- * drawings, or localized pixel tampering via full-grid scanning + multi-tile majority voting.
+ * Extracts payload from crop-resilient distributed tiles after cropping (down to one tile),
+ * drawings, or localized pixel tampering via modular folding + per-bit majority voting.
  */
 export async function extractCropResilientTiles(
   canvas: HTMLCanvasElement,
@@ -487,50 +486,19 @@ export async function extractCropResilientTiles(
   const imgData = ctx.getImageData(0, 0, W, H);
   const data = imgData.data;
 
-  const candidateSizes = [48, 56, 64, 72, 80, 96, 32, 40, 112, 128];
-
-  const readTileAt = (tx: number, ty: number, tileSize: number): Uint8Array => {
-    const candBytes = new Uint8Array(Math.floor((tileSize * tileSize * 3) / 8));
-    let bitIdx = 0;
-    for (let y = ty; y < ty + tileSize; y++) {
-      for (let x = tx; x < tx + tileSize; x++) {
-        const offset = (y * W + x) * 4;
-        for (let c = 0; c < 3; c++) {
-          const bit = data[offset + c] & 1;
-          const bIdx = Math.floor(bitIdx / 8);
-          candBytes[bIdx] = (candBytes[bIdx] << 1) | bit;
-          bitIdx++;
-        }
-      }
-    }
-    return candBytes;
-  };
-
-  const countMagicBitErrors = (candBytes: Uint8Array): number => {
-    let errors = 0;
-    for (let m = 0; m < 7; m++) {
-      let x = candBytes[m] ^ MAGIC_TILE[m];
-      while (x) {
-        errors += x & 1;
-        x >>= 1;
-      }
-    }
-    return errors;
-  };
+  // Every tile size the embedder can produce (48..96, multiples of 8).
+  const candidateSizes = [48, 56, 64, 72, 80, 88, 96];
 
   const tryDecryptPacket = async (candBytes: Uint8Array): Promise<StegoPayload | null> => {
     if (candBytes.length < 40) return null;
     const cLen = new DataView(candBytes.buffer, 36, 2).getUint16(0, false);
     if (cLen <= 0 || cLen > candBytes.length - 38) return null;
-    const tileSalt = candBytes.slice(8, 24);
-    const tileIv = candBytes.slice(24, 36);
-    const tileCipher = candBytes.slice(38, 38 + cLen);
     try {
-      const key = await deriveAesGcmKey(password, tileSalt);
+      const key = await deriveAesGcmKey(password, candBytes.slice(8, 24));
       const decrypted = await getCrypto().subtle.decrypt(
-        { name: "AES-GCM", iv: tileIv },
+        { name: "AES-GCM", iv: candBytes.slice(24, 36) },
         key,
-        tileCipher
+        candBytes.slice(38, 38 + cLen)
       );
       return JSON.parse(new TextDecoder().decode(decrypted)) as StegoPayload;
     } catch {
@@ -538,84 +506,87 @@ export async function extractCropResilientTiles(
     }
   };
 
-  for (const tileSize of candidateSizes) {
-    if (tileSize > W || tileSize > H) continue;
-
-    const maxDy = Math.min(H - tileSize, tileSize - 1);
-    const maxDx = Math.min(W - tileSize, tileSize - 1);
-
-    for (let dy = 0; dy <= maxDy; dy++) {
-      for (let dx = 0; dx <= maxDx; dx++) {
-        // Fast check on tiles along this (dx, dy) grid alignment
-        const fuzzyTiles: Uint8Array[] = [];
-
-        for (let ty = dy; ty <= H - tileSize; ty += tileSize) {
-          for (let tx = dx; tx <= W - tileSize; tx += tileSize) {
-            // Quick 56-bit magic check before reading full tile
-            const hdr = new Uint8Array(7);
-            let bitIdx = 0;
-            outerHdr: for (let y = ty; y < ty + tileSize; y++) {
-              for (let x = tx; x < tx + tileSize; x++) {
-                const offset = (y * W + x) * 4;
-                for (let c = 0; c < 3; c++) {
-                  const bit = data[offset + c] & 1;
-                  const bIdx = Math.floor(bitIdx / 8);
-                  hdr[bIdx] = (hdr[bIdx] << 1) | bit;
-                  bitIdx++;
-                  if (bitIdx === 56) break outerHdr;
-                }
-              }
-            }
-
-            let hdrErr = 0;
-            for (let m = 0; m < 7; m++) {
-              let x = hdr[m] ^ MAGIC_TILE[m];
-              while (x) {
-                hdrErr += x & 1;
-                x >>= 1;
-              }
-            }
-
-            // If header is exact or near-exact (<= 6 bit flips from drawing/noise), read full tile
-            if (hdrErr <= 6) {
-              const tile = readTileAt(tx, ty, tileSize);
-              if (hdrErr === 0) {
-                const decoded = await tryDecryptPacket(tile);
-                if (decoded) return decoded;
-              }
-              fuzzyTiles.push(tile);
-            }
-          }
-        }
-
-        // Self-healing bitwise majority vote across partially damaged tiles
-        if (fuzzyTiles.length >= 2) {
-          const tileBytesLen = fuzzyTiles[0].length;
-          const healed = new Uint8Array(tileBytesLen);
-          const threshold = fuzzyTiles.length / 2;
-          for (let b = 0; b < tileBytesLen; b++) {
-            let outByte = 0;
-            for (let bit = 7; bit >= 0; bit--) {
-              let ones = 0;
-              for (let t = 0; t < fuzzyTiles.length; t++) {
-                ones += (fuzzyTiles[t][b] >> bit) & 1;
-              }
-              if (ones > threshold) {
-                outByte |= 1 << bit;
-              }
-            }
-            healed[b] = outByte;
-          }
-          if (countMagicBitErrors(healed) === 0) {
-            const decoded = await tryDecryptPacket(healed);
-            if (decoded) return decoded;
-          }
+  // Modular folding: pixel (x, y) of the crop sits at tile-local ((x + sx) % T, (y + sy) % T)
+  // for an unknown shift (sx, sy). Fold all pixels by (x % T, y % T) once, majority-vote each
+  // bit across every copy (heals scribbles), then a shift is just a cyclic rotation of the
+  // folded tile. Needs only a T x T crop, not a whole aligned tile.
+  for (const T of candidateSizes) {
+    if (T > W || T > H) continue;
+    const N = T * T;
+    // [0..N) = votes from unpainted pixels, [N..2N) = all votes (fallback when every copy looks painted)
+    const ones = new Uint32Array(N * 6);
+    const count = new Uint32Array(N * 2);
+    for (let y = 0; y < H; y++) {
+      const rowBase = (y % T) * T;
+      for (let x = 0; x < W; x++) {
+        const o = (y * W + x) * 4;
+        // Embedded LSBs make exact RGB matches between neighbours rare (~1/8 even in flat areas);
+        // a pixel equal to 2+ neighbours is almost surely solid paint (scribble) - don't let it vote.
+        const eq = (n: number) =>
+          data[n] === data[o] && data[n + 1] === data[o + 1] && data[n + 2] === data[o + 2] ? 1 : 0;
+        const same =
+          (x > 0 ? eq(o - 4) : 0) + (x < W - 1 ? eq(o + 4) : 0) +
+          (y > 0 ? eq(o - W * 4) : 0) + (y < H - 1 ? eq(o + W * 4) : 0);
+        const r = data[o] & 1, g = data[o + 1] & 1, bl = data[o + 2] & 1;
+        const p = rowBase + (x % T);
+        count[N + p]++;
+        ones[(N + p) * 3] += r;
+        ones[(N + p) * 3 + 1] += g;
+        ones[(N + p) * 3 + 2] += bl;
+        if (same < 2) {
+          count[p]++;
+          ones[p * 3] += r;
+          ones[p * 3 + 1] += g;
+          ones[p * 3 + 2] += bl;
         }
       }
     }
+    const maj = new Uint8Array(N * 3);
+    for (let i = 0; i < N * 3; i++) {
+      const j = count[(i / 3) | 0] > 0 ? i : i + N * 3;
+      maj[i] = ones[j] * 2 > count[(j / 3) | 0] ? 1 : 0;
+    }
+
+    // Packet bit i (pixel k = i/3, channel c) lives at folded position of tile-local (k % T, k / T).
+    const bitAt = (i: number, sx: number, sy: number): number => {
+      const k = (i / 3) | 0;
+      const fx = ((k % T) + T - sx) % T;
+      const fy = (((k / T) | 0) + T - sy) % T;
+      return maj[(fy * T + fx) * 3 + (i % 3)];
+    };
+
+    const candidates: { err: number; sx: number; sy: number }[] = [];
+    for (let sy = 0; sy < T; sy++) {
+      for (let sx = 0; sx < T; sx++) {
+        let err = 0;
+        for (let i = 0; i < 56 && err <= 8; i++) {
+          err += bitAt(i, sx, sy) ^ ((MAGIC_TILE[i >> 3] >> (7 - (i % 8))) & 1);
+        }
+        if (err <= 8) candidates.push({ err, sx, sy });
+      }
+    }
+    candidates.sort((a, b) => a.err - b.err);
+
+    for (const { sx, sy } of candidates.slice(0, 8)) {
+      const bytes = new Uint8Array(Math.floor((N * 3) / 8));
+      for (let i = 0; i < bytes.length * 8; i++) {
+        bytes[i >> 3] = (bytes[i >> 3] << 1) | bitAt(i, sx, sy);
+      }
+      const decoded = await tryDecryptPacket(bytes);
+      if (decoded) return decoded;
+    }
   }
 
-  throw new Error("No valid crop-resilient steganographic tiles could be decrypted.");
+  if (W < 48 || H < 48) {
+    throw new Error(
+      `Image is only ${W}×${H} px. Crop recovery needs at least 48×48 px (up to 96×96 px for larger payloads).`
+    );
+  }
+  throw new Error(
+    `No crop-resilient tile could be decrypted from this ${W}×${H} px image. Recovery needs a crop of at least ` +
+      "one tile (48–96 px square, depending on payload size), saved losslessly (PNG) with no resizing, rotation " +
+      "or JPEG re-compression, and enough untouched pixels to outvote any drawing. Also check the passphrase."
+  );
 }
 
 // ---------------------------------------------------------------------------
@@ -730,6 +701,7 @@ export async function universalExtract(
     // If envelope not present or was stripped by image cropping, try pixel decoding
   }
 
+  let imageErr: string | null = null;
   // 2. If it is an image, attempt Crop-Resilient Spatial Tiling first (survives cropping & re-renders)
   if (file.type.startsWith("image/") && typeof window !== "undefined") {
     try {
@@ -743,8 +715,8 @@ export async function universalExtract(
         try {
           const payload = await extractCropResilientTiles(canvas, password);
           return { payload, mode: "Crop-Resilient Spatial Tiling (Survives Cropping & Edits)" };
-        } catch (tileErr) {
-          // Fall through to standard LSB
+        } catch (tileErr: any) {
+          imageErr = tileErr?.message ?? null; // fall through to standard LSB
         }
 
         try {
@@ -760,6 +732,7 @@ export async function universalExtract(
   }
 
   throw new Error(
-    "No valid HelixSign steganographic watermark could be decrypted. Check your password or verify the file contains a watermark."
+    imageErr ??
+      "No valid HelixSign steganographic watermark could be decrypted. Check your password or verify the file contains a watermark."
   );
 }

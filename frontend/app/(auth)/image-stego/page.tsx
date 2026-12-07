@@ -665,7 +665,7 @@ function ImageStegoContent() {
                 <span className="text-xs font-medium text-[#6b7280] block">Embedding Method</span>
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
                   {[
-                    { id: "image_crop_tiles", label: "Crop-Resilient", note: "Survives cropping" },
+                    { id: "image_crop_tiles", label: "Crop-Resilient", note: "Survives crops ≥ 1 tile" },
                     { id: "image_lsb", label: "Pixel LSB", note: "PSNR > 55 dB" },
                     { id: "envelope", label: "Any File", note: "PDF/MP4/TXT" },
                   ].map((m) => (
@@ -1216,7 +1216,7 @@ function ImageStegoContent() {
               </CardTitle>
             </CardHeader>
             <CardContent className="text-xs text-[#6b7280] leading-relaxed">
-              Repeats the AES-256-GCM encrypted packet across a spatial 2D pixel grid so any surviving cropped region can reconstruct the complete ownership payload.
+              Repeats the AES-256-GCM encrypted packet across a spatial 2D pixel grid so any surviving crop of at least one tile (48–96 px square, by payload size) can reconstruct the full payload by folding fragments and majority-voting each bit. Limits: lossless PNG only; resizing, rotation or JPEG re-save destroy it, and heavy drawing on a near-minimum crop can outvote the clean copies.
             </CardContent>
           </Card>
           <Card>

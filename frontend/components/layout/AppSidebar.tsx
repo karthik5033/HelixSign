@@ -1,8 +1,8 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { Suspense, useState } from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useSearchParams } from "next/navigation";
 import {
   Dna,
   ShieldCheck,
@@ -49,7 +49,20 @@ export const AUDIO_NAV_ITEMS = [
   { label: "Settings", href: "/audio-stego?tab=settings", icon: Sliders },
 ];
 
+// useSearchParams needs a Suspense boundary for static prerendering; the fallback renders with no tab.
 export function AppSidebar() {
+  return (
+    <Suspense fallback={<SidebarInner tab={null} />}>
+      <SidebarWithTab />
+    </Suspense>
+  );
+}
+
+function SidebarWithTab() {
+  return <SidebarInner tab={useSearchParams().get("tab")} />;
+}
+
+function SidebarInner({ tab }: { tab: string | null }) {
   const pathname = usePathname();
   const { user, role } = useAuth();
   const [isCollapsed, setIsCollapsed] = useState(false);
@@ -127,10 +140,12 @@ export function AppSidebar() {
           : NAV_ITEMS
         ).map((item) => {
           const Icon = item.icon;
-          const isActive =
-            item.href === "/image-stego"
-              ? pathname === "/image-stego"
-              : pathname === item.href || pathname?.startsWith(item.href + "/");
+          const [base, itemTab] = item.href.split("?tab=");
+          const isActive = itemTab
+            ? pathname === base && tab === itemTab
+            : base.endsWith("-stego")
+            ? pathname === base && !tab
+            : pathname === base || pathname?.startsWith(base + "/");
 
           return (
             <Link
