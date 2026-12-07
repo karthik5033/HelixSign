@@ -1,0 +1,37 @@
+{
+  "benchmark": "informed-warden (Kerckhoffs) steganalysis",
+  "threat_model": "Adversary knows the embedding algorithm and holds stamped samples; only the key (carrier positions + payload bits) is secret. Detectors are trained on the same scheme they are evaluated on, with a different watermark key and disjoint genes.",
+  "seeds": [
+    42
+  ],
+  "schemes": [
+    "dpe_context"
+  ],
+  "dpe_slack_bits": 6,
+  "n_carriers": 128,
+  "train_count": 2400,
+  "test_count": 568,
+  "per_seed": [
+    {
+      "seed": 42,
+      "kmer_detector": {
+        "dpe_context": {
+          "dpe_context": {
+            "auc": 0.8500917476691133,
+            "accuracy": 0.7860915492957746,
+            "threshold": 0.5
+          }
+        }
+      }
+    }
+  ],
+  "aggregate": {
+    "kmer_detector": {
+      "train_dpe_context__test_dpe_context": {
+        "mean": 0.8500917476691133,
+        "std": null,
+        "n_seeds": 1
+      }
+    }
+  }
+}

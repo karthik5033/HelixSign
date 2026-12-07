@@ -49,13 +49,31 @@ export const VerifyResponseSchema = z.object({
 const DetectorScoresSchema = z.object({
   kmerDetectorProb: z.number().min(0).max(1),
   cnnDetectorProb: z.number().min(0).max(1),
-  aucScore: z.number().min(0).max(1),
+});
+
+const StealthBenchmarkSchema = z.object({
+  threatModel: z.string(),
+  generated: z.string(),
+  schemes: z.array(
+    z.object({
+      scheme: z.string(),
+      label: z.string(),
+      informedKmerAuc: z.number().min(0).max(1).nullable(),
+      informedCnnAuc: z.number().min(0).max(1).nullable(),
+      uninformedKmerAuc: z.number().min(0).max(1).nullable(),
+    }),
+  ),
+  activeEmbedder: z.string(),
+  activeEmbedderInformedKmerAuc: z.number().min(0).max(1).nullable(),
+  caveats: z.array(z.string()),
 });
 
 export const StealthResponseSchema = z.object({
   data: z.object({
+    scoreSource: z.enum(['ml-service', 'synthetic-stub']),
     naiveTag: DetectorScoresSchema,
     helixSign: DetectorScoresSchema,
+    benchmark: StealthBenchmarkSchema,
   }),
 });
 

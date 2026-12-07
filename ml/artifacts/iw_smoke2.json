@@ -1,0 +1,122 @@
+{
+  "benchmark": "informed-warden (Kerckhoffs) steganalysis",
+  "threat_model": "Adversary knows the embedding algorithm and holds stamped samples; only the key (carrier positions + payload bits) is secret. Detectors are trained on the same scheme they are evaluated on, with a different watermark key and disjoint genes.",
+  "seeds": [
+    42
+  ],
+  "schemes": [
+    "helixsign",
+    "dpe_gene",
+    "dpe_context"
+  ],
+  "dpe_slack_bits": 6,
+  "train_count": 400,
+  "test_count": 568,
+  "per_seed": [
+    {
+      "seed": 42,
+      "kmer_detector": {
+        "helixsign": {
+          "helixsign": {
+            "auc": 0.8767977583812736,
+            "accuracy": 0.7860915492957746,
+            "threshold": 0.5
+          },
+          "dpe_gene": {
+            "auc": 0.606315711168419,
+            "accuracy": 0.5633802816901409,
+            "threshold": 0.5
+          },
+          "dpe_context": {
+            "auc": 0.5932230708192819,
+            "accuracy": 0.545774647887324,
+            "threshold": 0.5
+          }
+        },
+        "dpe_gene": {
+          "helixsign": {
+            "auc": 0.7606408698670899,
+            "accuracy": 0.6954225352112676,
+            "threshold": 0.5
+          },
+          "dpe_gene": {
+            "auc": 0.7293939694505059,
+            "accuracy": 0.6734154929577465,
+            "threshold": 0.5
+          },
+          "dpe_context": {
+            "auc": 0.6719896845863915,
+            "accuracy": 0.6276408450704225,
+            "threshold": 0.5
+          }
+        },
+        "dpe_context": {
+          "helixsign": {
+            "auc": 0.6879463400119024,
+            "accuracy": 0.6399647887323944,
+            "threshold": 0.5
+          },
+          "dpe_gene": {
+            "auc": 0.6861206853798849,
+            "accuracy": 0.6399647887323944,
+            "threshold": 0.5
+          },
+          "dpe_context": {
+            "auc": 0.6697052916088077,
+            "accuracy": 0.6232394366197183,
+            "threshold": 0.5
+          }
+        }
+      }
+    }
+  ],
+  "aggregate": {
+    "kmer_detector": {
+      "train_helixsign__test_helixsign": {
+        "mean": 0.8767977583812736,
+        "std": null,
+        "n_seeds": 1
+      },
+      "train_helixsign__test_dpe_gene": {
+        "mean": 0.606315711168419,
+        "std": null,
+        "n_seeds": 1
+      },
+      "train_helixsign__test_dpe_context": {
+        "mean": 0.5932230708192819,
+        "std": null,
+        "n_seeds": 1
+      },
+      "train_dpe_gene__test_helixsign": {
+        "mean": 0.7606408698670899,
+        "std": null,
+        "n_seeds": 1
+      },
+      "train_dpe_gene__test_dpe_gene": {
+        "mean": 0.7293939694505059,
+        "std": null,
+        "n_seeds": 1
+      },
+      "train_dpe_gene__test_dpe_context": {
+        "mean": 0.6719896845863915,
+        "std": null,
+        "n_seeds": 1
+      },
+      "train_dpe_context__test_helixsign": {
+        "mean": 0.6879463400119024,
+        "std": null,
+        "n_seeds": 1
+      },
+      "train_dpe_context__test_dpe_gene": {
+        "mean": 0.6861206853798849,
+        "std": null,
+        "n_seeds": 1
+      },
+      "train_dpe_context__test_dpe_context": {
+        "mean": 0.6697052916088077,
+        "std": null,
+        "n_seeds": 1
+      }
+    }
+  }
+}

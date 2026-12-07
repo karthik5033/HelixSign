@@ -2,6 +2,9 @@
   "name": "enterprise-ui-template",
   "version": "1.0.0",
   "private": true,
+  "engines": {
+    "node": "22.x"
+  },
   "description": "Standalone UI & Route Skeleton Template with Lorem Ipsum content",
   "scripts": {
     "dev": "node scripts/start-dev.js",

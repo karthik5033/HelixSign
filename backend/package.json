@@ -2,6 +2,9 @@
   "name": "helixsign-backend",
   "version": "0.1.0",
   "private": true,
+  "engines": {
+    "node": "22.x"
+  },
   "description": "HelixSign Backend API & Orchestration Engine",
   "scripts": {
     "dev": "next dev -p 3001",

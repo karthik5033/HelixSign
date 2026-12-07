@@ -1,6 +1,21 @@
 import type { StealthRequest, StealthResponse } from '@/types';
+import { isStubMode } from '@/lib/env';
 import { detect, naiveEncode } from './mlClient';
+import { getBenchmark, getScheme } from './benchmarkService';
 
+/**
+ * Report how a watermarked construct scores against the two trained detectors.
+ *
+ * This endpoint used to also return an `aucScore` per construct, computed as
+ * `0.5 + |p_stamped - p_wildtype| / 4`. That is not an AUC: AUC is defined over
+ * a labelled population, the formula was floored at 0.5 by construction, and it
+ * could never exceed 0.75 no matter how obvious the watermark was. It is gone.
+ *
+ * What a single sequence *can* support is the detector probabilities below.
+ * Corpus-level detectability comes from the frozen benchmark, under the
+ * informed-warden threat model, and is returned alongside so the two are not
+ * confused.
+ */
 export async function runStealthCheck(input: StealthRequest): Promise<StealthResponse> {
   const sequence = input.sequence.toUpperCase();
   const originalSequence = input.originalSequence?.toUpperCase();
@@ -12,54 +27,52 @@ export async function runStealthCheck(input: StealthRequest): Promise<StealthRes
   ]);
   const naiveScores = await detect(naive.naiveSequence, true);
 
-  const kmerProbability = Number(helixScores.kmerProbability.toFixed(3));
-  const cnnProbability = Number(helixScores.cnnProbability.toFixed(3));
-
-  const helixAuc = wildtypeScores
-    ? Number(
-        (
-          0.5 +
-          (Math.abs(helixScores.kmerProbability - wildtypeScores.kmerProbability) +
-            Math.abs(helixScores.cnnProbability - wildtypeScores.cnnProbability)) /
-            4
-        ).toFixed(3),
-      )
-    : Number(
-        (
-          0.5 +
-          (Math.abs(helixScores.kmerProbability - 0.5) +
-            Math.abs(helixScores.cnnProbability - 0.5)) /
-            4
-        ).toFixed(3),
-      );
-
-  const naiveAuc = Number(
-    Math.max(naiveScores.kmerProbability, naiveScores.cnnProbability).toFixed(3),
-  );
+  const round = (value: number) => Number(value.toFixed(3));
+  const benchmark = getBenchmark();
 
   return {
     status: 'success',
     data: {
-      kmerProbability,
-      cnnProbability,
+      /**
+       * Where the probabilities came from. With no ML service attached the
+       * backend falls back to a deterministic stub whose outputs are derived
+       * from a hash of the sequence — they are placeholders, not measurements,
+       * and the UI must say so.
+       */
+      scoreSource: isStubMode() ? 'synthetic-stub' : 'ml-service',
+      kmerProbability: round(helixScores.kmerProbability),
+      cnnProbability: round(helixScores.cnnProbability),
       ...(wildtypeScores
         ? {
             wildtype: {
-              kmerDetectorProb: Number(wildtypeScores.kmerProbability.toFixed(3)),
-              cnnDetectorProb: Number(wildtypeScores.cnnProbability.toFixed(3)),
-              aucScore: 0.5,
+              kmerDetectorProb: round(wildtypeScores.kmerProbability),
+              cnnDetectorProb: round(wildtypeScores.cnnProbability),
             },
           }
         : {}),
       naiveTag: {
-        kmerDetectorProb: Number(naiveScores.kmerProbability.toFixed(3)),
-        cnnDetectorProb: Number(naiveScores.cnnProbability.toFixed(3)),
-        aucScore: naiveAuc,
+        kmerDetectorProb: round(naiveScores.kmerProbability),
+        cnnDetectorProb: round(naiveScores.cnnProbability),
       },
       helixSign: {
-        kmerDetectorProb: kmerProbability,
-        cnnDetectorProb: cnnProbability,
-        aucScore: helixAuc,
+        kmerDetectorProb: round(helixScores.kmerProbability),
+        cnnDetectorProb: round(helixScores.cnnProbability),
+      },
+      benchmark: {
+        threatModel: benchmark.threatModel,
+        generated: benchmark.generated,
+        corpus: benchmark.corpus,
+        schemes: benchmark.schemes.map((scheme) => ({
+          scheme: scheme.scheme,
+          label: scheme.label,
+          informedKmerAuc: scheme.kmer.informedAuc,
+          informedCnnAuc: scheme.cnn.informedAuc,
+          uninformedKmerAuc: scheme.kmer.uninformedAucBest,
+        })),
+        /** The embedder this backend's stamp pipeline actually uses today. */
+        activeEmbedder: 'helixsign',
+        activeEmbedderInformedKmerAuc: getScheme('helixsign')?.kmer.informedAuc ?? null,
+        caveats: benchmark.caveats,
       },
     },
   };

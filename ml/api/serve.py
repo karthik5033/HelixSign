@@ -1190,6 +1190,223 @@ async def codon_usage_endpoint() -> CodonUsageResponse:
 
 
 # ---------------------------------------------------------------------------
+# Distribution-preserving embedder (research endpoints)
+#
+# These are deliberately separate from /ml/embed.  The legacy embedder puts
+# exactly one bit in every carrier site, which is what the backend's
+# Reed-Solomon erasure mapping assumes.  DPE spends a variable number of bits
+# per block of sites, so it does not fit that contract and is exposed on its
+# own until the framing layer is reworked.
+# ---------------------------------------------------------------------------
+
+_dpe = _try_import("genestamp_ml.dpe")
+
+
+class DpeEmbedRequest(BaseModel):
+    sequence: str = Field(..., description="Uppercase ACGT CDS (length divisible by 3).")
+    payloadBits: List[int] = Field(
+        ...,
+        description=(
+            "Keyed/encrypted payload bits.  Consumption is variable and always "
+            "fewer than len(payloadBits); supply a generous stream and read "
+            "bitsConsumed from the response."
+        ),
+    )
+    carrierPositions: List[int] = Field(..., description="Zero-indexed carrier codon positions.")
+    mode: str = Field(
+        default="context",
+        description=(
+            "Host model to imitate: 'global' (genome-wide codon usage), 'gene' "
+            "(this gene's usage at non-carrier sites), 'context' "
+            "(P(codon | previous codon) from the host dicodon table)."
+        ),
+    )
+    slackBits: int = Field(
+        default=6,
+        ge=0, le=12,
+        description=(
+            "Stealth/capacity dial.  Higher leaves more coding headroom unused, "
+            "which lets the groups reach equal probability mass; the measured "
+            "distribution deviation at 6 is 0.005 bits at 0.46 bits/site."
+        ),
+    )
+    keyHex: str = Field(
+        default="",
+        description=(
+            "Hex key that selects which codon inside the chosen group is "
+            "emitted.  It is not needed to extract, only to make the choice "
+            "unpredictable to an adversary."
+        ),
+    )
+
+
+class DpeEmbedResponse(BaseModel):
+    stampedSequence: str
+    bitsConsumed: int = Field(..., description="How many leading payloadBits were used.")
+    bitsPerCarrierSite: float
+    mode: str
+    slackBits: int
+    mutations: List[MutationRecord]
+    bioStats: BioStats
+    proteinIdentical: bool
+
+
+class DpeExtractRequest(BaseModel):
+    sequence: str = Field(..., description="Stamped (possibly mutated) CDS.")
+    carrierPositions: List[int]
+    mode: str = Field(default="context")
+    slackBits: int = Field(default=6, ge=0, le=12)
+
+
+class DpeExtractResponse(BaseModel):
+    bits: List[int]
+    bitCount: int
+    mode: str
+
+
+def _require_dpe():
+    if _dpe is None:
+        raise HTTPException(
+            status_code=503,
+            detail="genestamp_ml.dpe is unavailable in this deployment.",
+        )
+    if _state.codon_usage is None:
+        raise HTTPException(status_code=503, detail="Codon usage table not loaded.")
+
+
+@app.post(
+    "/ml/embed_dpe",
+    response_model=DpeEmbedResponse,
+    tags=["Watermarking"],
+    summary="Embed by sampling from the host codon distribution (stealth-first).",
+)
+async def embed_dpe_endpoint(req: DpeEmbedRequest) -> DpeEmbedResponse:
+    """Embed with the distribution-preserving embedder.
+
+    Unlike `/ml/embed`, the carrier codons are drawn so that their distribution
+    matches the host's own, which is what makes the watermark hard for an
+    informed adversary to detect.  The cost is a variable, lower bit rate:
+    read `bitsConsumed`.
+    """
+    _require_dpe()
+    seq = req.sequence.strip().upper()
+    _validate_sequence(seq, require_codon_multiple=True)
+
+    if not req.payloadBits:
+        raise HTTPException(status_code=400, detail="payloadBits must be non-empty.")
+    if any(b not in (0, 1) for b in req.payloadBits):
+        raise HTTPException(status_code=400, detail="All payloadBits must be 0 or 1.")
+    if not req.carrierPositions:
+        raise HTTPException(status_code=400, detail="carrierPositions must be non-empty.")
+    if req.mode not in ("global", "gene", "context"):
+        raise HTTPException(status_code=400, detail=f"Unknown mode {req.mode!r}.")
+
+    try:
+        key = bytes.fromhex(req.keyHex) if req.keyHex else b""
+    except ValueError:
+        raise HTTPException(status_code=400, detail="keyHex is not valid hex.")
+
+    try:
+        stamped, used, raw_mutations = _dpe.embed_dpe(
+            seq,
+            req.payloadBits,
+            req.carrierPositions,
+            _state.codon_usage,
+            key=key,
+            mode=req.mode,
+            slack_bits=req.slackBits,
+        )
+    except _dpe.DpeError as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
+    except AssertionError as exc:
+        raise HTTPException(
+            status_code=422,
+            detail=f"Protein identity violated during embedding: {exc}",
+        )
+
+    n_sites = len([p for p in set(req.carrierPositions) if 0 <= p < len(seq) // 3])
+    return DpeEmbedResponse(
+        stampedSequence=stamped,
+        bitsConsumed=used,
+        bitsPerCarrierSite=round(used / n_sites, 4) if n_sites else 0.0,
+        mode=req.mode,
+        slackBits=req.slackBits,
+        mutations=[MutationRecord(**m) for m in raw_mutations],
+        bioStats=_compute_bio_stats(seq, stamped),
+        proteinIdentical=_do_translate(seq) == _do_translate(stamped),
+    )
+
+
+@app.post(
+    "/ml/extract_dpe",
+    response_model=DpeExtractResponse,
+    tags=["Watermarking"],
+    summary="Recover the bitstream written by /ml/embed_dpe.",
+)
+async def extract_dpe_endpoint(req: DpeExtractRequest) -> DpeExtractResponse:
+    """Read back the payload bits.  The embedding key is not required."""
+    _require_dpe()
+    seq = req.sequence.strip().upper()
+    _validate_sequence(seq, require_codon_multiple=True)
+    if req.mode not in ("global", "gene", "context"):
+        raise HTTPException(status_code=400, detail=f"Unknown mode {req.mode!r}.")
+
+    try:
+        bits = _dpe.extract_dpe(
+            seq,
+            req.carrierPositions,
+            _state.codon_usage,
+            mode=req.mode,
+            slack_bits=req.slackBits,
+        )
+    except _dpe.DpeError as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
+
+    return DpeExtractResponse(bits=bits, bitCount=len(bits), mode=req.mode)
+
+
+# ---------------------------------------------------------------------------
+# Informed-warden benchmark
+# ---------------------------------------------------------------------------
+
+_WARDEN_FILES = (
+    _ML_ROOT / "artifacts" / "informed_warden_full.json",
+    _ML_ROOT / "artifacts" / "informed_warden.json",
+)
+
+
+@app.get(
+    "/ml/warden",
+    tags=["Evaluation"],
+    summary="Informed-warden (Kerckhoffs) steganalysis benchmark results.",
+)
+async def warden_endpoint() -> Dict[str, Any]:
+    """Serve the offline steganalysis benchmark.
+
+    AUC is a property of a *corpus*, not of one sequence, so there is no
+    per-request stealth AUC to report.  These numbers come from
+    `training/informed_warden.py`, where each detector is trained on the same
+    scheme it is scored against, under a different key and on disjoint genes.
+    """
+    import json as _json
+
+    for path in _WARDEN_FILES:
+        if path.exists():
+            with open(path) as fh:
+                data = _json.load(fh)
+            data["artifact"] = path.name
+            return data
+
+    raise HTTPException(
+        status_code=503,
+        detail=(
+            "No benchmark artifact found. Run: "
+            "python training/informed_warden.py --out informed_warden_full.json"
+        ),
+    )
+
+
+# ---------------------------------------------------------------------------
 # Entry point (direct execution)
 # ---------------------------------------------------------------------------
 

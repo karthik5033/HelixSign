@@ -1,5 +1,5 @@
 import { DatabaseSync } from 'node:sqlite';
-import { mkdirSync } from 'node:fs';
+import { copyFileSync, existsSync, mkdirSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 
 /**
@@ -45,9 +45,25 @@ let databasePath: string | null = null;
 
 export function resolveDatabasePath(): string {
   const configured = process.env.DATABASE_PATH?.trim();
-  if (!configured) return resolve(process.cwd(), 'data', 'helixsign.db');
-  if (configured === ':memory:') return configured;
-  return resolve(process.cwd(), configured);
+  if (configured) {
+    if (configured === ':memory:') return configured;
+    return resolve(process.cwd(), configured);
+  }
+  if (process.env.VERCEL === '1') {
+    return '/tmp/helixsign.db';
+  }
+  return resolve(process.cwd(), 'data', 'helixsign.db');
+}
+
+function seedTmpDatabaseIfNeeded(targetPath: string): void {
+  if (targetPath !== '/tmp/helixsign.db' || existsSync(targetPath)) return;
+  const bundledSeed = resolve(process.cwd(), 'data', 'helixsign.db');
+  if (!existsSync(bundledSeed)) return;
+  try {
+    copyFileSync(bundledSeed, targetPath);
+  } catch (error) {
+    console.warn('[helixsign] Could not copy bundled seed database to /tmp:', error);
+  }
 }
 
 export function getDatabase(): DatabaseSync {
@@ -55,11 +71,23 @@ export function getDatabase(): DatabaseSync {
 
   databasePath = resolveDatabasePath();
   if (databasePath !== ':memory:') {
-    mkdirSync(dirname(databasePath), { recursive: true });
+    try {
+      mkdirSync(dirname(databasePath), { recursive: true });
+      seedTmpDatabaseIfNeeded(databasePath);
+      database = new DatabaseSync(databasePath);
+      database.exec('PRAGMA journal_mode = WAL;');
+    } catch (error) {
+      console.warn(
+        `[helixsign] Failed to open SQLite at "${databasePath}", falling back to :memory::`,
+        error,
+      );
+      databasePath = ':memory:';
+      database = new DatabaseSync(':memory:');
+    }
+  } else {
+    database = new DatabaseSync(':memory:');
   }
 
-  database = new DatabaseSync(databasePath);
-  database.exec('PRAGMA journal_mode = WAL;');
   database.exec('PRAGMA foreign_keys = ON;');
   database.exec(SCHEMA);
   return database;

@@ -90,3 +90,26 @@ pytest
 ```powershell
 ml\.venv\Scripts\python.exe scripts\test_all_12_benchmarks.py
 ```
+
+---
+
+## Deploying to Vercel
+
+HelixSign consists of two Next.js apps (`backend/` and `frontend/`) and an optional Python ML microservice (`ml/`). Deploy `backend/` and `frontend/` as **two separate Vercel projects** from this repository:
+
+### 1. Deploy Backend (`backend/`)
+- **Root Directory:** `backend`
+- **Node.js Version:** `22.x` (pinned via `engines.node` in `backend/package.json` for `node:sqlite`)
+- **Environment Variables:**
+  - `MASTER_KEY` — 64-character hex secret (e.g., `openssl rand -hex 32`)
+  - `USE_STUBS` — `true` (default on Vercel when `ML_SERVICE_URL` is unset; runs deterministic local TypeScript stubs)
+  - `ML_SERVICE_URL` *(optional)* — URL of a separately hosted `ml/` FastAPI service (e.g., Railway/Render/Fly) if not using stubs
+  - `ALLOWED_ORIGINS` *(optional)* — comma-separated frontend URLs (defaults to `*` on Vercel)
+- **Note on SQLite:** On Vercel, the backend automatically uses `/tmp/helixsign.db` (seeded from `data/helixsign.db` on cold start) with an in-memory fallback. Data in `/tmp` is ephemeral across serverless cold starts.
+
+### 2. Deploy Frontend (`frontend/`)
+- **Root Directory:** `frontend`
+- **Node.js Version:** `22.x`
+- **Environment Variables (set before building):**
+  - `BACKEND_API_URL` — your deployed backend URL (e.g., `https://helixsign-backend.vercel.app`)
+  - `ML_SERVICE_URL` *(optional)* — your deployed ML service URL if using one

@@ -1,0 +1,296 @@
+{
+  "benchmark": "informed-warden (Kerckhoffs) steganalysis",
+  "threat_model": "Adversary knows the embedding algorithm and holds stamped samples; only the key (carrier positions + payload bits) is secret. Detectors are trained on the same scheme they are evaluated on, with a different watermark key and disjoint genes.",
+  "seeds": [
+    42,
+    100,
+    2026
+  ],
+  "train_count": 2400,
+  "test_count": 568,
+  "per_seed": [
+    {
+      "seed": 42,
+      "kmer_detector": {
+        "naive": {
+          "naive": {
+            "auc": 0.9996342491569133,
+            "accuracy": 0.9903169014084507,
+            "threshold": 0.5
+          },
+          "helixsign": {
+            "auc": 0.47595343185875816,
+            "accuracy": 0.49735915492957744,
+            "threshold": 0.5
+          }
+        },
+        "helixsign": {
+          "naive": {
+            "auc": 0.47782248065859945,
+            "accuracy": 0.4647887323943662,
+            "threshold": 0.5
+          },
+          "helixsign": {
+            "auc": 0.9133914401904384,
+            "accuracy": 0.8230633802816901,
+            "threshold": 0.5
+          }
+        }
+      },
+      "cnn_detector": {
+        "naive": {
+          "naive": {
+            "auc": 0.9983866668319779,
+            "accuracy": 0.5246478873239436,
+            "n_native": 568,
+            "n_watermarked": 568,
+            "windowing": {
+              "window_size": 256,
+              "stride": 128,
+              "aggregate": "max"
+            }
+          },
+          "helixsign": {
+            "auc": 0.5023184883951597,
+            "accuracy": 0.5052816901408451,
+            "n_native": 568,
+            "n_watermarked": 568,
+            "windowing": {
+              "window_size": 256,
+              "stride": 128,
+              "aggregate": "max"
+            }
+          }
+        },
+        "helixsign": {
+          "naive": {
+            "auc": 0.6083769341400516,
+            "accuracy": 0.5308098591549296,
+            "n_native": 568,
+            "n_watermarked": 568,
+            "windowing": {
+              "window_size": 256,
+              "stride": 128,
+              "aggregate": "max"
+            }
+          },
+          "helixsign": {
+            "auc": 0.7554940116048403,
+            "accuracy": 0.5589788732394366,
+            "n_native": 568,
+            "n_watermarked": 568,
+            "windowing": {
+              "window_size": 256,
+              "stride": 128,
+              "aggregate": "max"
+            }
+          }
+        }
+      }
+    },
+    {
+      "seed": 100,
+      "kmer_detector": {
+        "naive": {
+          "naive": {
+            "auc": 0.9996342491569133,
+            "accuracy": 0.9903169014084507,
+            "threshold": 0.5
+          },
+          "helixsign": {
+            "auc": 0.4983913162071017,
+            "accuracy": 0.4982394366197183,
+            "threshold": 0.5
+          }
+        },
+        "helixsign": {
+          "naive": {
+            "auc": 0.4536395308470541,
+            "accuracy": 0.4621478873239437,
+            "threshold": 0.5
+          },
+          "helixsign": {
+            "auc": 0.9080353600476094,
+            "accuracy": 0.823943661971831,
+            "threshold": 0.5
+          }
+        }
+      },
+      "cnn_detector": {
+        "naive": {
+          "naive": {
+            "auc": 0.9673179924618132,
+            "accuracy": 0.5,
+            "n_native": 568,
+            "n_watermarked": 568,
+            "windowing": {
+              "window_size": 256,
+              "stride": 128,
+              "aggregate": "max"
+            }
+          },
+          "helixsign": {
+            "auc": 0.48487403292997416,
+            "accuracy": 0.5,
+            "n_native": 568,
+            "n_watermarked": 568,
+            "windowing": {
+              "window_size": 256,
+              "stride": 128,
+              "aggregate": "max"
+            }
+          }
+        },
+        "helixsign": {
+          "naive": {
+            "auc": 0.5110453655028764,
+            "accuracy": 0.5,
+            "n_native": 568,
+            "n_watermarked": 568,
+            "windowing": {
+              "window_size": 256,
+              "stride": 128,
+              "aggregate": "max"
+            }
+          },
+          "helixsign": {
+            "auc": 0.7528283698670898,
+            "accuracy": 0.6258802816901409,
+            "n_native": 568,
+            "n_watermarked": 568,
+            "windowing": {
+              "window_size": 256,
+              "stride": 128,
+              "aggregate": "max"
+            }
+          }
+        }
+      }
+    },
+    {
+      "seed": 2026,
+      "kmer_detector": {
+        "naive": {
+          "naive": {
+            "auc": 0.9996342491569133,
+            "accuracy": 0.9903169014084507,
+            "threshold": 0.5
+          },
+          "helixsign": {
+            "auc": 0.46751946538385236,
+            "accuracy": 0.5,
+            "threshold": 0.5
+          }
+        },
+        "helixsign": {
+          "naive": {
+            "auc": 0.47879884943463596,
+            "accuracy": 0.4709507042253521,
+            "threshold": 0.5
+          },
+          "helixsign": {
+            "auc": 0.9183073794881967,
+            "accuracy": 0.835387323943662,
+            "threshold": 0.5
+          }
+        }
+      },
+      "cnn_detector": {
+        "naive": {
+          "naive": {
+            "auc": 0.9999628049990081,
+            "accuracy": 0.5008802816901409,
+            "n_native": 568,
+            "n_watermarked": 568,
+            "windowing": {
+              "window_size": 256,
+              "stride": 128,
+              "aggregate": "max"
+            }
+          },
+          "helixsign": {
+            "auc": 0.47515063975401706,
+            "accuracy": 0.5,
+            "n_native": 568,
+            "n_watermarked": 568,
+            "windowing": {
+              "window_size": 256,
+              "stride": 128,
+              "aggregate": "max"
+            }
+          }
+        },
+        "helixsign": {
+          "naive": {
+            "auc": 0.4728399003173973,
+            "accuracy": 0.49295774647887325,
+            "n_native": 568,
+            "n_watermarked": 568,
+            "windowing": {
+              "window_size": 256,
+              "stride": 128,
+              "aggregate": "max"
+            }
+          },
+          "helixsign": {
+            "auc": 0.7426710350128942,
+            "accuracy": 0.6434859154929577,
+            "n_native": 568,
+            "n_watermarked": 568,
+            "windowing": {
+              "window_size": 256,
+              "stride": 128,
+              "aggregate": "max"
+            }
+          }
+        }
+      }
+    }
+  ],
+  "aggregate": {
+    "kmer_detector": {
+      "train_naive__test_naive": {
+        "mean": 0.9996342491569133,
+        "std": 0.0,
+        "n_seeds": 3
+      },
+      "train_naive__test_helixsign": {
+        "mean": 0.4806214044832374,
+        "std": 0.015956511825283303,
+        "n_seeds": 3
+      },
+      "train_helixsign__test_naive": {
+        "mean": 0.4700869536467632,
+        "std": 0.014252249350926926,
+        "n_seeds": 3
+      },
+      "train_helixsign__test_helixsign": {
+        "mean": 0.9132447265754149,
+        "std": 0.005137581095279749,
+        "n_seeds": 3
+      }
+    },
+    "cnn_detector": {
+      "train_naive__test_naive": {
+        "mean": 0.988555821430933,
+        "std": 0.018409374985902793,
+        "n_seeds": 3
+      },
+      "train_naive__test_helixsign": {
+        "mean": 0.48744772035971695,
+        "std": 0.01376556937385886,
+        "n_seeds": 3
+      },
+      "train_helixsign__test_naive": {
+        "mean": 0.5307540666534417,
+        "std": 0.06988488076932343,
+        "n_seeds": 3
+      },
+      "train_helixsign__test_helixsign": {
+        "mean": 0.7503311388282747,
+        "std": 0.00676641000201105,
+        "n_seeds": 3
+      }
+    }
+  }
+}

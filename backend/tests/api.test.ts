@@ -98,14 +98,26 @@ describe('API contract', () => {
     expect(body.status).toBe('not_found');
   });
 
-  it('POST /api/stealth returns impossible-to-miss naive scores and stealthy HelixSign scores', async () => {
+  it('POST /api/stealth returns detector scores plus the corpus benchmark, and no per-construct AUC', async () => {
     const stamped = await stamp();
     const response = await stealthPost(
       post('http://localhost/api/stealth', { sequence: stamped.data.stampedSequence }),
     );
     const body = StealthResponseSchema.parse(await readJson(response));
+
+    // Per-sequence detector probabilities are reported, and their provenance.
+    expect(body.data.scoreSource).toMatch(/^(ml-service|synthetic-stub)$/);
     expect(body.data.naiveTag.kmerDetectorProb).toBeGreaterThan(0.9);
-    expect(body.data.helixSign.kmerDetectorProb).toBeLessThan(0.6);
+
+    // A single sequence has no AUC; the schema must not carry one.
+    expect(body.data.helixSign).not.toHaveProperty('aucScore');
+
+    // Corpus-level detectability comes from the frozen benchmark, and the
+    // embedder this pipeline uses must be reported as detectable, not stealthy.
+    const active = body.data.benchmark.activeEmbedderInformedKmerAuc;
+    expect(active).not.toBeNull();
+    expect(active as number).toBeGreaterThan(0.85);
+    expect(body.data.benchmark.caveats.length).toBeGreaterThan(0);
   });
 
   it('POST /api/attack runs all documented attack types', async () => {

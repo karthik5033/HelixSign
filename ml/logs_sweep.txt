@@ -1,0 +1,90 @@
+D:\coding_files\HelixSign\ml\.venv\Lib\site-packages\xgboost\training.py:200: UserWarning: [01:16:51] WARNING: C:\actions-runner\_work\xgboost\xgboost\src\learner.cc:794: 
+Parameters: { "use_label_encoder" } are not used.
+
+  bst.update(dtrain, iteration=i, fobj=obj)
+=== Informed-Warden (Kerckhoffs) Steganalysis Benchmark ===
+Seeds: [42]
+  Train: 2400  Test: 568  (no gene overlap)
+
+  --- Seed 42 ---
+    [1/2] k-mer XGBoost warden...
+      train=dpe_context test=dpe_context AUC=0.5204  [INFORMED]
+    [2/2] 1D CNN warden... SKIPPED (--skip-cnn)
+
+=== Aggregate AUC (mean over seeds) ===
+  kmer_detector
+    train_dpe_context__test_dpe_context  0.5204  [INFORMED]
+
+Results saved to D:\coding_files\HelixSign\ml\artifacts\sweep_8.json
+D:\coding_files\HelixSign\ml\.venv\Lib\site-packages\xgboost\training.py:200: UserWarning: [01:18:02] WARNING: C:\actions-runner\_work\xgboost\xgboost\src\learner.cc:794: 
+Parameters: { "use_label_encoder" } are not used.
+
+  bst.update(dtrain, iteration=i, fobj=obj)
+=== Informed-Warden (Kerckhoffs) Steganalysis Benchmark ===
+Seeds: [42]
+  Train: 2400  Test: 568  (no gene overlap)
+
+  --- Seed 42 ---
+    [1/2] k-mer XGBoost warden...
+      train=dpe_context test=dpe_context AUC=0.5422  [INFORMED]
+    [2/2] 1D CNN warden... SKIPPED (--skip-cnn)
+
+=== Aggregate AUC (mean over seeds) ===
+  kmer_detector
+    train_dpe_context__test_dpe_context  0.5422  [INFORMED]
+
+Results saved to D:\coding_files\HelixSign\ml\artifacts\sweep_16.json
+D:\coding_files\HelixSign\ml\.venv\Lib\site-packages\xgboost\training.py:200: UserWarning: [01:19:17] WARNING: C:\actions-runner\_work\xgboost\xgboost\src\learner.cc:794: 
+Parameters: { "use_label_encoder" } are not used.
+
+  bst.update(dtrain, iteration=i, fobj=obj)
+=== Informed-Warden (Kerckhoffs) Steganalysis Benchmark ===
+Seeds: [42]
+  Train: 2400  Test: 568  (no gene overlap)
+
+  --- Seed 42 ---
+    [1/2] k-mer XGBoost warden...
+      train=dpe_context test=dpe_context AUC=0.6117  [INFORMED]
+    [2/2] 1D CNN warden... SKIPPED (--skip-cnn)
+
+=== Aggregate AUC (mean over seeds) ===
+  kmer_detector
+    train_dpe_context__test_dpe_context  0.6117  [INFORMED]
+
+Results saved to D:\coding_files\HelixSign\ml\artifacts\sweep_32.json
+D:\coding_files\HelixSign\ml\.venv\Lib\site-packages\xgboost\training.py:200: UserWarning: [01:21:27] WARNING: C:\actions-runner\_work\xgboost\xgboost\src\learner.cc:794: 
+Parameters: { "use_label_encoder" } are not used.
+
+  bst.update(dtrain, iteration=i, fobj=obj)
+=== Informed-Warden (Kerckhoffs) Steganalysis Benchmark ===
+Seeds: [42]
+  Train: 2400  Test: 568  (no gene overlap)
+
+  --- Seed 42 ---
+    [1/2] k-mer XGBoost warden...
+      train=dpe_context test=dpe_context AUC=0.7316  [INFORMED]
+    [2/2] 1D CNN warden... SKIPPED (--skip-cnn)
+
+=== Aggregate AUC (mean over seeds) ===
+  kmer_detector
+    train_dpe_context__test_dpe_context  0.7316  [INFORMED]
+
+Results saved to D:\coding_files\HelixSign\ml\artifacts\sweep_64.json
+D:\coding_files\HelixSign\ml\.venv\Lib\site-packages\xgboost\training.py:200: UserWarning: [01:25:30] WARNING: C:\actions-runner\_work\xgboost\xgboost\src\learner.cc:794: 
+Parameters: { "use_label_encoder" } are not used.
+
+  bst.update(dtrain, iteration=i, fobj=obj)
+=== Informed-Warden (Kerckhoffs) Steganalysis Benchmark ===
+Seeds: [42]
+  Train: 2400  Test: 568  (no gene overlap)
+
+  --- Seed 42 ---
+    [1/2] k-mer XGBoost warden...
+      train=dpe_context test=dpe_context AUC=0.8501  [INFORMED]
+    [2/2] 1D CNN warden... SKIPPED (--skip-cnn)
+
+=== Aggregate AUC (mean over seeds) ===
+  kmer_detector
+    train_dpe_context__test_dpe_context  0.8501  [INFORMED]
+
+Results saved to D:\coding_files\HelixSign\ml\artifacts\sweep_128.json

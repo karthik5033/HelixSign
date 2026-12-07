@@ -1,0 +1,94 @@
+{
+  "generated": "2026-12-08",
+  "source": "informed_warden.json",
+  "threatModel": "Adversary knows the embedding algorithm and holds stamped samples; only the key (carrier positions + payload bits) is secret. Detectors are trained on the same scheme they are evaluated on, with a different watermark key and disjoint genes.",
+  "corpus": {
+    "host": "Escherichia coli K-12",
+    "trainGenes": 2400,
+    "testGenes": 568,
+    "seeds": [
+      42,
+      100,
+      2026
+    ],
+    "partitioning": "gene-level; test genes never seen in training"
+  },
+  "detectors": [
+    {
+      "id": "kmer",
+      "label": "k-mer XGBoost"
+    },
+    {
+      "id": "cnn",
+      "label": "1D CNN"
+    }
+  ],
+  "schemes": [
+    {
+      "scheme": "naive",
+      "label": "Naive (least-frequent codon)",
+      "description": "Deliberately detectable control: always picks the rarest synonymous codon.",
+      "kmer": {
+        "informedAuc": 0.9996,
+        "informedStd": null,
+        "uninformedAucBest": 0.4701
+      },
+      "cnn": {
+        "informedAuc": 0.9886,
+        "informedStd": 0.0184,
+        "uninformedAucBest": 0.5308
+      }
+    },
+    {
+      "scheme": "helixsign",
+      "label": "Rank-2 RSCU (original HelixSign)",
+      "description": "Bit 0 to the most frequent synonymous codon, bit 1 to the second most frequent.",
+      "kmer": {
+        "informedAuc": 0.9132,
+        "informedStd": 0.0051,
+        "uninformedAucBest": 0.4806
+      },
+      "cnn": {
+        "informedAuc": 0.7503,
+        "informedStd": 0.0068,
+        "uninformedAucBest": 0.4874
+      }
+    }
+  ],
+  "capacityStealthFrontier": {
+    "note": "Informed k-mer warden against the codon-context DPE, varying how many carrier sites a gene uses. Detectability rises with payload size: this is the capacity/stealth frontier.",
+    "bitsPerSiteApprox": 0.46,
+    "points": [
+      {
+        "carrierSites": 8,
+        "informedAuc": 0.5204,
+        "slackBits": 6
+      },
+      {
+        "carrierSites": 16,
+        "informedAuc": 0.5422,
+        "slackBits": 6
+      },
+      {
+        "carrierSites": 32,
+        "informedAuc": 0.6117,
+        "slackBits": 6
+      },
+      {
+        "carrierSites": 64,
+        "informedAuc": 0.7316,
+        "slackBits": 6
+      },
+      {
+        "carrierSites": 128,
+        "informedAuc": 0.8501,
+        "slackBits": 6
+      }
+    ]
+  },
+  "caveats": [
+    "AUC is a property of a corpus, not of a single sequence; there is no per-request stealth AUC.",
+    "Each detector is trained on the same scheme it is scored against, with a different watermark key and disjoint genes (informed-warden model).",
+    "Stealth here means statistical indistinguishability only. The biological cost of the substitutions (mRNA folding, tRNA adaptation, expression) is not measured yet."
+  ]
+}

@@ -171,17 +171,46 @@ export interface VerifyResponse {
 export interface DetectorScores {
   kmerDetectorProb: number;
   cnnDetectorProb: number;
-  aucScore: number;
+}
+
+/**
+ * Corpus-level detectability, from the frozen steganalysis artifact.
+ * There is deliberately no per-construct AUC: see stealthService.
+ */
+export interface StealthBenchmark {
+  threatModel: string;
+  generated: string;
+  corpus: {
+    host: string;
+    trainGenes: number | null;
+    testGenes: number | null;
+    seeds: number[] | null;
+    partitioning: string;
+  };
+  schemes: Array<{
+    scheme: string;
+    label: string;
+    informedKmerAuc: number | null;
+    informedCnnAuc: number | null;
+    uninformedKmerAuc: number | null;
+  }>;
+  activeEmbedder: string;
+  activeEmbedderInformedKmerAuc: number | null;
+  caveats: string[];
 }
 
 export interface StealthResponse {
   status?: string;
   data: {
+    /** 'synthetic-stub' means no ML service was reachable; the numbers are
+     *  hash-derived placeholders, not measurements. */
+    scoreSource: 'ml-service' | 'synthetic-stub';
     kmerProbability?: number;
     cnnProbability?: number;
     wildtype?: DetectorScores;
     naiveTag: DetectorScores;
     helixSign: DetectorScores;
+    benchmark: StealthBenchmark;
   };
 }
 

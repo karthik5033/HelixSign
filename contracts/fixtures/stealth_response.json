@@ -1,15 +1,38 @@
 {
   "data": {
+    "scoreSource": "ml-service",
     "naiveTag": {
       "kmerDetectorProb": 0.992,
-      "cnnDetectorProb": 0.985,
-      "aucScore": 0.998
+      "cnnDetectorProb": 0.985
     },
     "helixSign": {
       "kmerDetectorProb": 0.512,
-      "cnnDetectorProb": 0.498,
-      "aucScore": 0.505
+      "cnnDetectorProb": 0.498
+    },
+    "benchmark": {
+      "threatModel": "Adversary knows the embedding algorithm and holds stamped samples; only the key is secret.",
+      "generated": "2026-12-08",
+      "schemes": [
+        {
+          "scheme": "naive",
+          "label": "Naive (least-frequent codon)",
+          "informedKmerAuc": 0.9996,
+          "informedCnnAuc": 0.9886,
+          "uninformedKmerAuc": 0.4701
+        },
+        {
+          "scheme": "helixsign",
+          "label": "Rank-2 RSCU (original HelixSign)",
+          "informedKmerAuc": 0.9132,
+          "informedCnnAuc": 0.7503,
+          "uninformedKmerAuc": 0.4806
+        }
+      ],
+      "activeEmbedder": "helixsign",
+      "activeEmbedderInformedKmerAuc": 0.9132,
+      "caveats": [
+        "AUC is a property of a corpus, not of a single sequence; there is no per-request stealth AUC."
+      ]
     }
   }
 }
-
