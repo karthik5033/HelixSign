@@ -1,0 +1,271 @@
+/* preview.css — IEEEtran conference styling for pandoc HTML output */
+
+@page {
+  size: letter;
+  margin: 0.75in 0.75in 0.75in 0.75in;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  background: #ffffff;
+  color: #000000;
+  font-family: "Times New Roman", Times, Georgia, serif;
+  font-size: 10pt;
+  line-height: 1.18;
+  text-align: justify;
+  -webkit-font-smoothing: antialiased;
+}
+
+body {
+  width: 7in;
+  max-width: 7in;
+  margin: 0.5in auto;
+  column-count: 2;
+  column-gap: 0.25in;
+  column-fill: balance;
+}
+
+@media print {
+  body {
+    width: auto;
+    max-width: none;
+    margin: 0;
+  }
+}
+
+/* Title and author header span both columns */
+header#title-block-header,
+.title-block,
+h1.title,
+.title,
+.author,
+p.author,
+.date,
+p.date {
+  column-span: all;
+  text-align: center;
+}
+
+header#title-block-header {
+  margin-bottom: 14pt;
+}
+
+h1.title,
+.title {
+  font-family: "Times New Roman", Times, Georgia, serif;
+  font-size: 24pt;
+  font-weight: normal;
+  line-height: 1.15;
+  margin: 0 0 10pt 0;
+  text-align: center;
+  text-transform: none;
+  font-variant: normal;
+}
+
+.author,
+p.author {
+  font-size: 10.5pt;
+  line-height: 1.25;
+  margin: 4pt 0 10pt 0;
+  text-align: center;
+}
+
+.date,
+p.date {
+  display: none;
+}
+
+/* Abstract & Index Terms */
+.abstract {
+  margin: 0 0 10pt 0;
+  font-size: 9pt;
+  line-height: 1.18;
+  font-weight: bold;
+  text-align: justify;
+}
+
+.abstract-title {
+  font-style: italic;
+  font-weight: bold;
+}
+
+.keywords,
+.IEEEkeywords {
+  margin: 0 0 12pt 0;
+  font-size: 9pt;
+  line-height: 1.18;
+  font-weight: bold;
+  text-align: justify;
+}
+
+/* Section headings: Roman numerals, centered small-caps */
+h1:not(.title) {
+  font-size: 10pt;
+  font-weight: normal;
+  font-variant: small-caps;
+  text-align: center;
+  letter-spacing: 0.03em;
+  margin: 12pt 0 6pt 0;
+  break-after: avoid;
+  page-break-after: avoid;
+}
+
+/* Subsection headings: italicized */
+h2 {
+  font-size: 10pt;
+  font-weight: normal;
+  font-style: italic;
+  text-align: left;
+  margin: 9pt 0 4pt 0;
+  break-after: avoid;
+  page-break-after: avoid;
+}
+
+/* Sub-subsection headings */
+h3 {
+  font-size: 10pt;
+  font-weight: normal;
+  font-style: italic;
+  text-align: left;
+  text-indent: 1em;
+  margin: 6pt 0 3pt 0;
+  break-after: avoid;
+  page-break-after: avoid;
+}
+
+p {
+  margin: 0 0 5pt 0;
+  text-indent: 1em;
+}
+
+h1 + p,
+h2 + p,
+h3 + p,
+.abstract p,
+.keywords p,
+figcaption + p {
+  text-indent: 0;
+}
+
+/* Lists */
+ul, ol {
+  margin: 4pt 0 6pt 0;
+  padding-left: 1.4em;
+}
+
+li {
+  margin-bottom: 2.5pt;
+}
+
+/* Figures and 8pt captions */
+figure,
+.figure {
+  margin: 8pt 0 10pt 0;
+  text-align: center;
+  break-inside: avoid;
+  page-break-inside: avoid;
+}
+
+figure.wide,
+.figure.wide,
+figure.figure-star {
+  column-span: all;
+}
+
+figure img,
+.figure img {
+  max-width: 100%;
+  height: auto;
+  display: block;
+  margin: 0 auto 4pt auto;
+}
+
+figcaption,
+.caption,
+p.caption {
+  font-size: 8pt;
+  line-height: 1.15;
+  text-align: left;
+  text-indent: 0;
+  margin-top: 3pt;
+  color: #111111;
+}
+
+/* Tables */
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 8pt 0 10pt 0;
+  font-size: 8pt;
+  line-height: 1.15;
+  break-inside: avoid;
+  page-break-inside: avoid;
+}
+
+table caption {
+  font-size: 8pt;
+  font-variant: small-caps;
+  text-align: center;
+  margin-bottom: 4pt;
+}
+
+thead tr {
+  border-top: 1.2pt solid #000000;
+  border-bottom: 0.7pt solid #000000;
+}
+
+tbody tr:last-child {
+  border-bottom: 1.2pt solid #000000;
+}
+
+th, td {
+  padding: 3pt 4pt;
+  text-align: left;
+  vertical-align: top;
+}
+
+th {
+  font-weight: bold;
+}
+
+/* Equations & code */
+.math.display,
+mjx-container[display="true"] {
+  display: block;
+  margin: 6pt 0;
+  text-align: center;
+}
+
+code, pre {
+  font-family: "Courier New", Courier, monospace;
+  font-size: 8.5pt;
+}
+
+/* References */
+#refs,
+.references,
+ol.references {
+  font-size: 8pt;
+  line-height: 1.15;
+  text-align: left;
+}
+
+#refs p,
+.references p {
+  text-indent: 0;
+  margin-bottom: 3pt;
+}
+
+a {
+  color: #000000;
+  text-decoration: none;
+}
+
+strong {
+  font-weight: bold;
+}

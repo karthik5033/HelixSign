@@ -26,7 +26,9 @@ async function runTrials(
   for (let trial = 0; trial < trials; trial += 1) {
     const noisy = channel(sequence, substitutionRate, indelRate, seed + trial * 7919);
     try {
-      const outcome = await verifyAgainstReference(noisy.noisySequence, sequence, positions);
+      // useMlBridge must match the stamping path: stamping embeds through the ML service,
+      // so extracting with the local TS reader recovers nothing (it reported 0% at every rate).
+      const outcome = await verifyAgainstReference(noisy.noisySequence, sequence, positions, true);
       if (outcome.decoded?.macValid) recovered += 1;
       errorsCorrected += outcome.decoded?.errorsCorrected ?? 0;
     } catch {

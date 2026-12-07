@@ -1,0 +1,40 @@
+{
+  "config": {
+    "d_model": 192,
+    "n_layers": 4,
+    "n_heads": 6,
+    "dropout": 0.1,
+    "max_len": 256,
+    "dim_feedforward": 768
+  },
+  "train_args": {
+    "epochs": 1,
+    "batch_size": 4,
+    "lr": 0.0003,
+    "mask_rate": 0.2,
+    "max_len": 256,
+    "device": "cuda",
+    "out": "artifacts\\nmc\\smoke.pt",
+    "seed": 42,
+    "amp": true
+  },
+  "train_genes": 2655,
+  "val_genes": 548,
+  "baselines": {
+    "global_bits_per_site": 1.586212256354462,
+    "context_bits_per_site": 1.5535639014076932,
+    "val_masked_sites": 23454
+  },
+  "best_epoch": 1,
+  "best_val_bits_per_site": 1.583000507668703,
+  "checkpoint_path": "artifacts\\nmc\\smoke.pt",
+  "history": [
+    {
+      "epoch": 1,
+      "train_bits_per_site": 1.5844030728850855,
+      "val_bits_per_site": 1.583000507668703,
+      "lr": 1.4999999999999999e-05,
+      "elapsed_sec": 15.36
+    }
+  ]
+}

@@ -1,0 +1,396 @@
+\documentclass[conference]{IEEEtran}
+
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{cite}
+\usepackage{url}
+\usepackage{xcolor}
+
+\newcommand{\TODO}[1]{\textbf{[TODO: #1]}}
+
+\begin{document}
+
+\title{Distribution-Preserving Synonymous DNA Watermarking Under Kerckhoffs Informed-Warden Steganalysis}
+
+\author{
+\IEEEauthorblockN{Author One}
+\IEEEauthorblockA{Dept. of Information Science and Engineering\\
+RV College of Engineering\\
+Bengaluru, India\\
+email@rvce.edu.in}
+\and
+\IEEEauthorblockN{Author Two}
+\IEEEauthorblockA{Dept. of Information Science and Engineering\\
+RV College of Engineering\\
+Bengaluru, India\\
+email@rvce.edu.in}
+}
+
+\maketitle
+
+\begin{abstract}
+Synonymous codon watermarking enables cryptographic provenance tracking in synthetic genes without altering the translated amino acid sequence. However, we demonstrate that standard evaluation protocols severely overestimate the stealth of heuristic codon-ranking watermarks. Under an \emph{uninformed} benchmark where detectors are trained on a naive least-frequent-codon baseline, a frequency-ranked synonymous embedder (Bit~0 $\to$ most frequent codon, Bit~1 $\to$ second most frequent) yields near-chance detection (k-mer XGBoost ROC AUC $0.4806 \pm 0.0160$; 1D-CNN AUC $0.4824 \pm 0.0189$ on \emph{Escherichia coli} K-12). Under a realistic \emph{informed-warden} threat model following Kerckhoffs's principle---where the adversary knows the embedding algorithm and observes stamped samples from disjoint genes and keys---the same scheme is readily exposed at $0.9132 \pm 0.0051$ k-mer AUC and $0.7369 \pm 0.0291$ CNN AUC. To close this gap, we introduce a Distribution-Preserving Embedder (DPE) for DNA coding sequences based on keyed group-balanced block coding over synonymous codon combinations, paired with payload-level Reed--Solomon error correction over $\mathrm{GF}(256)$. We formulate three statistical host models (genome-wide, non-carrier gene-conditional, and dicodon-context) and a fourth Neural Masked-Codon host model (NMC-DPE) trained via masked codon prediction over invariant amino acids and unmodified non-carrier sites. Across 2,400 training and 568 held-out test genes in \emph{E. coli} K-12, dicodon-context DPE reduces informed-warden detectability to $0.7388 \pm 0.0112$ (k-mer) and $0.5590 \pm 0.0151$ (CNN) at 64 carrier sites, and down to $0.5204$ k-mer AUC at 8 carrier sites, while an exhaustive audit across 4,290 coding sequences confirms zero protein identity violations over 765,026 synonymous mutations.
+\end{abstract}
+
+\begin{IEEEkeywords}
+DNA watermarking, biological steganography, synonymous codon substitution, distribution-preserving steganography, informed warden, Reed--Solomon codes, Kerckhoffs's principle.
+\end{IEEEkeywords}
+
+\section{Introduction}
+
+\subsection{Background and Context}
+The rapid expansion of synthetic biology, automated DNA synthesis, and engineered microbial strains has created an urgent need for verifiable intellectual property (IP) attribution and supply-chain provenance~\cite{church2012,goldman2013,erlich2017}. Unlike digital media, engineered genetic constructs propagate through living hosts, undergo horizontal transfer or deliberate redistribution, and accumulate evolutionary mutations and sequencing artifacts~\cite{gibson2010}. Embedding machine-readable ownership metadata directly inside DNA molecules offers a persistent provenance mechanism that travels with the physical biomaterial.
+
+Early DNA watermarking systems inserted exogenous non-coding oligonucleotides into intergenic regions or plasmid backbones~\cite{heider2007}. Because non-coding inserts lack selective pressure and present sharp sequence discontinuities against the host chassis, they are easily flagged by alignment tools and excised via restriction digestion or CRISPR--Cas editing without impairing host viability. To bind the watermark tightly to biological function, synonymous codon watermarking exploits the degeneracy of the genetic code: 18 of the 20 standard amino acids are encoded by two to six synonymous codons, allowing information to be embedded in the wobble choices of protein-coding sequences (CDS) while guaranteeing 100\% primary amino acid identity~\cite{liss2012,haughton2013}.
+
+\subsection{Problem Statement}
+Despite guaranteeing protein invariance, deterministic or heuristic synonymous codon mappings distort the natural statistical structure of the host genome. A common baseline assigns Bit~0 to the highest-frequency synonymous codon and Bit~1 to the second-highest-frequency codon (henceforth \emph{Rank-2 RSCU}). While this avoids rare codons and preserves high Codon Adaptation Index (CAI)~\cite{sharp1987}, it collapses every 3-, 4-, and 6-fold degenerate family onto two codons and forces a uniform 50/50 split between them regardless of native gene or sequence context.
+
+Crucially, we uncover a methodological pitfall in how such watermarks are benchmarked. When steganalytic classifiers ($k$-mer XGBoost or 1D convolutional neural networks) are trained to separate native genes from a \emph{naive} least-frequent-codon baseline and then tested on Rank-2 RSCU, they collapse to coin-flip performance (ROC AUC $\approx 0.48$). This creates a false illusion of statistical undetectability: it measures distribution shift between two synthetic embedders rather than security against an informed adversary. Under Kerckhoffs's principle~\cite{kerckhoffs1883}, a realistic warden knows the public embedding algorithm and can generate or collect watermarked samples, lacking only the secret key. Under this informed-warden threat model, Rank-2 RSCU is detected at $>0.91$ k-mer AUC.
+
+\subsection{Contributions}
+This paper presents HelixSign, a cryptographically authenticated and distribution-preserving DNA watermarking framework, with the following four contributions:
+\begin{enumerate}
+    \item \textbf{Kerckhoffs Informed-Warden Diagnosis:} We construct a cross-scheme steganalysis benchmark ($5 \times 5$ train-by-test matrix across 3 seeds on disjoint \emph{E. coli} K-12 gene partitions) and demonstrate that mis-specified (naive-trained) evaluation understates Rank-2 RSCU detectability by more than $0.43$ AUC points ($0.4806$ vs.\ $0.9132$ on $k$-mer XGBoost).
+    \item \textbf{Distribution-Preserving Embedding (DPE) for DNA:} Adapting provably secure adaptive dynamic grouping (ADG)~\cite{zhang2021adg} to the synonymous codon manifold, we design keyed group-balanced block coding with bounded block length ($\le 10$ carriers) to contain mutation blast radius, exact keyless block decoding, and three hierarchical host models (\texttt{global}, \texttt{gene}, and dicodon \texttt{context}).
+    \item \textbf{Neural Masked-Codon Host Model (NMC-DPE):} We formulate a fourth DPE host model using a Transformer encoder over codon and amino acid embeddings that predicts each carrier site's synonymous distribution exclusively from the invariant protein and unmodified non-carrier codons, ensuring exact encoder--decoder synchronization and relating model cross-entropy directly to Cachin's $\epsilon$-security bound~\cite{cachin1998}.
+    \item \textbf{End-to-End Verification and Empirical Audit:} We integrate HKDF-SHA256 carrier selection, 16-bit truncated HMAC authentication, and systematic Reed--Solomon $\mathrm{RS}(16,8)$ error/erasure coding over $\mathrm{GF}(256)$~\cite{reed1960}, and report exhaustive protein invariance ($4,290$ CDS, $0$ violations), capacity--stealth trade-offs ($8$ to $128$ carriers), and honest raw-channel substitution and indel benchmarks.
+\end{enumerate}
+
+\subsection{Paper Organization}
+Section~\ref{sec:related} reviews DNA watermarking, steganographic security, and statistical codon modeling. Section~\ref{sec:method} details the threat model, the DPE construction, NMC-DPE, and the cryptographic/ECC pipeline. Section~\ref{sec:setup} describes the \emph{E. coli} K-12 corpus, detectors, and evaluation protocols. Section~\ref{sec:results} presents empirical results, followed by limitations in Section~\ref{sec:limitations} and conclusions in Section~\ref{sec:conclusion}.
+
+\section{Related Work}
+\label{sec:related}
+
+\subsection{Biological DNA Watermarking}
+Non-coding DNA watermarking encodes bitstrings in artificial intergenic cassettes using base-to-bit alphabets flanked by PCR primers~\cite{heider2007,gibson2010}. While high-capacity, exogenous DNA is vulnerable to targeted excision and fails in protein-only constructs. To achieve functional invariance, Liss et al.~\cite{liss2012} embedded identifiers within synonymous codons of open reading frames, and Haughton and Balado~\cite{haughton2013} analyzed the information-theoretic capacity of synonymous channels under point mutations while framing codon selection as repetition or constrained coding. However, deterministic bit-to-codon assignments alter Relative Synonymous Codon Usage (RSCU)~\cite{sharp1987} and neighboring dicodon correlations, creating signatures detectable by compositional classifiers.
+
+\subsection{Provably Secure Steganography and Side-Informed Coding}
+Cachin~\cite{cachin1998} formalized passive warden steganography via the Kullback--Leibler (KL) divergence $D_{\mathrm{KL}}(P_{\text{cover}} \| P_{\text{stego}}) \le \epsilon$, proving that a computationally unbounded adversary's distinguishing advantage is bounded by $\sqrt{\epsilon / 2}$. In digital media, Syndrome-Trellis Codes (STCs)~\cite{filler2011} minimize additive distortion over cover elements, whereas modern generative steganography embeds ciphertext bits directly into generative sampling. Because stateless, exact distribution-preserving per-symbol coding is impossible for non-dyadic distributions by Kraft's inequality, Zhang et al.~\cite{zhang2021adg} introduced Adaptive Dynamic Grouping (ADG), which partitions candidate tokens into probability-balanced groups so payload bits select the group and sampling selects within the group. Our DPE adapts this group-balanced principle to discrete synonymous codon blocks with an explicit key selecting the within-group outcome, while keeping blocks independent to bound biological error propagation.
+
+\subsection{Steganalysis and Threat Modeling}
+Following Kerckhoffs's principle~\cite{kerckhoffs1883}, modern media steganalysis assumes the warden knows the embedding algorithm and holds cover and stego corpora, lacking only the secret key~\cite{fridrich2012}. In genomic steganography, classifiers operating on overlapping $k$-mer histograms~\cite{chen2016xgboost} and 1D convolutional architectures capture both marginal codon skew and short-range nucleotide dependencies. Evaluating a steganographic embedder solely against a mismatched baseline violates Kerckhoffs's principle and mischaracterizes security.
+
+\section{Proposed Method}
+\label{sec:method}
+
+\begin{figure*}[t]
+    \centering
+    \includegraphics[width=\textwidth]{figures/fig_pipeline.png}
+    \caption{End-to-end HelixSign architecture. On the sender path, a 64-bit authenticated ownership payload is encoded via $\mathrm{RS}(16,8)$ over $\mathrm{GF}(256)$ and embedded into HKDF-keyed carrier loci using group-balanced DPE block coding that preserves 100\% amino acid identity. On the receiver path, suspect constructs are aligned against the registry (when indels occur), decoded per block without the key, majority-voted across tiles, and verified via $\mathrm{RS}(16,8)$ and HMAC.}
+    \label{fig:pipeline}
+\end{figure*}
+
+\subsection{Threat Model and Problem Formulation}
+Let $s = (c_1, c_2, \dots, c_L)$ be a native coding sequence of $L$ sense codons translating to protein $\mathcal{P}(s) = (a_1, \dots, a_L)$ under NCBI Translation Table~11. Eligible carrier positions $\mathcal{E}(s) = \{i \in \{1,\dots,L\} : |\mathcal{S}(a_i)| \ge 2\}$ exclude single-codon amino acids ($\text{Met}=\text{ATG}$, $\text{Trp}=\text{TGG}$) and stop codons, where $\mathcal{S}(a_i)$ is the synonymous codon family of $a_i$. Given a secret master key $K$, a carrier selector samples a subset $\mathcal{C} \subseteq \mathcal{E}(s)$ of $|\mathcal{C}| = M$ positions and substitutes codons at $i \in \mathcal{C}$ exclusively within $\mathcal{S}(a_i)$ to produce stamped sequence $s'$ satisfying $\mathcal{P}(s') \equiv \mathcal{P}(s)$.
+
+We adopt an \emph{informed-warden} (Kerckhoffs) adversary $\mathcal{A}$ that: (i) knows the exact embedding algorithm, host codon tables, and carrier count $M$; (ii) possesses a training corpus of native genes and stamped genes produced by the same scheme under independent keys; and (iii) attempts to classify unseen held-out test genes (stamped with a fresh key) as native or watermarked. Security requires that $s'$ remain statistically close to native host sequences drawn from $P_{\text{host}}$ while allowing exact payload recovery by an authorized verifier.
+
+\subsection{Baseline Schemes: Naive and Rank-2 RSCU}
+To isolate the effect of statistical matching, we compare against two non-distribution-preserving baselines:
+\begin{itemize}
+    \item \textbf{Naive (Least-Frequent Codon):} At each carrier site $i \in \mathcal{C}$, always substitutes the lowest-RSCU codon in $\mathcal{S}(a_i)$, creating a stark codon-bias anomaly as a sanity-check positive control.
+    \item \textbf{Rank-2 RSCU (\texttt{helixsign}):} Sorts $\mathcal{S}(a_i)$ by host RSCU descending and maps bit $0 \mapsto \mathcal{S}(a_i)[0]$ and bit $1 \mapsto \mathcal{S}(a_i)[1]$. While avoiding rare codons, this deterministically eliminates all rank-$\ge 3$ synonyms (e.g., 4 of 6 Leucine, Serine, and Arginine codons) and forces equal usage of the top two codons.
+\end{itemize}
+
+\subsection{Distribution-Preserving Embedding (DPE)}
+Exact, stateless, per-site distribution-preserving embedding is mathematically impossible whenever the host synonymous distribution $P_{\text{host}}(\cdot \mid a_i)$ is non-dyadic (i.e., probabilities are not integer powers of $2^{-k}$), because an injective per-site code forms a prefix code constrained by Kraft's equality. Conversely, stateful arithmetic coding across the entire gene achieves near-exact distribution matching, but a single biological point mutation desynchronizes the decoder state and corrupts every downstream bit.
+
+DPE resolves this trilemma by adapting ADG-style keyed group-balanced block coding~\cite{zhang2021adg} to independent blocks of consecutive carrier sites, as illustrated in Fig.~\ref{fig:dpe_grouping}.
+
+\subsubsection{Block Partitioning}
+Given sorted carrier indices $\mathcal{C} = (i_1, \dots, i_M)$, consecutive carriers are grouped into blocks $B_1, B_2, \dots$. A block $B_b$ grows until either its Cartesian outcome cardinality $\prod_{j \in B_b} |\mathcal{S}(a_j)|$ reaches $N_{\min} = 256$ combinations or its length reaches $L_{\max} = 10$ carrier sites. Because $|\mathcal{S}(a_j)|$ depends solely on the invariant amino acid $a_j$, encoder and decoder derive identical block boundaries without side information. Capping block length at $L_{\max} = 10$ bounds the mutation blast radius: a nucleotide substitution inside $B_b$ damages at most one block, which the outer Reed--Solomon code observes as a localized burst erasure/error.
+
+\subsubsection{Group-Balanced Coding and Keyed Within-Group Sampling}
+For a block $B_b$ of length $m$, let $\Omega_b = \prod_{j=1}^{m} \mathcal{S}(a_{i_j})$ be the $n = |\Omega_b|$ valid synonymous codon tuples, each assigned joint host probability $p_o = \prod_{j=1}^{m} P_{\text{host}}(c_j \mid a_{i_j}, \text{ctx}_j)$ for $o \in \Omega_b$. Given a stealth--capacity slack parameter $s \ge 0$ (default $s = 6$ bits), the block carries
+\begin{equation}
+t_b = \max\!\left(0,\; \lfloor \log_2 n \rfloor - s\right)
+\label{eq:block_bits}
+\end{equation}
+payload bits, corresponding to $2^{t_b}$ groups. Outcomes $o \in \Omega_b$ are sorted in descending order of $p_o$ and partitioned into $2^{t_b}$ groups $\{G_0, \dots, G_{2^{t_b}-1}\}$ via longest-processing-time (LPT) greedy assignment: the first $2^{t_b}$ heaviest outcomes seed the groups (preventing empty unencodable bit patterns), and each remaining outcome is placed in the group with the smallest cumulative probability mass $W_g = \sum_{o \in G_g} p_o$.
+
+To embed $t_b$ uniform (encrypted/MAC-protected) payload bits representing integer $g \in \{0, \dots, 2^{t_b}-1\}$, the encoder selects group $G_g$ and draws an outcome $o^* \in G_g$ using a keyed pseudorandom uniform variate $u_b = \mathrm{SHA256}(K \,\|\, \texttt{"|dpe|"} \,\|\, b)_{0:64} / 2^{64} \in [0,1)$ with probability $p_{o^*} / W_g$. Decoding requires only $B_b$ and the host model (not $K$): the verifier looks up the observed tuple $o^* \in \Omega_b$ and recovers its unique group index $g$ losslessly.
+
+\subsubsection{Measured Security Bound}
+An adversary without $K$ observes outcome $o \in G_g$ with marginal probability
+\begin{equation}
+q_o = 2^{-t_b} \cdot \frac{p_o}{W_g}.
+\end{equation}
+Whenever $W_g = 2^{-t_b}$ for all $g$, $q_o = p_o$ identically. More generally, the worst-case log-probability distortion is bounded directly by the measured group imbalance:
+\begin{equation}
+\Delta_{\max} = \max_{g} \left| \log_2 \!\left(2^{t_b} W_g\right) \right|,
+\label{eq:imbalance}
+\end{equation}
+providing a computable, distribution-level security guarantee controlled by slack $s$. Larger $s$ increases the number of outcomes per group, driving $W_g \to 2^{-t_b}$ at the cost of lower bits-per-site rate.
+
+\begin{figure*}[t]
+    \centering
+    \includegraphics[width=\textwidth]{figures/fig_dpe_grouping.png}
+    \caption{Illustrative DPE group-balanced block coding for $2^{t}=2$ groups ($t=1$ payload bit). Block codon outcomes are sorted by host probability $p_o$ and partitioned via LPT greedy assignment into balanced groups of mass $W_g \approx 2^{-t}$. Payload bits choose the group, a secret-keyed draw selects the emitted tuple proportional to $p_o/W_g$, and decoding maps the tuple back to $g$ without the key.}
+    \label{fig:dpe_grouping}
+\end{figure*}
+
+\subsubsection{Three Statistical Host Models}
+The stealth of DPE is limited by how accurately $P_{\text{host}}$ reflects real coding DNA:
+\begin{itemize}
+    \item \textbf{\texttt{global} Mode:} Uses genome-wide codon counts per synonymous family across the host organism. Matches marginal codon frequencies only.
+    \item \textbf{\texttt{gene} Mode:} Real genes exhibit gene-specific codon bias (e.g., high vs.\ low expression). We estimate $P_{\text{gene}}(c \mid a)$ by counting codons strictly at \emph{non-carrier} sites $i \notin \mathcal{C}$ and smoothing toward the global prior with weight $\alpha_{\text{gene}} = 8.0$:
+    \begin{equation}
+    P_{\text{gene}}(c \mid a) = \frac{\alpha_{\text{gene}}\, P_{\text{global}}(c \mid a) + \mathrm{count}_{\notin \mathcal{C}}(c)}{\sum_{c' \in \mathcal{S}(a)} \bigl(\alpha_{\text{gene}}\, P_{\text{global}}(c' \mid a) + \mathrm{count}_{\notin \mathcal{C}}(c')\bigr)}.
+    \end{equation}
+    Because embedding never alters non-carrier sites, encoder and decoder reproduce $P_{\text{gene}}$ identically with zero side channel.
+    \item \textbf{\texttt{context} Mode:} A $k$-mer detector inspects junctions across adjacent codons. We condition each site on its preceding codon $c_{\text{prev}}$ using a host dicodon table $P_{\text{di}}(c \mid c_{\text{prev}})$ estimated on the training split, smoothed toward $P_{\text{gene}}(c \mid a)$ with weight $\alpha_{\text{ctx}} = 16.0$. Inside a block containing adjacent carriers, probabilities chain along the block; both encoder and decoder condition on the \emph{stamped} preceding codon so they remain synchronized.
+\end{itemize}
+
+\subsection{Neural Masked-Codon Host Model (NMC-DPE)}
+\label{sec:nmc}
+While \texttt{context} mode captures first-order dicodon transitions, real genes exhibit longer-range codon correlations, local GC-content modulation, and position-dependent translation-ramp preferences that a bigram table cannot represent. To capture full-gene context without introducing encoder--decoder state drift, we propose a fourth DPE host mode: the \textbf{Neural Masked-Codon Host Model (NMC-DPE)}.
+
+\subsubsection{Architecture}
+NMC-DPE is a lightweight bidirectional Transformer encoder~\cite{vaswani2017} operating at codon resolution over a CDS of length $L$. At every position $i \in \{1,\dots,L\}$, the input representation sums three learned embeddings:
+\begin{equation}
+\mathbf{h}_i^{(0)} = \mathbf{E}_{\text{codon}}(\tilde{c}_i) + \mathbf{E}_{\text{aa}}(a_i) + \mathbf{E}_{\text{pos}}(i),
+\end{equation}
+where $\tilde{c}_i = \texttt{[MASK]}$ for all carrier sites $i \in \mathcal{C}$ and $\tilde{c}_i = c_i$ for all non-carrier sites $i \notin \mathcal{C}$, while the true amino acid $a_i$ is supplied unmasked at \emph{every} position (including carriers). \TODO{Specify exact NMC-DPE hidden dimension $d_{\text{model}}$, number of Transformer layers, attention heads, and parameter count.}
+
+Passing $\mathbf{H}^{(0)}$ through $N_{\text{enc}}$ self-attention encoder layers produces contextualized representations $\mathbf{h}_i^{(N_{\text{enc}})}$ for each carrier site $i \in \mathcal{C}$. A linear projection maps $\mathbf{h}_i^{(N_{\text{enc}})}$ to 64 codon logits $\mathbf{z}_i \in \mathbb{R}^{64}$, which are strictly restricted to the valid synonymous family $\mathcal{S}(a_i)$ via masked softmax:
+\begin{equation}
+P_{\text{NMC}}(c \mid a_i, s_{\setminus \mathcal{C}}) = \frac{\exp(z_{i,c})}{\sum_{c' \in \mathcal{S}(a_i)} \exp(z_{i,c'})}, \quad c \in \mathcal{S}(a_i),
+\end{equation}
+with $P_{\text{NMC}}(c \mid a_i, s_{\setminus \mathcal{C}}) = 0$ for all $c \notin \mathcal{S}(a_i)$.
+
+\subsubsection{Synchronization Invariance}
+Because synonymous watermarking preserves both the protein sequence $(a_1,\dots,a_L)$ and every non-carrier codon $s_{\setminus \mathcal{C}} = \{c_j : j \notin \mathcal{C}\}$, the Transformer's input $(\tilde{\mathbf{c}}, \mathbf{a})$ is \emph{invariant} under embedding:
+\begin{equation}
+P_{\text{NMC}}(c \mid a_i, s'_{\setminus \mathcal{C}}) \equiv P_{\text{NMC}}(c \mid a_i, s_{\setminus \mathcal{C}}).
+\end{equation}
+Consequently, the encoder and decoder compute bit-for-bit identical conditional probability tables at every carrier site in a single forward pass, eliminating sequential chaining across carriers within a block while conditioning simultaneously on bidirectional gene context.
+
+\subsubsection{Training Objective and Relation to Cachin Security}
+The model is trained on the disjoint training split of native \emph{E. coli} K-12 genes by randomly masking approximately $20\%$ of eligible codon positions per gene (preserving all amino acid tokens) and minimizing the masked cross-entropy loss in bits per site:
+\begin{equation}
+\mathcal{L}_{\text{NMC}} = -\mathbb{E}_{s \sim P_{\text{host}},\, \mathcal{M}} \left[ \frac{1}{|\mathcal{M}|} \sum_{i \in \mathcal{M}} \log_2 P_{\text{NMC}}(c_i \mid a_i, s_{\setminus \mathcal{M}}) \right].
+\end{equation}
+Since $\mathcal{L}_{\text{NMC}} = H(P_{\text{host}} \mid a, s_{\setminus \mathcal{M}}) + D_{\mathrm{KL}}(P_{\text{host}} \| P_{\text{NMC}})$, minimizing cross-entropy directly tightens Cachin's KL $\epsilon$-security bound~\cite{cachin1998} between native and DPE-sampled carrier distributions. \TODO{Report NMC-DPE training epochs, optimizer/lr, and held-out validation cross-entropy in bits/site.}
+
+\subsection{Full System Integration: Cryptography, ECC, and Cross-Media Provenance}
+In the complete HelixSign platform (Fig.~\ref{fig:pipeline}), ownership metadata is packed into a compact 64-bit payload consisting of 16-bit owner, project, and batch codes followed by a 16-bit truncated HMAC-SHA256 tag computed under a per-owner key $K_{\text{own}} = \mathrm{HKDF}(\text{MASTER\_KEY}, \text{owner}, \text{"HelixSign-Carrier-v1"})$. Systematic Reed--Solomon $\mathrm{RS}(16,8)$ encoding over $\mathrm{GF}(2^8)$ with primitive polynomial $p(x) = x^8 + x^4 + x^3 + x^2 + 1$ (\texttt{0x11D}) and first root $\alpha^0 = 1$ appends 8 parity bytes to form a 128-bit codeword capable of correcting up to $t=4$ symbol errors or $e=8$ erasures ($2t+e \le 8$)~\cite{reed1960}. Carrier positions are selected by Fisher--Yates shuffling all eligible codons with an HMAC-DRBG seeded by $\mathrm{HKDF}(\text{MASTER\_KEY}, \text{seq\_len})$, and the codeword is tiled across available carriers with confidence-weighted majority voting on decode; a reference ML codec also defines a 24-bit \texttt{0xF9AE45} sync preamble and 16-bit CRC-8 header (\texttt{0x07}) for unaligned framing. For indel-damaged submissions, a SQLite provenance registry stores SHA-256 sequence digests and supports banded Needleman--Wunsch alignment to map surviving triplets to nucleotide \texttt{carrierStartOffsets} (marking ruptured triplets as explicit erasures). The platform also pairs biological sequence stamping with a companion client-side cross-media watermarking studio supporting encrypted pixel-level image steganography with crop-resilient tiling, audio, and PDF provenance.
+
+\section{Experimental Setup}
+\label{sec:setup}
+
+\subsection{Corpus and Leak-Free Partitioning}
+All experiments use \emph{Escherichia coli} K-12 MG1655 coding sequences (NCBI RefSeq \texttt{NC\_000913.3}, Translation Table~11). The raw codon usage table aggregates $4,300$ CDS ($1,330,036$ sense codons; $18$ eligible amino acids; Met and Trp excluded). For machine learning and steganalysis, sequences of length $\ge 300\text{ bp}$ over $\{A,C,G,T\}$ are partitioned at the gene level into $2,400$ training genes, $548$ validation genes, and $568$ held-out test genes. An automated split-integrity audit confirms zero gene-ID overlap across train, validation, and test sets, and strictly excludes the five noise-benchmark test genes (\texttt{b3920}, \texttt{b1703}, \texttt{b2022}, \texttt{b0930}, \texttt{b0568}, spanning $600\text{--}2,973\text{ nt}$) from training and validation. The dicodon table for \texttt{context} mode is counted exclusively over the train split ($2,655$ train-split genes, $915,585$ consecutive codon pairs).
+
+\subsection{Steganalysis Detectors and Kerckhoffs Benchmark}
+We evaluate statistical detectability using two complementary warden architectures:
+\begin{enumerate}
+    \item \textbf{$k$-mer XGBoost Detector:} Extracts normalized overlapping $k$-mer frequency histograms for $k \in \{3, 4, 6\}$ (feature dimension $4^3 + 4^4 + 4^6 = 4,416$) and trains an XGBoost classifier~\cite{chen2016xgboost} ($200$ trees, max depth $6$, learning rate $0.1$).
+    \item \textbf{1D-CNN Detector:} One-hot encodes $256\text{ bp}$ DNA windows ($4 \times 256$) through three 1D convolutional blocks ($32 \times 7$, $64 \times 5$, $128 \times 3$ with BatchNorm, ReLU, and MaxPool), global average pooling, and a 64-unit MLP head with $0.3$ dropout, trained for $15$ epochs with Adam ($\text{lr}=10^{-3}$) on random windows and scored at test time by maximum probability over overlapping windows (stride $128\text{ bp}$).
+\end{enumerate}
+
+To construct the Kerckhoffs informed-warden matrix, we evaluate five schemes (\texttt{naive}, \texttt{helixsign}, \texttt{dpe\_global}, \texttt{dpe\_gene}, \texttt{dpe\_context}) across three random seeds ($\{42, 100, 2026\}$) with $M=64$ carrier sites and DPE slack $s=6$ bits. Crucially, training and test corpora use distinct secret key seeds (`train_key` vs.\ `train_key + 500`) and disjoint gene sets, ensuring the warden learns algorithmic artifacts rather than memorized keys or genes.
+
+\subsection{Invariance, Capacity--Stealth Sweep, and Noise Benchmarks}
+\begin{itemize}
+    \item \textbf{Exhaustive Protein Invariance Audit:} Embeds alternating bits across all eligible positions of all $4,290$ clean CDS in \emph{E. coli} K-12 MG1655 and verifies exact Table~11 translation equality and homopolymer creation ($>4\text{ bp}$).
+    \item \textbf{Capacity--Stealth Sweep:} Evaluates an informed $k$-mer XGBoost warden against \texttt{dpe\_context} ($s=6$, seed $42$) as carrier count varies over $M \in \{8, 16, 32, 64, 128\}$ sites per gene.
+    \item \textbf{Channel Noise Benchmark:} Evaluates raw (pre-ECC) bit recovery and erasure rates over the five test genes ($64$ bits/gene, $30$ Monte Carlo trials per gene per rate) under: (i) substitutions at $p_s \in \{0.1\%, 0.5\%, 1\%, 2\%, 3\%, 5\%\}$ with $2{:}1$ transition-to-transversion bias; and (ii) insertion-only, deletion-only, and combined indels at $p_i \in \{0.1\%, 0.5\%, 1\%, 2\%\}$. Indel recovery uses a conservative global Needleman--Wunsch frame-integrity gate (\texttt{Bio.Align.PairwiseAligner}): if \emph{any} original codon start is displaced from modulo-3 alignment, all $64$ bits are flagged as erasures.
+\end{itemize}
+
+\section{Results and Discussion}
+\label{sec:results}
+
+\subsection{Exhaustive Protein Invariance}
+Across all $4,290$ verified \emph{E. coli} K-12 CDS ($0$ skipped), full-capacity embedding evaluated $765,026$ synonymous codon mutations in $6.07\text{ s}$ with \textbf{zero amino acid translation violations} ($100.0\%$ protein identity). Unconstrained full-capacity substitution created $192$ new homopolymer runs exceeding $4\text{ bp}$ across the $4,290$ genes, motivating synthesis-safety filtering at the embedder/API boundary.
+
+\subsection{The Informed-Warden Finding and Cross-Scheme Matrix}
+Table~\ref{tab:warden_summary} and Fig.~\ref{fig:informed_vs_uninformed} expose the sharp divergence between mis-specified (naive-trained) and informed-warden evaluation, while Fig.~\ref{fig:warden_heatmap} presents the full $5 \times 5$ cross-scheme ROC AUC matrices.
+
+\begin{table}[t]
+\centering
+\caption{Informed-Warden vs.\ Naive-Trained ROC AUC ($\text{mean} \pm \text{std}$ over 3 seeds; $M=64$ carriers, $s=6$ slack)}
+\label{tab:warden_summary}
+\scriptsize
+\begin{tabular}{lcccc}
+\toprule
+& \multicolumn{2}{c}{\textbf{$k$-mer XGBoost AUC}} & \multicolumn{2}{c}{\textbf{1D-CNN AUC}} \\
+\cmidrule(lr){2-3} \cmidrule(lr){4-5}
+\textbf{Scheme} & \textbf{Uninformed$^\dagger$} & \textbf{Informed} & \textbf{Uninformed$^\dagger$} & \textbf{Informed} \\
+\midrule
+Naive (rarest) & $0.4701 \pm 0.014$ & $0.9996 \pm 0.000$ & $0.5153 \pm 0.065$ & $0.9736 \pm 0.032$ \\
+Rank-2 RSCU & $0.4806 \pm 0.016$ & $0.9132 \pm 0.005$ & $0.4824 \pm 0.019$ & $0.7369 \pm 0.029$ \\
+DPE-Global & $0.5832 \pm 0.005$ & $0.8032 \pm 0.005$ & $0.5051 \pm 0.016$ & $0.6066 \pm 0.021$ \\
+DPE-Gene & $0.5832 \pm 0.009$ & $0.7962 \pm 0.010$ & $0.5028 \pm 0.011$ & $0.5977 \pm 0.016$ \\
+DPE-Context & $0.5523 \pm 0.009$ & $0.7388 \pm 0.011$ & $0.5029 \pm 0.018$ & $0.5590 \pm 0.015$ \\
+NMC-DPE & \TODO{uninf.} & \TODO{k-mer AUC} & \TODO{uninf.} & \TODO{CNN AUC} \\
+\bottomrule
+\multicolumn{5}{l}{\footnotesize $^\dagger$Trained on \texttt{naive} for all non-naive schemes; trained on \texttt{helixsign} for \texttt{naive}.}
+\end{tabular}
+\end{table}
+
+\begin{figure*}[t]
+    \centering
+    \includegraphics[width=\textwidth]{figures/fig_warden_heatmap.png}
+    \caption{Kerckhoffs $5 \times 5$ steganalysis matrix (mean ROC AUC over 3 seeds on 568 held-out test genes) for (a) $k$-mer XGBoost and (b) 1D CNN. Highlighted diagonals denote the informed warden (trained on the target scheme with an independent key); off-diagonals denote mis-specified wardens.}
+    \label{fig:warden_heatmap}
+\end{figure*}
+
+\begin{figure*}[t]
+    \centering
+    \includegraphics[width=\textwidth]{figures/fig_informed_vs_uninformed.png}
+    \caption{Mis-specified (naive-trained) versus Kerckhoffs informed-warden ROC AUC across all five evaluated schemes for (a) $k$-mer XGBoost and (b) 1D CNN. Error bars indicate standard deviation across seeds $\{42, 100, 2026\}$.}
+    \label{fig:informed_vs_uninformed}
+\end{figure*}
+
+Under the original uninformed benchmark (\texttt{eval\_results.json}), detectors trained on \texttt{naive} scored $0.9996 \pm 0.0000$ ($k$-mer) and $0.9955 \pm 0.0064$ (CNN) on \texttt{naive} test sequences, but scored $0.4775 \pm 0.0122$ ($k$-mer) and $0.5032 \pm 0.0263$ (CNN) on Rank-2 RSCU (\texttt{helixsign}). In the informed-warden benchmark, the same cross-scheme cells remain near random chance ($0.4806 \pm 0.0160$ $k$-mer, $0.4824 \pm 0.0189$ CNN). However, once the warden trains on Rank-2 RSCU samples itself, detection jumps to $0.9132 \pm 0.0051$ ($k$-mer) and $0.7369 \pm 0.0291$ (CNN). This confirms that uninformed cross-scheme testing measures only signature dissimilarity from an artificial baseline, not statistical stealth.
+
+\subsection{Effect of DPE Host Models and NMC-DPE}
+Replacing deterministic Rank-2 RSCU with group-balanced DPE substantially reduces informed-warden detectability across every host model tier (Table~\ref{tab:warden_summary}). On the $k$-mer warden at $M=64$ carriers, matching genome-wide marginals (\texttt{dpe\_global}) lowers AUC from $0.9132$ to $0.8032 \pm 0.0055$, gene-conditional marginals (\texttt{dpe\_gene}) yield $0.7962 \pm 0.0100$, and dicodon context (\texttt{dpe\_context}) reduces AUC further to $0.7388 \pm 0.0112$---an overall $0.1744$ AUC drop. On the 1D-CNN warden, \texttt{dpe\_context} drops informed AUC from $0.7369$ down to $0.5590 \pm 0.0151$, within $0.06$ of random guessing.
+
+Notably, the residual $0.7388$ $k$-mer AUC of \texttt{dpe\_context} at $M=64$ indicates that $4$-mers and $6$-mers still detect higher-order correlations beyond adjacent dicodons, as well as residual group imbalance at $s=6$ slack. NMC-DPE is designed to model full-sequence bidirectional codon context conditioned on non-carrier sites; its empirical bit rate, cross-entropy in bits/site, group imbalance $\Delta_{\max}$, and informed-warden AUCs are reserved for \TODO{insert NMC-DPE k-mer AUC, CNN AUC, cross-entropy (bits/site), and rate (bits/site)}.
+
+\subsection{Capacity--Stealth Trade-Off}
+Figure~\ref{fig:sweep} and Table~\ref{tab:sweep} report the capacity--stealth frontier of \texttt{dpe\_context} ($s=6$, $\approx 0.46$ bits/site) against an informed $k$-mer XGBoost warden as the number of carrier sites $M$ increases from $8$ to $128$ (seed $42$). At $M=8$ carriers, the watermark is nearly indistinguishable from native \emph{E. coli} genes (AUC $0.5204$, accuracy $51.50\%$). Detectability rises smoothly with embedded capacity: $0.5422$ at $M=16$, $0.6117$ at $M=32$, $0.7316$ at $M=64$, and $0.8501$ at $M=128$. Thus, practitioners can trade payload redundancy against statistical stealth by choosing $M$ according to threat exposure.
+
+\begin{table}[t]
+\centering
+\caption{Capacity--Stealth Frontier for \texttt{dpe\_context} ($s=6$, seed 42, $k$-mer XGBoost Informed Warden)}
+\label{tab:sweep}
+\scriptsize
+\begin{tabular}{cccc}
+\toprule
+\textbf{Carrier Sites ($M$)} & \textbf{Approx.\ Raw Bits} & \textbf{Informed $k$-mer AUC} & \textbf{Warden Accuracy} \\
+\midrule
+8   & $\sim 3.7$  & 0.5204 & 0.5150 \\
+16  & $\sim 7.4$  & 0.5422 & 0.5308 \\
+32  & $\sim 14.7$ & 0.6117 & 0.5678 \\
+64  & $\sim 29.4$ & 0.7316 & 0.6655 \\
+128 & $\sim 58.9$ & 0.8501 & 0.7861 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+    \centering
+    \includegraphics[width=3.5in]{figures/fig_sweep.png}
+    \caption{Capacity--stealth trade-off for \texttt{dpe\_context} ($s=6$, seed 42). Informed $k$-mer XGBoost AUC and classification accuracy rise monotonically as more carrier sites are stamped per gene.}
+    \label{fig:sweep}
+\end{figure}
+
+\subsection{Channel Noise Robustness and Indel Limitations}
+Figure~\ref{fig:noise} and Table~\ref{tab:noise} summarize raw (pre-ECC) bit recovery over five \emph{E. coli} test genes ($30$ Monte Carlo trials each, $64$ bits/gene). Under substitution noise, raw extraction degrades gracefully because reading frames stay intact: recovery is $100.00\%$ at $0.1\%$, $99.45\%$ at $0.5\%$, $97.67\%$ at $1.0\%$, $96.88\%$ at $2.0\%$, $95.00\%$ at $3.0\%$, and $92.86\% \pm 1.06\%$ (raw BER $7.14\%$) even at $5.0\%$ per-base substitution rate---well within the correction budget of tiled $\mathrm{RS}(16,8)$.
+
+\begin{table}[t]
+\centering
+\caption{Raw (Pre-ECC) Recovery and Erasure Rates Across Biological Noise Channels (5 Genes $\times$ 30 Trials)}
+\label{tab:noise}
+\scriptsize
+\begin{tabular}{lcccc}
+\toprule
+\textbf{Channel} & \textbf{Rate} & \textbf{Mean Recovery} & \textbf{Mean Erasure} & \textbf{Non-Erased BER} \\
+\midrule
+Substitution & 0.1\% & $100.0\% \pm 0.0\%$ & 0.0\% & 0.00\% \\
+Substitution & 0.5\% & $99.5\% \pm 0.1\%$  & 0.0\% & 0.55\% \\
+Substitution & 1.0\% & $97.7\% \pm 0.2\%$  & 0.0\% & 2.33\% \\
+Substitution & 2.0\% & $96.9\% \pm 0.3\%$  & 0.0\% & 3.13\% \\
+Substitution & 3.0\% & $95.0\% \pm 0.5\%$  & 0.0\% & 5.00\% \\
+Substitution & 5.0\% & $92.9\% \pm 1.1\%$  & 0.0\% & 7.14\% \\
+\midrule
+Insertion-only & 0.1\% & $28.0\% \pm 16.8\%$ & 72.0\% & 0.00\% \\
+Insertion-only & 0.5\% & $0.7\% \pm 1.5\%$   & 99.3\% & 0.00\% \\
+Insertion-only & 1.0\% & $0.0\% \pm 0.0\%$   & 100.0\% & --- \\
+\midrule
+Deletion-only & 0.1\% & $28.7\% \pm 17.3\%$ & 71.3\% & 0.00\% \\
+Deletion-only & 0.5\% & $0.7\% \pm 1.5\%$   & 99.3\% & 0.00\% \\
+Deletion-only & 1.0\% & $0.0\% \pm 0.0\%$   & 100.0\% & --- \\
+\midrule
+Combined Indel & 0.1\% & $45.0\% \pm 18.0\%$ & 54.7\% & 0.69\% \\
+Combined Indel & 0.5\% & $16.8\% \pm 10.4\%$ & 80.0\% & 17.96\% \\
+Combined Indel & 1.0\% & $12.6\% \pm 5.4\%$  & 84.7\% & 18.78\% \\
+Combined Indel & 2.0\% & $5.8\% \pm 4.1\%$   & 92.0\% & 24.79\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure*}[t]
+    \centering
+    \includegraphics[width=\textwidth]{figures/fig_noise.png}
+    \caption{Raw (pre-ECC) channel robustness macro-averaged over five \emph{E. coli} test genes ($600\text{--}2,973\text{ nt}$, $30$ trials/gene). (a) Under nucleotide substitutions, raw bit recovery remains $>92.8\%$ up to $5\%$ mutation rate. (b) Under indels without reference-assisted per-carrier realignment, the conservative global frame-integrity gate causes rapid erasure above $0.1\%$ indel rate.}
+    \label{fig:noise}
+\end{figure*}
+
+By contrast, indels pose a fundamental physical barrier to unaligned codon extraction. Under the conservative global frame-integrity gate, a single frameshifting indel anywhere in a $600\text{--}2,973\text{ nt}$ gene displaces downstream codon starts and marks all $64$ bits as erasures. Consequently, at $0.1\%$ per-base rate, insertion-only and deletion-only recovery drop to $28.0\%$ and $28.7\%$, and collapse to $0.7\%$ at $0.5\%$ rate and $0.0\%$ at $\ge 1.0\%$. Combined indels exhibit higher apparent recovery ($45.0\%$ at $0.1\%$, $16.8\%$ at $0.5\%$, $5.8\%$ at $2.0\%$) because compensating $+1$ and $-1$ events occasionally restore modulo-3 reading alignment downstream while still corrupting non-erased bits (up to $24.79\%$ non-erased BER at $2.0\%$). These results confirm that Reed--Solomon ECC alone cannot survive indels without synchronization recovery and per-carrier nucleotide offset mapping (\texttt{carrierStartOffsets} via registry-assisted banded alignment).
+
+\section{Limitations}
+\label{sec:limitations}
+Several limitations bound the claims of this study:
+\begin{enumerate}
+    \item \textbf{Biological Fitness Not Wet-Lab Validated:} Stealth here refers strictly to statistical indistinguishability under $k$-mer and 1D-CNN detectors. Secondary mRNA folding energy, tRNA adaptation, ribosome stalling, and \emph{in vivo} expression yield were not experimentally assayed.
+    \item \textbf{DPE Rate Overhead vs.\ ECC Budget:} At slack $s=6$ bits, \texttt{dpe\_context} yields $\approx 0.46$ bits/site, requiring $\sim 278$ carrier sites to embed a full 128-bit $\mathrm{RS}(16,8)$ codeword; shorter genes ($<600\text{ nt}$) have insufficient capacity for high-slack DPE without reducing $s$ or payload size.
+    \item \textbf{Host Scope:} All empirical steganalysis and dicodon models were trained and evaluated on \emph{E. coli} K-12; eukaryotic or high-GC organisms require host-specific codon and neural models.
+    \item \textbf{Indel Synchronization:} Standalone extraction without a registry reference or synchronization markers fails under moderate indel noise ($>0.1\%$ per base), and DPE block tables require all codons within an observed block to be intact to decode that block's $t_b$ bits.
+\end{enumerate}
+
+\section{Conclusion and Future Work}
+\label{sec:conclusion}
+We demonstrated that evaluating synonymous DNA watermarks against mis-specified naive baselines creates a misleading impression of stealth: Rank-2 RSCU appears near-random ($0.4806$ $k$-mer AUC) to a naive-trained detector yet is exposed at $0.9132$ AUC by a Kerckhoffs informed warden. To address this, we introduced Distribution-Preserving Embedding (DPE) via keyed group-balanced block coding over synonymous codon combinations, reducing informed-warden detectability to $0.7388$ ($k$-mer) and $0.5590$ (1D-CNN) in dicodon-context mode while preserving 100\% protein identity across 4,290 \emph{E. coli} genes. We further specified NMC-DPE, a Transformer masked-codon host model synchronized exclusively on invariant amino acids and unmodified non-carrier codons, \TODO{summarize final NMC-DPE informed-warden AUC result once training completes}. Future work will benchmark end-to-end post-ECC recovery under DPE block erasures, incorporate mRNA folding and homopolymer constraints directly into block outcome filtering, and extend NMC-DPE across multi-organism genomic corpora.
+
+\begin{thebibliography}{00}
+
+\bibitem{church2012}
+G.~M. Church, Y.~Gao, and S.~Kosuri, ``Next-generation digital information storage in DNA,'' \emph{Science}, vol.~337, no.~6102, p.~1628, Sep. 2012.
+
+\bibitem{goldman2013}
+N.~Goldman, P.~Bertone, S.~Chen, C.~Dessimoz, E.~M. LeProust, B.~Sipos, and E.~Birney, ``Towards practical, high-capacity, low-maintenance information storage in synthesized DNA,'' \emph{Nature}, vol.~494, no.~7435, pp.~77--80, Feb. 2013.
+
+\bibitem{erlich2017}
+Y.~Erlich and D.~Zielinski, ``DNA Fountain enables a robust and efficient storage architecture,'' \emph{Science}, vol.~355, no.~6328, pp.~950--954, Mar. 2017.
+
+\bibitem{gibson2010}
+D.~G. Gibson \emph{et al.}, ``Creation of a bacterial cell controlled by a chemically synthesized genome,'' \emph{Science}, vol.~329, no.~5987, pp.~52--56, Jul. 2010.
+
+\bibitem{heider2007}
+D.~Heider and A.~Barnekow, ``DNA-based watermarks using the DNA-Crypt algorithm,'' \emph{BMC Bioinformatics}, vol.~8, no.~1, p.~176, May 2007.
+
+\bibitem{liss2012}
+M.~Liss, D.~Daubert, K.~Brunner, K.~Kliche, U.~Hammes, A.~Leiherer, and R.~Wagner, ``Embedding permanent watermarks in synthetic genes,'' \emph{PLoS ONE}, vol.~7, no.~8, p.~e42465, Aug. 2012.
+
+\bibitem{haughton2013}
+D.~Haughton and F.~Balado, ``Performance of DNA watermarking codes under the presence of mutations,'' \emph{BMC Bioinformatics}, vol.~14, no.~1, p.~121, Apr. 2013. % VERIFY
+
+\bibitem{gallegos2020}
+J.~E. Gallegos, C.~Rogers, A.~C. Brouillard, and J.~Peccoud, ``Integrating signatures into synthetic plasmids for provenance tracking,'' \emph{ACS Synthetic Biology}, 2020. % VERIFY
+
+\bibitem{sharp1987}
+P.~M. Sharp and W.-H. Li, ``The codon Adaptation Index---a measure of directional synonymous codon usage bias, and its potential applications,'' \emph{Nucleic Acids Research}, vol.~15, no.~3, pp.~1281--1295, Feb. 1987.
+
+\bibitem{kerckhoffs1883}
+A.~Kerckhoffs, ``La cryptographie militaire,'' \emph{Journal des Sciences Militaires}, vol.~IX, pp.~5--38, Jan. 1883.
+
+\bibitem{cachin1998}
+C.~Cachin, ``An information-theoretic model for steganography,'' in \emph{Proc. Int. Workshop on Information Hiding (IH)}, Lecture Notes in Computer Science, vol.~1525, Springer, 1998, pp.~306--318.
+
+\bibitem{filler2011}
+T.~Filler, J.~Judas, and J.~Fridrich, ``Minimizing additive distortion in steganography using syndrome-trellis codes,'' \emph{IEEE Trans. Information Forensics and Security}, vol.~6, no.~3, pp.~920--935, Sep. 2011.
+
+\bibitem{zhang2021adg}
+S.~Zhang, Z.~Yang, J.~Yang, and Y.~Huang, ``Provably secure generative linguistic steganography,'' in \emph{Findings of the Association for Computational Linguistics: ACL-IJCNLP}, 2021, pp.~3046--3055. % VERIFY
+
+\bibitem{fridrich2012}
+J.~Fridrich and J.~Kodovsk\'{y}, ``Rich models for steganalysis of digital images,'' \emph{IEEE Trans. Information Forensics and Security}, vol.~7, no.~3, pp.~868--882, Jun. 2012.
+
+\bibitem{reed1960}
+I.~S. Reed and G.~Solomon, ``Polynomial codes over certain finite fields,'' \emph{J. Society for Industrial and Applied Mathematics}, vol.~8, no.~2, pp.~300--304, Jun. 1960.
+
+\bibitem{chen2016xgboost}
+T.~Chen and C.~Guestrin, ``XGBoost: A scalable tree boosting system,'' in \emph{Proc. 22nd ACM SIGKDD Int. Conf. Knowledge Discovery and Data Mining}, Aug. 2016, pp.~785--794.
+
+\bibitem{vaswani2017}
+A.~Vaswani \emph{et al.}, ``Attention is all you need,'' in \emph{Advances in Neural Information Processing Systems (NeurIPS)}, vol.~30, 2017, pp.~5998--6008.
+
+\end{thebibliography}
+
+\end{document}

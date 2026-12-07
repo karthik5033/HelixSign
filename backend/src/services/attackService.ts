@@ -68,7 +68,8 @@ export async function runAttack(input: AttackRequest): Promise<AttackResponse> {
 
   try {
     const layout = buildCarrierLayout(original);
-    const outcome = await verifyAgainstReference(attacked, original, layout.positions);
+    // Extract the same way stamping embedded (ML service); see stressService.
+    const outcome = await verifyAgainstReference(attacked, original, layout.positions, true);
     watermarkSurvived = Boolean(outcome.decoded?.macValid);
     recoveryConfidence = outcome.decoded?.confidence ?? 0;
   } catch {

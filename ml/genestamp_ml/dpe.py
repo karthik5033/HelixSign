@@ -47,7 +47,7 @@ Reed-Solomon code sees a bounded erasure.
 
 Which distribution to match
 ---------------------------
-Three choices, increasingly strong, selected by :func:`build_model`:
+Three choices (plus an optional neural model), increasingly strong, selected by :func:`build_model`:
 
 ``global``
     Genome-wide frequency per synonymous family.  Matches first-order codon
@@ -65,15 +65,31 @@ Three choices, increasingly strong, selected by :func:`build_model`:
     the marginals leaves a signal; this closes it.  Encoder and decoder both
     condition on the *stamped* preceding codon, so they stay in step.
 
+``neural``
+    A Transformer masked-codon model (``genestamp_ml.nmc``) that predicts each
+    carrier site's synonymous distribution from the protein sequence and all
+    non-carrier codons in a single pass.
+
 Self-test: ``python -m genestamp_ml.dpe``
 """
 import hashlib
 import json
 from math import log2
 from pathlib import Path
-from typing import Dict, Iterable, List, Optional, Sequence, Tuple
+from typing import Any, Dict, Iterable, List, Optional, Sequence, Tuple
 
 from .bio import assert_protein_identity, load_codon_usage
+
+try:
+    from .nmc import (
+        DEFAULT_CHECKPOINT_PATH as NMC_PATH,
+        MaskedCodonModel,
+        NeuralFamilyModel,
+    )
+except ImportError:  # pragma: no cover - torch optional for count-table modes
+    NMC_PATH = Path(__file__).parent.parent / "artifacts" / "nmc" / "nmc.pt"
+    MaskedCodonModel = None  # type: ignore[assignment,misc]
+    NeuralFamilyModel = None  # type: ignore[assignment,misc]
 
 # A block grows until it has at least this many possible codon combinations,
 # so there are enough outcomes to spread across the groups and balance them.
@@ -234,10 +250,30 @@ def build_model(
     carrier_positions: Iterable[int] = (),
     mode: str = "context",
     dicodon: Optional[Dict[str, Dict[str, int]]] = None,
+    nmc_model: Optional[Any] = None,
 ) -> CodonModel:
-    """Build the host model.  *mode* is ``global``, ``gene`` or ``context``."""
-    if mode not in ("global", "gene", "context"):
+    """Build the host model.  *mode* is ``global``, ``gene``, ``context`` or ``neural``."""
+    if mode not in ("global", "gene", "context", "neural"):
         raise ValueError(f"unknown mode {mode!r}")
+    if mode == "neural":
+        if NeuralFamilyModel is None:
+            raise DpeError("mode='neural' requires PyTorch (genestamp_ml.nmc unavailable)")
+        carriers = list(carrier_positions)
+        if isinstance(nmc_model, NeuralFamilyModel):
+            neural = nmc_model
+        elif MaskedCodonModel is not None and isinstance(nmc_model, MaskedCodonModel):
+            neural = NeuralFamilyModel(nmc_model, codon_usage)
+        else:
+            ckpt_path = Path(nmc_model) if nmc_model is not None else NMC_PATH
+            if not ckpt_path.exists():
+                raise DpeError(
+                    f"mode='neural' needs {ckpt_path}; "
+                    "run training/train_nmc.py first"
+                )
+            neural = NeuralFamilyModel.from_checkpoint(ckpt_path, codon_usage)
+        if codons is not None:
+            neural.predict_gene(codons, carriers)
+        return neural  # type: ignore[return-value]
     if mode == "global" or codons is None:
         base = global_family_dist(codon_usage)
     else:
@@ -384,6 +420,7 @@ def _prepare(
     codon_usage: dict,
     mode: str,
     dicodon: Optional[Dict[str, Dict[str, int]]],
+    nmc_model: Optional[Any] = None,
 ) -> Tuple[List[str], List[int], CodonModel, dict]:
     dna = dna.upper()
     num_codons = len(dna) // 3
@@ -391,14 +428,24 @@ def _prepare(
     codon_table = codon_usage.get("codon_table", {})
 
     positions = sorted({p for p in carrier_positions if 0 <= p < num_codons})
-    model = build_model(codon_usage, codons, positions, mode, dicodon)
+    model = build_model(
+        codon_usage, codons, positions, mode, dicodon, nmc_model=nmc_model
+    )
     usable = [p for p in positions
               if codon_table.get(codons[p], {}).get("amino_acid") in model.base]
     return codons, usable, model, codon_table
 
 
-def _prev_sources(chunk: Sequence[int], codons: Sequence[str]) -> List[PrevSource]:
+def _prev_sources(
+    chunk: Sequence[int],
+    codons: Sequence[str],
+    model: Optional[object] = None,
+) -> List[PrevSource]:
     """Where each site in the block reads its preceding codon from."""
+    # NeuralFamilyModel predicts per-position from all non-carrier context at
+    # once, so key on the codon position through the existing `prev` slot.
+    if NeuralFamilyModel is not None and isinstance(model, NeuralFamilyModel):
+        return [("fixed", pos) for pos in chunk]
     sources: List[PrevSource] = []
     for j, pos in enumerate(chunk):
         if j > 0 and chunk[j - 1] == pos - 1:
@@ -419,6 +466,7 @@ def embed_dpe(
     min_outcomes: int = DEFAULT_MIN_OUTCOMES,
     max_block: int = DEFAULT_MAX_BLOCK,
     dicodon: Optional[Dict[str, Dict[str, int]]] = None,
+    nmc_model: Optional[Any] = None,
 ) -> Tuple[str, int, List[dict]]:
     """Embed *bits* into *carrier_positions* by host-distribution sampling.
 
@@ -429,10 +477,13 @@ def embed_dpe(
         carrier_positions: Codon indices from the key schedule.
         codon_usage: Table from :func:`~bio.load_codon_usage`.
         key: Secret that picks the emitted codon within the chosen group.
-        mode: Host model -- ``global``, ``gene`` or ``context``.
+        mode: Host model -- ``global``, ``gene``, ``context`` or ``neural``.
         slack_bits: Stealth/capacity dial; higher is stealthier and lower rate.
         min_outcomes: Grow each block until it has this many combinations.
         max_block: Cap on carrier sites per block (mutation blast radius).
+        dicodon: Optional preloaded dicodon count table for ``mode='context'``.
+        nmc_model: Optional ``NeuralFamilyModel``, ``MaskedCodonModel``, or
+            checkpoint path for ``mode='neural'``.
 
     Returns:
         ``(stamped_dna, bits_consumed, mutations)``.
@@ -441,7 +492,7 @@ def embed_dpe(
         DpeError: If *bits* runs out before every carrier block is coded.
     """
     codons, usable, model, codon_table = _prepare(
-        dna, carrier_positions, codon_usage, mode, dicodon)
+        dna, carrier_positions, codon_usage, mode, dicodon, nmc_model=nmc_model)
 
     out = list(codons)
     mutations: List[dict] = []
@@ -455,7 +506,7 @@ def embed_dpe(
 
         aas = [codon_table[out[p]]["amino_acid"] for p in chunk]
         t, outcomes, _masses = build_block_table(
-            model, aas, _prev_sources(chunk, out), slack_bits)
+            model, aas, _prev_sources(chunk, out, model), slack_bits)
         if t == 0:
             continue
 
@@ -506,10 +557,11 @@ def extract_dpe(
     min_outcomes: int = DEFAULT_MIN_OUTCOMES,
     max_block: int = DEFAULT_MAX_BLOCK,
     dicodon: Optional[Dict[str, Dict[str, int]]] = None,
+    nmc_model: Optional[Any] = None,
 ) -> List[int]:
     """Recover the bitstream :func:`embed_dpe` consumed.  The key is not needed."""
     codons, usable, model, codon_table = _prepare(
-        stamped_dna, carrier_positions, codon_usage, mode, dicodon)
+        stamped_dna, carrier_positions, codon_usage, mode, dicodon, nmc_model=nmc_model)
 
     bits: List[int] = []
     sizes = [model.size(codon_table[codons[p]]["amino_acid"]) for p in usable]
@@ -520,7 +572,7 @@ def extract_dpe(
 
         aas = [codon_table[codons[p]]["amino_acid"] for p in chunk]
         t, outcomes, _ = build_block_table(
-            model, aas, _prev_sources(chunk, codons), slack_bits)
+            model, aas, _prev_sources(chunk, codons, model), slack_bits)
         if t == 0:
             continue
 

@@ -49,6 +49,7 @@ import {
 } from "lucide-react";
 
 import { RealisticDnaModel } from "@/components/landing/RealisticDnaModel";
+import { LandingSimulation } from "@/components/simulation/LandingSimulation";
 
 function PipelinePreviewGrid() {
   return (
@@ -897,6 +898,9 @@ export default function HelixSignLandingPage() {
  <Link href="/benchmark" className="hover:text-[#171717] transition-colors duration-150">
  Benchmark
  </Link>
+ <Link href="/simulation" className="hover:text-[#171717] transition-colors duration-150">
+ Simulation
+ </Link>
  <Link href="/docs" className="hover:text-[#171717] transition-colors duration-150">
  Docs
  </Link>
@@ -1022,6 +1026,28 @@ export default function HelixSignLandingPage() {
  {/* Realistic 3D B-DNA Molecular Model & Product Story */}
  <PipelinePreviewGrid />
  </div>
+ </div>
+ </section>
+
+ {/* ========================================================= */}
+ {/* PIPELINE SIMULATION (3D, lazy-mounted on scroll) */}
+ {/* ========================================================= */}
+ <section id="simulation" className="pt-20 pb-4 px-4 sm:px-6 max-w-7xl mx-auto w-full scroll-mt-20">
+ <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between text-left">
+ <div>
+ <h2 className="text-3xl sm:text-4xl font-[550] tracking-[-0.035em] text-[#171717] leading-[1.15]">
+ Watch a signature go into a gene
+ </h2>
+ <p className="mt-3 text-[#6b7280] text-sm sm:text-base max-w-2xl leading-relaxed">
+ Eight steps, from owner name to codon swap to verification, with the values the HelixSign core produces for sfGFP.
+ </p>
+ </div>
+ <Link href="/simulation" className="shrink-0 text-sm font-medium text-[#171717] underline decoration-[#f97316] decoration-2 underline-offset-4 hover:text-[#f97316] transition-colors duration-150">
+ Open full screen
+ </Link>
+ </div>
+ <div className="mt-8">
+ <LandingSimulation />
  </div>
  </section>
 
