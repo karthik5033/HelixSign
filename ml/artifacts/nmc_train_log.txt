@@ -1,0 +1,489 @@
+﻿=== Neural Masked Codon (NMC) Training ===
+Device: cuda  AMP: True (torch.bfloat16)
+Loaded 2655 train genes, 548 validation genes
+MaskedCodonModel parameters: 2,005,696
+Validation baselines (34321 masked sites): global=1.5721 bits/site  context=1.5349 bits/site
+  epoch  1/60  step  55/332  train=1.6116 bits/site  elapsed=2.1s  eta=10.7s
+  epoch  1/60  step 110/332  train=1.5835 bits/site  elapsed=3.7s  eta=7.5s
+  epoch  1/60  step 165/332  train=1.5803 bits/site  elapsed=5.4s  eta=5.4s
+  epoch  1/60  step 220/332  train=1.5862 bits/site  elapsed=7.0s  eta=3.5s
+  epoch  1/60  step 275/332  train=1.5807 bits/site  elapsed=8.6s  eta=1.8s
+  epoch  1/60  step 330/332  train=1.5560 bits/site  elapsed=10.1s  eta=0.1s
+  epoch  1/60  step 332/332  train=1.5173 bits/site  elapsed=10.2s  eta=0.0s
+Epoch  1/60 summary: train=1.5828 bits/site  val=1.5661 bits/site  (context=1.5349, global=1.5721)  [11.8s]  [best]
+  epoch  2/60  step  55/332  train=1.5569 bits/site  elapsed=1.7s  eta=8.4s
+  epoch  2/60  step 110/332  train=1.5388 bits/site  elapsed=3.3s  eta=6.7s
+  epoch  2/60  step 165/332  train=1.5549 bits/site  elapsed=4.9s  eta=5.0s
+  epoch  2/60  step 220/332  train=1.5531 bits/site  elapsed=6.5s  eta=3.3s
+  epoch  2/60  step 275/332  train=1.5378 bits/site  elapsed=8.2s  eta=1.7s
+  epoch  2/60  step 330/332  train=1.5443 bits/site  elapsed=9.9s  eta=0.1s
+  epoch  2/60  step 332/332  train=1.5594 bits/site  elapsed=9.9s  eta=0.0s
+Epoch  2/60 summary: train=1.5475 bits/site  val=1.5525 bits/site  (context=1.5349, global=1.5721)  [11.3s]  [best]
+  epoch  3/60  step  55/332  train=1.5401 bits/site  elapsed=1.6s  eta=8.2s
+  epoch  3/60  step 110/332  train=1.5394 bits/site  elapsed=3.2s  eta=6.5s
+  epoch  3/60  step 165/332  train=1.5450 bits/site  elapsed=4.8s  eta=4.8s
+  epoch  3/60  step 220/332  train=1.5290 bits/site  elapsed=6.4s  eta=3.3s
+  epoch  3/60  step 275/332  train=1.5361 bits/site  elapsed=8.0s  eta=1.6s
+  epoch  3/60  step 330/332  train=1.5438 bits/site  elapsed=9.7s  eta=0.1s
+  epoch  3/60  step 332/332  train=1.5428 bits/site  elapsed=9.7s  eta=0.0s
+Epoch  3/60 summary: train=1.5390 bits/site  val=1.5434 bits/site  (context=1.5349, global=1.5721)  [11.1s]  [best]
+  epoch  4/60  step  55/332  train=1.5306 bits/site  elapsed=1.6s  eta=8.2s
+  epoch  4/60  step 110/332  train=1.5283 bits/site  elapsed=3.2s  eta=6.5s
+  epoch  4/60  step 165/332  train=1.5319 bits/site  elapsed=4.8s  eta=4.8s
+  epoch  4/60  step 220/332  train=1.5308 bits/site  elapsed=6.4s  eta=3.2s
+  epoch  4/60  step 275/332  train=1.5408 bits/site  elapsed=8.0s  eta=1.7s
+  epoch  4/60  step 330/332  train=1.5398 bits/site  elapsed=9.8s  eta=0.1s
+  epoch  4/60  step 332/332  train=1.6343 bits/site  elapsed=9.8s  eta=0.0s
+Epoch  4/60 summary: train=1.5343 bits/site  val=1.5414 bits/site  (context=1.5349, global=1.5721)  [11.4s]  [best]
+  epoch  5/60  step  55/332  train=1.5330 bits/site  elapsed=1.8s  eta=9.0s
+  epoch  5/60  step 110/332  train=1.5270 bits/site  elapsed=3.7s  eta=7.6s
+  epoch  5/60  step 165/332  train=1.5422 bits/site  elapsed=5.4s  eta=5.5s
+  epoch  5/60  step 220/332  train=1.5343 bits/site  elapsed=7.5s  eta=3.8s
+  epoch  5/60  step 275/332  train=1.5424 bits/site  elapsed=9.1s  eta=1.9s
+  epoch  5/60  step 330/332  train=1.5251 bits/site  elapsed=10.7s  eta=0.1s
+  epoch  5/60  step 332/332  train=1.4870 bits/site  elapsed=10.8s  eta=0.0s
+Epoch  5/60 summary: train=1.5336 bits/site  val=1.5407 bits/site  (context=1.5349, global=1.5721)  [12.1s]  [best]
+  epoch  6/60  step  55/332  train=1.5302 bits/site  elapsed=1.6s  eta=8.2s
+  epoch  6/60  step 110/332  train=1.5249 bits/site  elapsed=3.2s  eta=6.4s
+  epoch  6/60  step 165/332  train=1.5320 bits/site  elapsed=4.9s  eta=5.0s
+  epoch  6/60  step 220/332  train=1.5393 bits/site  elapsed=6.6s  eta=3.4s
+  epoch  6/60  step 275/332  train=1.5209 bits/site  elapsed=8.3s  eta=1.7s
+  epoch  6/60  step 330/332  train=1.5337 bits/site  elapsed=9.9s  eta=0.1s
+  epoch  6/60  step 332/332  train=1.4852 bits/site  elapsed=9.9s  eta=0.0s
+Epoch  6/60 summary: train=1.5299 bits/site  val=1.5426 bits/site  (context=1.5349, global=1.5721)  [11.2s]
+  epoch  7/60  step  55/332  train=1.5279 bits/site  elapsed=1.6s  eta=7.8s
+  epoch  7/60  step 110/332  train=1.5362 bits/site  elapsed=3.1s  eta=6.2s
+  epoch  7/60  step 165/332  train=1.5347 bits/site  elapsed=4.6s  eta=4.7s
+  epoch  7/60  step 220/332  train=1.5062 bits/site  elapsed=6.2s  eta=3.2s
+  epoch  7/60  step 275/332  train=1.5310 bits/site  elapsed=7.9s  eta=1.6s
+  epoch  7/60  step 330/332  train=1.5370 bits/site  elapsed=9.6s  eta=0.1s
+  epoch  7/60  step 332/332  train=1.5204 bits/site  elapsed=9.7s  eta=0.0s
+Epoch  7/60 summary: train=1.5288 bits/site  val=1.5384 bits/site  (context=1.5349, global=1.5721)  [11.3s]  [best]
+  epoch  8/60  step  55/332  train=1.5358 bits/site  elapsed=1.7s  eta=8.7s
+  epoch  8/60  step 110/332  train=1.5289 bits/site  elapsed=3.4s  eta=6.8s
+  epoch  8/60  step 165/332  train=1.5136 bits/site  elapsed=5.1s  eta=5.2s
+  epoch  8/60  step 220/332  train=1.5237 bits/site  elapsed=6.7s  eta=3.4s
+  epoch  8/60  step 275/332  train=1.5189 bits/site  elapsed=8.4s  eta=1.7s
+  epoch  8/60  step 330/332  train=1.5354 bits/site  elapsed=10.0s  eta=0.1s
+  epoch  8/60  step 332/332  train=1.4939 bits/site  elapsed=10.0s  eta=0.0s
+Epoch  8/60 summary: train=1.5259 bits/site  val=1.5405 bits/site  (context=1.5349, global=1.5721)  [11.4s]
+  epoch  9/60  step  55/332  train=1.5305 bits/site  elapsed=1.5s  eta=7.5s
+  epoch  9/60  step 110/332  train=1.5199 bits/site  elapsed=3.1s  eta=6.2s
+  epoch  9/60  step 165/332  train=1.5377 bits/site  elapsed=4.7s  eta=4.7s
+  epoch  9/60  step 220/332  train=1.5137 bits/site  elapsed=6.3s  eta=3.2s
+  epoch  9/60  step 275/332  train=1.5242 bits/site  elapsed=7.9s  eta=1.6s
+  epoch  9/60  step 330/332  train=1.5217 bits/site  elapsed=9.5s  eta=0.1s
+  epoch  9/60  step 332/332  train=1.5377 bits/site  elapsed=9.5s  eta=0.0s
+Epoch  9/60 summary: train=1.5246 bits/site  val=1.5365 bits/site  (context=1.5349, global=1.5721)  [10.9s]  [best]
+  epoch 10/60  step  55/332  train=1.5164 bits/site  elapsed=1.6s  eta=8.2s
+  epoch 10/60  step 110/332  train=1.5249 bits/site  elapsed=3.2s  eta=6.6s
+  epoch 10/60  step 165/332  train=1.5175 bits/site  elapsed=4.8s  eta=4.9s
+  epoch 10/60  step 220/332  train=1.5170 bits/site  elapsed=6.4s  eta=3.2s
+  epoch 10/60  step 275/332  train=1.5149 bits/site  elapsed=8.0s  eta=1.6s
+  epoch 10/60  step 330/332  train=1.5186 bits/site  elapsed=9.5s  eta=0.1s
+  epoch 10/60  step 332/332  train=1.5500 bits/site  elapsed=9.6s  eta=0.0s
+Epoch 10/60 summary: train=1.5184 bits/site  val=1.5447 bits/site  (context=1.5349, global=1.5721)  [10.9s]
+  epoch 11/60  step  55/332  train=1.5253 bits/site  elapsed=1.6s  eta=8.0s
+  epoch 11/60  step 110/332  train=1.5130 bits/site  elapsed=3.2s  eta=6.5s
+  epoch 11/60  step 165/332  train=1.5280 bits/site  elapsed=4.8s  eta=4.8s
+  epoch 11/60  step 220/332  train=1.5267 bits/site  elapsed=6.4s  eta=3.3s
+  epoch 11/60  step 275/332  train=1.5326 bits/site  elapsed=8.0s  eta=1.7s
+  epoch 11/60  step 330/332  train=1.5222 bits/site  elapsed=9.6s  eta=0.1s
+  epoch 11/60  step 332/332  train=1.4531 bits/site  elapsed=9.6s  eta=0.0s
+Epoch 11/60 summary: train=1.5242 bits/site  val=1.5378 bits/site  (context=1.5349, global=1.5721)  [11.0s]
+  epoch 12/60  step  55/332  train=1.5193 bits/site  elapsed=1.6s  eta=8.3s
+  epoch 12/60  step 110/332  train=1.5326 bits/site  elapsed=3.2s  eta=6.4s
+  epoch 12/60  step 165/332  train=1.5345 bits/site  elapsed=4.8s  eta=4.8s
+  epoch 12/60  step 220/332  train=1.5407 bits/site  elapsed=6.3s  eta=3.2s
+  epoch 12/60  step 275/332  train=1.5017 bits/site  elapsed=7.8s  eta=1.6s
+  epoch 12/60  step 330/332  train=1.5219 bits/site  elapsed=9.5s  eta=0.1s
+  epoch 12/60  step 332/332  train=1.5366 bits/site  elapsed=9.5s  eta=0.0s
+Epoch 12/60 summary: train=1.5252 bits/site  val=1.5366 bits/site  (context=1.5349, global=1.5721)  [10.9s]
+  epoch 13/60  step  55/332  train=1.5264 bits/site  elapsed=1.5s  eta=7.6s
+  epoch 13/60  step 110/332  train=1.5177 bits/site  elapsed=3.1s  eta=6.2s
+  epoch 13/60  step 165/332  train=1.5305 bits/site  elapsed=4.7s  eta=4.7s
+  epoch 13/60  step 220/332  train=1.5099 bits/site  elapsed=6.3s  eta=3.2s
+  epoch 13/60  step 275/332  train=1.5177 bits/site  elapsed=7.8s  eta=1.6s
+  epoch 13/60  step 330/332  train=1.5237 bits/site  elapsed=9.4s  eta=0.1s
+  epoch 13/60  step 332/332  train=1.5912 bits/site  elapsed=9.5s  eta=0.0s
+Epoch 13/60 summary: train=1.5213 bits/site  val=1.5337 bits/site  (context=1.5349, global=1.5721)  [10.8s]  [best]
+  epoch 14/60  step  55/332  train=1.5374 bits/site  elapsed=1.6s  eta=8.1s
+  epoch 14/60  step 110/332  train=1.5138 bits/site  elapsed=3.2s  eta=6.5s
+  epoch 14/60  step 165/332  train=1.5369 bits/site  elapsed=4.7s  eta=4.7s
+  epoch 14/60  step 220/332  train=1.5252 bits/site  elapsed=6.3s  eta=3.2s
+  epoch 14/60  step 275/332  train=1.5092 bits/site  elapsed=7.9s  eta=1.6s
+  epoch 14/60  step 330/332  train=1.5208 bits/site  elapsed=9.5s  eta=0.1s
+  epoch 14/60  step 332/332  train=1.4677 bits/site  elapsed=9.6s  eta=0.0s
+Epoch 14/60 summary: train=1.5235 bits/site  val=1.5346 bits/site  (context=1.5349, global=1.5721)  [10.9s]
+  epoch 15/60  step  55/332  train=1.5254 bits/site  elapsed=1.5s  eta=7.8s
+  epoch 15/60  step 110/332  train=1.5219 bits/site  elapsed=3.1s  eta=6.3s
+  epoch 15/60  step 165/332  train=1.5308 bits/site  elapsed=4.7s  eta=4.7s
+  epoch 15/60  step 220/332  train=1.5074 bits/site  elapsed=6.3s  eta=3.2s
+  epoch 15/60  step 275/332  train=1.5148 bits/site  elapsed=8.0s  eta=1.7s
+  epoch 15/60  step 330/332  train=1.5132 bits/site  elapsed=9.5s  eta=0.1s
+  epoch 15/60  step 332/332  train=1.4450 bits/site  elapsed=9.6s  eta=0.0s
+Epoch 15/60 summary: train=1.5185 bits/site  val=1.5326 bits/site  (context=1.5349, global=1.5721)  [10.9s]  [best]
+  epoch 16/60  step  55/332  train=1.5208 bits/site  elapsed=1.6s  eta=7.9s
+  epoch 16/60  step 110/332  train=1.5180 bits/site  elapsed=3.1s  eta=6.4s
+  epoch 16/60  step 165/332  train=1.5141 bits/site  elapsed=4.8s  eta=4.8s
+  epoch 16/60  step 220/332  train=1.5257 bits/site  elapsed=6.3s  eta=3.2s
+  epoch 16/60  step 275/332  train=1.5255 bits/site  elapsed=7.8s  eta=1.6s
+  epoch 16/60  step 330/332  train=1.5153 bits/site  elapsed=9.5s  eta=0.1s
+  epoch 16/60  step 332/332  train=1.4674 bits/site  elapsed=9.5s  eta=0.0s
+Epoch 16/60 summary: train=1.5196 bits/site  val=1.5373 bits/site  (context=1.5349, global=1.5721)  [10.9s]
+  epoch 17/60  step  55/332  train=1.5296 bits/site  elapsed=1.6s  eta=8.2s
+  epoch 17/60  step 110/332  train=1.5091 bits/site  elapsed=3.2s  eta=6.5s
+  epoch 17/60  step 165/332  train=1.5187 bits/site  elapsed=4.9s  eta=4.9s
+  epoch 17/60  step 220/332  train=1.5286 bits/site  elapsed=6.5s  eta=3.3s
+  epoch 17/60  step 275/332  train=1.5131 bits/site  elapsed=8.0s  eta=1.7s
+  epoch 17/60  step 330/332  train=1.5206 bits/site  elapsed=9.6s  eta=0.1s
+  epoch 17/60  step 332/332  train=1.5105 bits/site  elapsed=9.6s  eta=0.0s
+Epoch 17/60 summary: train=1.5199 bits/site  val=1.5358 bits/site  (context=1.5349, global=1.5721)  [11.0s]
+  epoch 18/60  step  55/332  train=1.5066 bits/site  elapsed=1.7s  eta=8.6s
+  epoch 18/60  step 110/332  train=1.5171 bits/site  elapsed=3.3s  eta=6.6s
+  epoch 18/60  step 165/332  train=1.5200 bits/site  elapsed=4.8s  eta=4.9s
+  epoch 18/60  step 220/332  train=1.5166 bits/site  elapsed=6.5s  eta=3.3s
+  epoch 18/60  step 275/332  train=1.5281 bits/site  elapsed=8.2s  eta=1.7s
+  epoch 18/60  step 330/332  train=1.5221 bits/site  elapsed=9.7s  eta=0.1s
+  epoch 18/60  step 332/332  train=1.5435 bits/site  elapsed=9.8s  eta=0.0s
+Epoch 18/60 summary: train=1.5185 bits/site  val=1.5355 bits/site  (context=1.5349, global=1.5721)  [11.1s]
+  epoch 19/60  step  55/332  train=1.5236 bits/site  elapsed=1.6s  eta=7.9s
+  epoch 19/60  step 110/332  train=1.5267 bits/site  elapsed=3.2s  eta=6.4s
+  epoch 19/60  step 165/332  train=1.5102 bits/site  elapsed=4.8s  eta=4.9s
+  epoch 19/60  step 220/332  train=1.5243 bits/site  elapsed=6.4s  eta=3.3s
+  epoch 19/60  step 275/332  train=1.5151 bits/site  elapsed=8.1s  eta=1.7s
+  epoch 19/60  step 330/332  train=1.5147 bits/site  elapsed=9.7s  eta=0.1s
+  epoch 19/60  step 332/332  train=1.5305 bits/site  elapsed=9.8s  eta=0.0s
+Epoch 19/60 summary: train=1.5191 bits/site  val=1.5322 bits/site  (context=1.5349, global=1.5721)  [11.1s]  [best]
+  epoch 20/60  step  55/332  train=1.5173 bits/site  elapsed=1.6s  eta=8.2s
+  epoch 20/60  step 110/332  train=1.5341 bits/site  elapsed=3.2s  eta=6.5s
+  epoch 20/60  step 165/332  train=1.5129 bits/site  elapsed=4.8s  eta=4.9s
+  epoch 20/60  step 220/332  train=1.5081 bits/site  elapsed=6.4s  eta=3.3s
+  epoch 20/60  step 275/332  train=1.5207 bits/site  elapsed=8.0s  eta=1.7s
+  epoch 20/60  step 330/332  train=1.5048 bits/site  elapsed=9.7s  eta=0.1s
+  epoch 20/60  step 332/332  train=1.4369 bits/site  elapsed=9.8s  eta=0.0s
+Epoch 20/60 summary: train=1.5156 bits/site  val=1.5317 bits/site  (context=1.5349, global=1.5721)  [11.1s]  [best]
+  epoch 21/60  step  55/332  train=1.5202 bits/site  elapsed=1.6s  eta=8.1s
+  epoch 21/60  step 110/332  train=1.5271 bits/site  elapsed=3.2s  eta=6.5s
+  epoch 21/60  step 165/332  train=1.5094 bits/site  elapsed=4.9s  eta=5.0s
+  epoch 21/60  step 220/332  train=1.5286 bits/site  elapsed=6.5s  eta=3.3s
+  epoch 21/60  step 275/332  train=1.5156 bits/site  elapsed=8.2s  eta=1.7s
+  epoch 21/60  step 330/332  train=1.5224 bits/site  elapsed=9.8s  eta=0.1s
+  epoch 21/60  step 332/332  train=1.4617 bits/site  elapsed=9.8s  eta=0.0s
+Epoch 21/60 summary: train=1.5201 bits/site  val=1.5320 bits/site  (context=1.5349, global=1.5721)  [11.2s]
+  epoch 22/60  step  55/332  train=1.5297 bits/site  elapsed=1.5s  eta=7.5s
+  epoch 22/60  step 110/332  train=1.5087 bits/site  elapsed=3.1s  eta=6.3s
+  epoch 22/60  step 165/332  train=1.5098 bits/site  elapsed=4.8s  eta=4.8s
+  epoch 22/60  step 220/332  train=1.5057 bits/site  elapsed=6.4s  eta=3.2s
+  epoch 22/60  step 275/332  train=1.5089 bits/site  elapsed=8.0s  eta=1.7s
+  epoch 22/60  step 330/332  train=1.5334 bits/site  elapsed=9.5s  eta=0.1s
+  epoch 22/60  step 332/332  train=1.5334 bits/site  elapsed=9.6s  eta=0.0s
+Epoch 22/60 summary: train=1.5159 bits/site  val=1.5330 bits/site  (context=1.5349, global=1.5721)  [10.9s]
+  epoch 23/60  step  55/332  train=1.5248 bits/site  elapsed=1.6s  eta=7.8s
+  epoch 23/60  step 110/332  train=1.5038 bits/site  elapsed=3.1s  eta=6.2s
+  epoch 23/60  step 165/332  train=1.5110 bits/site  elapsed=4.7s  eta=4.7s
+  epoch 23/60  step 220/332  train=1.5220 bits/site  elapsed=6.2s  eta=3.2s
+  epoch 23/60  step 275/332  train=1.5119 bits/site  elapsed=7.8s  eta=1.6s
+  epoch 23/60  step 330/332  train=1.4984 bits/site  elapsed=9.5s  eta=0.1s
+  epoch 23/60  step 332/332  train=1.4991 bits/site  elapsed=9.6s  eta=0.0s
+Epoch 23/60 summary: train=1.5119 bits/site  val=1.5314 bits/site  (context=1.5349, global=1.5721)  [11.0s]  [best]
+  epoch 24/60  step  55/332  train=1.5200 bits/site  elapsed=1.6s  eta=8.1s
+  epoch 24/60  step 110/332  train=1.5055 bits/site  elapsed=3.2s  eta=6.5s
+  epoch 24/60  step 165/332  train=1.5205 bits/site  elapsed=4.9s  eta=4.9s
+  epoch 24/60  step 220/332  train=1.5152 bits/site  elapsed=6.6s  eta=3.3s
+  epoch 24/60  step 275/332  train=1.5182 bits/site  elapsed=8.2s  eta=1.7s
+  epoch 24/60  step 330/332  train=1.5122 bits/site  elapsed=9.8s  eta=0.1s
+  epoch 24/60  step 332/332  train=1.4928 bits/site  elapsed=9.8s  eta=0.0s
+Epoch 24/60 summary: train=1.5153 bits/site  val=1.5302 bits/site  (context=1.5349, global=1.5721)  [11.3s]  [best]
+  epoch 25/60  step  55/332  train=1.5205 bits/site  elapsed=1.7s  eta=8.4s
+  epoch 25/60  step 110/332  train=1.5210 bits/site  elapsed=3.3s  eta=6.6s
+  epoch 25/60  step 165/332  train=1.5034 bits/site  elapsed=4.9s  eta=5.0s
+  epoch 25/60  step 220/332  train=1.4982 bits/site  elapsed=6.5s  eta=3.3s
+  epoch 25/60  step 275/332  train=1.5153 bits/site  elapsed=8.2s  eta=1.7s
+  epoch 25/60  step 330/332  train=1.5192 bits/site  elapsed=9.8s  eta=0.1s
+  epoch 25/60  step 332/332  train=1.5017 bits/site  elapsed=9.8s  eta=0.0s
+Epoch 25/60 summary: train=1.5128 bits/site  val=1.5316 bits/site  (context=1.5349, global=1.5721)  [11.2s]
+  epoch 26/60  step  55/332  train=1.5247 bits/site  elapsed=1.6s  eta=8.1s
+  epoch 26/60  step 110/332  train=1.5043 bits/site  elapsed=3.3s  eta=6.8s
+  epoch 26/60  step 165/332  train=1.4998 bits/site  elapsed=4.9s  eta=5.0s
+  epoch 26/60  step 220/332  train=1.5229 bits/site  elapsed=6.5s  eta=3.3s
+  epoch 26/60  step 275/332  train=1.5105 bits/site  elapsed=8.1s  eta=1.7s
+  epoch 26/60  step 330/332  train=1.5125 bits/site  elapsed=9.7s  eta=0.1s
+  epoch 26/60  step 332/332  train=1.5823 bits/site  elapsed=9.8s  eta=0.0s
+Epoch 26/60 summary: train=1.5128 bits/site  val=1.5331 bits/site  (context=1.5349, global=1.5721)  [11.2s]
+  epoch 27/60  step  55/332  train=1.5175 bits/site  elapsed=1.6s  eta=8.0s
+  epoch 27/60  step 110/332  train=1.5133 bits/site  elapsed=3.2s  eta=6.4s
+  epoch 27/60  step 165/332  train=1.5139 bits/site  elapsed=4.8s  eta=4.8s
+  epoch 27/60  step 220/332  train=1.5225 bits/site  elapsed=6.4s  eta=3.2s
+  epoch 27/60  step 275/332  train=1.5235 bits/site  elapsed=7.9s  eta=1.6s
+  epoch 27/60  step 330/332  train=1.4897 bits/site  elapsed=9.7s  eta=0.1s
+  epoch 27/60  step 332/332  train=1.5273 bits/site  elapsed=9.7s  eta=0.0s
+Epoch 27/60 summary: train=1.5133 bits/site  val=1.5336 bits/site  (context=1.5349, global=1.5721)  [11.2s]
+  epoch 28/60  step  55/332  train=1.5068 bits/site  elapsed=1.5s  eta=7.8s
+  epoch 28/60  step 110/332  train=1.5232 bits/site  elapsed=3.2s  eta=6.5s
+  epoch 28/60  step 165/332  train=1.5207 bits/site  elapsed=4.8s  eta=4.9s
+  epoch 28/60  step 220/332  train=1.5156 bits/site  elapsed=6.5s  eta=3.3s
+  epoch 28/60  step 275/332  train=1.4970 bits/site  elapsed=8.1s  eta=1.7s
+  epoch 28/60  step 330/332  train=1.5039 bits/site  elapsed=9.7s  eta=0.1s
+  epoch 28/60  step 332/332  train=1.4607 bits/site  elapsed=9.7s  eta=0.0s
+Epoch 28/60 summary: train=1.5111 bits/site  val=1.5335 bits/site  (context=1.5349, global=1.5721)  [11.1s]
+  epoch 29/60  step  55/332  train=1.5197 bits/site  elapsed=1.6s  eta=7.8s
+  epoch 29/60  step 110/332  train=1.5145 bits/site  elapsed=3.2s  eta=6.4s
+  epoch 29/60  step 165/332  train=1.5123 bits/site  elapsed=4.8s  eta=4.8s
+  epoch 29/60  step 220/332  train=1.5120 bits/site  elapsed=6.5s  eta=3.3s
+  epoch 29/60  step 275/332  train=1.5015 bits/site  elapsed=8.1s  eta=1.7s
+  epoch 29/60  step 330/332  train=1.5089 bits/site  elapsed=9.8s  eta=0.1s
+  epoch 29/60  step 332/332  train=1.5016 bits/site  elapsed=9.8s  eta=0.0s
+Epoch 29/60 summary: train=1.5114 bits/site  val=1.5313 bits/site  (context=1.5349, global=1.5721)  [11.2s]
+  epoch 30/60  step  55/332  train=1.5061 bits/site  elapsed=1.7s  eta=8.3s
+  epoch 30/60  step 110/332  train=1.5027 bits/site  elapsed=3.3s  eta=6.6s
+  epoch 30/60  step 165/332  train=1.5185 bits/site  elapsed=4.9s  eta=5.0s
+  epoch 30/60  step 220/332  train=1.5020 bits/site  elapsed=6.5s  eta=3.3s
+  epoch 30/60  step 275/332  train=1.4951 bits/site  elapsed=8.2s  eta=1.7s
+  epoch 30/60  step 330/332  train=1.5108 bits/site  elapsed=9.9s  eta=0.1s
+  epoch 30/60  step 332/332  train=1.4598 bits/site  elapsed=9.9s  eta=0.0s
+Epoch 30/60 summary: train=1.5056 bits/site  val=1.5310 bits/site  (context=1.5349, global=1.5721)  [11.3s]
+  epoch 31/60  step  55/332  train=1.4925 bits/site  elapsed=1.7s  eta=8.4s
+  epoch 31/60  step 110/332  train=1.5011 bits/site  elapsed=3.3s  eta=6.7s
+  epoch 31/60  step 165/332  train=1.5087 bits/site  elapsed=5.0s  eta=5.1s
+  epoch 31/60  step 220/332  train=1.5108 bits/site  elapsed=6.7s  eta=3.4s
+  epoch 31/60  step 275/332  train=1.5305 bits/site  elapsed=8.3s  eta=1.7s
+  epoch 31/60  step 330/332  train=1.5058 bits/site  elapsed=10.0s  eta=0.1s
+  epoch 31/60  step 332/332  train=1.4470 bits/site  elapsed=10.0s  eta=0.0s
+Epoch 31/60 summary: train=1.5078 bits/site  val=1.5321 bits/site  (context=1.5349, global=1.5721)  [11.5s]
+  epoch 32/60  step  55/332  train=1.5066 bits/site  elapsed=1.6s  eta=8.1s
+  epoch 32/60  step 110/332  train=1.5053 bits/site  elapsed=3.3s  eta=6.7s
+  epoch 32/60  step 165/332  train=1.5147 bits/site  elapsed=4.9s  eta=5.0s
+  epoch 32/60  step 220/332  train=1.5192 bits/site  elapsed=6.6s  eta=3.3s
+  epoch 32/60  step 275/332  train=1.4964 bits/site  elapsed=8.2s  eta=1.7s
+  epoch 32/60  step 330/332  train=1.5040 bits/site  elapsed=9.9s  eta=0.1s
+  epoch 32/60  step 332/332  train=1.6085 bits/site  elapsed=9.9s  eta=0.0s
+Epoch 32/60 summary: train=1.5082 bits/site  val=1.5350 bits/site  (context=1.5349, global=1.5721)  [11.3s]
+  epoch 33/60  step  55/332  train=1.5087 bits/site  elapsed=1.6s  eta=7.8s
+  epoch 33/60  step 110/332  train=1.5104 bits/site  elapsed=3.2s  eta=6.5s
+  epoch 33/60  step 165/332  train=1.4966 bits/site  elapsed=4.9s  eta=4.9s
+  epoch 33/60  step 220/332  train=1.5125 bits/site  elapsed=6.4s  eta=3.3s
+  epoch 33/60  step 275/332  train=1.5044 bits/site  elapsed=8.1s  eta=1.7s
+  epoch 33/60  step 330/332  train=1.5137 bits/site  elapsed=9.8s  eta=0.1s
+  epoch 33/60  step 332/332  train=1.4404 bits/site  elapsed=9.8s  eta=0.0s
+Epoch 33/60 summary: train=1.5073 bits/site  val=1.5324 bits/site  (context=1.5349, global=1.5721)  [11.3s]
+  epoch 34/60  step  55/332  train=1.4980 bits/site  elapsed=1.6s  eta=8.2s
+  epoch 34/60  step 110/332  train=1.5087 bits/site  elapsed=3.3s  eta=6.7s
+  epoch 34/60  step 165/332  train=1.5122 bits/site  elapsed=5.0s  eta=5.0s
+  epoch 34/60  step 220/332  train=1.5085 bits/site  elapsed=6.5s  eta=3.3s
+  epoch 34/60  step 275/332  train=1.4955 bits/site  elapsed=8.1s  eta=1.7s
+  epoch 34/60  step 330/332  train=1.5132 bits/site  elapsed=9.7s  eta=0.1s
+  epoch 34/60  step 332/332  train=1.5116 bits/site  elapsed=9.8s  eta=0.0s
+Epoch 34/60 summary: train=1.5061 bits/site  val=1.5322 bits/site  (context=1.5349, global=1.5721)  [11.2s]
+  epoch 35/60  step  55/332  train=1.4885 bits/site  elapsed=1.6s  eta=8.1s
+  epoch 35/60  step 110/332  train=1.4982 bits/site  elapsed=3.1s  eta=6.3s
+  epoch 35/60  step 165/332  train=1.5088 bits/site  elapsed=4.8s  eta=4.8s
+  epoch 35/60  step 220/332  train=1.5106 bits/site  elapsed=6.4s  eta=3.3s
+  epoch 35/60  step 275/332  train=1.5069 bits/site  elapsed=8.1s  eta=1.7s
+  epoch 35/60  step 330/332  train=1.5037 bits/site  elapsed=9.8s  eta=0.1s
+  epoch 35/60  step 332/332  train=1.5034 bits/site  elapsed=9.8s  eta=0.0s
+Epoch 35/60 summary: train=1.5028 bits/site  val=1.5315 bits/site  (context=1.5349, global=1.5721)  [11.2s]
+  epoch 36/60  step  55/332  train=1.4995 bits/site  elapsed=1.6s  eta=8.2s
+  epoch 36/60  step 110/332  train=1.5108 bits/site  elapsed=3.3s  eta=6.7s
+  epoch 36/60  step 165/332  train=1.4895 bits/site  elapsed=5.0s  eta=5.0s
+  epoch 36/60  step 220/332  train=1.5301 bits/site  elapsed=6.4s  eta=3.3s
+  epoch 36/60  step 275/332  train=1.4905 bits/site  elapsed=8.1s  eta=1.7s
+  epoch 36/60  step 330/332  train=1.4979 bits/site  elapsed=9.6s  eta=0.1s
+  epoch 36/60  step 332/332  train=1.4930 bits/site  elapsed=9.6s  eta=0.0s
+Epoch 36/60 summary: train=1.5027 bits/site  val=1.5310 bits/site  (context=1.5349, global=1.5721)  [11.0s]
+  epoch 37/60  step  55/332  train=1.5082 bits/site  elapsed=1.7s  eta=8.3s
+  epoch 37/60  step 110/332  train=1.5131 bits/site  elapsed=3.2s  eta=6.5s
+  epoch 37/60  step 165/332  train=1.5140 bits/site  elapsed=4.7s  eta=4.8s
+  epoch 37/60  step 220/332  train=1.4909 bits/site  elapsed=6.4s  eta=3.3s
+  epoch 37/60  step 275/332  train=1.5000 bits/site  elapsed=8.0s  eta=1.7s
+  epoch 37/60  step 330/332  train=1.5238 bits/site  elapsed=9.6s  eta=0.1s
+  epoch 37/60  step 332/332  train=1.4842 bits/site  elapsed=9.7s  eta=0.0s
+Epoch 37/60 summary: train=1.5083 bits/site  val=1.5316 bits/site  (context=1.5349, global=1.5721)  [11.1s]
+  epoch 38/60  step  55/332  train=1.5051 bits/site  elapsed=1.6s  eta=8.2s
+  epoch 38/60  step 110/332  train=1.4935 bits/site  elapsed=3.2s  eta=6.6s
+  epoch 38/60  step 165/332  train=1.5025 bits/site  elapsed=4.9s  eta=5.0s
+  epoch 38/60  step 220/332  train=1.5056 bits/site  elapsed=6.6s  eta=3.4s
+  epoch 38/60  step 275/332  train=1.5024 bits/site  elapsed=8.3s  eta=1.7s
+  epoch 38/60  step 330/332  train=1.5029 bits/site  elapsed=9.9s  eta=0.1s
+  epoch 38/60  step 332/332  train=1.4867 bits/site  elapsed=10.0s  eta=0.0s
+Epoch 38/60 summary: train=1.5019 bits/site  val=1.5323 bits/site  (context=1.5349, global=1.5721)  [11.4s]
+  epoch 39/60  step  55/332  train=1.4840 bits/site  elapsed=1.7s  eta=8.4s
+  epoch 39/60  step 110/332  train=1.4973 bits/site  elapsed=3.3s  eta=6.6s
+  epoch 39/60  step 165/332  train=1.5077 bits/site  elapsed=5.0s  eta=5.0s
+  epoch 39/60  step 220/332  train=1.5095 bits/site  elapsed=6.6s  eta=3.4s
+  epoch 39/60  step 275/332  train=1.4996 bits/site  elapsed=8.3s  eta=1.7s
+  epoch 39/60  step 330/332  train=1.5179 bits/site  elapsed=9.9s  eta=0.1s
+  epoch 39/60  step 332/332  train=1.5570 bits/site  elapsed=10.0s  eta=0.0s
+Epoch 39/60 summary: train=1.5031 bits/site  val=1.5326 bits/site  (context=1.5349, global=1.5721)  [11.4s]
+  epoch 40/60  step  55/332  train=1.4858 bits/site  elapsed=1.7s  eta=8.3s
+  epoch 40/60  step 110/332  train=1.5285 bits/site  elapsed=3.3s  eta=6.7s
+  epoch 40/60  step 165/332  train=1.4954 bits/site  elapsed=4.9s  eta=5.0s
+  epoch 40/60  step 220/332  train=1.4948 bits/site  elapsed=6.6s  eta=3.3s
+  epoch 40/60  step 275/332  train=1.5095 bits/site  elapsed=8.2s  eta=1.7s
+  epoch 40/60  step 330/332  train=1.5150 bits/site  elapsed=9.8s  eta=0.1s
+  epoch 40/60  step 332/332  train=1.4693 bits/site  elapsed=9.8s  eta=0.0s
+Epoch 40/60 summary: train=1.5046 bits/site  val=1.5321 bits/site  (context=1.5349, global=1.5721)  [11.2s]
+  epoch 41/60  step  55/332  train=1.4882 bits/site  elapsed=1.7s  eta=8.4s
+  epoch 41/60  step 110/332  train=1.5003 bits/site  elapsed=3.4s  eta=6.8s
+  epoch 41/60  step 165/332  train=1.4947 bits/site  elapsed=5.0s  eta=5.1s
+  epoch 41/60  step 220/332  train=1.5107 bits/site  elapsed=6.8s  eta=3.4s
+  epoch 41/60  step 275/332  train=1.4990 bits/site  elapsed=8.4s  eta=1.7s
+  epoch 41/60  step 330/332  train=1.5106 bits/site  elapsed=9.9s  eta=0.1s
+  epoch 41/60  step 332/332  train=1.5834 bits/site  elapsed=10.0s  eta=0.0s
+Epoch 41/60 summary: train=1.5009 bits/site  val=1.5328 bits/site  (context=1.5349, global=1.5721)  [11.4s]
+  epoch 42/60  step  55/332  train=1.5142 bits/site  elapsed=1.6s  eta=8.0s
+  epoch 42/60  step 110/332  train=1.4974 bits/site  elapsed=3.2s  eta=6.6s
+  epoch 42/60  step 165/332  train=1.4985 bits/site  elapsed=4.9s  eta=4.9s
+  epoch 42/60  step 220/332  train=1.5118 bits/site  elapsed=6.5s  eta=3.3s
+  epoch 42/60  step 275/332  train=1.4982 bits/site  elapsed=8.2s  eta=1.7s
+  epoch 42/60  step 330/332  train=1.4983 bits/site  elapsed=10.0s  eta=0.1s
+  epoch 42/60  step 332/332  train=1.4198 bits/site  elapsed=10.0s  eta=0.0s
+Epoch 42/60 summary: train=1.5025 bits/site  val=1.5337 bits/site  (context=1.5349, global=1.5721)  [11.4s]
+  epoch 43/60  step  55/332  train=1.4818 bits/site  elapsed=1.6s  eta=8.2s
+  epoch 43/60  step 110/332  train=1.5112 bits/site  elapsed=3.3s  eta=6.6s
+  epoch 43/60  step 165/332  train=1.4984 bits/site  elapsed=5.0s  eta=5.0s
+  epoch 43/60  step 220/332  train=1.5039 bits/site  elapsed=6.5s  eta=3.3s
+  epoch 43/60  step 275/332  train=1.4942 bits/site  elapsed=8.1s  eta=1.7s
+  epoch 43/60  step 330/332  train=1.4980 bits/site  elapsed=9.8s  eta=0.1s
+  epoch 43/60  step 332/332  train=1.5384 bits/site  elapsed=9.8s  eta=0.0s
+Epoch 43/60 summary: train=1.4980 bits/site  val=1.5329 bits/site  (context=1.5349, global=1.5721)  [11.2s]
+  epoch 44/60  step  55/332  train=1.4867 bits/site  elapsed=1.7s  eta=8.6s
+  epoch 44/60  step 110/332  train=1.5053 bits/site  elapsed=3.2s  eta=6.5s
+  epoch 44/60  step 165/332  train=1.5123 bits/site  elapsed=4.8s  eta=4.9s
+  epoch 44/60  step 220/332  train=1.4995 bits/site  elapsed=6.4s  eta=3.3s
+  epoch 44/60  step 275/332  train=1.4969 bits/site  elapsed=8.0s  eta=1.7s
+  epoch 44/60  step 330/332  train=1.5057 bits/site  elapsed=9.6s  eta=0.1s
+  epoch 44/60  step 332/332  train=1.5205 bits/site  elapsed=9.7s  eta=0.0s
+Epoch 44/60 summary: train=1.5011 bits/site  val=1.5317 bits/site  (context=1.5349, global=1.5721)  [11.0s]
+  epoch 45/60  step  55/332  train=1.4919 bits/site  elapsed=1.6s  eta=8.3s
+  epoch 45/60  step 110/332  train=1.5074 bits/site  elapsed=3.2s  eta=6.5s
+  epoch 45/60  step 165/332  train=1.5005 bits/site  elapsed=4.8s  eta=4.8s
+  epoch 45/60  step 220/332  train=1.4950 bits/site  elapsed=6.5s  eta=3.3s
+  epoch 45/60  step 275/332  train=1.5038 bits/site  elapsed=8.0s  eta=1.7s
+  epoch 45/60  step 330/332  train=1.5099 bits/site  elapsed=9.7s  eta=0.1s
+  epoch 45/60  step 332/332  train=1.5258 bits/site  elapsed=9.8s  eta=0.0s
+Epoch 45/60 summary: train=1.5015 bits/site  val=1.5323 bits/site  (context=1.5349, global=1.5721)  [11.1s]
+  epoch 46/60  step  55/332  train=1.5119 bits/site  elapsed=1.6s  eta=8.3s
+  epoch 46/60  step 110/332  train=1.5041 bits/site  elapsed=3.2s  eta=6.5s
+  epoch 46/60  step 165/332  train=1.4907 bits/site  elapsed=4.8s  eta=4.9s
+  epoch 46/60  step 220/332  train=1.5077 bits/site  elapsed=6.5s  eta=3.3s
+  epoch 46/60  step 275/332  train=1.4871 bits/site  elapsed=8.2s  eta=1.7s
+  epoch 46/60  step 330/332  train=1.5048 bits/site  elapsed=9.8s  eta=0.1s
+  epoch 46/60  step 332/332  train=1.4598 bits/site  elapsed=9.9s  eta=0.0s
+Epoch 46/60 summary: train=1.5008 bits/site  val=1.5331 bits/site  (context=1.5349, global=1.5721)  [11.2s]
+  epoch 47/60  step  55/332  train=1.4963 bits/site  elapsed=1.6s  eta=8.2s
+  epoch 47/60  step 110/332  train=1.5107 bits/site  elapsed=3.3s  eta=6.7s
+  epoch 47/60  step 165/332  train=1.4926 bits/site  elapsed=4.9s  eta=5.0s
+  epoch 47/60  step 220/332  train=1.5098 bits/site  elapsed=6.5s  eta=3.3s
+  epoch 47/60  step 275/332  train=1.4930 bits/site  elapsed=8.1s  eta=1.7s
+  epoch 47/60  step 330/332  train=1.5020 bits/site  elapsed=9.9s  eta=0.1s
+  epoch 47/60  step 332/332  train=1.4885 bits/site  elapsed=9.9s  eta=0.0s
+Epoch 47/60 summary: train=1.5006 bits/site  val=1.5324 bits/site  (context=1.5349, global=1.5721)  [11.3s]
+  epoch 48/60  step  55/332  train=1.5099 bits/site  elapsed=1.7s  eta=8.3s
+  epoch 48/60  step 110/332  train=1.4982 bits/site  elapsed=3.3s  eta=6.6s
+  epoch 48/60  step 165/332  train=1.4975 bits/site  elapsed=4.9s  eta=4.9s
+  epoch 48/60  step 220/332  train=1.4938 bits/site  elapsed=6.6s  eta=3.4s
+  epoch 48/60  step 275/332  train=1.4916 bits/site  elapsed=8.2s  eta=1.7s
+  epoch 48/60  step 330/332  train=1.4854 bits/site  elapsed=9.9s  eta=0.1s
+  epoch 48/60  step 332/332  train=1.5213 bits/site  elapsed=10.0s  eta=0.0s
+Epoch 48/60 summary: train=1.4962 bits/site  val=1.5328 bits/site  (context=1.5349, global=1.5721)  [11.3s]
+  epoch 49/60  step  55/332  train=1.5002 bits/site  elapsed=1.6s  eta=8.1s
+  epoch 49/60  step 110/332  train=1.5138 bits/site  elapsed=3.2s  eta=6.4s
+  epoch 49/60  step 165/332  train=1.4940 bits/site  elapsed=4.8s  eta=4.9s
+  epoch 49/60  step 220/332  train=1.4858 bits/site  elapsed=6.4s  eta=3.2s
+  epoch 49/60  step 275/332  train=1.5105 bits/site  elapsed=8.1s  eta=1.7s
+  epoch 49/60  step 330/332  train=1.4836 bits/site  elapsed=9.7s  eta=0.1s
+  epoch 49/60  step 332/332  train=1.4713 bits/site  elapsed=9.8s  eta=0.0s
+Epoch 49/60 summary: train=1.4978 bits/site  val=1.5328 bits/site  (context=1.5349, global=1.5721)  [11.2s]
+  epoch 50/60  step  55/332  train=1.4968 bits/site  elapsed=1.6s  eta=8.0s
+  epoch 50/60  step 110/332  train=1.4914 bits/site  elapsed=3.2s  eta=6.4s
+  epoch 50/60  step 165/332  train=1.4865 bits/site  elapsed=4.8s  eta=4.8s
+  epoch 50/60  step 220/332  train=1.5111 bits/site  elapsed=6.5s  eta=3.3s
+  epoch 50/60  step 275/332  train=1.4943 bits/site  elapsed=8.1s  eta=1.7s
+  epoch 50/60  step 330/332  train=1.5050 bits/site  elapsed=9.8s  eta=0.1s
+  epoch 50/60  step 332/332  train=1.4813 bits/site  elapsed=9.9s  eta=0.0s
+Epoch 50/60 summary: train=1.4976 bits/site  val=1.5321 bits/site  (context=1.5349, global=1.5721)  [11.2s]
+  epoch 51/60  step  55/332  train=1.4902 bits/site  elapsed=1.6s  eta=8.0s
+  epoch 51/60  step 110/332  train=1.5066 bits/site  elapsed=3.2s  eta=6.4s
+  epoch 51/60  step 165/332  train=1.4988 bits/site  elapsed=4.9s  eta=4.9s
+  epoch 51/60  step 220/332  train=1.4912 bits/site  elapsed=6.5s  eta=3.3s
+  epoch 51/60  step 275/332  train=1.5031 bits/site  elapsed=8.1s  eta=1.7s
+  epoch 51/60  step 330/332  train=1.4909 bits/site  elapsed=9.7s  eta=0.1s
+  epoch 51/60  step 332/332  train=1.5770 bits/site  elapsed=9.7s  eta=0.0s
+Epoch 51/60 summary: train=1.4972 bits/site  val=1.5324 bits/site  (context=1.5349, global=1.5721)  [11.1s]
+  epoch 52/60  step  55/332  train=1.4972 bits/site  elapsed=1.6s  eta=8.3s
+  epoch 52/60  step 110/332  train=1.5023 bits/site  elapsed=3.4s  eta=6.8s
+  epoch 52/60  step 165/332  train=1.4896 bits/site  elapsed=5.0s  eta=5.0s
+  epoch 52/60  step 220/332  train=1.5177 bits/site  elapsed=6.6s  eta=3.3s
+  epoch 52/60  step 275/332  train=1.4973 bits/site  elapsed=8.2s  eta=1.7s
+  epoch 52/60  step 330/332  train=1.4783 bits/site  elapsed=9.8s  eta=0.1s
+  epoch 52/60  step 332/332  train=1.4364 bits/site  elapsed=9.9s  eta=0.0s
+Epoch 52/60 summary: train=1.4965 bits/site  val=1.5330 bits/site  (context=1.5349, global=1.5721)  [11.3s]
+  epoch 53/60  step  55/332  train=1.4962 bits/site  elapsed=1.7s  eta=8.4s
+  epoch 53/60  step 110/332  train=1.4962 bits/site  elapsed=3.3s  eta=6.7s
+  epoch 53/60  step 165/332  train=1.4997 bits/site  elapsed=4.9s  eta=5.0s
+  epoch 53/60  step 220/332  train=1.5016 bits/site  elapsed=6.6s  eta=3.4s
+  epoch 53/60  step 275/332  train=1.4948 bits/site  elapsed=8.3s  eta=1.7s
+  epoch 53/60  step 330/332  train=1.5098 bits/site  elapsed=9.9s  eta=0.1s
+  epoch 53/60  step 332/332  train=1.5363 bits/site  elapsed=9.9s  eta=0.0s
+Epoch 53/60 summary: train=1.4999 bits/site  val=1.5328 bits/site  (context=1.5349, global=1.5721)  [11.3s]
+  epoch 54/60  step  55/332  train=1.4963 bits/site  elapsed=1.6s  eta=7.8s
+  epoch 54/60  step 110/332  train=1.5019 bits/site  elapsed=3.2s  eta=6.5s
+  epoch 54/60  step 165/332  train=1.4809 bits/site  elapsed=4.9s  eta=4.9s
+  epoch 54/60  step 220/332  train=1.5048 bits/site  elapsed=6.3s  eta=3.2s
+  epoch 54/60  step 275/332  train=1.4904 bits/site  elapsed=8.1s  eta=1.7s
+  epoch 54/60  step 330/332  train=1.5161 bits/site  elapsed=9.8s  eta=0.1s
+  epoch 54/60  step 332/332  train=1.3761 bits/site  elapsed=9.9s  eta=0.0s
+Epoch 54/60 summary: train=1.4979 bits/site  val=1.5324 bits/site  (context=1.5349, global=1.5721)  [11.3s]
+  epoch 55/60  step  55/332  train=1.5077 bits/site  elapsed=1.6s  eta=8.1s
+  epoch 55/60  step 110/332  train=1.4883 bits/site  elapsed=3.3s  eta=6.7s
+  epoch 55/60  step 165/332  train=1.4866 bits/site  elapsed=5.0s  eta=5.0s
+  epoch 55/60  step 220/332  train=1.5018 bits/site  elapsed=6.6s  eta=3.3s
+  epoch 55/60  step 275/332  train=1.5054 bits/site  elapsed=8.2s  eta=1.7s
+  epoch 55/60  step 330/332  train=1.4985 bits/site  elapsed=9.9s  eta=0.1s
+  epoch 55/60  step 332/332  train=1.4494 bits/site  elapsed=10.0s  eta=0.0s
+Epoch 55/60 summary: train=1.4978 bits/site  val=1.5329 bits/site  (context=1.5349, global=1.5721)  [11.4s]
+  epoch 56/60  step  55/332  train=1.5042 bits/site  elapsed=1.6s  eta=8.0s
+  epoch 56/60  step 110/332  train=1.4834 bits/site  elapsed=3.3s  eta=6.6s
+  epoch 56/60  step 165/332  train=1.5075 bits/site  elapsed=4.9s  eta=5.0s
+  epoch 56/60  step 220/332  train=1.4942 bits/site  elapsed=6.7s  eta=3.4s
+  epoch 56/60  step 275/332  train=1.5101 bits/site  elapsed=8.3s  eta=1.7s
+  epoch 56/60  step 330/332  train=1.4978 bits/site  elapsed=9.9s  eta=0.1s
+  epoch 56/60  step 332/332  train=1.5667 bits/site  elapsed=10.0s  eta=0.0s
+Epoch 56/60 summary: train=1.4999 bits/site  val=1.5325 bits/site  (context=1.5349, global=1.5721)  [11.4s]
+  epoch 57/60  step  55/332  train=1.5002 bits/site  elapsed=1.6s  eta=8.3s
+  epoch 57/60  step 110/332  train=1.4925 bits/site  elapsed=3.3s  eta=6.6s
+  epoch 57/60  step 165/332  train=1.4931 bits/site  elapsed=4.9s  eta=4.9s
+  epoch 57/60  step 220/332  train=1.5030 bits/site  elapsed=6.5s  eta=3.3s
+  epoch 57/60  step 275/332  train=1.5057 bits/site  elapsed=8.1s  eta=1.7s
+  epoch 57/60  step 330/332  train=1.4849 bits/site  elapsed=9.8s  eta=0.1s
+  epoch 57/60  step 332/332  train=1.4312 bits/site  elapsed=9.9s  eta=0.0s
+Epoch 57/60 summary: train=1.4962 bits/site  val=1.5329 bits/site  (context=1.5349, global=1.5721)  [11.3s]
+  epoch 58/60  step  55/332  train=1.5062 bits/site  elapsed=1.7s  eta=8.6s
+  epoch 58/60  step 110/332  train=1.4857 bits/site  elapsed=3.3s  eta=6.7s
+  epoch 58/60  step 165/332  train=1.4873 bits/site  elapsed=5.0s  eta=5.0s
+  epoch 58/60  step 220/332  train=1.5047 bits/site  elapsed=6.7s  eta=3.4s
+  epoch 58/60  step 275/332  train=1.4976 bits/site  elapsed=8.4s  eta=1.7s
+  epoch 58/60  step 330/332  train=1.4938 bits/site  elapsed=9.9s  eta=0.1s
+  epoch 58/60  step 332/332  train=1.3922 bits/site  elapsed=10.0s  eta=0.0s
+Epoch 58/60 summary: train=1.4955 bits/site  val=1.5329 bits/site  (context=1.5349, global=1.5721)  [11.3s]
+  epoch 59/60  step  55/332  train=1.5016 bits/site  elapsed=1.8s  eta=8.9s
+  epoch 59/60  step 110/332  train=1.4979 bits/site  elapsed=3.4s  eta=6.8s
+  epoch 59/60  step 165/332  train=1.4938 bits/site  elapsed=5.0s  eta=5.0s
+  epoch 59/60  step 220/332  train=1.4965 bits/site  elapsed=6.7s  eta=3.4s
+  epoch 59/60  step 275/332  train=1.4992 bits/site  elapsed=8.3s  eta=1.7s
+  epoch 59/60  step 330/332  train=1.4897 bits/site  elapsed=10.0s  eta=0.1s
+  epoch 59/60  step 332/332  train=1.5391 bits/site  elapsed=10.1s  eta=0.0s
+Epoch 59/60 summary: train=1.4967 bits/site  val=1.5325 bits/site  (context=1.5349, global=1.5721)  [11.5s]
+  epoch 60/60  step  55/332  train=1.4950 bits/site  elapsed=1.6s  eta=7.9s
+  epoch 60/60  step 110/332  train=1.4812 bits/site  elapsed=3.3s  eta=6.6s
+  epoch 60/60  step 165/332  train=1.5019 bits/site  elapsed=5.0s  eta=5.1s
+  epoch 60/60  step 220/332  train=1.5072 bits/site  elapsed=6.6s  eta=3.4s
+  epoch 60/60  step 275/332  train=1.5117 bits/site  elapsed=8.3s  eta=1.7s
+  epoch 60/60  step 330/332  train=1.4936 bits/site  elapsed=10.0s  eta=0.1s
+  epoch 60/60  step 332/332  train=1.4936 bits/site  elapsed=10.1s  eta=0.0s
+Epoch 60/60 summary: train=1.4983 bits/site  val=1.5332 bits/site  (context=1.5349, global=1.5721)  [11.5s]
+
+Best val: 1.5302 bits/site at epoch 24
+Checkpoint saved to artifacts\nmc\nmc.pt
+Training summary saved to D:\coding_files\HelixSign\ml\artifacts\nmc_training.json

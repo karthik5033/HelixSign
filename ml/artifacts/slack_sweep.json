@@ -1,0 +1,144 @@
+{
+  "rows": [
+    {
+      "slack_bits": 0,
+      "min_outcomes": 256,
+      "worst_log2_deviation": 8.825652883662682,
+      "worst_family": "K",
+      "mean_log2_deviation": 3.643013803705905,
+      "mean_bits_per_site": 1.5555555555555556,
+      "n_families": 18,
+      "mode": "global"
+    },
+    {
+      "slack_bits": 2,
+      "min_outcomes": 256,
+      "worst_log2_deviation": 3.989580682202658,
+      "worst_family": "L",
+      "mean_log2_deviation": 1.114715791185586,
+      "mean_bits_per_site": 1.1898148148148149,
+      "n_families": 18,
+      "mode": "global"
+    },
+    {
+      "slack_bits": 4,
+      "min_outcomes": 256,
+      "worst_log2_deviation": 1.9895806822026578,
+      "worst_family": "L",
+      "mean_log2_deviation": 0.22891632666117923,
+      "mean_bits_per_site": 0.8240740740740741,
+      "n_families": 18,
+      "mode": "global"
+    },
+    {
+      "slack_bits": 6,
+      "min_outcomes": 256,
+      "worst_log2_deviation": 0.005044174101886415,
+      "worst_family": "S",
+      "mean_log2_deviation": 0.0008432592722097703,
+      "mean_bits_per_site": 0.4583333333333333,
+      "n_families": 18,
+      "mode": "global"
+    },
+    {
+      "slack_bits": 8,
+      "min_outcomes": 256,
+      "worst_log2_deviation": 0.00042871257718844394,
+      "worst_family": "S",
+      "mean_log2_deviation": 0.00011126888780203956,
+      "mean_bits_per_site": 0.0925925925925926,
+      "n_families": 4,
+      "mode": "global"
+    },
+    {
+      "slack_bits": 10,
+      "min_outcomes": 256,
+      "worst_log2_deviation": 0.0,
+      "worst_family": "",
+      "mean_log2_deviation": 0.0,
+      "mean_bits_per_site": 0.0,
+      "n_families": 0,
+      "mode": "global"
+    },
+    {
+      "slack_bits": 12,
+      "min_outcomes": 256,
+      "worst_log2_deviation": 0.0,
+      "worst_family": "",
+      "mean_log2_deviation": 0.0,
+      "mean_bits_per_site": 0.0,
+      "n_families": 0,
+      "mode": "global"
+    },
+    {
+      "slack_bits": 0,
+      "min_outcomes": 256,
+      "worst_log2_deviation": 8.825652883662682,
+      "worst_family": "K",
+      "mean_log2_deviation": 3.643013803705905,
+      "mean_bits_per_site": 1.5555555555555556,
+      "n_families": 18,
+      "mode": "context"
+    },
+    {
+      "slack_bits": 2,
+      "min_outcomes": 256,
+      "worst_log2_deviation": 3.989580682202658,
+      "worst_family": "L",
+      "mean_log2_deviation": 1.114715791185586,
+      "mean_bits_per_site": 1.1898148148148149,
+      "n_families": 18,
+      "mode": "context"
+    },
+    {
+      "slack_bits": 4,
+      "min_outcomes": 256,
+      "worst_log2_deviation": 1.9895806822026578,
+      "worst_family": "L",
+      "mean_log2_deviation": 0.22891632666117923,
+      "mean_bits_per_site": 0.8240740740740741,
+      "n_families": 18,
+      "mode": "context"
+    },
+    {
+      "slack_bits": 6,
+      "min_outcomes": 256,
+      "worst_log2_deviation": 0.005044174101886415,
+      "worst_family": "S",
+      "mean_log2_deviation": 0.0008432592722097703,
+      "mean_bits_per_site": 0.4583333333333333,
+      "n_families": 18,
+      "mode": "context"
+    },
+    {
+      "slack_bits": 8,
+      "min_outcomes": 256,
+      "worst_log2_deviation": 0.00042871257718844394,
+      "worst_family": "S",
+      "mean_log2_deviation": 0.00011126888780203956,
+      "mean_bits_per_site": 0.0925925925925926,
+      "n_families": 4,
+      "mode": "context"
+    },
+    {
+      "slack_bits": 10,
+      "min_outcomes": 256,
+      "worst_log2_deviation": 0.0,
+      "worst_family": "",
+      "mean_log2_deviation": 0.0,
+      "mean_bits_per_site": 0.0,
+      "n_families": 0,
+      "mode": "context"
+    },
+    {
+      "slack_bits": 12,
+      "min_outcomes": 256,
+      "worst_log2_deviation": 0.0,
+      "worst_family": "",
+      "mean_log2_deviation": 0.0,
+      "mean_bits_per_site": 0.0,
+      "n_families": 0,
+      "mode": "context"
+    }
+  ]
+}

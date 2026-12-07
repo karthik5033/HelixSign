@@ -46,7 +46,8 @@ from genestamp_ml.embed import find_eligible_positions
 
 ARTIFACTS_DIR = Path(__file__).parent.parent / "artifacts"
 
-ALL_SCHEMES = ("naive", "helixsign", "dpe_global", "dpe_gene", "dpe_context")
+ALL_SCHEMES = ("naive", "helixsign", "dpe_global", "dpe_gene", "dpe_context",
+               "dpe_neural")
 
 
 def generate_dpe_watermarked(
@@ -102,6 +103,9 @@ def _stamp_corpus(
             n_carriers=n_carriers),
         "dpe_context": lambda: generate_dpe_watermarked(
             seqs, codon_usage, seed + 4, slack_bits, mode="context",
+            n_carriers=n_carriers),
+        "dpe_neural": lambda: generate_dpe_watermarked(
+            seqs, codon_usage, seed + 5, slack_bits, mode="neural",
             n_carriers=n_carriers),
     }
     return {name: makers[name]() for name in schemes}

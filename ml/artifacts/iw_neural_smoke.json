@@ -1,0 +1,123 @@
+{
+  "benchmark": "informed-warden (Kerckhoffs) steganalysis",
+  "threat_model": "Adversary knows the embedding algorithm and holds stamped samples; only the key (carrier positions + payload bits) is secret. Detectors are trained on the same scheme they are evaluated on, with a different watermark key and disjoint genes.",
+  "seeds": [
+    42
+  ],
+  "schemes": [
+    "helixsign",
+    "dpe_context",
+    "dpe_neural"
+  ],
+  "dpe_slack_bits": 6,
+  "n_carriers": 64,
+  "train_count": 300,
+  "test_count": 568,
+  "per_seed": [
+    {
+      "seed": 42,
+      "kmer_detector": {
+        "helixsign": {
+          "helixsign": {
+            "auc": 0.8668635935330292,
+            "accuracy": 0.7764084507042254,
+            "threshold": 0.5
+          },
+          "dpe_context": {
+            "auc": 0.5916019886927197,
+            "accuracy": 0.551056338028169,
+            "threshold": 0.5
+          },
+          "dpe_neural": {
+            "auc": 0.6053796369767903,
+            "accuracy": 0.5580985915492958,
+            "threshold": 0.5
+          }
+        },
+        "dpe_context": {
+          "helixsign": {
+            "auc": 0.6861640795477089,
+            "accuracy": 0.6382042253521126,
+            "threshold": 0.5
+          },
+          "dpe_context": {
+            "auc": 0.6731954225352113,
+            "accuracy": 0.6197183098591549,
+            "threshold": 0.5
+          },
+          "dpe_neural": {
+            "auc": 0.6820788286054353,
+            "accuracy": 0.6285211267605634,
+            "threshold": 0.5
+          }
+        },
+        "dpe_neural": {
+          "helixsign": {
+            "auc": 0.7530003967466772,
+            "accuracy": 0.6830985915492958,
+            "threshold": 0.5
+          },
+          "dpe_context": {
+            "auc": 0.6643213152152351,
+            "accuracy": 0.6056338028169014,
+            "threshold": 0.5
+          },
+          "dpe_neural": {
+            "auc": 0.7247693909938504,
+            "accuracy": 0.664612676056338,
+            "threshold": 0.5
+          }
+        }
+      }
+    }
+  ],
+  "aggregate": {
+    "kmer_detector": {
+      "train_helixsign__test_helixsign": {
+        "mean": 0.8668635935330292,
+        "std": null,
+        "n_seeds": 1
+      },
+      "train_helixsign__test_dpe_context": {
+        "mean": 0.5916019886927197,
+        "std": null,
+        "n_seeds": 1
+      },
+      "train_helixsign__test_dpe_neural": {
+        "mean": 0.6053796369767903,
+        "std": null,
+        "n_seeds": 1
+      },
+      "train_dpe_context__test_helixsign": {
+        "mean": 0.6861640795477089,
+        "std": null,
+        "n_seeds": 1
+      },
+      "train_dpe_context__test_dpe_context": {
+        "mean": 0.6731954225352113,
+        "std": null,
+        "n_seeds": 1
+      },
+      "train_dpe_context__test_dpe_neural": {
+        "mean": 0.6820788286054353,
+        "std": null,
+        "n_seeds": 1
+      },
+      "train_dpe_neural__test_helixsign": {
+        "mean": 0.7530003967466772,
+        "std": null,
+        "n_seeds": 1
+      },
+      "train_dpe_neural__test_dpe_context": {
+        "mean": 0.6643213152152351,
+        "std": null,
+        "n_seeds": 1
+      },
+      "train_dpe_neural__test_dpe_neural": {
+        "mean": 0.7247693909938504,
+        "std": null,
+        "n_seeds": 1
+      }
+    }
+  }
+}
