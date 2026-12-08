@@ -7,6 +7,9 @@
 \usepackage{url}
 \usepackage{xcolor}
 \usepackage{stfloats} % lets the wide noise figure sit at a column bottom instead of on its own float page
+% Default \bottomfraction (0.3) is too small for Fig. 6, which then gets banished to a float page of its own.
+\renewcommand{\bottomfraction}{0.6}
+\renewcommand{\textfraction}{0.08}
 
 \newcommand{\TODO}[1]{\textbf{[TODO: #1]}}
 
@@ -66,7 +69,7 @@ Section~\ref{sec:related} reviews DNA watermarking, steganographic security, and
 \label{sec:related}
 
 \subsection{Biological DNA Watermarking}
-Non-coding DNA watermarking encodes bitstrings in artificial intergenic cassettes using base-to-bit alphabets flanked by PCR primers~\cite{heider2007,gibson2010}. While high-capacity, exogenous DNA is vulnerable to targeted excision and fails in protein-only constructs. To achieve functional invariance, Liss et al.~\cite{liss2012} embedded identifiers within synonymous codons of open reading frames, and Haughton and Balado~\cite{haughton2013} analyzed the information-theoretic capacity of synonymous channels under point mutations while framing codon selection as repetition or constrained coding. However, deterministic bit-to-codon assignments alter Relative Synonymous Codon Usage (RSCU)~\cite{sharp1987} and neighboring dicodon correlations, creating signatures detectable by compositional classifiers.
+Non-coding DNA watermarking encodes bitstrings in artificial intergenic cassettes using base-to-bit alphabets flanked by PCR primers~\cite{heider2007,gibson2010}. While high-capacity, exogenous DNA is vulnerable to targeted excision and fails in protein-only constructs. To achieve functional invariance, Liss et al.~\cite{liss2012} embedded identifiers within synonymous codons of open reading frames, and Haughton and Balado~\cite{haughton2013} analyzed the information-theoretic capacity of synonymous channels under point mutations while framing codon selection as repetition or constrained coding. However, deterministic bit-to-codon assignments alter Relative Synonymous Codon Usage (RSCU)~\cite{sharp1987} and neighboring dicodon correlations, creating signatures detectable by compositional classifiers. Gallegos et al.~\cite{gallegos2020} further argue that unauthenticated watermarks are counterfeitable, motivating the keyed HMAC tag we carry inside the codon channel.
 
 \subsection{Provably Secure Steganography and Side-Informed Coding}
 Cachin~\cite{cachin1998} formalized passive warden steganography via the Kullback--Leibler (KL) divergence $D_{\mathrm{KL}}(P_{\text{cover}} \| P_{\text{stego}}) \le \epsilon$, proving that a computationally unbounded adversary's distinguishing advantage is bounded by $\sqrt{\epsilon / 2}$. In digital media, Syndrome-Trellis Codes (STCs)~\cite{filler2011} minimize additive distortion over cover elements, whereas modern generative steganography embeds ciphertext bits directly into generative sampling. Because stateless, exact distribution-preserving per-symbol coding is impossible for non-dyadic distributions by Kraft's inequality, Zhang et al.~\cite{zhang2021adg} introduced Adaptive Dynamic Grouping (ADG), which partitions candidate tokens into probability-balanced groups so payload bits select the group and sampling selects within the group. Our DPE adapts this group-balanced principle to discrete synonymous codon blocks with an explicit key selecting the within-group outcome, while keeping blocks independent to bound biological error propagation.
@@ -276,7 +279,7 @@ Figure~\ref{fig:sweep} and Table~\ref{tab:sweep} report the capacity--stealth fr
 \end{tabular}
 \end{table*}
 
-\begin{figure}[t]
+\begin{figure}[!b]
     \centering
     \includegraphics[width=3.5in]{figures/fig_sweep.png}
     \caption{Capacity--stealth trade-off for \texttt{dpe\_context} ($s=6$, seed 42). Informed $k$-mer XGBoost AUC and classification accuracy rise monotonically as more carrier sites are stamped per gene.}
@@ -318,9 +321,9 @@ Combined Indel & 2.0\% & $5.8\% \pm 4.1\%$   & 92.0\% & 24.79\% \\
 \end{tabular}
 \end{table*}
 
-\begin{figure*}[!b]
+\begin{figure*}[!t]
     \centering
-    \includegraphics[width=0.86\textwidth]{figures/fig_noise.png}
+    \includegraphics[width=\textwidth]{figures/fig_noise.png}
     \caption{Raw (pre-ECC) channel robustness macro-averaged over five \emph{E. coli} test genes ($600\text{--}2,973\text{ nt}$, $30$ trials/gene). (a) Under nucleotide substitutions, raw bit recovery remains $>92.8\%$ up to $5\%$ mutation rate. (b) Under indels without reference-assisted per-carrier realignment, the conservative global frame-integrity gate causes rapid erasure above $0.1\%$ indel rate.}
     \label{fig:noise}
 \end{figure*}
@@ -362,10 +365,10 @@ D.~Heider and A.~Barnekow, ``DNA-based watermarks using the DNA-Crypt algorithm,
 M.~Liss, D.~Daubert, K.~Brunner, K.~Kliche, U.~Hammes, A.~Leiherer, and R.~Wagner, ``Embedding permanent watermarks in synthetic genes,'' \emph{PLoS ONE}, vol.~7, no.~8, p.~e42465, Aug. 2012.
 
 \bibitem{haughton2013}
-D.~Haughton and F.~Balado, ``Performance of DNA watermarking codes under the presence of mutations,'' \emph{BMC Bioinformatics}, vol.~14, no.~1, p.~121, Apr. 2013. % VERIFY
+D.~Haughton and F.~Balado, ``BioCode: two biologically compatible algorithms for embedding data in non-coding and coding regions of DNA,'' \emph{BMC Bioinformatics}, vol.~14, no.~1, p.~121, Apr. 2013.
 
 \bibitem{gallegos2020}
-J.~E. Gallegos, C.~Rogers, A.~C. Brouillard, and J.~Peccoud, ``Integrating signatures into synthetic plasmids for provenance tracking,'' \emph{ACS Synthetic Biology}, 2020. % VERIFY
+J.~E. Gallegos, D.~M. Kar, I.~Ray, I.~Ray, and J.~Peccoud, ``Securing the exchange of synthetic genetic constructs using digital signatures,'' \emph{ACS Synthetic Biology}, vol.~9, no.~10, pp.~2656--2664, Oct. 2020.
 
 \bibitem{sharp1987}
 P.~M. Sharp and W.-H. Li, ``The codon Adaptation Index---a measure of directional synonymous codon usage bias, and its potential applications,'' \emph{Nucleic Acids Research}, vol.~15, no.~3, pp.~1281--1295, Feb. 1987.
@@ -380,7 +383,7 @@ C.~Cachin, ``An information-theoretic model for steganography,'' in \emph{Proc. 
 T.~Filler, J.~Judas, and J.~Fridrich, ``Minimizing additive distortion in steganography using syndrome-trellis codes,'' \emph{IEEE Trans. Information Forensics and Security}, vol.~6, no.~3, pp.~920--935, Sep. 2011.
 
 \bibitem{zhang2021adg}
-S.~Zhang, Z.~Yang, J.~Yang, and Y.~Huang, ``Provably secure generative linguistic steganography,'' in \emph{Findings of the Association for Computational Linguistics: ACL-IJCNLP}, 2021, pp.~3046--3055. % VERIFY
+S.~Zhang, Z.~Yang, J.~Yang, and Y.~Huang, ``Provably secure generative linguistic steganography,'' in \emph{Findings of the Association for Computational Linguistics: ACL-IJCNLP}, 2021, pp.~3046--3055.
 
 \bibitem{fridrich2012}
 J.~Fridrich and J.~Kodovsk\'{y}, ``Rich models for steganalysis of digital images,'' \emph{IEEE Trans. Information Forensics and Security}, vol.~7, no.~3, pp.~868--882, Jun. 2012.
