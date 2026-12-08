@@ -17,7 +17,6 @@ import {
   BarChart3,
   Layers,
   Volume2,
-  KeyRound,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { AppLogo } from "@/components/ui/AppLogo";
@@ -31,7 +30,6 @@ export const NAV_ITEMS = [
   { label: "4. Stress & Attacks", href: "/stress", icon: Activity },
   { label: "5. Registry", href: "/registry", icon: Database },
   { label: "Benchmark", href: "/benchmark", icon: BarChart3 },
-  { label: "How Stealth Works", href: "/stego-simulation", icon: KeyRound },
   { label: "Settings", href: "/settings", icon: Sliders },
 ];
 

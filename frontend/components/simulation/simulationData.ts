@@ -1,5 +1,5 @@
 // Generated once from backend/src/core (packPayload, rsEncode, buildCarrierLayout, embedCodeword,
-// decodeSequence) with the deterministic development master key, on the sfGFP CDS in lib/codonMetrics.ts.
+// decodeSequence) with MASTER_KEY = "11" x 32 (backend/tests/setup.ts), on the sfGFP CDS in lib/codonMetrics.ts.
 // Real pipeline output, not illustrative numbers. Regenerate if the core changes.
 
 export const SIM = {

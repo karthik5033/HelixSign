@@ -2,10 +2,13 @@
 
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { ChevronLeft, ChevronRight, Pause, Play, RotateCcw } from "lucide-react";
+import { ChevronLeft, ChevronRight, KeyRound, Loader2, Pause, Play, RotateCcw } from "lucide-react";
 import { AppLogo } from "@/components/ui/AppLogo";
 import { SIM } from "./simulationData";
 import type { PipelineScene } from "./pipelineScene";
+import { ELIGIBLE, GFP, STAMPED } from "./stegoData";
+import { attemptDecode, DEMO_KEY, type DecodeAttempt } from "./stegoKeys";
+import { runStealthCheck, type StealthResult } from "@/lib/mlPipelineClient";
 
 const hex16 = (v: number) => `0x${v.toString(16).toUpperCase().padStart(4, "0")}`;
 const windowChanges = SIM.windowCodons.filter((c) => c.from !== c.to);
@@ -19,6 +22,8 @@ interface Step {
   title: string;
   body: string;
   values: [string, string][];
+  /** Interactive panel under the values. */
+  extra?: "stealth" | "keys";
 }
 
 const STEPS: Step[] = [
@@ -116,6 +121,39 @@ const STEPS: Step[] = [
       ["Confidence", String(SIM.decoded.confidence)],
     ],
   },
+  {
+    short: "Key → carriers",
+    title: "The secret key decides where the bits hide",
+    body:
+      "Which codons carry which bits is not written anywhere in the gene. buildCarrierLayout feeds the master key through HKDF with CARRIER_SALT and HKDF_INFO plus the sequence length, runs an HMAC-DRBG from that seed and Fisher–Yates shuffles the eligible codons. The verifier repeats this with the same key. Without it, the 209 slots have no visible order.",
+    values: [
+      ["HKDF salt", "HelixSign-Carrier-Salt-v1"],
+      ["HKDF info", `HelixSign-Carrier-v1|length=${SIM.sequenceLength}`],
+      ["Bits 0 to 3 go to codons", SIM.positions.slice(0, 4).join(", ")],
+      ["Possible orders", "209! ≈ 10³⁹⁶"],
+    ],
+  },
+  {
+    short: "Stealth",
+    title: "Can a detector tell it from a natural gene?",
+    body:
+      "There is no GAN in HelixSign. The live stamp is a fixed rule (the ML service's /ml/embed makes the same rank-pair swap), and it shifts codon usage and GC enough for a trained warden to notice. The research embedder DPE samples carrier codons from the host's own distribution instead; its dpe_neural variant gets that distribution from NMC, a masked-codon Transformer. Detectors are trained separately to judge the result, never adversarially.",
+    values: [
+      ["Live rank-2 swap, k-mer AUC", "0.914"],
+      ["DPE + NMC (dpe_neural)", "0.794"],
+      ["Best DPE (dicodon context)", "0.736"],
+      ["GC content, whole gene", `${SIM.gcBefore}% → ${SIM.gcAfter}%`],
+    ],
+    extra: "stealth",
+  },
+  {
+    short: "Keys",
+    title: "Owner key vs outsider key",
+    body:
+      "Both rows run the backend's real key derivation in this browser with WebCrypto, read 64 payload bits from the codons that key points to, and check the MAC under that key. The owner's key lands on the true carriers (orange) and the MAC holds. Any other key reads codons that hold nothing (dark), decodes noise, and the MAC fails, so it can neither read nor forge an owner. Type a key to try.",
+    values: [],
+    extra: "keys",
+  },
 ];
 
 const AUTOPLAY_MS = 6500;
@@ -131,6 +169,35 @@ export function HelixSimulation({ variant = "page" }: { variant?: "page" | "embe
   const [webglFailed, setWebglFailed] = useState(false);
   const [reducedMotion, setReducedMotion] = useState(false);
   const stepRef = useRef(step);
+  const [outsiderKey, setOutsiderKey] = useState("my-best-guess");
+  const [attempts, setAttempts] = useState<{ own: DecodeAttempt; other: DecodeAttempt; key: string } | null>(null);
+  const attemptsRef = useRef(attempts);
+  const [stealth, setStealth] = useState<{ state: "idle" | "running" | "done" | "offline"; result?: StealthResult }>({ state: "idle" });
+
+  useEffect(() => {
+    let stale = false;
+    Promise.all([
+      attemptDecode(DEMO_KEY, STAMPED, ELIGIBLE, SIM.positions),
+      attemptDecode(outsiderKey, STAMPED, ELIGIBLE, SIM.positions),
+    ]).then(([own, other]) => !stale && setAttempts({ own, other, key: outsiderKey }));
+    return () => {
+      stale = true;
+    };
+  }, [outsiderKey]);
+
+  useEffect(() => {
+    attemptsRef.current = attempts;
+    if (attempts) sceneRef.current?.setKeyComparison(attempts.own, attempts.other, attempts.key);
+  }, [attempts]);
+
+  const runDetectors = async () => {
+    setStealth({ state: "running" });
+    try {
+      setStealth({ state: "done", result: await runStealthCheck(STAMPED, GFP.sequence) });
+    } catch {
+      setStealth({ state: "offline" });
+    }
+  };
 
   useEffect(() => {
     const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -152,6 +219,8 @@ export function HelixSimulation({ variant = "page" }: { variant?: "page" | "embe
         instance = new PipelineScene(mountRef.current, reducedMotion);
         sceneRef.current = instance;
         instance.setStep(stepRef.current);
+        const a = attemptsRef.current;
+        if (a) instance.setKeyComparison(a.own, a.other, a.key);
       } catch {
         setWebglFailed(true);
       }
@@ -291,7 +360,7 @@ export function HelixSimulation({ variant = "page" }: { variant?: "page" | "embe
                         />
                       </span>
                       <span
-                        className={`hidden truncate text-[12px] font-medium tabular-nums md:block ${
+                        className={`hidden truncate text-[12px] font-medium tabular-nums xl:block ${
                           i === step ? "text-[#171717]" : "text-[#9ca3af] group-hover:text-[#525252]"
                         }`}
                       >
@@ -326,6 +395,9 @@ export function HelixSimulation({ variant = "page" }: { variant?: "page" | "embe
               ))}
             </dl>
 
+            {current.extra === "stealth" && <StealthPanel stealth={stealth} onRun={runDetectors} />}
+            {current.extra === "keys" && <KeyPanel attempts={attempts} value={outsiderKey} onChange={setOutsiderKey} />}
+
             <div className="mt-6 flex items-center gap-3">
               <button type="button" onClick={() => go(step - 1)} disabled={step === 0} className="sim-text-btn">
                 Back
@@ -336,7 +408,7 @@ export function HelixSimulation({ variant = "page" }: { variant?: "page" | "embe
             </div>
 
             <p className="mt-8 text-[12px] leading-[1.6] text-[#9ca3af]">
-              Values come from running the HelixSign core on the sfGFP coding sequence with the development key. A production
+              Values come from running the HelixSign core on the sfGFP coding sequence with the public test key from backend/tests/setup.ts. A production
               key gives different codes, MAC and carrier order; the steps are the same. Use the arrow keys to move between steps.
             </p>
             {embedded && (
@@ -383,6 +455,107 @@ export function HelixSimulation({ variant = "page" }: { variant?: "page" | "embe
           .sim-btn, .sim-text-btn { transition: none; }
         }
       `}</style>
+    </div>
+  );
+}
+
+const hexWord = (v: number) => `0x${v.toString(16).toUpperCase().padStart(4, "0")}`;
+
+function StealthPanel({ stealth, onRun }: { stealth: { state: string; result?: StealthResult }; onRun: () => void }) {
+  const r = stealth.result;
+  const rows: [string, number | undefined][] = r
+    ? [
+        ["Original sfGFP, k-mer / CNN", r.wildtype?.kmerDetectorProb],
+        ["", r.wildtype?.cnnDetectorProb],
+        ["Stamped sfGFP, k-mer / CNN", r.kmerProbability],
+        ["", r.cnnProbability],
+        ["Naive tag, k-mer / CNN", r.naiveTag?.kmerDetectorProb],
+        ["", r.naiveTag?.cnnDetectorProb],
+      ]
+    : [];
+  return (
+    <div className="mt-6 rounded-xl border border-[#ececec] p-4">
+      <p className="text-[13px] font-semibold">Live detectors (/api/stealth)</p>
+      {r ? (
+        <dl className="mt-2">
+          {[0, 2, 4].map((i) => (
+            <div key={i} className="flex items-baseline justify-between gap-4 py-1">
+              <dt className="text-[13px] text-[#6b7280]">{rows[i][0]}</dt>
+              <dd className="font-mono text-[13px] tabular-nums">
+                {rows[i][1]?.toFixed(3) ?? "–"} / {rows[i + 1][1]?.toFixed(3) ?? "–"}
+              </dd>
+            </div>
+          ))}
+          <p className={`mt-2 text-[12px] ${r.scoreSource === "ml-service" ? "text-[#15803d]" : "text-[#b45309]"}`}>
+            {r.scoreSource === "ml-service"
+              ? "Probability of “watermarked” from the ML service's trained detectors. One gene's scores are noisy; the AUCs above, over 568 test genes, are the measure that counts."
+              : "Stub scores: the ML service is not attached, so these are placeholders, not measurements."}
+          </p>
+        </dl>
+      ) : (
+        <>
+          <p className="mt-1 text-[12px] leading-[1.6] text-[#6b7280]">
+            {stealth.state === "offline"
+              ? "The backend did not answer. Start it on :3001 and try again."
+              : "Send this stamped gene and the original to the trained k-mer and CNN detectors. Nothing is written to the registry."}
+          </p>
+          <button type="button" onClick={onRun} disabled={stealth.state === "running"} className="sim-text-btn sim-text-btn-primary mt-3 inline-flex items-center gap-2">
+            {stealth.state === "running" ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : <Play className="h-4 w-4" aria-hidden="true" />}
+            {stealth.state === "offline" ? "Retry" : "Run the detectors"}
+          </button>
+        </>
+      )}
+    </div>
+  );
+}
+
+function KeyPanel({
+  attempts,
+  value,
+  onChange,
+}: {
+  attempts: { own: DecodeAttempt; other: DecodeAttempt } | null;
+  value: string;
+  onChange: (v: string) => void;
+}) {
+  const Row = ({ who, a }: { who: string; a?: DecodeAttempt }) => (
+    <div className="border-b border-[#ececec] py-2.5 last:border-0">
+      <div className="flex items-baseline justify-between gap-3">
+        <span className="text-[13px] font-medium">{who}</span>
+        {a && (
+          <span className={`rounded-full px-2 py-0.5 text-[12px] font-medium ${a.macValid ? "bg-[#fff7ed] text-[#c2410c]" : "bg-[#f5f5f5] text-[#404040]"}`}>
+            {a.macValid ? "MAC verified" : "MAC fails"}
+          </span>
+        )}
+      </div>
+      {a && (
+        <p className="mt-1 font-mono text-[12px] tabular-nums text-[#525252]">
+          codes {a.codes.map(hexWord).join(" ")} · {a.aligned}/64 on true carriers
+        </p>
+      )}
+    </div>
+  );
+  return (
+    <div className="mt-6 rounded-xl border border-[#ececec] p-4">
+      <label className="flex items-center gap-2 rounded-md border border-[#e5e5e5] px-2.5 py-1.5 focus-within:border-[#f97316]">
+        <KeyRound className="h-4 w-4 shrink-0 text-[#9ca3af]" aria-hidden="true" />
+        <input
+          value={value}
+          onChange={(e) => onChange(e.target.value)}
+          spellCheck={false}
+          className="w-full bg-transparent font-mono text-[13px] outline-none"
+          placeholder="type any key"
+          aria-label="Outsider key"
+        />
+      </label>
+      <div className="mt-2">
+        <Row who="Owner key (1111…1111)" a={attempts?.own} />
+        <Row who="Outsider key" a={attempts?.other} />
+      </div>
+      <p className="mt-2 text-[11px] leading-[1.6] text-[#9ca3af]">
+        Shortcut: reads one copy and skips tile voting and Reed–Solomon, which the untouched gene doesn&apos;t need. Even with the positions, an outsider
+        could read the codes (they are signed, not encrypted) but not sign a different owner.
+      </p>
     </div>
   );
 }

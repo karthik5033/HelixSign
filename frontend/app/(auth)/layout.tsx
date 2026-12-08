@@ -12,7 +12,6 @@ const routeTitles: Record<string, string> = {
   "/stress": "Sequencing Noise & Attack Testing",
   "/registry": "Watermark Registry",
   "/benchmark": "Steganalysis benchmark",
-  "/stego-simulation": "How Stealth Works",
   "/settings": "Host Organism & API Settings",
   "/architecture": "System Architecture",
   "/docs": "Documentation",

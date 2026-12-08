@@ -1,6 +1,8 @@
 import * as THREE from "three";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 import { SIM } from "./simulationData";
+import { GC_WINDOWS, WARDEN } from "./stegoData";
+import type { DecodeAttempt } from "./stegoKeys";
 
 /*
  * Imperative three.js scene for /simulation. Every stage of the stamping pipeline is a
@@ -9,7 +11,7 @@ import { SIM } from "./simulationData";
  * jumping, and reduced motion all fall out of the same code path.
  */
 
-export const STEP_COUNT = 8;
+export const STEP_COUNT = 11;
 
 const INK = "#171717";
 const MUTED = "#6b7280";
@@ -20,9 +22,11 @@ const ACCENT_SOFT = "#fdba74";
 const BASE_COLOR: Record<string, string> = { A: "#f97316", T: "#fdba74", G: "#262626", C: "#b8b8b8" };
 const COMPLEMENT: Record<string, string> = { A: "T", T: "A", G: "C", C: "G" };
 
-const STATION_X = [0, 16, 32, 48, 64, 84, 84, 84];
+const STATION_X = [0, 16, 32, 48, 64, 84, 84, 84, 112, 138, 164];
+/** One track dot per distinct station. */
+const DOT_X = [...new Set(STATION_X)];
 // Seconds for each station's build animation; the codon swap and the read get the most time.
-const STEP_DURATION = [2.4, 2.6, 2.4, 2.6, 3.4, 5.2, 2.6, 4.6];
+const STEP_DURATION = [2.4, 2.6, 2.4, 2.6, 3.4, 5.2, 2.6, 4.6, 5.0, 3.4, 4.2];
 
 interface View {
   target: [number, number, number];
@@ -43,6 +47,9 @@ const VIEWS: View[] = [
   { target: [84, 0.3, 0], fitW: 21, fitH: 7.4, yaw: 0, elev: 0.08, panX: true },
   { target: [84, 0.2, 0], fitW: 22, fitH: 9.6, yaw: 0.3, elev: 0.32, panX: true },
   { target: [84, -0.2, 0], fitW: 21, fitH: 8.4, yaw: -0.08, elev: 0.06, panX: true },
+  { target: [112, 0.3, 0], fitW: 23, fitH: 9.6, yaw: 0.1, elev: 0.08 },
+  { target: [138, 0.6, 0], fitW: 21.5, fitH: 9, yaw: -0.12, elev: 0.08 },
+  { target: [164, 0.2, 0], fitW: 21.5, fitH: 10.6, yaw: 0.06, elev: 0.05 },
 ];
 
 const clamp01 = (v: number) => (v < 0 ? 0 : v > 1 ? 1 : v);
@@ -84,6 +91,7 @@ export class PipelineScene {
   private disposed = false;
   private trackDots: THREE.Mesh[] = [];
   private stationRoots: THREE.Group[] = [];
+  private keyCmp: { own: DecodeAttempt; other: DecodeAttempt; otherKey: string; version: number } | null = null;
 
   private mats = {
     paper: new THREE.MeshStandardMaterial({ color: "#ffffff", roughness: 0.55, metalness: 0 }),
@@ -132,6 +140,9 @@ export class PipelineScene {
     this.buildBits(STATION_X[3]);
     this.buildCarriers(STATION_X[4]);
     this.buildHelix(STATION_X[5]);
+    this.buildKeyLayout(STATION_X[8]);
+    this.buildStealth(STATION_X[9]);
+    this.buildKeyCompare(STATION_X[10]);
 
     this.resizeObserver = new ResizeObserver(() => this.resize());
     this.resizeObserver.observe(container);
@@ -149,6 +160,11 @@ export class PipelineScene {
     this.stepStart = this.clock.getElapsedTime();
     this.camFromPos.copy(this.camPos);
     this.camFromTarget.copy(this.camTarget);
+  }
+
+  /** Real decode attempts (stegoKeys.attemptDecode) for the owner-vs-outsider station. */
+  setKeyComparison(own: DecodeAttempt, other: DecodeAttempt, otherKey: string) {
+    this.keyCmp = { own, other, otherKey, version: (this.keyCmp?.version ?? 0) + 1 };
   }
 
   dispose() {
@@ -238,7 +254,7 @@ export class PipelineScene {
     for (const r of this.stationRoots) r.visible = Math.abs(r.position.x - this.camTarget.x) < 15;
 
     this.trackDots.forEach((d, i) => {
-      (d.material as THREE.MeshStandardMaterial).color.set(i === Math.min(this.step, 5) ? ACCENT : "#d4d4d4");
+      (d.material as THREE.MeshStandardMaterial).color.set(i === DOT_X.indexOf(STATION_X[this.step]) ? ACCENT : "#d4d4d4");
     });
 
     this.renderer.render(this.scene, this.camera);
@@ -340,8 +356,8 @@ export class PipelineScene {
 
   private buildTrack() {
     const y = -4.4;
-    this.scene.add(this.line([new THREE.Vector3(-8, y, 0), new THREE.Vector3(96, y, 0)], "#e5e5e5"));
-    for (const x of STATION_X.slice(0, 6)) {
+    this.scene.add(this.line([new THREE.Vector3(-8, y, 0), new THREE.Vector3(178, y, 0)], "#e5e5e5"));
+    for (const x of DOT_X) {
       const dot = new THREE.Mesh(
         new THREE.SphereGeometry(0.09, 16, 16),
         new THREE.MeshStandardMaterial({ color: "#d4d4d4", roughness: 0.5 }),
@@ -816,6 +832,265 @@ export class PipelineScene {
       scanner.position.x = scanX;
       const badgeIn = easeOut(clamp01((p7 - 0.85) / 0.15));
       this.fade(badge, badgeIn);
+    });
+  }
+
+  // ---------------------------------------------------------------- hiding stations (steps 9–11)
+
+  private station(x0: number) {
+    const root = new THREE.Group();
+    root.position.x = x0;
+    this.scene.add(root);
+    this.stationRoots.push(root);
+    return root;
+  }
+
+  /** The whole sfGFP gene as a double helix, one instanced rung per codon, recoloured per codon each frame. */
+  private geneHelix(parent: THREE.Object3D, y: number) {
+    const n = SIM.codonCount;
+    const rise = 0.08;
+    const radius = 0.8;
+    const twist = 0.42;
+    const groove = 2.3;
+    const startX = -((n - 1) * rise) / 2;
+    const at = (i: number, off = 0) => {
+      const th = i * twist + off;
+      return new THREE.Vector3(startX + i * rise, y + Math.cos(th) * radius, Math.sin(th) * radius);
+    };
+    const strandMat = this.mats.strand.clone();
+    for (const off of [0, groove]) {
+      const pts: THREE.Vector3[] = [];
+      for (let i = -1.5; i <= n + 0.5; i += 0.25) pts.push(at(i, off));
+      parent.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 1000, 0.045, 8), strandMat));
+    }
+    const rungs = new THREE.InstancedMesh(
+      new THREE.CylinderGeometry(0.055, 0.055, 1, 8),
+      new THREE.MeshStandardMaterial({ roughness: 0.45 }),
+      n,
+    );
+    const dummy = new THREE.Object3D();
+    const up = new THREE.Vector3(0, 1, 0);
+    const color = new THREE.Color("#efefef");
+    for (let i = 0; i < n; i += 1) {
+      const a = at(i);
+      const dir = at(i, groove).sub(a);
+      dummy.position.copy(a).addScaledVector(dir, 0.5);
+      dummy.quaternion.setFromUnitVectors(up, dir.clone().normalize());
+      dummy.scale.set(1, dir.length(), 1);
+      dummy.updateMatrix();
+      rungs.setMatrixAt(i, dummy.matrix);
+      rungs.setColorAt(i, color);
+    }
+    parent.add(rungs);
+    return {
+      startX,
+      xOf: (i: number) => startX + i * rise,
+      paint: (colorOf: (i: number) => THREE.Color) => {
+        for (let i = 0; i < n; i += 1) rungs.setColorAt(i, colorOf(i));
+        if (rungs.instanceColor) rungs.instanceColor.needsUpdate = true;
+      },
+    };
+  }
+
+  private readonly C = {
+    off: new THREE.Color("#f1f1f1"),
+    idle: new THREE.Color("#cdcdcd"),
+    accent: new THREE.Color(ACCENT),
+    soft: new THREE.Color(ACCENT_SOFT),
+    ink: new THREE.Color("#262626"),
+  };
+
+  /** Step 9: master key → HKDF → HMAC-DRBG → shuffle decides which codons carry which bit. */
+  private buildKeyLayout(x0: number) {
+    const root = this.station(x0);
+    const helix = this.geneHelix(root, -1.1);
+    const rank = new Map<number, number>(SIM.positions.map((pos, k) => [pos, k]));
+
+    const chainY = 3.25;
+    const chain = [
+      "master key (secret)",
+      `HKDF(CARRIER_SALT, HKDF_INFO|${SIM.sequenceLength})`,
+      "HMAC-DRBG stream",
+      `Fisher–Yates over ${SIM.eligibleCodons} codons`,
+    ].map((text, i) => {
+      const l = this.label(text, { size: 0.24, weight: 600, mono: i === 1, bg: i === 0 ? INK : "#ffffff", border: i === 0 ? undefined : "#e5e5e5", color: i === 0 ? "#ffffff" : INK });
+      l.position.set(-7.5 + i * 5.2, chainY, 0);
+      root.add(l);
+      return l;
+    });
+    const arrows = [0, 1, 2].map((i) => {
+      const a = this.line([new THREE.Vector3(-7.5 + i * 5.2 + 1.55, chainY, 0), new THREE.Vector3(-7.5 + (i + 1) * 5.2 - 2.2, chainY, 0)], ACCENT);
+      root.add(a);
+      return a;
+    });
+    const keyRing = new THREE.Mesh(new THREE.TorusGeometry(0.34, 0.07, 16, 48), this.mats.ink.clone());
+    keyRing.position.set(-10.2, chainY, 0);
+    root.add(keyRing);
+
+    const tags = SIM.positions.slice(0, 4).map((pos, k) => {
+      const x = helix.xOf(pos);
+      const tag = this.label(`bit ${k} → codon ${pos}`, { size: 0.19, mono: true, weight: 600, color: ACCENT });
+      tag.position.set(x, 1.55 + (k % 2) * 0.42, 0);
+      const stem = this.line([new THREE.Vector3(x, 1.35 + (k % 2) * 0.42, 0), new THREE.Vector3(x, -0.2, 0)], ACCENT_SOFT);
+      root.add(tag, stem);
+      return { tag, stem, k };
+    });
+    const note = this.label("lit in key order: bits 0–127 orange, the repeated copy light orange, grey = can't carry", {
+      size: 0.2,
+      color: MUTED,
+      weight: 500,
+    });
+    note.position.set(0, -2.75, 0);
+    root.add(note);
+
+    const color = new THREE.Color();
+    this.updaters.push((ps, t) => {
+      const p = ps[8];
+      chain.forEach((l, i) => this.fade(l, easeOut(stagger(clamp01(p / 0.4), i, 4, 0.4))));
+      arrows.forEach((a, i) => this.fade(a, easeOut(stagger(clamp01(p / 0.4), i + 1, 4, 0.4))));
+      this.fade(keyRing, easeOut(clamp01(p / 0.15)));
+      if (!this.reducedMotion) keyRing.rotation.y = t * 1.2;
+      const lit = (k: number) => easeOut(clamp01((p - 0.35 - (k / SIM.eligibleCodons) * 0.55) / 0.08));
+      helix.paint((i) => {
+        if (SIM.eligibility[i] !== "1") return this.C.off;
+        const k = rank.get(i)!;
+        return color.copy(this.C.idle).lerp(k < 128 ? this.C.accent : this.C.soft, lit(k));
+      });
+      for (const g of tags) {
+        const q = lit(g.k);
+        this.fade(g.tag, q);
+        this.fade(g.stem, q);
+      }
+      this.fade(note, easeOut(clamp01((p - 0.6) / 0.3)));
+    });
+  }
+
+  /** Step 10: does the stamp still look like a natural gene? GC per window, and how well a trained warden can tell. */
+  private buildStealth(x0: number) {
+    const root = this.station(x0);
+    const base = -2.0;
+    const scale = 4.3;
+    const geo = new RoundedBoxGeometry(1, 1, 1, 2, 0.04);
+    const bars: { mesh: THREE.Mesh; h: number; i: number }[] = [];
+    const bar = (x: number, h: number, mat: THREE.Material, w: number, i: number) => {
+      const mesh = new THREE.Mesh(geo, mat);
+      mesh.scale.set(w, h, w);
+      mesh.position.set(x, base + h / 2, 0);
+      root.add(mesh);
+      bars.push({ mesh, h, i });
+    };
+    const greyMat = new THREE.MeshStandardMaterial({ color: "#cfcfcf", roughness: 0.5 });
+    GC_WINDOWS.forEach((w, i) => {
+      const x = -9.2 + i * 0.86;
+      bar(x - 0.17, (w.before / 100) * scale, greyMat, 0.3, i);
+      bar(x + 0.17, (w.after / 100) * scale, this.mats.accent, 0.3, i);
+    });
+    const gcTitle = this.label("GC % per 24-codon window", { size: 0.26, weight: 600 });
+    gcTitle.position.set(-5.3, 3.75, 0);
+    const gcLegend = this.label(`grey original ${SIM.gcBefore}%  ·  orange stamped ${SIM.gcAfter}%`, { size: 0.2, color: MUTED, weight: 500 });
+    gcLegend.position.set(-5.3, 3.2, 0);
+    root.add(gcTitle, gcLegend);
+
+    const aucTitle = this.label("informed-warden AUC, k-mer detector", { size: 0.26, weight: 600 });
+    aucTitle.position.set(5.4, 3.75, 0);
+    const aucSub = this.label("no GAN: NMC is a masked-codon Transformer host model", { size: 0.2, color: MUTED, weight: 500 });
+    aucSub.position.set(5.4, 3.2, 0);
+    root.add(aucTitle, aucSub);
+    const tone: Record<string, THREE.Material> = {
+      helixsign: this.mats.ink,
+      dpe_neural: this.mats.accent,
+    };
+    const valueLabels = WARDEN.map((w, i) => {
+      const x = 2.0 + i * 1.38;
+      bar(x, w.kmer * scale, tone[w.scheme] ?? greyMat, 0.62, i + GC_WINDOWS.length);
+      const name = this.label(w.short, { size: 0.17, color: w.scheme === "dpe_neural" ? ACCENT : MUTED, weight: 500 });
+      name.position.set(x, base - 0.35 - (i % 2) * 0.32, 0);
+      const val = this.label(w.kmer.toFixed(3), { size: 0.17, mono: true, weight: 600 });
+      val.position.set(x, base + w.kmer * scale + 0.3, 0);
+      root.add(name, val);
+      return val;
+    });
+    const chance = this.line([new THREE.Vector3(1.4, base + 0.5 * scale, 0), new THREE.Vector3(9.55, base + 0.5 * scale, 0)], ACCENT);
+    const chanceLabel = this.label("0.5 = can't tell", { size: 0.17, color: ACCENT, weight: 600 });
+    chanceLabel.position.set(10.4, base + 0.5 * scale, 0);
+    root.add(chance, chanceLabel);
+    const total = GC_WINDOWS.length + WARDEN.length;
+
+    this.updaters.push((ps) => {
+      const p = ps[9];
+      for (const b of bars) {
+        const q = easeOut(stagger(p, b.i, total, 0.35));
+        b.mesh.scale.y = Math.max(0.001, b.h * q);
+        b.mesh.position.y = base + (b.h * q) / 2;
+      }
+      valueLabels.forEach((v, i) => this.fade(v, easeOut(stagger(p, i + GC_WINDOWS.length, total, 0.35))));
+      const late = easeOut(clamp01((p - 0.55) / 0.3));
+      this.fade(chance, late);
+      this.fade(chanceLabel, late);
+    });
+  }
+
+  /** Step 11: the owner's key reads the true carriers and the MAC holds; an outsider's key reads noise. */
+  private buildKeyCompare(x0: number) {
+    const root = this.station(x0);
+    const rows = [
+      { y: 2.0, helix: this.geneHelix(root, 2.0) },
+      { y: -2.2, helix: this.geneHelix(root, -2.2) },
+    ];
+    const dyn = new THREE.Group();
+    root.add(dyn);
+    let built = 0;
+    let labels: THREE.Sprite[] = [];
+    const truth = new Map<number, number>(SIM.positions.slice(0, 64).map((pos, k) => [pos, k]));
+    const color = new THREE.Color();
+
+    const rebuild = () => {
+      const cmp = this.keyCmp!;
+      for (const l of labels) {
+        l.material.map?.dispose();
+        l.material.dispose();
+        dyn.remove(l);
+      }
+      const hex16 = (v: number) => `0x${v.toString(16).toUpperCase().padStart(4, "0")}`;
+      const shown = cmp.otherKey.length > 22 ? `${cmp.otherKey.slice(0, 20)}…` : cmp.otherKey;
+      labels = [
+        this.label("owner key 1111…1111", { size: 0.24, weight: 600 }),
+        this.label(cmp.own.macValid ? `MAC ${hex16(cmp.own.mac)} = ${hex16(cmp.own.expectedMac)} · verified ${SIM.names.owner}` : "MAC fails", {
+          size: 0.24, weight: 600, color: "#ffffff", bg: cmp.own.macValid ? ACCENT : INK,
+        }),
+        this.label(`outsider key “${shown}”`, { size: 0.24, weight: 600 }),
+        this.label(
+          cmp.other.macValid
+            ? `MAC ${hex16(cmp.other.mac)} = ${hex16(cmp.other.expectedMac)} · verified ${SIM.names.owner}`
+            : `MAC ${hex16(cmp.other.mac)} ≠ ${hex16(cmp.other.expectedMac)} · not verified`,
+          { size: 0.24, weight: 600, color: "#ffffff", bg: cmp.other.macValid ? ACCENT : INK },
+        ),
+      ];
+      labels[0].position.set(-6.4, rows[0].y + 1.5, 0);
+      labels[1].position.set(4.4, rows[0].y + 1.5, 0);
+      labels[2].position.set(-6.4, rows[1].y + 1.5, 0);
+      labels[3].position.set(4.4, rows[1].y + 1.5, 0);
+      dyn.add(...labels);
+      built = cmp.version;
+    };
+
+    this.updaters.push((ps) => {
+      const p = ps[10];
+      const cmp = this.keyCmp;
+      if (cmp && cmp.version !== built) rebuild();
+      const reads = cmp ? [cmp.own.positions.slice(0, 64), cmp.other.positions.slice(0, 64)] : [[], []];
+      rows.forEach((row, r) => {
+        const order = new Map<number, number>(reads[r].map((pos, k) => [pos, k]));
+        row.helix.paint((i) => {
+          if (SIM.eligibility[i] !== "1") return this.C.off;
+          const k = order.get(i);
+          if (k === undefined) return this.C.idle;
+          const q = easeOut(clamp01((p - 0.1 - (k / 64) * 0.6) / 0.1));
+          const onTruth = truth.get(i) === k;
+          return color.copy(this.C.idle).lerp(onTruth ? this.C.accent : this.C.ink, q);
+        });
+      });
+      labels.forEach((l, i) => this.fade(l, i % 2 === 0 ? easeOut(clamp01(p / 0.2)) : easeOut(clamp01((p - 0.75) / 0.2))));
     });
   }
 }
