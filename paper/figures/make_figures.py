@@ -397,7 +397,7 @@ def make_fig_noise(noise_data: dict) -> None:
 
     lines = [l1] + l2
     labels = [l.get_label() for l in lines]
-    ax_l.legend(lines, labels, loc="center right", frameon=True, framealpha=0.92, edgecolor="#CCCCCC")
+    ax_l.legend(lines, labels, loc="center left", frameon=True, framealpha=0.92, edgecolor="#CCCCCC")
 
     # Right panel: Indel channels (recovery vs rate)
     ax_r = axes[1]
@@ -501,7 +501,7 @@ def make_fig_dpe_grouping() -> None:
     ]
     y_cursor = 2.45
     for idx, (label, prob, col) in enumerate(outcomes):
-        bar_w = prob * 8.0
+        bar_w = prob * 5.5
         ax.add_patch(FancyBboxPatch(
             (0.25, y_cursor - 0.28), bar_w, 0.28,
             boxstyle="round,pad=0.01,rounding_size=0.02",

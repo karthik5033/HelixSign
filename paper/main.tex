@@ -6,6 +6,7 @@
 \usepackage{cite}
 \usepackage{url}
 \usepackage{xcolor}
+\usepackage{stfloats} % lets the wide noise figure sit at a column bottom instead of on its own float page
 
 \newcommand{\TODO}[1]{\textbf{[TODO: #1]}}
 
@@ -52,7 +53,7 @@ Crucially, we uncover a methodological pitfall in how such watermarks are benchm
 \subsection{Contributions}
 This paper presents HelixSign, a cryptographically authenticated and distribution-preserving DNA watermarking framework, with the following four contributions:
 \begin{enumerate}
-    \item \textbf{Kerckhoffs Informed-Warden Diagnosis:} We construct a cross-scheme steganalysis benchmark ($5 \times 5$ train-by-test matrix across 3 seeds on disjoint \emph{E. coli} K-12 gene partitions) and demonstrate that mis-specified (naive-trained) evaluation understates Rank-2 RSCU detectability by more than $0.43$ AUC points ($0.4806$ vs.\ $0.9132$ on $k$-mer XGBoost).
+    \item \textbf{Kerckhoffs Informed-Warden Diagnosis:} We construct a cross-scheme steganalysis benchmark ($6 \times 6$ train-by-test matrix across 3 seeds on disjoint \emph{E. coli} K-12 gene partitions) and demonstrate that mis-specified (naive-trained) evaluation understates Rank-2 RSCU detectability by more than $0.43$ AUC points ($0.4806$ vs.\ $0.9132$ on $k$-mer XGBoost).
     \item \textbf{Distribution-Preserving Embedding (DPE) for DNA:} Adapting provably secure adaptive dynamic grouping (ADG)~\cite{zhang2021adg} to the synonymous codon manifold, we design keyed group-balanced block coding with bounded block length ($\le 10$ carriers) to contain mutation blast radius, exact keyless block decoding, and three hierarchical host models (\texttt{global}, \texttt{gene}, and dicodon \texttt{context}).
     \item \textbf{Neural Masked-Codon Host Model (NMC-DPE):} We formulate a fourth DPE host model using a Transformer encoder over codon and amino acid embeddings that predicts each carrier site's synonymous distribution exclusively from the invariant protein and unmodified non-carrier codons, ensuring exact encoder--decoder synchronization and relating model cross-entropy directly to Cachin's $\epsilon$-security bound~\cite{cachin1998}.
     \item \textbf{End-to-End Verification and Empirical Audit:} We integrate HKDF-SHA256 carrier selection, 16-bit truncated HMAC authentication, and systematic Reed--Solomon $\mathrm{RS}(16,8)$ error/erasure coding over $\mathrm{GF}(256)$~\cite{reed1960}, and report exhaustive protein invariance ($4,290$ CDS, $0$ violations), capacity--stealth trade-offs ($8$ to $128$ carriers), and honest raw-channel substitution and indel benchmarks.
@@ -138,6 +139,7 @@ The stealth of DPE is limited by how accurately $P_{\text{host}}$ reflects real 
     \item \textbf{\texttt{global} Mode:} Uses genome-wide codon counts per synonymous family across the host organism. Matches marginal codon frequencies only.
     \item \textbf{\texttt{gene} Mode:} Real genes exhibit gene-specific codon bias (e.g., high vs.\ low expression). We estimate $P_{\text{gene}}(c \mid a)$ by counting codons strictly at \emph{non-carrier} sites $i \notin \mathcal{C}$ and smoothing toward the global prior with weight $\alpha_{\text{gene}} = 8.0$:
     \begin{equation}
+    \footnotesize
     P_{\text{gene}}(c \mid a) = \frac{\alpha_{\text{gene}}\, P_{\text{global}}(c \mid a) + \mathrm{count}_{\notin \mathcal{C}}(c)}{\sum_{c' \in \mathcal{S}(a)} \bigl(\alpha_{\text{gene}}\, P_{\text{global}}(c' \mid a) + \mathrm{count}_{\notin \mathcal{C}}(c')\bigr)}.
     \end{equation}
     Because embedding never alters non-carrier sites, encoder and decoder reproduce $P_{\text{gene}}$ identically with zero side channel.
@@ -171,6 +173,7 @@ Consequently, the encoder and decoder compute bit-for-bit identical conditional 
 \subsubsection{Training Objective and Relation to Cachin Security}
 The model is trained on the disjoint training split of native \emph{E. coli} K-12 genes by randomly masking approximately $20\%$ of eligible codon positions per gene (preserving all amino acid tokens) and minimizing the masked cross-entropy loss in bits per site:
 \begin{equation}
+\small
 \mathcal{L}_{\text{NMC}} = -\mathbb{E}_{s \sim P_{\text{host}},\, \mathcal{M}} \left[ \frac{1}{|\mathcal{M}|} \sum_{i \in \mathcal{M}} \log_2 P_{\text{NMC}}(c_i \mid a_i, s_{\setminus \mathcal{M}}) \right].
 \end{equation}
 Since $\mathcal{L}_{\text{NMC}} = H(P_{\text{host}} \mid a, s_{\setminus \mathcal{M}}) + D_{\mathrm{KL}}(P_{\text{host}} \| P_{\text{NMC}})$, minimizing cross-entropy directly tightens Cachin's KL $\epsilon$-security bound~\cite{cachin1998} between native and DPE-sampled carrier distributions. We train for $60$ epochs with Adam at learning rate $3\times10^{-4}$, batch size $8$, and a $20\%$ masking rate on the $2{,}655$ training-split genes, selecting the checkpoint with the lowest validation cross-entropy. The best held-out value is $1.5302$ bits/site, against $1.5349$ for the dicodon-context table and $1.5721$ for the genome-wide table, over the same $34{,}321$ masked validation sites.
@@ -191,7 +194,7 @@ We evaluate statistical detectability using two complementary warden architectur
     \item \textbf{1D-CNN Detector:} One-hot encodes $256\text{ bp}$ DNA windows ($4 \times 256$) through three 1D convolutional blocks ($32 \times 7$, $64 \times 5$, $128 \times 3$ with BatchNorm, ReLU, and MaxPool), global average pooling, and a 64-unit MLP head with $0.3$ dropout, trained for $15$ epochs with Adam ($\text{lr}=10^{-3}$) on random windows and scored at test time by maximum probability over overlapping windows (stride $128\text{ bp}$).
 \end{enumerate}
 
-To construct the Kerckhoffs informed-warden matrix, we evaluate five schemes (\texttt{naive}, \texttt{helixsign}, \texttt{dpe\_global}, \texttt{dpe\_gene}, \texttt{dpe\_context}) across three random seeds ($\{42, 100, 2026\}$) with $M=64$ carrier sites and DPE slack $s=6$ bits. Crucially, training and test corpora use distinct secret key seeds (`train_key` vs.\ `train_key + 500`) and disjoint gene sets, ensuring the warden learns algorithmic artifacts rather than memorized keys or genes.
+To construct the Kerckhoffs informed-warden matrix, we evaluate six schemes (\texttt{naive}, \texttt{helixsign}, \texttt{dpe\_global}, \texttt{dpe\_gene}, \texttt{dpe\_context}, \texttt{dpe\_neural}) across three random seeds ($\{42, 100, 2026\}$) with $M=64$ carrier sites and DPE slack $s=6$ bits. Crucially, training and test corpora use distinct secret key seeds (\texttt{train\_key} vs.\ \texttt{train\_key\,+\,500}) and disjoint gene sets, ensuring the warden learns algorithmic artifacts rather than memorized keys or genes.
 
 \subsection{Invariance, Capacity--Stealth Sweep, and Noise Benchmarks}
 \begin{itemize}
@@ -207,9 +210,9 @@ To construct the Kerckhoffs informed-warden matrix, we evaluate five schemes (\t
 Across all $4,290$ verified \emph{E. coli} K-12 CDS ($0$ skipped), full-capacity embedding evaluated $765,026$ synonymous codon mutations in $6.07\text{ s}$ with \textbf{zero amino acid translation violations} ($100.0\%$ protein identity). Unconstrained full-capacity substitution created $192$ new homopolymer runs exceeding $4\text{ bp}$ across the $4,290$ genes, motivating synthesis-safety filtering at the embedder/API boundary.
 
 \subsection{The Informed-Warden Finding and Cross-Scheme Matrix}
-Table~\ref{tab:warden_summary} and Fig.~\ref{fig:informed_vs_uninformed} expose the sharp divergence between mis-specified (naive-trained) and informed-warden evaluation, while Fig.~\ref{fig:warden_heatmap} presents the full $5 \times 5$ cross-scheme ROC AUC matrices.
+Table~\ref{tab:warden_summary} and Fig.~\ref{fig:informed_vs_uninformed} expose the sharp divergence between mis-specified (naive-trained) and informed-warden evaluation, while Fig.~\ref{fig:warden_heatmap} presents the full $6 \times 6$ cross-scheme ROC AUC matrices.
 
-\begin{table}[t]
+\begin{table*}[t]
 \centering
 \caption{Informed-Warden vs.\ Naive-Trained ROC AUC ($\text{mean} \pm \text{std}$ over 3 seeds; $M=64$ carriers, $s=6$ slack)}
 \label{tab:warden_summary}
@@ -225,23 +228,23 @@ Rank-2 RSCU & $0.4806 \pm 0.016$ & $0.9132 \pm 0.005$ & $0.4824 \pm 0.019$ & $0.
 DPE-Global & $0.5832 \pm 0.005$ & $0.8032 \pm 0.005$ & $0.5051 \pm 0.016$ & $0.6066 \pm 0.021$ \\
 DPE-Gene & $0.5832 \pm 0.009$ & $0.7962 \pm 0.010$ & $0.5028 \pm 0.011$ & $0.5977 \pm 0.016$ \\
 DPE-Context & $0.5523 \pm 0.009$ & $0.7388 \pm 0.011$ & $0.5029 \pm 0.018$ & $0.5590 \pm 0.015$ \\
-NMC-DPE & $0.5847$ & $0.7945$ & $0.4979$ & $0.5854$ \\
+NMC-DPE & $0.5847 \pm 0.012$ & $0.7945 \pm 0.010$ & $0.4979 \pm 0.013$ & $0.5854 \pm 0.012$ \\
 \bottomrule
 \multicolumn{5}{l}{\footnotesize $^\dagger$Trained on \texttt{naive} for all non-naive schemes; trained on \texttt{helixsign} for \texttt{naive}.}
 \end{tabular}
-\end{table}
+\end{table*}
 
 \begin{figure*}[t]
     \centering
     \includegraphics[width=\textwidth]{figures/fig_warden_heatmap.png}
-    \caption{Kerckhoffs $5 \times 5$ steganalysis matrix (mean ROC AUC over 3 seeds on 568 held-out test genes) for (a) $k$-mer XGBoost and (b) 1D CNN. Highlighted diagonals denote the informed warden (trained on the target scheme with an independent key); off-diagonals denote mis-specified wardens.}
+    \caption{Kerckhoffs $6 \times 6$ steganalysis matrix (mean ROC AUC over 3 seeds on 568 held-out test genes) for (a) $k$-mer XGBoost and (b) 1D CNN. Highlighted diagonals denote the informed warden (trained on the target scheme with an independent key); off-diagonals denote mis-specified wardens.}
     \label{fig:warden_heatmap}
 \end{figure*}
 
 \begin{figure*}[t]
     \centering
     \includegraphics[width=\textwidth]{figures/fig_informed_vs_uninformed.png}
-    \caption{Mis-specified (naive-trained) versus Kerckhoffs informed-warden ROC AUC across all five evaluated schemes for (a) $k$-mer XGBoost and (b) 1D CNN. Error bars indicate standard deviation across seeds $\{42, 100, 2026\}$.}
+    \caption{Mis-specified (naive-trained) versus Kerckhoffs informed-warden ROC AUC across all six evaluated schemes for (a) $k$-mer XGBoost and (b) 1D CNN. Error bars indicate standard deviation across seeds $\{42, 100, 2026\}$.}
     \label{fig:informed_vs_uninformed}
 \end{figure*}
 
@@ -255,7 +258,7 @@ Notably, the residual $0.7388$ $k$-mer AUC of \texttt{dpe\_context} at $M=64$ in
 \subsection{Capacity--Stealth Trade-Off}
 Figure~\ref{fig:sweep} and Table~\ref{tab:sweep} report the capacity--stealth frontier of \texttt{dpe\_context} ($s=6$, $\approx 0.46$ bits/site) against an informed $k$-mer XGBoost warden as the number of carrier sites $M$ increases from $8$ to $128$ (seed $42$). At $M=8$ carriers, the watermark is nearly indistinguishable from native \emph{E. coli} genes (AUC $0.5204$, accuracy $51.50\%$). Detectability rises smoothly with embedded capacity: $0.5422$ at $M=16$, $0.6117$ at $M=32$, $0.7316$ at $M=64$, and $0.8501$ at $M=128$. Thus, practitioners can trade payload redundancy against statistical stealth by choosing $M$ according to threat exposure.
 
-\begin{table}[t]
+\begin{table*}[t]
 \centering
 \caption{Capacity--Stealth Frontier for \texttt{dpe\_context} ($s=6$, seed 42, $k$-mer XGBoost Informed Warden)}
 \label{tab:sweep}
@@ -271,7 +274,7 @@ Figure~\ref{fig:sweep} and Table~\ref{tab:sweep} report the capacity--stealth fr
 128 & $\sim 58.9$ & 0.8501 & 0.7861 \\
 \bottomrule
 \end{tabular}
-\end{table}
+\end{table*}
 
 \begin{figure}[t]
     \centering
@@ -283,7 +286,7 @@ Figure~\ref{fig:sweep} and Table~\ref{tab:sweep} report the capacity--stealth fr
 \subsection{Channel Noise Robustness and Indel Limitations}
 Figure~\ref{fig:noise} and Table~\ref{tab:noise} summarize raw (pre-ECC) bit recovery over five \emph{E. coli} test genes ($30$ Monte Carlo trials each, $64$ bits/gene). Under substitution noise, raw extraction degrades gracefully because reading frames stay intact: recovery is $100.00\%$ at $0.1\%$, $99.45\%$ at $0.5\%$, $97.67\%$ at $1.0\%$, $96.88\%$ at $2.0\%$, $95.00\%$ at $3.0\%$, and $92.86\% \pm 1.06\%$ (raw BER $7.14\%$) even at $5.0\%$ per-base substitution rate---well within the correction budget of tiled $\mathrm{RS}(16,8)$.
 
-\begin{table}[t]
+\begin{table*}[t]
 \centering
 \caption{Raw (Pre-ECC) Recovery and Erasure Rates Across Biological Noise Channels (5 Genes $\times$ 30 Trials)}
 \label{tab:noise}
@@ -313,11 +316,11 @@ Combined Indel & 1.0\% & $12.6\% \pm 5.4\%$  & 84.7\% & 18.78\% \\
 Combined Indel & 2.0\% & $5.8\% \pm 4.1\%$   & 92.0\% & 24.79\% \\
 \bottomrule
 \end{tabular}
-\end{table}
+\end{table*}
 
-\begin{figure*}[t]
+\begin{figure*}[!b]
     \centering
-    \includegraphics[width=\textwidth]{figures/fig_noise.png}
+    \includegraphics[width=0.86\textwidth]{figures/fig_noise.png}
     \caption{Raw (pre-ECC) channel robustness macro-averaged over five \emph{E. coli} test genes ($600\text{--}2,973\text{ nt}$, $30$ trials/gene). (a) Under nucleotide substitutions, raw bit recovery remains $>92.8\%$ up to $5\%$ mutation rate. (b) Under indels without reference-assisted per-carrier realignment, the conservative global frame-integrity gate causes rapid erasure above $0.1\%$ indel rate.}
     \label{fig:noise}
 \end{figure*}
