@@ -72,6 +72,8 @@ export const DOCS_NAV_GROUPS: NavGroup[] = [
       { id: "synthesis-constraints", label: "Synthesis & Motifs", iconName: "CheckCircle2" },
       { id: "model-benchmarks", label: "Steganalysis AUC", iconName: "BarChart3" },
       { id: "media-encoding", label: "File, Image & Audio", iconName: "Share2" },
+      { id: "structure-provenance", label: "3D Structure", iconName: "Crosshair" },
+      { id: "model-fingerprinting", label: "Model Weights", iconName: "Layers" },
       { id: "research-journey", label: "Research Journey", iconName: "BookOpen" },
     ],
   },
@@ -1569,6 +1571,125 @@ cd ml && .\\.venv\\Scripts\\python.exe training/run_phase5_experiments.py`,
         { title: "Evaluation Results", desc: "Summary of every benchmark output table.", id: "eval-results" },
         { title: "Research Journey", desc: "Phases 00–07 story and caveats.", id: "research-journey" },
         { title: "Documentation Home", desc: "Return to the docs landing page.", id: "overview" },
+      ],
+    },
+  },
+  "structure-provenance": {
+    id: "structure-provenance",
+    category: "PIPELINE CORE",
+    categoryTitle: "Pipeline Core",
+    subcategory: "3D Coordinates",
+    title: "3D Structure Provenance",
+    readingTime: "6 min read",
+    lead: "Keyed Quantization Index Modulation (QIM) coordinate watermarking for PDB/mmCIF proteins and OBJ/STL 3D meshes with Kabsch alignment.",
+    badges: ["PDB / mmCIF", "OBJ / STL", "QIM Δ=0.006 Å", "Kabsch SVD"],
+    content: {
+      overviewText:
+        "3D Structure Provenance (frontend/lib/meshStego.ts, frontend/lib/structureFormats.ts) embeds a 96-bit ownership payload (32-bit owner ID, 32-bit unix-minutes timestamp, 32-bit truncated HMAC-SHA256 tag) directly into 3D atomic or vertex coordinates. Using HKDF-SHA256 (salt HelixSign-Mesh-v1), it derives three subkeys: selectionKey to rank carriers by immutable atomKey (chain:resSeq:resName:name:altLoc) or vertex index, directionKey for a per-carrier unit vector and dither, and macKey for authentication. Coordinates are quantized onto a step Δ = 0.006 Å lattice (max shift ±Δ/2 = ±0.003 Å), which satisfies Δ/4 > 0.0005 Å so 3-decimal PDB (%8.3f) formatting cannot flip bits. Hydrogens (element H) and solvent waters (HOH) are excluded by default. Because typical crystallographic resolution is 1.5–2.5 Å, a 0.003 Å shift is physically negligible: on 1CRN.pdb, structureFitness.ts measures rmsdAll = 0.00174 Å, phiPsiMaxDeltaDeg = 0.423°, and 0 secondary-structure changes.",
+      keyPoints: [
+        {
+          title: "Supported File Formats (≤ 10 MB)",
+          description:
+            "Parses and round-trips .pdb (ATOM/HETATM fixed columns, preserving HEADER/REMARK/TER/CONECT), .cif/.mmcif (_atom_site loop), .obj (v/f lines), and ASCII .stl.",
+        },
+        {
+          title: "Blind vs. Kabsch-Aligned Verification",
+          description:
+            "Blind mode reads QIM bits directly from suspect coordinates. If a reference original is provided, aligned mode runs Kabsch 3×3 SVD superposition on matched atomKeys to recover arbitrary 3D rotation and translation.",
+        },
+        {
+          title: "Using the /mesh-stego Studio Tabs",
+          description:
+            "Embed stamps a structure and exports the watermarked file + JSON certificate; Extract runs blind or aligned decoding; Attack Lab & Fitness runs 19 seeded attacks, noise/crop sweeps, Ramachandran scatter, and bond-delta histograms; Architecture & Settings configure Δ, redundancy R, and carrier exclusions.",
+        },
+      ],
+      mathFormula: {
+        title: "Keyed QIM Lattice & 3-Decimal Rounding Safety",
+        formula: "c' = c + (q_b(c · u_k) - c · u_k) u_k,   |Δc| ≤ Δ/2 = 0.003 Å,   Δ/4 = 0.0015 Å > 0.0005 Å",
+        explanation:
+          "Each carrier projects its coordinate onto a keyed unit vector u_k, snaps to the nearest lattice point for bit b ∈ {0, 1} with step Δ = 0.006 Å, and protects the 96-bit payload with R = max(3, floor(N / 96)) majority voting.",
+      },
+      tableData: {
+        headers: ["Attack (1CRN.pdb / 1UBQ.pdb)", "Mode", "Outcome", "Notes from meshAttacks.test.ts"],
+        rows: [
+          ["rigidTransform (random R + t)", "aligned", "VERIFIED", "Recovered via Kabsch superposition against reference"],
+          ["shuffleOrder / renumberSerials / stripHeaders", "blind", "VERIFIED", "Carriers keyed by atomKey, not file row or serial"],
+          ["convertFormat (PDB ↔ mmCIF)", "blind", "VERIFIED", "Coordinates preserved across _atom_site round-trip"],
+          ["cropFraction p=0.05, p=0.10 (1CRN)", "aligned", "VERIFIED", "R-fold majority vote tolerates partial deletion (p=0.20 on 1UBQ)"],
+          ["roundDecimals(2) (0.01 Å)", "blind", "FAILS (NOT_FOUND)", "0.01 Å rounding erases a 0.006 Å QIM lattice"],
+          ["gaussianNoise (sigma=0.01 Å)", "blind", "FAILS (NOT_FOUND)", "Jitter exceeds Δ/2 = 0.003 Å lattice boundary"],
+          ["reEmbedWithOtherKey", "blind", "NOT_FOUND", "Second-key overwrite disrupts original carrier bits"],
+        ],
+      },
+      callout: {
+        type: "caution",
+        title: "Honest Limits",
+        text: "Blind mode does not survive rigid rotation/translation (use aligned mode with the reference file). Coordinate rounding to 2 decimals (0.01 Å), heavy noise (σ ≥ 0.01 Å), or molecular dynamics / structural re-refinement will erase the 0.006 Å lattice.",
+      },
+      relatedTopics: [
+        { title: "Model Weights Fingerprinting", desc: "Spread-spectrum watermarking for .safetensors checkpoints.", id: "model-fingerprinting" },
+        { title: "Keys & Integrity", desc: "HKDF-SHA256 subkey derivation and HMAC verification.", id: "keys-integrity" },
+        { title: "Threat Model", desc: "Adversarial assumptions and scope across HelixSign.", id: "threat-model" },
+      ],
+    },
+  },
+  "model-fingerprinting": {
+    id: "model-fingerprinting",
+    category: "PIPELINE CORE",
+    categoryTitle: "Pipeline Core",
+    subcategory: "AI Weights",
+    title: "Model Weights Fingerprinting",
+    readingTime: "6 min read",
+    lead: "White-box spread-spectrum projection watermarking for .safetensors checkpoints with bit-exact Python and TypeScript parity.",
+    badges: ["Safetensors", "F32 / F16 / BF16", "Min-L2 Margin", "White-Box"],
+    content: {
+      overviewText:
+        "Model Weights Fingerprinting (ml/fingerprint/fingerprint.py and frontend/lib/modelFingerprint.ts) embeds a 64-bit ownership payload (32-bit owner ID + 32-bit HMAC-SHA256 tag, repeated R = 3 times for 192 projections) into 2-D float weight matrices of .safetensors files (up to 200 MB; biases skipped). Using HKDF-SHA256 (salt HelixSign-ModelFP-v1) and a deterministic SHA-256 counter-mode PRNG, it constructs 192 sparse unit vectors X_j (k = min(n, 1024) coordinates with entries ±1/√k). Post-hoc min-L2 iteration nudges weights w += (b_j·m − X_j·w) X_j until all signed margins reach m = 0.06. On the bundled sklearn.load_digits MLP (64→64→32→10, 6,464 2-D weights), embedding yields 96.94% test accuracy before and 96.94% after (0.000 pp drop; relL2 = 0.1345, maxAbsDelta = 0.154993).",
+      keyPoints: [
+        {
+          title: "Safetensors Only (ONNX Planned)",
+          description:
+            "frontend/lib/safetensors.ts parses and round-trips F32, F16, and BF16 tensors byte-identically, while listing I8/I32/I64/U8 tensors as unsupported. ONNX support is planned, not built.",
+        },
+        {
+          title: "Cross-Language Bit-Exact Parity",
+          description:
+            "modelFingerprint.test.ts verifies that TypeScript (WebCrypto) produces identical projection indices, values, and payload bits to Python (ml/fingerprint/crosscheck.json), and Python's CLI verifies TS-embedded checkpoints.",
+        },
+        {
+          title: "Using /model-fingerprint Tabs",
+          description:
+            "Embed fingerprints weights and inspects NetworkViewer3D, LayerTable, and live Digits MLP confusion matrices (uploaded models without a test set note that browser accuracy cannot be measured). Verify decodes suspect weights; Robustness Lab runs browser attacks + offline fine-tuning rows with TensorHeatmap and MarginHistogram.",
+        },
+      ],
+      mathFormula: {
+        title: "Min-L2 Spread-Spectrum Projection Update",
+        formula: "w ← w + (b_j · m − X_j · w) X_j   whenever   b_j · (X_j · w) < m,   ||X_j||_2 = 1",
+        explanation:
+          "Each bit b_j ∈ {−1, +1} is spread across k = 1,024 weights so single-weight quantization or low-ratio pruning cannot flip the projection sign.",
+      },
+      tableData: {
+        headers: ["Attack (Digits MLP, results.json)", "Source", "Test Accuracy", "Payload BER", "Verdict"],
+        rows: [
+          ["clean", "browser / python", "96.94%", "0.0%", "VERIFIED"],
+          ["fp16_cast / bf16_cast / int8_quantize", "browser / python", "96.94%", "0.0%", "VERIFIED"],
+          ["prune_magnitude (10% / 30%)", "browser / python", "96.94% / 95.83%", "0.0%", "VERIFIED"],
+          ["prune_magnitude (50%)", "browser / python", "93.61%", "1.6–4.7%", "TAMPERED"],
+          ["gaussian_noise (0.1 × std)", "browser / python", "96.67%", "0.0%", "VERIFIED"],
+          ["gaussian_noise (0.5× / 1.0× std)", "browser / python", "73.89% / 30.00%", "10.9% / 17.2%", "NOT_FOUND"],
+          ["fine_tune (50 / 200 / 1000 Adam steps)", "offline (run_experiments.py)", "96.94% / 97.22% / 96.94%", "0.0%", "VERIFIED"],
+          ["wrong_key", "browser / python", "96.94%", "50.0%", "NOT_FOUND"],
+        ],
+      },
+      callout: {
+        type: "caution",
+        title: "White-Box Scope & Limits",
+        text: "Verification requires access to the suspect .safetensors weight file (black-box API-only probing is not implemented). Heavy full-network retraining or knowledge distillation into a fresh student architecture can remove weight-space projections.",
+      },
+      relatedTopics: [
+        { title: "3D Structure Provenance", desc: "Coordinate-level QIM watermarking for PDB/mmCIF and OBJ/STL.", id: "structure-provenance" },
+        { title: "Keys & Integrity", desc: "HKDF-SHA256 key schedule and HMAC-SHA256 tags.", id: "keys-integrity" },
+        { title: "Threat Model", desc: "Adversarial assumptions and scope across HelixSign.", id: "threat-model" },
       ],
     },
   },
