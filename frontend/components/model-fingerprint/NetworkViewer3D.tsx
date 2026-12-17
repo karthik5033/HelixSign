@@ -418,7 +418,12 @@ export function NetworkViewer3D({
         </div>
       </div>
 
-      <div ref={mountRef} className="relative w-full h-[360px]">
+      <div
+        ref={mountRef}
+        className="relative w-full h-[360px]"
+        role="img"
+        aria-label={`Interactive 3D view of the network's layers and weights, ${mode} view. Rotate and zoom with the mouse; the layer table below carries the same figures as text.`}
+      >
         {!networkData && (
           <div className="absolute inset-0 flex items-center justify-center text-xs text-[#6b7280]">
             Load a safetensors model to inspect the 3D weight graph.

@@ -615,7 +615,12 @@ export function StructureViewer({
 
       {/* 3D Canvas */}
       <div className="relative h-[380px] w-full">
-        <div ref={mountRef} className="h-full w-full" />
+        <div
+          ref={mountRef}
+          className="h-full w-full"
+          role="img"
+          aria-label={`Interactive 3D ${structure ? `structure of ${structure.atoms.length} atoms` : "mesh"}, ${mode} view. Rotate and zoom with the mouse; the panels beside this canvas carry the same figures as text.`}
+        />
         {hoverInfo && (
           <div
             className="pointer-events-none absolute z-10 rounded-lg border border-[#e5e7eb] bg-white/95 px-2.5 py-1.5 text-[11px] shadow-sm text-[#171717]"
