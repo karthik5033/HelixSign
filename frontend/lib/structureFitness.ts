@@ -170,35 +170,65 @@ function compareProteins(orig: Structure, stamped: Structure): ProteinFitnessMet
   let clashCountBefore = 0;
   let clashCountAfter = 0;
 
+  // 2.5 A spatial hash grid so bond (<1.9 A) & clash (<2.2 A) checks run in O(N) even on 4HHB
+  const CELL = 2.5;
+  const grid = new Map<string, number[]>();
+  for (let ii = 0; ii < heavyIdx.length; ii++) {
+    const i = heavyIdx[ii];
+    const a = orig.atoms[i];
+    const cx = Math.floor(a.x / CELL);
+    const cy = Math.floor(a.y / CELL);
+    const cz = Math.floor(a.z / CELL);
+    const key = `${cx},${cy},${cz}`;
+    let bucket = grid.get(key);
+    if (!bucket) {
+      bucket = [];
+      grid.set(key, bucket);
+    }
+    bucket.push(i);
+  }
+
   for (let ii = 0; ii < heavyIdx.length; ii++) {
     const i = heavyIdx[ii];
     const ai = orig.atoms[i];
     const bi = matchedStamped[i];
-    for (let jj = ii + 1; jj < heavyIdx.length; jj++) {
-      const j = heavyIdx[jj];
-      const aj = orig.atoms[j];
-      const bj = matchedStamped[j];
+    const cx = Math.floor(ai.x / CELL);
+    const cy = Math.floor(ai.y / CELL);
+    const cz = Math.floor(ai.z / CELL);
 
-      const dOrig = dist(ai, aj);
-      const sameRes =
-        ai.chainID === aj.chainID && ai.resSeq === aj.resSeq && ai.iCode === aj.iCode;
-      const isPeptideCN =
-        ai.chainID === aj.chainID &&
-        ((ai.name === "C" && aj.name === "N" && aj.resSeq === ai.resSeq + 1) ||
-          (ai.name === "N" && aj.name === "C" && ai.resSeq === aj.resSeq + 1));
+    for (let dx = -1; dx <= 1; dx++) {
+      for (let dy = -1; dy <= 1; dy++) {
+        for (let dz = -1; dz <= 1; dz++) {
+          const bucket = grid.get(`${cx + dx},${cy + dy},${cz + dz}`);
+          if (!bucket) continue;
+          for (const j of bucket) {
+            if (j <= i) continue;
+            const aj = orig.atoms[j];
+            const bj = matchedStamped[j];
 
-      if (dOrig > 0 && dOrig < 1.9 && (sameRes || isPeptideCN)) {
-        bondedPairs.add(`${i}:${j}`);
-        const dStamp = dist(bi, bj);
-        const delta = Math.abs(dStamp - dOrig);
-        bondLengthDeltas.push(delta);
-        if (delta > bondLengthMaxDelta) bondLengthMaxDelta = delta;
-        continue;
+            const dOrig = dist(ai, aj);
+            const sameRes =
+              ai.chainID === aj.chainID && ai.resSeq === aj.resSeq && ai.iCode === aj.iCode;
+            const isPeptideCN =
+              ai.chainID === aj.chainID &&
+              ((ai.name === "C" && aj.name === "N" && aj.resSeq === ai.resSeq + 1) ||
+                (ai.name === "N" && aj.name === "C" && ai.resSeq === aj.resSeq + 1));
+
+            if (dOrig > 0 && dOrig < 1.9 && (sameRes || isPeptideCN)) {
+              bondedPairs.add(`${i}:${j}`);
+              const dStamp = dist(bi, bj);
+              const delta = Math.abs(dStamp - dOrig);
+              bondLengthDeltas.push(delta);
+              if (delta > bondLengthMaxDelta) bondLengthMaxDelta = delta;
+              continue;
+            }
+
+            if (sameRes && ai.altLoc && aj.altLoc && ai.altLoc !== aj.altLoc) continue;
+            if (dOrig < 2.2) clashCountBefore++;
+            if (dist(bi, bj) < 2.2) clashCountAfter++;
+          }
+        }
       }
-
-      if (sameRes && ai.altLoc && aj.altLoc && ai.altLoc !== aj.altLoc) continue;
-      if (dOrig < 2.2) clashCountBefore++;
-      if (dist(bi, bj) < 2.2) clashCountAfter++;
     }
   }
 

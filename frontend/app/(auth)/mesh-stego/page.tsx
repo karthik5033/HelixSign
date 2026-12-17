@@ -892,6 +892,7 @@ function MeshStegoContent() {
                     <button
                       type="button"
                       onClick={() => setShowExtractSecret((v) => !v)}
+                      aria-label={showExtractSecret ? "Hide extract secret" : "Show extract secret"}
                       className="absolute right-2 top-1/2 -translate-y-1/2 text-[#6b7280] hover:text-[#171717] cursor-pointer"
                     >
                       {showExtractSecret ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}

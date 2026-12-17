@@ -662,6 +662,7 @@ function ModelFingerprintContent() {
                     />
                     <button
                       type="button"
+                      aria-label={showSecret ? "Hide secret key" : "Show secret key"}
                       onClick={() => setShowSecret((v) => !v)}
                       className="absolute right-2 top-2 text-[#6b7280]"
                     >
@@ -855,6 +856,7 @@ function ModelFingerprintContent() {
                   />
                   <button
                     type="button"
+                    aria-label={showVerifySecret ? "Hide verify secret key" : "Show verify secret key"}
                     onClick={() => setShowVerifySecret((v) => !v)}
                     className="absolute right-2 top-2 text-[#6b7280]"
                   >
