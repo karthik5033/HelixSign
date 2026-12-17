@@ -317,7 +317,11 @@ export async function embedFingerprint(
 
 export async function extractFingerprint(
   file: SafetensorsFile,
-  options: { secret: string; expectedOwner?: string },
+  options: {
+    secret: string;
+    expectedOwner?: string;
+    precomputedProjections?: Array<{ indices: Int32Array; values: Float32Array }>;
+  },
 ): Promise<ExtractFingerprintResult> {
   const names = select2dTensorNames(file);
   if (names.length === 0) {
@@ -348,7 +352,9 @@ export async function extractFingerprint(
   const rawProjs = new Float64Array(MODEL_TOTAL_PROJECTIONS);
 
   for (let j = 0; j < MODEL_TOTAL_PROJECTIONS; j++) {
-    const { indices, values } = await buildProjectionVector(projKey, j, totalN);
+    const { indices, values } = options.precomputedProjections
+      ? options.precomputedProjections[j]
+      : await buildProjectionVector(projKey, j, totalN);
     let proj = 0;
     for (let m = 0; m < indices.length; m++) {
       proj += w[indices[m]] * values[m];
