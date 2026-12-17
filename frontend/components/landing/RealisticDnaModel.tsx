@@ -74,7 +74,7 @@ const CARRIER_LOCI: CarrierLocus[] = [
     tag: "ECC Parity 0xA4",
     metric: "t = 4 symbols",
     story:
-      "Reed-Solomon RS(16,8) Galois Field parity allows full watermark recovery even if up to 5% of bases suffer sequencing errors or mutations.",
+      "Reed-Solomon RS(16,8) Galois Field parity corrects a bounded number of symbol errors. At a 5% base mutation rate, 92.9% of raw bits survive to the decoder (measured in silico, before ECC).",
   },
   {
     bpIndex: 16,

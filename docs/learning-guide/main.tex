@@ -1,0 +1,853 @@
+\documentclass[11pt]{article}
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage{hyperref}
+
+\title{HelixSign: A Complete Learning Guide to Distribution-Preserving DNA Watermarking}
+\author{Grounded in the HelixSign Repository (\texttt{backend/}, \texttt{ml/}, \texttt{frontend/}, \texttt{paper/})}
+\date{Version 1.0 --- Repository Study Edition}
+
+\begin{document}
+
+\maketitle
+\tableofcontents
+
+\begin{quote}
+\textbf{How to use this guide.} This book is written for a student who knows basic programming (functions, arrays, bits, HTTP APIs) and wants to understand the entire \textbf{HelixSign} project---from why synthetic DNA needs ownership proof, to the cryptography and error-correcting codes in \texttt{backend/}, to the neural language model and steganalysis research in \texttt{ml/} and \texttt{paper/main.tex}. Every number, symbol name, and file path is taken directly from the repository. Whenever a detail is absent from the code or paper, this guide states \emph{``not covered by the code''} rather than guessing.
+\end{quote}
+
+% ============================================================================
+\section{The Problem: Ownership Proof for Engineered DNA}
+\label{sec:problem}
+% ============================================================================
+
+\subsection{Why DNA Constructs Need Ownership Proof}
+
+Biotech startups, university laboratories, and synthetic biology developers invest substantial time and capital into designing engineered plasmids, metabolic pathways, and synthetic genes. Once a physical DNA sample leaves a lab---whether shipped to a collaborator, tested in a partner facility, or cultured in an engineered microbial strain---it is easy to copy. Unlike a signed PDF or a password-protected server, a DNA molecule replicates itself inside a host cell (such as \emph{Escherichia coli} K-12) and carries no built-in metadata header explaining who created it.
+
+Without a verifiable provenance mechanism, three practical problems arise (documented in \texttt{docs/papers/proto.pdf} and \texttt{paper/main.tex}):
+\begin{enumerate}
+  \item \textbf{Sample theft or leakage:} If a proprietary plasmid or engineered strain appears in an unauthorized product or competitor's culture, the original creator has no cryptographic proof that the sequence originated from their lab.
+  \item \textbf{Biological fragility of naive tags:} Simply appending an artificial DNA barcode (a non-coding ``watermark'' sequence) to a plasmid is brittle. Any competitor or bioinformatician can spot an unannotated non-coding block and delete it with standard restriction enzymes or PCR primers without affecting the gene's function. Furthermore, inserting random DNA inside a coding region breaks the protein or harms the host organism.
+  \item \textbf{Evolutionary drift and sequencing noise:} Living cells mutate over generations, and DNA synthesis and sequencing (such as Illumina or Oxford Nanopore platforms) introduce base substitutions, insertions, and deletions (indels) \cite{erlich2017,heider2007}. A fragile tag degrades over time unless it is protected by error-correcting codes.
+\end{enumerate}
+
+Early DNA watermarking methods---such as DNA-Crypt \cite{heider2007}, Liss et al.'s open-reading-frame steganography \cite{liss2012}, BioCode \cite{haughton2013}, and Gallegos et al.'s plasmid digital signatures \cite{gallegos2020}---established that ownership information can be hidden inside coding regions using synonymous codon substitutions. However, as \texttt{paper/main.tex} demonstrates, a scheme that looks hidden to a naive detector can still be exposed if an adversary knows the embedding algorithm and trains a classifier specifically on its statistical footprint.
+
+\subsection{The Threat Model: Copying, Editing, and Forging}
+
+HelixSign's security model is explicitly grounded in \textbf{Kerckhoffs's principle} \cite{kerckhoffs1883}: \emph{the security of the watermark must rely only on the secrecy of the cryptographic key, never on keeping the algorithm secret.} Both \texttt{paper/main.tex} (Section~III-A) and \texttt{backend/src/services/attackService.ts} formalize what an adversary can do.
+
+\subsubsection{Adversary Capabilities}
+An attacker (often called the \emph{warden} in steganography literature \cite{cachin1998}) is assumed to have:
+\begin{itemize}
+  \item \textbf{Full algorithmic knowledge:} The attacker knows the exact HelixSign embedding rules, the host codon usage tables (\emph{E. coli} K-12 MG1655), and even the carrier budget $M$.
+  \item \textbf{Access to stamped DNA and reference genomes:} The attacker possesses the watermarked coding sequence $s'$ and public reference genomes.
+  \item \textbf{Informed steganalysis (\emph{Kerckhoffs warden}):} In the research threat model (\texttt{ml/training/informed\_warden.py}, \texttt{paper/main.tex}), the adversary can generate or collect a training corpus of native and watermarked genes produced by the \emph{same} scheme under independent keys, train a machine-learning detector ($k$-mer XGBoost or 1D CNN), and test whether a new unseen gene carries a watermark.
+  \item \textbf{Sequence editing and biological attacks:} The attacker can apply random point mutations, trim the $5'$ and $3'$ ends of the sequence, delete contiguous internal blocks, shuffle synonymous codons, or re-synonymize a fraction of codons toward host frequencies (\texttt{backend/src/services/attackService.ts}).
+\end{itemize}
+
+\subsubsection{Adversary Goals}
+Against this backdrop, the attacker tries to achieve one of three goals:
+\begin{enumerate}
+  \item \textbf{Detection (Steganalysis):} Distinguish stamped constructs from natural host genes better than random guessing ($\text{ROC-AUC} > 0.5$).
+  \item \textbf{Removal or Corruption (Robustness Attack):} Strip or scramble the hidden ownership ID without destroying the biological function (amino acid translation) of the protein.
+  \item \textbf{Forgery:} Craft a fake watermark claiming that someone else's construct belongs to the attacker, or impersonate another lab's owner ID without possessing the master key.
+\end{enumerate}
+
+\begin{quote}
+\textbf{Honest scope and known limit.} HelixSign explicitly acknowledges a fundamental physical limit (\texttt{paper/main.tex} Section~VI; \texttt{docs/papers/proto.pdf} Section~7): an attacker who re-synonymizes a large fraction of codons across the entire gene can erase any codon-level watermark while preserving the protein. HelixSign measures this break-point rather than claiming absolute immunity. Furthermore, all validation in the repository is \emph{in silico} (computational); wet-lab synthesis and sequencing are not covered by the code.
+\end{quote}
+
+% ============================================================================
+\section{Background Primer}
+\label{sec:primer}
+% ============================================================================
+
+Before diving into HelixSign's code, this chapter builds the biology, information-hiding, cryptography, and coding-theory foundations used throughout the repository.
+
+\subsection{Molecular Biology Essentials}
+
+\subsubsection{DNA, Bases, and Codons}
+Deoxyribonucleic acid (DNA) is a sequence over a four-letter alphabet of nucleotides (bases): Adenine (\texttt{A}), Cytosine (\texttt{C}), Guanine (\texttt{G}), and Thymine (\texttt{T}). In protein-coding regions---called \textbf{coding sequences (CDS)}---nucleotides are read in consecutive non-overlapping triplets called \textbf{codons}. Since there are 4 choices at each of the 3 positions, there are $4^3 = 64$ possible codons.
+
+\subsubsection{The Genetic Code and Synonymous Codons}
+Cells translate each codon into one of 20 standard amino acids (or a stop signal) using the standard bacterial genetic code (NCBI Translation Table 11, implemented in \texttt{backend/src/core/codons.ts} and \texttt{ml/genestamp\_ml/bio.py}). Because 64 codons map to only 20 amino acids plus stop codons (\texttt{TAA}, \texttt{TAG}, \texttt{TGA}), most amino acids are encoded by multiple \textbf{synonymous codons}.
+
+\begin{itemize}
+  \item \textbf{Degenerate (eligible) amino acids:} 18 of the 20 amino acids have between 2 and 6 synonymous codons (for example, Phenylalanine \texttt{F} has \texttt{TTC} and \texttt{TTT}; Leucine \texttt{L} has 6 codons: \texttt{CTG}, \texttt{TTA}, \texttt{TTG}, \texttt{CTT}, \texttt{CTC}, \texttt{CTA}).
+  \item \textbf{Non-degenerate (ineligible) codons:} Methionine (\texttt{M} $\to$ \texttt{ATG}), Tryptophan (\texttt{W} $\to$ \texttt{TGG}), and the three stop codons (\texttt{*}) have no synonymous coding alternatives for watermarking. HelixSign never modifies these sites.
+\end{itemize}
+
+This redundancy is the foundation of \textbf{protein invariance}: swapping a codon for one of its synonyms changes the DNA nucleotides while leaving the translated protein $\mathcal{P}(s)$ 100\% identical. Table~\ref{tab:bit_pairs} lists the exact top-2 \emph{E. coli} K-12 synonymous codon pairs used by \texttt{backend/src/core/codons.ts} (\texttt{EC\_K12\_CODON\_RANKING}) to encode bit \texttt{0} vs. bit \texttt{1}.
+
+\begin{table}[ht]
+  \centering
+  \caption{Top-2 \emph{E. coli} K-12 synonymous codon pairs (\texttt{bit 0} / \texttt{bit 1}) in \texttt{backend/src/core/codons.ts}.}
+  \label{tab:bit_pairs}
+  \begin{tabular}{llll|llll}
+    \toprule
+    \textbf{AA} & \textbf{Bit 0} & \textbf{Bit 1} & \textbf{Family} & \textbf{AA} & \textbf{Bit 0} & \textbf{Bit 1} & \textbf{Family} \\
+    \midrule
+    \texttt{F} & \texttt{TTC} & \texttt{TTT} & 2 codons & \texttt{H} & \texttt{CAT} & \texttt{CAC} & 2 codons \\
+    \texttt{L} & \texttt{CTG} & \texttt{TTA} & 6 codons & \texttt{Q} & \texttt{CAG} & \texttt{CAA} & 2 codons \\
+    \texttt{I} & \texttt{ATC} & \texttt{ATT} & 3 codons & \texttt{N} & \texttt{AAC} & \texttt{AAT} & 2 codons \\
+    \texttt{V} & \texttt{GTG} & \texttt{GTT} & 4 codons & \texttt{K} & \texttt{AAA} & \texttt{AAG} & 2 codons \\
+    \texttt{S} & \texttt{AGC} & \texttt{TCT} & 6 codons & \texttt{D} & \texttt{GAT} & \texttt{GAC} & 2 codons \\
+    \texttt{P} & \texttt{CCG} & \texttt{CCA} & 4 codons & \texttt{E} & \texttt{GAA} & \texttt{GAG} & 2 codons \\
+    \texttt{T} & \texttt{ACC} & \texttt{ACG} & 4 codons & \texttt{C} & \texttt{TGC} & \texttt{TGT} & 2 codons \\
+    \texttt{A} & \texttt{GCG} & \texttt{GCA} & 4 codons & \texttt{R} & \texttt{CGT} & \texttt{CGC} & 6 codons \\
+    \texttt{Y} & \texttt{TAC} & \texttt{TAT} & 2 codons & \texttt{G} & \texttt{GGT} & \texttt{GGC} & 4 codons \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsubsection{GC Content and Codon Usage Bias}
+\begin{itemize}
+  \item \textbf{GC content:} The percentage of bases in a sequence that are either \texttt{G} or \texttt{C}:
+  \[
+    \text{GC}(s) = \frac{\text{count}(\texttt{G}) + \text{count}(\texttt{C})}{|s|} \times 100\%.
+  \]
+  In \texttt{backend/src/core/sequence.ts}, \texttt{gcContent()} computes this percentage, and \texttt{longestHomopolymer()} checks the longest run of identical consecutive bases (e.g., \texttt{AAAAAA}), because long homopolymers cause DNA synthesis and sequencing errors.
+  \item \textbf{Codon usage bias and CAI:} Real organisms do not use synonymous codons equally. In \emph{E. coli} K-12, for instance, \texttt{CTG} is far more common for Leucine than \texttt{CTA}. Sharp and Li \cite{sharp1987} introduced the \textbf{Codon Adaptation Index (CAI)} to quantify how closely a gene's codon choices match a host organism's preferred codons. Both \texttt{backend/src/core/sequence.ts} (\texttt{codonUsageSimilarity}) and \texttt{ml/genestamp\_ml/bio.py} measure how much watermarking shifts GC content and codon usage.
+\end{itemize}
+
+\subsection{Steganography vs. Watermarking vs. Encryption}
+
+Students often confuse these three terms; HelixSign uses all three concepts in distinct roles:
+\begin{itemize}
+  \item \textbf{Encryption} scrambles a message so its content is unreadable without a key, but the ciphertext itself looks obviously random. Encrypted DNA would stand out immediately to any bioinformatician.
+  \item \textbf{Steganography} hides the very \emph{existence} of a message inside an innocent-looking cover medium (here, a natural coding sequence) \cite{cachin1998}. Stealth is measured by whether a statistical detector (warden) can distinguish covered objects from natural objects.
+  \item \textbf{Watermarking} embeds an ownership or provenance identifier into an object so that it survives benign or adversarial modifications (mutations, trimming) and can be verified later \cite{heider2007,liss2012}.
+\end{itemize}
+HelixSign is a \textbf{stealth-tested DNA watermark}: it hides a short, authenticated ownership ID inside synonymous codon choices while aiming for both statistical naturalness (steganographic stealth) and survival under mutations (watermarking robustness).
+
+\subsection{Cryptographic Primitives: Hashes, HMAC, and HKDF}
+
+HelixSign's cryptographic layer lives in \texttt{backend/src/core/crypto.ts} (and is mirrored in browser WebCrypto in \texttt{frontend/components/simulation/stegoKeys.ts}):
+\begin{itemize}
+  \item \textbf{Cryptographic Hash (\texttt{SHA-256}):} A one-way deterministic function mapping arbitrary bytes to a 256-bit (32-byte) digest. Changing even one nucleotide completely changes the SHA-256 hash. HelixSign uses SHA-256 to hash sequences for registry lookup and to map text names (like \texttt{"Acme Bio"}) into 16-bit integer codes.
+  \item \textbf{HMAC-SHA256 (Message Authentication Code):} A keyed hash $\text{HMAC}(K, m)$ that proves both \emph{data integrity} (nothing was altered) and \emph{authenticity} (whoever created the tag knew key $K$). HelixSign truncates HMAC-SHA256 to 16 bits (2 bytes) so the entire authenticated payload fits inside a single gene.
+  \item \textbf{HKDF (HMAC-based Key Derivation Function):} Takes one high-entropy master secret $K_{\text{master}}$ and derives independent, domain-separated subkeys using distinct \texttt{salt} and \texttt{info} strings. HelixSign derives:
+  \begin{enumerate}
+    \item A per-owner MAC key $K_{\text{owner}}$ (salted by the 16-bit owner code), and
+    \item A per-construct carrier-placement key $K_{\text{carrier}}$ (salted by \texttt{CARRIER\_SALT} and bound to sequence length).
+  \end{enumerate}
+\end{itemize}
+
+\subsection{Error-Correcting Codes: Reed--Solomon over $\mathrm{GF}(2^8)$}
+
+When DNA is synthesized, replicated, or sequenced, bases can flip (substitutions) or drop out (deletions). A \textbf{Reed--Solomon (RS)} code adds redundant parity bytes to a message so errors can be repaired mathematically during decoding.
+
+HelixSign implements a systematic $\mathrm{RS}(n=16, k=8)$ code over the Galois Field $\mathrm{GF}(2^8)$ in \texttt{backend/src/core/ecc.ts}:
+\begin{itemize}
+  \item Each symbol is 1 byte (8 bits), representing an element of $\mathrm{GF}(256)$ with primitive polynomial \texttt{0x11d} ($x^8 + x^4 + x^3 + x^2 + 1$).
+  \item An $8$-byte payload ($k = 8$) is appended with $8$ parity bytes ($n - k = 8$), forming a $16$-byte ($128$-bit) codeword.
+  \item \textbf{Correction bound:} For $n_{\text{sym}} = 8$ parity bytes, the decoder can repair up to $t$ unknown byte errors and $e$ known \emph{erasures} (bytes whose positions are known to be missing or unreliable, such as \texttt{N} bases or alignment gaps) whenever:
+  \[
+    2t + e \le 8.
+  \]
+  In the two extremes, $\mathrm{RS}(16,8)$ corrects up to \textbf{4 unknown byte errors} ($t=4, e=0$) or up to \textbf{8 known byte erasures} ($t=0, e=8$).
+\end{itemize}
+
+% ============================================================================
+\section{System Architecture}
+\label{sec:architecture}
+% ============================================================================
+
+HelixSign is organized as a three-tier web and machine-learning platform: a Next.js \textbf{Frontend} (port \texttt{3000}), a Next.js \textbf{Backend API} (port \texttt{3001}), and a Python FastAPI \textbf{ML Microservice} (port \texttt{8000}), backed by a local \textbf{SQLite} registry database. Figure~\ref{fig:architecture} illustrates how these components communicate.
+
+\begin{figure}[ht]
+  \centering
+  \includegraphics[width=\textwidth]{figures/fig_architecture.png}
+  \caption{HelixSign three-tier system architecture. The Frontend proxies \texttt{/api/*} requests to the Backend and \texttt{/ml/*} requests to the ML microservice. When the ML service is offline or \texttt{USE\_STUBS=true}, the Backend falls back to local deterministic TypeScript implementations.}
+  \label{fig:architecture}
+\end{figure}
+
+\subsection{Frontend (\texttt{frontend/})}
+Built with Next.js 15 (React 19, TypeScript, Tailwind CSS, Three.js, Recharts), the frontend provides:
+\begin{itemize}
+  \item \textbf{Interactive 11-Step 3D Simulation} (\texttt{/simulation} and embedded on \texttt{/}): Visualizes every stage of the stamping and verification pipeline on a real gene (\texttt{sfGFP}) using Three.js (\texttt{HelixSimulation.tsx}, \texttt{pipelineScene.ts}).
+  \item \textbf{Product Workspace Pages} (\texttt{app/(auth)/}): \texttt{/stamp}, \texttt{/verify}, \texttt{/stealth}, \texttt{/stress}, \texttt{/registry}, \texttt{/settings}, plus media steganography demos (\texttt{/image-stego}, \texttt{/audio-stego}, \texttt{/pdf-stego}).
+  \item \textbf{Research & Documentation Pages:} \texttt{/architecture}, \texttt{/benchmark}, \texttt{/docs}.
+  \item \textbf{API Proxy Rewrites} (\texttt{frontend/next.config.mjs}): Forwards \texttt{/api/:path*} to \texttt{BACKEND\_API\_URL} (default \texttt{http://localhost:3001}) and \texttt{/ml/:path*} to \texttt{ML\_SERVICE\_URL} (default \texttt{http://127.0.0.1:8000}). Client requests are wrapped with a 15,000\,ms timeout in \texttt{frontend/lib/mlPipelineClient.ts}.
+\end{itemize}
+
+\subsection{Backend API (\texttt{backend/})}
+Built with Next.js 15 App Router API routes (\texttt{runtime = 'nodejs'}), the backend owns all cryptography, Reed--Solomon coding, alignment, persistence, and orchestration:
+\begin{itemize}
+  \item \textbf{Core Library (\texttt{backend/src/core/}):} Pure TypeScript modules for \texttt{crypto.ts}, \texttt{payload.ts}, \texttt{ecc.ts}, \texttt{carrier.ts}, \texttt{codons.ts}, \texttt{embed.ts}, \texttt{sequence.ts}, and \texttt{align.ts}.
+  \item \textbf{Service Layer (\texttt{backend/src/services/}):} Implements \texttt{stampService}, \texttt{verifyService}, \texttt{traceService}, \texttt{stealthService}, \texttt{stressService}, \texttt{attackService}, \texttt{benchmarkService}, \texttt{registry}, \texttt{sqlite}, and \texttt{mlClient}.
+  \item \textbf{Fallback Stubs:} If \texttt{USE\_STUBS=true} (or if the ML microservice is unreachable), \texttt{mlClient.ts} transparently falls back to local deterministic TypeScript codon embedding, soft-bit extraction, channel noise simulation, and a hash-based synthetic detector stub.
+\end{itemize}
+
+\subsection{ML Microservice (\texttt{ml/})}
+Built with Python FastAPI (\texttt{ml/api/serve.py}), PyTorch, scikit-learn, and XGBoost, the ML service provides:
+\begin{itemize}
+  \item \textbf{Steganalysis Detectors:} Pre-trained $k$-mer XGBoost (\texttt{artifacts/kmer\_detector.pkl}) and 1D-CNN (\texttt{artifacts/cnn\_detector.pt}) classifiers exposed at \texttt{POST /ml/detect}.
+  \item \textbf{Distribution-Preserving Embedder (\texttt{dpe.py}):} Group-balanced block coding exposed at \texttt{POST /ml/embed\_dpe} and \texttt{POST /ml/extract\_dpe} for modes \texttt{global}, \texttt{gene}, and \texttt{context} (note: \texttt{neural} mode is implemented in \texttt{dpe.py} and \texttt{nmc.py} and evaluated in the research benchmarks, while \texttt{serve.py} currently whitelists only \texttt{global}, \texttt{gene}, and \texttt{context}).
+  \item \textbf{Neural Masked-Codon Model (\texttt{nmc.py}):} A 4-layer Transformer trained on \emph{E. coli} K-12 MG1655 coding sequences (\texttt{artifacts/nmc/nmc.pt}).
+  \item \textbf{Channel & Codon Endpoints:} \texttt{/ml/embed}, \texttt{/ml/extract}, \texttt{/ml/channel}, \texttt{/ml/naive-encode}, \texttt{/ml/codon-usage}, \texttt{/ml/warden}, and \texttt{/health}.
+\end{itemize}
+
+\subsection{Registry Database (\texttt{backend/src/services/sqlite.ts})}
+The backend uses Node.js 22's built-in \texttt{node:sqlite} (\texttt{DatabaseSync}) to maintain two tables (locally at \texttt{backend/data/helixsign.db}, or \texttt{/tmp/helixsign.db} on Vercel with an \texttt{:memory:} fallback):
+
+\begin{table}[ht]
+  \centering
+  \caption{SQLite registry schema in \texttt{backend/src/services/sqlite.ts}.}
+  \begin{tabular}{lll}
+    \toprule
+    \textbf{Table} & \textbf{Key Columns} & \textbf{Purpose} \\
+    \midrule
+    \texttt{stamps} & \texttt{id} (PK), \texttt{owner\_code}, \texttt{project\_code}, & Stores every stamped DNA construct, \\
+    & \texttt{batch\_code}, \texttt{sequence\_hash} (unique), & SHA-256 hashes, carrier positions (JSON), \\
+    & \texttt{stamped\_sequence}, \texttt{carrier\_positions} & host, capacity stats, and timestamp. \\
+    \texttt{entity\_codes} & \texttt{(kind, name)} (PK), \texttt{code} (unique per kind) & Maps human-readable \texttt{owner}, \texttt{project}, \\
+    & \texttt{kind} $\in \{\texttt{owner},\texttt{project},\texttt{batch}\}$ & and \texttt{batch} names to 16-bit codes. \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsection{Complete API Surface (\texttt{backend/src/app/api/} and \texttt{ml/api/serve.py})}
+Every backend route sets \texttt{runtime = 'nodejs'} and \texttt{dynamic = 'force-dynamic'} (except \texttt{/api/benchmark}, which is \texttt{force-static}). Table~\ref{tab:api_routes} summarizes all endpoints across both services.
+
+\begin{table}[ht]
+  \centering
+  \caption{Backend (\texttt{:3001}) and ML (\texttt{:8000}) HTTP API endpoints.}
+  \label{tab:api_routes}
+  \begin{tabular}{lll}
+    \toprule
+    \textbf{Endpoint} & \textbf{Service} & \textbf{Responsibility} \\
+    \midrule
+    \texttt{GET /api/health} & Backend & Reports \texttt{stubsActive}, \texttt{mlServiceConnected}, \texttt{databaseConnected}. \\
+    \texttt{POST /api/stamp} & Backend & Assigns codes, packs MAC+RS, embeds bits, stores in SQLite. \\
+    \texttt{POST /api/verify} & Backend & Exact hash, 6-mer fuzzy align, or self-describing decode. \\
+    \texttt{POST /api/trace} & Backend & Top-5 6-mer matches + tampered-region diff (20 req/min). \\
+    \texttt{POST /api/stealth} & Backend & Runs \texttt{k-mer}/CNN vs. naive baseline + corpus benchmark. \\
+    \texttt{POST /api/stress} & Backend & Multi-trial channel noise + 7-point sweep (20 req/min). \\
+    \texttt{POST /api/attack} & Backend & 5 adversarial attacks + break-points (30 req/min). \\
+    \texttt{GET /api/benchmark} & Backend & Static JSON from \texttt{backend/data/benchmark.json}. \\
+    \texttt{GET /api/registry} & Backend & Paginated list of registered stamps ordered by \texttt{created\_at}. \\
+    \texttt{POST /ml/embed}, \texttt{/ml/extract} & ML & Rank-2 synonymous codon embedding and soft-bit extraction. \\
+    \texttt{POST /ml/embed\_dpe}, \texttt{/ml/extract\_dpe} & ML & DPE embedding/extraction (\texttt{global}, \texttt{gene}, \texttt{context}). \\
+    \texttt{POST /ml/detect}, \texttt{/ml/channel} & ML & Trained XGBoost/CNN probabilities and channel noise simulator. \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+% ============================================================================
+\section{The Stamping Pipeline Step by Step}
+\label{sec:pipeline}
+% ============================================================================
+
+To make the entire pipeline concrete, this chapter follows the \textbf{11 interactive steps} of the frontend simulation (\texttt{frontend/components/simulation/HelixSimulation.tsx}) and traces real values generated by running \texttt{backend/src/core/} on the \texttt{sfGFP} reporter gene (\texttt{717 bp}, \texttt{239 codons}, \texttt{209} eligible codons) with the public test master key \texttt{DEMO\_KEY = "11".repeat(32)} (32 bytes of \texttt{0x11}, stored in \texttt{simulationData.ts} and \texttt{backend/tests/setup.ts}).
+
+\begin{figure}[ht]
+  \centering
+  \includegraphics[width=\textwidth]{figures/fig_pipeline.png}
+  \caption{End-to-end HelixSign cryptographic, ECC, and DPE pipeline from \texttt{paper/figures/fig\_pipeline.png}.}
+  \label{fig:pipeline}
+\end{figure}
+
+\begin{figure}[ht]
+  \centering
+  \includegraphics[width=\textwidth]{figures/fig_payload_ecc.png}
+  \caption{Worked example of Steps 1--5 on \texttt{sfGFP} (\texttt{Acme Bio} / \texttt{GFP Reporter} / \texttt{Batch-01}): 8-byte authenticated payload, systematic $\mathrm{RS}(16,8)$ codeword, and keyed tiling across 209 eligible codons.}
+  \label{fig:payload_ecc}
+\end{figure}
+
+\begin{table}[ht]
+  \centering
+  \caption{Summary of the 11 interactive simulation steps in \texttt{frontend/components/simulation/HelixSimulation.tsx}.}
+  \begin{tabular}{rll}
+    \toprule
+    \textbf{Step} & \textbf{Title} & \textbf{Key Artifact / Concrete \texttt{sfGFP} Value} \\
+    \midrule
+    1 & Identity & \texttt{0x9B40}, \texttt{0xC39F}, \texttt{0x1DB2} (16-bit codes) \\
+    2 & MAC & \texttt{0xC9FD} via HKDF + HMAC-SHA256 (8-byte payload) \\
+    3 & Reed--Solomon & Parity \texttt{35 0F 72 DA 1C 99 E9 E2} ($\mathrm{RS}(16,8)$) \\
+    4 & Bits & 128 bits MSB-first (\texttt{68} ones, \texttt{60} zeros) \\
+    5 & Carriers & 209 eligible codons; bits 0--5 at \texttt{160, 70, 8, 199, 105, 59} \\
+    6 & Swap & Top-2 \emph{E. coli} codons (\texttt{CTT->TTA}, \texttt{ACT->ACC}) \\
+    7 & Registry & 132 codons rewritten, GC \texttt{38.8\% -> 44.8\%}, 100\% protein match \\
+    8 & Verify & Recovers \texttt{0x9B40 0xC39F 0x1DB2}, MAC valid, confidence \texttt{0.993} \\
+    9 & Key $\to$ carriers & $209! \approx 10^{396}$ permutations; bound to \texttt{length=717} \\
+    10 & Stealth check & Rank-2 k-mer AUC \texttt{0.914} vs. DPE-Context \texttt{0.736} \\
+    11 & Owner vs. outsider & WebCrypto test: \texttt{DEMO\_KEY} passes MAC, outsider fails \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsection{Step 1: Identity --- Name Who Owns the Construct}
+Human-readable names are too long to store directly inside a short DNA tag. Instead, \texttt{backend/src/services/registry.ts} (\texttt{getOrAssignCodes}) converts each name into a 16-bit unsigned integer (\texttt{uint16}, range \texttt{0..65535}):
+\begin{enumerate}
+  \item Compute \texttt{SHA-256("\$\{kind\}:\$\{name\}")} and read the first 2 bytes as a big-endian \texttt{uint16}.
+  \item Check the \texttt{entity\_codes} table. If that code is already assigned to a different name of the same kind, linearly probe \texttt{(base + offset) \& 0xffff} until a free code is found.
+\end{enumerate}
+
+\textbf{Worked Example (\texttt{simulationData.ts}):}
+\begin{itemize}
+  \item \texttt{owner}: \texttt{"Acme Bio"} $\to$ \texttt{0x9B40} (\texttt{39744}, bytes \texttt{9B 40})
+  \item \texttt{project}: \texttt{"GFP Reporter"} $\to$ \texttt{0xC39F} (\texttt{50079}, bytes \texttt{C3 9F})
+  \item \texttt{batch}: \texttt{"Batch-01"} $\to$ \texttt{0x1DB2} (\texttt{7602}, bytes \texttt{1D B2})
+\end{itemize}
+
+\subsection{Step 2: MAC --- Seal the Codes with a Message Authentication Code}
+In \texttt{backend/src/core/payload.ts} (\texttt{packPayload}), the three 16-bit codes are packed into the first 6 bytes of an 8-byte buffer (big-endian). Next, \texttt{deriveOwnerKey(masterKey, ownerCode)} computes a 32-byte per-owner key using HKDF-SHA256, and \texttt{truncatedHmac16} computes:
+\[
+  \text{MAC} = \text{HMAC-SHA256}\big(K_{\text{owner}},\ \texttt{"HelixSign-Payload-MAC-v1"} \,\|\, \text{bytes}[0..5]\big)[0..1].
+\]
+Those 2 bytes are appended at bytes \texttt{6..7}, yielding an 8-byte (64-bit) authenticated payload.
+
+\textbf{Worked Example:}
+\begin{itemize}
+  \item First 6 bytes: \texttt{9B 40 C3 9F 1D B2}
+  \item Truncated 16-bit MAC: \texttt{0xC9FD}
+  \item Complete 8-byte payload: \texttt{9B 40 C3 9F 1D B2 C9 FD}
+\end{itemize}
+
+\subsection{Step 3: Reed--Solomon --- Add Parity So Damage Can Be Repaired}
+Next, \texttt{rsEncode(payload, 8)} in \texttt{backend/src/core/ecc.ts} treats the 8 payload bytes as message symbols over $\mathrm{GF}(2^8)$ and computes 8 systematic parity bytes.
+
+\textbf{Worked Example:}
+\begin{itemize}
+  \item Data bytes \texttt{[0..7]}: \texttt{9B 40 C3 9F 1D B2 C9 FD}
+  \item Parity bytes \texttt{[8..15]}: \texttt{35 0F 72 DA 1C 99 E9 E2}
+  \item Full 16-byte codeword: \texttt{9B 40 C3 9F 1D B2 C9 FD 35 0F 72 DA 1C 99 E9 E2}
+\end{itemize}
+Up to 4 corrupted bytes anywhere in this 16-byte block (or up to 8 known erasures) can be mathematically repaired without knowing which bytes were damaged.
+
+\subsection{Step 4: Bits --- Unpack the Codeword into 128 Bits}
+The helper \texttt{bytesToBits()} in \texttt{backend/src/core/payload.ts} reads each byte MSB-first (from bit 7 down to bit 0), turning the 16-byte codeword into an array of 128 bits.
+
+\textbf{Worked Example:}
+\begin{itemize}
+  \item First byte \texttt{0x9B} ($155_{10}$) $\to$ \texttt{10011011}
+  \item Last byte \texttt{0xE2} ($226_{10}$) $\to$ \texttt{11100010}
+  \item Across all 128 bits of the \texttt{sfGFP} codeword, \textbf{68 bits are \texttt{1}} and \textbf{60 bits are \texttt{0}}.
+\end{itemize}
+
+\subsection{Step 5: Carriers --- Choose Which Codons Carry Bits}
+Not every codon can carry a bit, and an attacker must not know which codons were chosen. In \texttt{backend/src/core/carrier.ts} (\texttt{buildCarrierLayout}):
+\begin{enumerate}
+  \item Filter the gene for \textbf{eligible codons} (\texttt{isEligibleCodon}). In \texttt{backend/src/core/codons.ts}, all 18 multi-codon amino acids are eligible (excluding \texttt{M}, \texttt{W}, and stops). Note: in the frontend simulation snapshot (\texttt{stegoKeys.ts} / \texttt{simulationData.ts}), \texttt{Gly} (\texttt{G}) is also excluded, leaving \textbf{209 eligible codons} out of 239 in \texttt{sfGFP}.
+  \item Verify capacity: at least 128 eligible codons are required (\texttt{tiles = Math.floor(eligible.length / 128)}). If fewer than 128 exist, \texttt{CapacityError} is thrown.
+  \item Derive the carrier key:
+  \[
+    K_{\text{carrier}} = \text{HKDF-SHA256}\big(K_{\text{master}},\ \text{salt}=\texttt{"HelixSign-Carrier-Salt-v1"},\ \text{info}=\texttt{"HelixSign-Carrier-v1|length=717"}\big).
+  \]
+  \item Seed an HMAC-SHA256 counter-mode DRBG (\texttt{createHmacDrbg}) with $K_{\text{carrier}}$ and Fisher--Yates shuffle the 209 eligible codon indices.
+\end{enumerate}
+
+\textbf{Worked Example:}
+\begin{itemize}
+  \item Bits \texttt{0..5} are assigned to codon indices: \texttt{160, 70, 8, 199, 105, 59}.
+  \item Because \texttt{sfGFP} has 209 eligible codons and a codeword is 128 bits, the embedder writes \textbf{1 full tile (128 bits) + 81 bits of a 2nd tile} (wrapping via \texttt{bitIndex \% 128}).
+\end{itemize}
+
+\subsection{Step 6: Swap --- Swap Codons Without Changing the Protein}
+In \texttt{backend/src/core/embed.ts} (\texttt{embedCodeword}), each carrier codon is replaced using the top two \emph{E. coli} K-12 codons for its amino acid (\texttt{BIT\_PAIRS[aa][0]} for bit \texttt{0}, \texttt{BIT\_PAIRS[aa][1]} for bit \texttt{1}). If the codon already matches the target, it is left untouched.
+
+\textbf{Worked Example (first 21-codon window of \texttt{sfGFP}):}
+\begin{itemize}
+  \item Codon 6 (Leucine \texttt{L}, bit \texttt{1}, pair \texttt{["CTG","TTA"]}): \texttt{CTT} $\to$ \texttt{TTA}
+  \item Codon 8 (Threonine \texttt{T}, bit \texttt{0}, pair \texttt{["ACC","ACG"]}): \texttt{ACT} $\to$ \texttt{ACC}
+  \item Codon 16 (Glutamate \texttt{E}, bit \texttt{0}, pair \texttt{["GAA","GAG"]}): already \texttt{GAA} $\to$ kept unchanged
+\end{itemize}
+After embedding, \texttt{translate(stampedSequence) === translate(sequence)} is asserted; any mismatch throws an error.
+
+\begin{lstlisting}[caption={Core synonymous codon swap loop and protein-invariance assertion in backend/src/core/embed.ts.}]
+const target = codonForBit(aminoAcid, bits[bitIndex % ECC_CODEWORD_BITS] as 0 | 1);
+if (target !== current) {
+  bases[offset] = target[0];
+  bases[offset + 1] = target[1];
+  bases[offset + 2] = target[2];
+  mutations.push({ codonIndex, fromCodon: current, toCodon: target, aminoAcid });
+}
+const stampedSequence = bases.join('');
+if (translate(stampedSequence) !== originalProtein) {
+  throw new Error('Protein identity invariant violated during embedding');
+}
+\end{lstlisting}
+
+\subsection{Step 7: Registry --- Register the Stamped Gene}
+\texttt{stampService.ts} records the stamped construct in SQLite (\texttt{stamps} table), storing the SHA-256 hash of both the original and stamped sequences, the stamped DNA string, and the carrier positions.
+
+\textbf{Worked Example (\texttt{sfGFP} stats):}
+\begin{itemize}
+  \item Codons rewritten: \textbf{132 of 239}
+  \item GC content: \textbf{38.8\% $\to$ 44.8\%}
+  \item Protein identity: \textbf{100\%}
+  \item Stamped SHA-256: \texttt{a077e2dfbb85569a2030c7dc71e90adeb5069418d38599715a3437fc8b9826c6}
+\end{itemize}
+
+\subsection{Step 8: Verify --- Read the Signature Back}
+When a suspect sequence arrives at \texttt{POST /api/verify} (\texttt{verifyService.ts}):
+\begin{enumerate}
+  \item \textbf{Exact lookup:} Hash the sequence with SHA-256 and check \texttt{stamps}.
+  \item \textbf{Fuzzy / aligned lookup:} If edited, search \texttt{findCandidateStamps} using 6-mer cosine similarity ($\ge 0.45$). If lengths differ (insertions/deletions/trimming), run banded global alignment (\texttt{alignToReferenceDetailed} in \texttt{align.ts}) and map each carrier codon to its query nucleotide offset (\texttt{mapCarrierOffsets}).
+  \item \textbf{Self-describing fallback:} If no registry match exists, derive the carrier layout directly from \texttt{sequence.length} and \texttt{masterKey}.
+  \item \textbf{Soft-bit extraction \& voting:} Each codon returns a soft bit estimate and confidence (\texttt{0.99} for top-2 codons, \texttt{0.25} for non-top-2 synonyms, \texttt{0} erasure for gaps/\texttt{N}/stop). Across tiles, \texttt{decodeTiles} computes a confidence-weighted vote for each of the 128 bits, flags any byte with a low-confidence bit ($< 0.5$) as an erasure, runs \texttt{rsDecode}, and verifies the 16-bit MAC in constant time.
+\end{enumerate}
+
+\textbf{Worked Example:} On clean stamped \texttt{sfGFP}, verification recovers codes \texttt{0x9B40 0xC39F 0x1DB2}, \texttt{MAC = valid}, \texttt{errorsCorrected = 0}, and \texttt{confidenceScore = 0.993}.
+
+\subsection{Step 9: Key $\to$ Carriers --- Why Carrier Positions Are Never Stored in DNA}
+Step 9 highlights that the carrier indices (\texttt{160, 70, 8, 199, ...}) are never written into the DNA itself. Instead, the verifier re-derives the exact same Fisher--Yates permutation from $K_{\text{master}}$ and the sequence length. For 209 eligible codons, there are $209! \approx 10^{396}$ possible permutations.
+
+\subsection{Step 10: Stealth Check --- Can a Detector Spot the Stamp?}
+The live embedder (\texttt{embed.ts} and \texttt{ml/api/serve.py} \texttt{/ml/embed}) uses \textbf{rank-2 RSCU swapping} (there is no GAN in the live app). Because rank-2 always picks only the top 2 codons per amino acid, it shifts local GC content (e.g., \texttt{38.8\% $\to$ 44.8\%} in \texttt{sfGFP}) and $k$-mer frequencies enough for an informed-warden detector to spot (k-mer AUC $\approx 0.914$). Step 10 compares this against the research DPE schemes (including \texttt{dpe\_neural}), which bring CNN AUC down toward $0.56\text{--}0.59$ (Chapter~\ref{sec:research}).
+
+\subsection{Step 11: Owner Key vs. Outsider Key}
+Using browser WebCrypto (\texttt{stegoKeys.ts}), Step 11 lets a student test any key against the stamped \texttt{sfGFP} DNA. With \texttt{DEMO\_KEY}, the decoder visits the true carrier codons, recovers \texttt{Acme Bio / GFP Reporter / Batch-01}, and passes the MAC check. With any wrong key (e.g., \texttt{"my-best-guess"}), the decoder visits unrelated codons, reads random bits, and fails the MAC check.
+
+% ============================================================================
+\section{Security Analysis}
+\label{sec:security}
+% ============================================================================
+
+\subsection{What the Master Key Protects}
+In \texttt{backend/src/core/crypto.ts}, the 256-bit \texttt{MASTER\_KEY} is the single root of trust. From it, HKDF-SHA256 derives two cryptographically independent keys:
+\begin{itemize}
+  \item \textbf{Carrier-layout key ($K_{\text{carrier}}$):} Seeds the HMAC-DRBG that permutes eligible codon indices. Without $K_{\text{master}}$, an attacker cannot determine which codons carry bits 0..127 (nor in what order), even though they know the length of the gene and the exact Fisher--Yates algorithm.
+  \item \textbf{Per-owner MAC key ($K_{\text{owner}}$):} Authenticates the 6-byte identity tuple \texttt{[ownerCode, projectCode, batchCode]} via \texttt{HMAC-SHA256}. Note that $K_{\text{owner}}$ is derived using \texttt{uint16Bytes(ownerCode)} as the HKDF salt, so each owner ID has a distinct authentication key.
+\end{itemize}
+
+\begin{lstlisting}[caption={Key derivation and constant-time MAC check in backend/src/core/crypto.ts.}]
+export function deriveOwnerKey(masterKey: Buffer, ownerCode: number): Buffer {
+  return Buffer.from(
+    hkdfSync('sha256', masterKey, uint16Bytes(ownerCode), Buffer.from(HKDF_INFO), 32)
+  );
+}
+
+export function deriveCarrierKey(masterKey: Buffer, sequenceLength: number): Buffer {
+  const salt = Buffer.from(CARRIER_SALT);
+  const info = Buffer.from(`${HKDF_INFO}|length=${sequenceLength}`);
+  return Buffer.from(hkdfSync('sha256', masterKey, salt, info, 32));
+}
+\end{lstlisting}
+
+\subsection{What Is Signed vs. Not Encrypted}
+A crucial distinction for students:
+\begin{itemize}
+  \item \textbf{Signed (MAC-protected):} The 48-bit identity triple (\texttt{ownerCode}, \texttt{projectCode}, \texttt{batchCode}) is protected by a 16-bit HMAC-SHA256 tag. An attacker cannot forge a valid \texttt{(owner, project, batch, MAC)} tuple without $K_{\text{master}}$ (a random guess has only a $1 / 2^{16} = 1 / 65{,}536$ chance of passing the MAC check).
+  \item \textbf{Not encrypted:} The 48-bit identity codes themselves are \emph{not} encrypted before RS encoding---they are raw big-endian integers packed into bytes \texttt{0..5}. Confidentiality of the payload bits relies on the secrecy of the carrier positions ($K_{\text{carrier}}$): someone who cannot locate the carrier codons cannot extract the 128-bit codeword to read the ID.
+\end{itemize}
+
+\subsection{Known Security & System Limits}
+Grounded directly in \texttt{paper/main.tex}, \texttt{backend/src/core/crypto.ts}, and \texttt{backend/src/services/}:
+\begin{enumerate}
+  \item \textbf{16-bit MAC truncation:} Because DNA capacity is tight (64 payload bits total), the HMAC is truncated to 16 bits. This prevents casual forgery ($2^{-16}$ per attempt) but is shorter than standard 128-bit network MACs; online verification endpoints are rate-limited (\texttt{backend/src/lib/rateLimit.ts}) to deter brute-force probing.
+  \item \textbf{Development master key fallback:} If \texttt{MASTER\_KEY} is unset in the environment, \texttt{getMasterKey()} logs a warning and derives a deterministic development key from a hardcoded seed (\texttt{DEV\_MASTER\_KEY\_SEED}). Production deployments must set a secret 64-hex-char \texttt{MASTER\_KEY}.
+  \item \textbf{Whole-gene synonymous recoding:} An attacker willing to re-synonymize a large fraction of codons across the entire gene can erase any codon-level watermark while preserving the protein.
+  \item \textbf{Unverified API routes:} The Next.js backend routes do not implement user-session authentication or distributed rate limiting; \texttt{rateLimit.ts} is an in-memory per-process limiter.
+\end{enumerate}
+
+% ============================================================================
+\section{The Machine Learning Layer: NMC, DPE, and Stealth Evaluation}
+\label{sec:ml}
+% ============================================================================
+
+This chapter explains the machine learning research in \texttt{ml/}: why the live rank-2 embedder is detectable by an informed warden, how \textbf{Distribution-Preserving Embedding (DPE)} fixes statistical distortion, how the \textbf{Neural Masked-Codon (NMC)} Transformer models a host genome, and how stealth is rigorously measured.
+
+\subsection{Why Rank-2 Fails an Informed Warden}
+In the live embedder (\texttt{embed.ts} / \texttt{/ml/embed}), bit \texttt{0} always maps to the 1st most frequent codon and bit \texttt{1} always maps to the 2nd most frequent codon. Rare 3rd--6th codons (e.g., \texttt{TTG}, \texttt{CTT}, \texttt{CTC}, \texttt{CTA} for Leucine) are \emph{never} emitted at carrier sites. When a detector trained on naive watermarks sees HelixSign-stamped DNA, it scores AUC $\approx 0.48$ (apparently stealthy). However, when an \textbf{informed warden} knows the rank-2 rule and trains on rank-2-stamped vs. native genes, it detects the missing rare codons and shifted $k$-mers with \textbf{k-mer AUC $= 0.9132$} and \textbf{CNN AUC $= 0.7369$} (\texttt{paper/main.tex}, Table~I).
+
+\subsection{Distribution-Preserving Embedding (DPE)}
+Implemented in \texttt{ml/genestamp\_ml/dpe.py}, DPE replaces fixed bit-to-codon rules with \textbf{keyed group-balanced block coding} inspired by adaptive dynamic grouping (ADG) \cite{zhang2021adg}:
+\begin{enumerate}
+  \item \textbf{Block partitioning (\texttt{split\_blocks}):} Consecutive sorted carrier positions are grouped into blocks until the Cartesian product of synonymous family sizes reaches $\prod |\mathcal{S}(a_j)| \ge 256$ (\texttt{DEFAULT\_MIN\_OUTCOMES}) or the block reaches 10 sites (\texttt{DEFAULT\_MAX\_BLOCK}). Because boundaries depend only on the invariant amino acids, encoder and decoder compute identical blocks.
+  \item \textbf{Group-balanced coding (\texttt{build\_block\_table}):} All $n = |\Omega_b|$ valid synonymous codon tuples in block $b$ are enumerated with their host probability $p_o$. Using a slack parameter $s$ (default \texttt{DEFAULT\_SLACK\_BITS = 6}), the block carries:
+  \[
+    t_b = \max\big(0,\ \lfloor \log_2 n \rfloor - s\big) \quad \text{bits,}
+  \]
+  partitioned into $2^{t_b}$ groups $\{G_0, \dots, G_{2^{t_b}-1}\}$. Outcomes are sorted by probability descending and assigned greedily (Longest Processing Time) to the group with the smallest current probability mass $W_g = \sum_{o \in G_g} p_o$.
+  \item \textbf{Keyed sampling \& keyless decoding:}
+  \begin{itemize}
+    \item \emph{Embed:} The $t_b$ payload bits pick group $g$. A keyed uniform random value $u_b \in [0, 1)$ derived from $\text{SHA-256}(K \,\|\, \texttt{"|dpe|"} \,\|\, b)$ samples an outcome $o^* \in G_g$ proportional to $p_{o^*} / W_g$.
+    \item \emph{Extract:} The decoder rebuilds the identical table without $K$, looks up the observed codon tuple $o^*$, and outputs the $t_b$-bit binary index of its group $g$.
+  \end{itemize}
+\end{enumerate}
+
+\begin{figure}[ht]
+  \centering
+  \includegraphics[width=0.92\textwidth]{figures/fig_dpe_grouping.png}
+  \caption{Illustrative DPE group-balanced block coding for $t_b = 1$ bit ($2^t = 2$ groups) from \texttt{paper/figures/fig\_dpe\_grouping.png}. Outcomes are partitioned so each group carries roughly $W_g \approx 1/2^t$ probability mass, bounding statistical distortion.}
+  \label{fig:dpe_grouping}
+\end{figure}
+
+If every group has total mass $W_g \approx 2^{-t_b}$, then averaging over a uniform secret key yields output probability $q_o = 2^{-t_b} \cdot (p_o / W_g) \approx p_o$---matching the natural host distribution \cite{cachin1998}!
+
+\subsection{The Four DPE Host Models and the NMC Transformer}
+DPE can plug in four different host probability models $P(c_i \mid \text{context})$ (\texttt{dpe.py}, \texttt{nmc.py}):
+\begin{enumerate}
+  \item \textbf{\texttt{global}:} Genome-wide codon frequencies from \emph{E. coli} K-12.
+  \item \textbf{\texttt{gene}:} Codon frequencies estimated strictly from the \emph{non-carrier} sites of the current gene, smoothed toward \texttt{global} ($\alpha_{\text{gene}} = 8.0$).
+  \item \textbf{\texttt{context}:} Dicodon transition frequencies $P_{\text{di}}(c \mid c_{\text{prev}})$ (\texttt{artifacts/dicodon\_ecoli.json}), smoothed toward \texttt{gene} ($\alpha_{\text{ctx}} = 16.0$).
+  \item \textbf{\texttt{neural} (NMC-DPE):} A bidirectional Transformer (\texttt{MaskedCodonModel} in \texttt{ml/genestamp\_ml/nmc.py}) that predicts each masked carrier codon from the protein and all unmasked non-carrier codons.
+\end{enumerate}
+
+\subsubsection{NMC Architecture, Inputs, and Outputs}
+\begin{itemize}
+  \item \textbf{Inputs:} A coding sequence of up to \texttt{max\_len = 1024} codons. Carrier positions are replaced with \texttt{MASK\_ID = 64} (\texttt{PAD\_ID = 65}, vocabulary size 66), while the true amino acid IDs \texttt{aas} are supplied unmasked at every position.
+  \item \textbf{Embeddings:} At each position $i$, the model sums three learned embeddings: \texttt{codon\_emb(codons) + aa\_emb(aas) + pos\_emb(pos)} with dimension \texttt{d\_model = 192} and dropout \texttt{0.1}.
+  \item \textbf{Encoder:} 4-layer \texttt{nn.TransformerEncoder} (\texttt{n\_heads = 6}, \texttt{dim\_feedforward = 768}, GELU activation, \texttt{norm\_first = True}).
+  \item \textbf{Output head:} \texttt{LayerNorm(192)} $\to$ \texttt{Linear(192, 64)}, plus a fixed \texttt{aa\_mask} buffer that sets logits of non-synonymous codons to $-\infty$. Softmax therefore produces a valid distribution strictly over $\mathcal{S}(a_i)$---guaranteeing 100\% protein invariance.
+  \item \textbf{Synchronization invariance \& quantisation:} Both encoder and decoder mask the exact same carrier positions $\mathcal{C}$ and observe the exact same non-carrier codons and amino acids, so they compute identical distributions. Probabilities are quantised to integer counts summing to \texttt{QUANT\_TOTAL = 4096} (\texttt{quantise\_family\_probs}) for exact IEEE-754 cross-device determinism.
+\end{itemize}
+
+\begin{lstlisting}[caption={MaskedCodonModel architecture definition in ml/genestamp\_ml/nmc.py.}]
+self.codon_emb = nn.Embedding(CODON_VOCAB_SIZE, d_model, padding_idx=PAD_ID)
+self.aa_emb = nn.Embedding(self.n_aa + 1, d_model, padding_idx=self.aa_pad_id)
+self.pos_emb = nn.Embedding(max_len, d_model)
+encoder_layer = nn.TransformerEncoderLayer(
+    d_model=d_model, nhead=n_heads, dim_feedforward=dim_feedforward,
+    dropout=dropout, activation="gelu", batch_first=True, norm_first=True,
+)
+self.encoder = nn.TransformerEncoder(encoder_layer, num_layers=n_layers, enable_nested_tensor=False)
+self.norm = nn.LayerNorm(d_model)
+self.head = nn.Linear(d_model, 64)
+\end{lstlisting}
+
+\subsubsection{Training Data and Procedure (\texttt{ml/training/train\_nmc.py}, \texttt{nmc\_training.json})}
+\begin{itemize}
+  \item \textbf{Dataset:} \emph{E. coli} K-12 MG1655 coding sequences partitioned at the gene level into \texttt{train\_genes = 2,655} and \texttt{val\_genes = 548} (with the 5 noise-benchmark test genes \texttt{b3920, b1703, b2022, b0930, b0568} strictly excluded).
+  \item \textbf{Hyperparameters:} 60 epochs, batch size 8, \texttt{AdamW} ($\text{lr} = 3 \times 10^{-4}$, weight decay $0.01$, cosine annealing to $0.05 \times \text{lr}$), random masking of \texttt{mask\_rate = 0.2} of eligible codons per gene, gradient clipping at $1.0$, \texttt{bfloat16} AMP, seed $42$.
+  \item \textbf{Loss & validation:} Masked cross-entropy normalized by $\ln 2$ to bits per site. Over \textbf{34,321 masked validation sites}, NMC reaches its best checkpoint at \textbf{epoch 24} with \textbf{1.5302 bits/site}, outperforming \texttt{global} (\textbf{1.5721 bits/site}) and dicodon \texttt{context} (\textbf{1.5349 bits/site}).
+\end{itemize}
+
+\subsection{How Stealth Is Measured}
+Steganalysis is evaluated by two held-out detectors on 568 native vs. 568 watermarked test genes (\texttt{ml/training/informed\_warden.py}, \texttt{ml/genestamp\_ml/detectors/}):
+\begin{enumerate}
+  \item \textbf{$k$-mer XGBoost (\texttt{kmer\_detector.py}):} Extracts normalized overlapping $k$-mer frequency histograms for $k \in \{3, 4, 6\}$ ($4^3 + 4^4 + 4^6 = 4{,}416$ features) and trains \texttt{XGBClassifier(n\_estimators=200, max\_depth=6, learning\_rate=0.1)}.
+  \item \textbf{1D-CNN (\texttt{cnn\_detector.py}):} Takes one-hot DNA windows of shape \texttt{(4, 256)} through three \texttt{Conv1d + BatchNorm + ReLU} blocks (channels $32 \to 64 \to 128$, kernels $7, 5, 3$), global average pooling, and a 2-layer MLP (\texttt{128 -> 64 -> 1}). Trained for 15 epochs with \texttt{BCELoss} and \texttt{Adam(lr=1e-3)}; evaluated with overlapping windows (stride 128, \texttt{max} aggregation).
+\end{enumerate}
+For both detectors, the metric is \textbf{ROC-AUC}: \texttt{1.0} means perfect detection, and \texttt{0.5} means random guessing (ideal stealth).
+
+\subsection{Slack and Capacity--Stealth Sweep Results}
+
+\begin{table}[ht]
+  \centering
+  \caption{Slack sweep (\texttt{ml/artifacts/slack\_sweep.json}): effect of slack $s$ on group imbalance and embedding rate.}
+  \begin{tabular}{rrrrr}
+    \toprule
+    \textbf{Slack $s$} & \textbf{Worst Dev. (bits)} & \textbf{Mean Dev. (bits)} & \textbf{Rate (bits/site)} & \textbf{Active Families} \\
+    \midrule
+    0  & 8.8257 & 3.6430 & 1.5556 & 18 \\
+    2  & 3.9896 & 1.1147 & 1.1898 & 18 \\
+    4  & 1.9896 & 0.2289 & 0.8241 & 18 \\
+    \textbf{6} & \textbf{0.0050} & \textbf{0.00084} & \textbf{0.4583} & \textbf{18} \\
+    8  & 0.00043 & 0.00011 & 0.0926 & 4 \\
+    10 & 0.0000 & 0.0000 & 0.0000 & 0 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+At $s=6$ (the default), worst-case log2 group imbalance drops to \textbf{0.0050 bits} while keeping all 18 amino acid families active at \textbf{0.4583 bits/site}.
+
+\begin{table}[ht]
+  \centering
+  \caption{Carrier capacity--stealth sweep for \texttt{dpe\_context} ($s=6$, seed 42, $k$-mer XGBoost informed warden) from \texttt{ml/artifacts/sweep\_*.json} and \texttt{paper/main.tex} Table~II.}
+  \begin{tabular}{rrrr}
+    \toprule
+    \textbf{Carriers $M$} & \textbf{Approx. Capacity (bits)} & \textbf{Informed $k$-mer AUC} & \textbf{Accuracy} \\
+    \midrule
+    8   & $\sim 3.7$  & 0.5204 & 0.5150 \\
+    16  & $\sim 7.4$  & 0.5422 & 0.5308 \\
+    32  & $\sim 14.7$ & 0.6117 & 0.5678 \\
+    64  & $\sim 29.4$ & 0.7316 & 0.6655 \\
+    128 & $\sim 58.9$ & 0.8501 & 0.7861 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+% ============================================================================
+\section{Robustness: Stress, Attacks, and Alignment}
+\label{sec:robustness}
+% ============================================================================
+
+\subsection{Channel Noise & Stress Testing (\texttt{stressService.ts}, \texttt{channel.py})}
+To model synthesis, PCR, and sequencing errors, \texttt{ml/genestamp\_ml/channel.py} (and its TypeScript mirror \texttt{channel()} in \texttt{mlClient.ts}) simulates:
+\begin{itemize}
+  \item \textbf{Substitutions:} With probability \texttt{substitutionRate}, a base mutates (with $2/3$ probability to its transition partner $\texttt{A}\leftrightarrow\texttt{G}$, $\texttt{C}\leftrightarrow\texttt{T}$, and $1/3$ to a transversion).
+  \item \textbf{Indels:} With probability \texttt{indelRate}, a base is either deleted ($50\%$) or a random base is inserted ($50\%$).
+\end{itemize}
+\texttt{POST /api/stress} runs \texttt{trials} noisy channel passes at the requested rates plus a 7-point sweep across \texttt{[0.001, 0.005, 0.01, 0.02, 0.03, 0.04, 0.05]} and flags \texttt{breakdownThresholdReached = true} if recovery drops below 90\%.
+
+\subsection{Adversarial Attack Arena (\texttt{attackService.ts})}
+\texttt{POST /api/attack} implements five explicit attacks and checks both \texttt{proteinIntact} and \texttt{watermarkSurvived}:
+\begin{enumerate}
+  \item \texttt{random\_mutation}: Point substitutions across the sequence (documented break-point: \texttt{0.035}).
+  \item \texttt{trim\_ends}: Removes \texttt{floor(total/2)} bases from the $5'$ end and the remainder from the $3'$ end (break-point: \texttt{0.06}).
+  \item \texttt{delete\_block}: Deletes a contiguous block of \texttt{floor(codonCount * intensity)} codons (break-point: \texttt{0.06}).
+  \item \texttt{shuffle\_synonymous}: Randomly swaps synonymous codons at a fraction of sites while keeping the protein 100\% intact (break-point: \texttt{0.05}).
+  \item \texttt{resynonymize\_fraction}: Rewrites a fraction of codons toward host-preferred synonyms (break-point: \texttt{0.05}).
+\end{enumerate}
+
+\subsection{Banded Global Alignment for Indels (\texttt{align.ts})}
+A single insertion or deletion shifts every downstream codon reading frame by $+1$ or $-1$ base, breaking naive position-by-position extraction. In \texttt{backend/src/core/align.ts}:
+\begin{itemize}
+  \item \texttt{alignToReferenceDetailed(reference, query, initialBand = 64)} runs a banded Needleman--Wunsch alignment (\texttt{MATCH = +2}, \texttt{MISMATCH = -1}, \texttt{GAP = -2}), retrying up to 4 times while doubling the band width if the optimal path hits the band boundary.
+  \item \texttt{mapCarrierOffsets(refToQuery, carrierPositions)} maps each carrier codon index \texttt{pos} to query offset \texttt{q0 = refToQuery[pos * 3]} \emph{only} if all three bases \texttt{q0, q1, q2} are present and contiguous (\texttt{q1 === q0 + 1 \&\& q2 === q1 + 1}). Otherwise, it emits \texttt{null}, which \texttt{extractSoftBitsFromOffsets} treats as a zero-confidence erasure for Reed--Solomon repair.
+\end{itemize}
+
+\begin{lstlisting}[caption={Contiguous-codon frame gate in backend/src/core/align.ts (mapCarrierOffsets).}]
+export function mapCarrierOffsets(
+  refToQuery: (number | null)[],
+  carrierPositions: number[],
+): (number | null)[] {
+  return carrierPositions.map((pos) => {
+    const base = pos * 3;
+    const q0 = refToQuery[base];
+    const q1 = refToQuery[base + 1];
+    const q2 = refToQuery[base + 2];
+    if (q0 === null || q1 === null || q2 === null) return null;
+    if (q1 !== q0 + 1 || q2 !== q1 + 1) return null;
+    return q0;
+  });
+}
+\end{lstlisting}
+
+\begin{figure}[ht]
+  \centering
+  \includegraphics[width=0.92\textwidth]{figures/fig_noise.png}
+  \caption{Raw (pre-ECC) bit recovery and erasure rates under substitution, insertion, deletion, and combined indel noise (\texttt{paper/figures/fig\_noise.png}, \texttt{ml/artifacts/noise\_benchmark.json}).}
+  \label{fig:noise}
+\end{figure}
+
+\begin{table}[ht]
+  \centering
+  \caption{Raw (pre-ECC) recovery and erasure rates across 5 genes $\times$ 30 trials (\texttt{paper/main.tex} Table~III, \texttt{ml/artifacts/noise\_benchmark.json}).}
+  \begin{tabular}{llrrr}
+    \toprule
+    \textbf{Noise Type} & \textbf{Rate} & \textbf{Recovery (\%)} & \textbf{Erasure (\%)} & \textbf{Non-Erasure BER (\%)} \\
+    \midrule
+    Substitution & 0.1\% & $100.0 \pm 0.0$ & 0.0 & 0.00 \\
+    Substitution & 1.0\% & $97.7 \pm 0.2$  & 0.0 & 2.33 \\
+    Substitution & 5.0\% & $92.9 \pm 1.1$  & 0.0 & 7.14 \\
+    \midrule
+    Insertion-only & 0.1\% & $28.0 \pm 16.8$ & 72.0 & 0.00 \\
+    Insertion-only & 0.5\% & $0.7 \pm 1.5$   & 99.3 & 0.00 \\
+    \midrule
+    Deletion-only & 0.1\% & $28.7 \pm 17.3$ & 71.3 & 0.00 \\
+    Deletion-only & 0.5\% & $0.7 \pm 1.5$   & 99.3 & 0.00 \\
+    \midrule
+    Combined Indel & 0.1\% & $45.0 \pm 18.0$ & 54.7 & 0.69 \\
+    Combined Indel & 1.0\% & $12.6 \pm 5.4$  & 84.7 & 18.78 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+The table above highlights an important research honesty point: without registry-assisted alignment, even 0.1\% raw indels erase $\sim 71\text{--}72\%$ of downstream codons due to reading-frame shifts. Registry-based alignment (\texttt{align.ts}) is therefore essential whenever indels occur.
+
+% ============================================================================
+\section{Research Results: The 6-Scheme Benchmark}
+\label{sec:research}
+% ============================================================================
+
+The central empirical contribution of \texttt{paper/main.tex} is the \textbf{6-scheme Kerckhoffs informed-warden benchmark} (\texttt{ml/training/informed\_warden.py}, \texttt{ml/artifacts/informed\_warden\_full.json}, \texttt{informed\_warden\_v2.json}), evaluated across 3 random seeds (\texttt{42, 100, 2026}), $M = 64$ carriers, slack $s = 6$, on 2,400 training genes and 568 held-out test genes from \emph{E. coli} K-12 MG1655.
+
+\begin{table}[ht]
+  \centering
+  \caption{Informed-warden vs. naive-trained (uninformed) ROC-AUC ($\text{mean} \pm \text{std}$ over 3 seeds) from \texttt{paper/main.tex} Table~I.}
+  \begin{tabular}{lcccc}
+    \toprule
+    \textbf{Scheme} & \textbf{$k$-mer Uninformed} & \textbf{$k$-mer Informed} & \textbf{CNN Uninformed} & \textbf{CNN Informed} \\
+    \midrule
+    Naive (rarest) & $0.4701 \pm 0.014$ & $0.9996 \pm 0.000$ & $0.5153 \pm 0.065$ & $0.9736 \pm 0.032$ \\
+    Rank-2 RSCU (\texttt{helixsign}) & $0.4806 \pm 0.016$ & $0.9132 \pm 0.005$ & $0.4824 \pm 0.019$ & $0.7369 \pm 0.029$ \\
+    DPE-Global & $0.5832 \pm 0.005$ & $0.8032 \pm 0.005$ & $0.5051 \pm 0.016$ & $0.6066 \pm 0.021$ \\
+    DPE-Gene & $0.5832 \pm 0.009$ & $0.7962 \pm 0.010$ & $0.5028 \pm 0.011$ & $0.5977 \pm 0.016$ \\
+    DPE-Context & $0.5523 \pm 0.009$ & $\mathbf{0.7388 \pm 0.011}$ & $0.5029 \pm 0.018$ & $\mathbf{0.5590 \pm 0.015}$ \\
+    NMC-DPE (\texttt{dpe\_neural}) & $0.5847 \pm 0.012$ & $0.7945 \pm 0.010$ & $0.4979 \pm 0.013$ & $0.5854 \pm 0.012$ \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{figure}[ht]
+  \centering
+  \includegraphics[width=\textwidth]{figures/fig_warden_heatmap.png}
+  \caption{$6 \times 6$ Kerckhoffs steganalysis matrices from \texttt{paper/figures/fig\_warden\_heatmap.png}. Rows are the scheme the detector trained on; columns are the scheme it is tested on. The diagonal represents the true informed-warden threat.}
+  \label{fig:warden_heatmap}
+\end{figure}
+
+\begin{figure}[ht]
+  \centering
+  \includegraphics[width=0.92\textwidth]{figures/fig_informed_vs_uninformed.png}
+  \caption{Uninformed (naive-trained) vs. informed-warden ROC-AUC across all six schemes (\texttt{paper/figures/fig\_informed\_vs\_uninformed.png}).}
+  \label{fig:informed_vs_uninformed}
+\end{figure}
+
+\begin{figure}[ht]
+  \centering
+  \includegraphics[width=0.92\textwidth]{figures/fig_sweep.png}
+  \caption{Capacity--stealth trade-off for \texttt{dpe\_context} ($s=6$) as carrier count $M$ increases from 8 to 128 (\texttt{paper/figures/fig\_sweep.png}).}
+  \label{fig:sweep}
+\end{figure}
+
+\subsection{Plain-English Takeaways from the Paper}
+\begin{enumerate}
+  \item \textbf{Uninformed evaluation is misleading:} Testing a new watermark against a detector trained on a naive baseline makes Rank-2 RSCU look almost invisible ($\text{AUC} \approx 0.48$). Testing against an informed warden immediately exposes Rank-2 ($0.9132$ $k$-mer / $0.7369$ CNN).
+  \item \textbf{DPE cuts detectability sharply:} Moving from Rank-2 to DPE-Context drops informed 1D-CNN AUC from $0.7369$ down to \textbf{0.5590} (and $k$-mer AUC from $0.9132$ to \textbf{0.7388}).
+  \item \textbf{Why DPE-Context beats NMC-DPE on $k$-mer AUC:} Even though NMC achieves better per-site validation cross-entropy ($1.5302$ vs. $1.5349$ bits/site), NMC conditions each carrier independently on non-carrier sites, whereas adjacent carrier sites in DPE-Context explicitly chain dicodon transitions (\texttt{paper/main.tex} Section~V-C).
+  \item \textbf{Protein invariance holds 100\%:} In an exhaustive audit (\texttt{audit/protein\_invariance.json}) over 4,290 CDS and 765,026 synonymous mutations, zero protein identity violations occurred.
+\end{enumerate}
+
+\subsection{Experimental Extensions (Branch \texttt{exp/research-iterations}, Iterations 1--50)}
+On the experimental branch \texttt{exp/research-iterations} (\texttt{ml/artifacts/EXPERIMENT\_REPORT.md}), 50 ablation and novelty iterations extended the core system along four axes:
+\begin{itemize}
+  \item \textbf{Synchronization-Robust Indel Coding (C1, \texttt{sync\_hedges.py}):} Content-anchored 5-AA carriers paired with a HEDGES convolutional keystream, beam-search indel decoder, and erasure-aware $\text{RS}(16,8)$ raise $0.5\%$ combined-indel recovery from $16.8\%$ (baseline) to \textbf{93.51\% bit / 80.67\% post-RS}, and $0.1\%$ indel to \textbf{98.61\% bit / 94.00\% post-RS}. A parity-balanced distribution-preserving variant (\textbf{DP-HEDGES}) with sparse carriers ($M=160$, $\text{min\_gap}=2$) achieves \textbf{94.44\%} post-RS recovery at $0.1\%$ indel while lowering informed 1D-CNN AUC to $0.6716$ (vs.\ $0.9947$ $k$-mer AUC for full-gene HEDGES).
+  \item \textbf{Spaced Carriers \& Combined C3+C4 Stealth:} Enforcing $\text{min\_gap} \ge 2$ eliminates adjacent masked-carrier dicodon breaks in \texttt{dpe\_neural}, dropping informed $k$-mer AUC from $0.7809$ to $0.7414$. Combining $\text{slack}=3$, $\text{min\_gap}=3$, and 5'-ramp protection (\texttt{pos >= 15}) pushes \texttt{dpe\_context} informed 1D-CNN AUC down to \textbf{0.5370} ($k$-mer AUC $0.7450$).
+  \item \textbf{Block-Size Rate--Distortion \& Codon-Optimization Boundary:} Shrinking DPE block size from $\text{max\_block}=4$ to $\text{max\_block}=2$ boosts $1\%$ substitution post-RS recovery from $6.0\%$ to \textbf{28.75\%} ($4.8\times$). Conversely, under a $25\%$ host CAI-maximization attack, Rank-2 retains $86.0\%$ bit recovery ($4.0\%$ post-RS) while DPE and HEDGES drop to $\approx 52$--$54\%$, quantifying the threat-model boundary against deliberate codon re-optimization.
+  \item \textbf{Wet-Lab 5'-Ramp Protection:} Skipping the first 15 codons reduces $5'$-45\,nt $\Delta\text{GC}$ and new $5'$ hairpin introduction to \textbf{0.00\%} across \texttt{dpe\_context}, \texttt{dpe\_neural}, and \texttt{dp\_hedges}.
+\end{itemize}
+
+% ============================================================================
+\section{How to Run and Test HelixSign}
+\label{sec:howto}
+% ============================================================================
+
+The exact setup, run, and test commands from \texttt{HOW\_TO\_RUN.md} and \texttt{README.md} are summarized below.
+
+\subsection{First-Time Setup}
+\begin{lstlisting}[caption={First-time dependency setup (PowerShell on Windows).}]
+# 1. ML Python Environment
+cd ml
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1   # Linux/macOS: source .venv/bin/activate
+pip install -r requirements.txt
+Copy-Item .env.example .env
+
+# 2. Backend Dependencies
+cd ..\backend
+npm install
+Copy-Item .env.example .env
+
+# 3. Frontend Dependencies
+cd ..\frontend
+npm install
+\end{lstlisting}
+
+\subsection{Running All Three Services}
+Open three terminals in the project root:
+\begin{lstlisting}[caption={Starting the ML service (:8000), Backend (:3001), and Frontend (:3000).}]
+# Terminal 1 - ML Service (Port 8000)
+cd ml
+.\.venv\Scripts\Activate.ps1
+uvicorn api.serve:app --host 127.0.0.1 --port 8000 --reload
+
+# Terminal 2 - Backend API (Port 3001)
+cd backend
+npm run dev
+
+# Terminal 3 - Frontend App (Port 3000)
+cd frontend
+npm run dev
+\end{lstlisting}
+
+\subsection{Running Tests and Benchmarks}
+\begin{lstlisting}[caption={Unit, API, ML, and end-to-end benchmark commands.}]
+# Backend unit & API tests, typecheck, and lint
+cd backend
+npm test
+npm run typecheck
+npm run lint
+
+# ML pytest suite
+cd ml
+.\.venv\Scripts\Activate.ps1
+pytest
+
+# End-to-end 12-sequence benchmark (requires Backend + ML running)
+ml\.venv\Scripts\python.exe scripts\test_all_12_benchmarks.py
+\end{lstlisting}
+
+\subsection{Deploying to Vercel}
+As documented in \texttt{HOW\_TO\_RUN.md}, \texttt{backend/} and \texttt{frontend/} deploy as two separate Vercel projects pinned to Node \texttt{22.x} (for \texttt{node:sqlite}). The backend sets \texttt{MASTER\_KEY} and automatically uses \texttt{/tmp/helixsign.db} and stub mode when \texttt{ML\_SERVICE\_URL} is unset; the frontend sets \texttt{BACKEND\_API\_URL} to the deployed backend URL before building.
+
+% ============================================================================
+\section{Glossary and Self-Check Questions}
+\label{sec:glossary}
+% ============================================================================
+
+\subsection{Glossary}
+\begin{description}
+  \item[CDS (Coding Sequence)] A DNA sequence whose nucleotides are read in triplets (codons) and translated into a protein.
+  \item[Synonymous Codon] One of multiple codons that encode the exact same amino acid (e.g., \texttt{TTC} and \texttt{TTT} both encode Phenylalanine \texttt{F}).
+  \item[Protein Invariance] The guarantee that a watermarked DNA sequence translates to the exact same amino acid sequence as the original gene.
+  \item[ROC-AUC] Area Under the Receiver Operating Characteristic Curve; \texttt{0.5} means random guessing (ideal stealth), \texttt{1.0} means perfect detection.
+  \item[Kerckhoffs Informed Warden] A steganalysis adversary who knows the exact embedding algorithm and trains a detector on samples from that same scheme under independent keys \cite{kerckhoffs1883}.
+  \item[HKDF / HMAC-SHA256] Key derivation and message authentication primitives used to derive carrier-placement and owner-MAC keys from \texttt{MASTER\_KEY}.
+  \item[Reed--Solomon RS(16,8)] An error-correcting code over $\mathrm{GF}(2^8)$ that adds 8 parity bytes to an 8-byte payload, repairing up to 4 byte errors or 8 known byte erasures.
+  \item[DPE (Distribution-Preserving Embedding)] Keyed group-balanced block coding over synonymous codons that preserves the host genome's statistical distribution.
+  \item[NMC (Neural Masked-Codon Model)] A 4-layer bidirectional Transformer trained to predict masked carrier codons from the protein and unmasked non-carrier codons.
+  \item[Indel] An insertion or deletion of one or more nucleotides, which shifts the codon reading frame unless corrected by alignment.
+\end{description}
+
+\subsection{Self-Check Questions}
+\begin{enumerate}
+  \item Why does HelixSign exclude Methionine (\texttt{ATG}), Tryptophan (\texttt{TGG}), and stop codons as carrier sites?
+  \item What are the four fields inside the 8-byte (64-bit) HelixSign payload, and how many bits does each occupy?
+  \item How many unknown byte errors and how many known byte erasures can $\mathrm{RS}(16,8)$ repair?
+  \item Why is the carrier-layout key $K_{\text{carrier}}$ bound to \texttt{sequence.length} rather than \texttt{ownerCode}?
+  \item In \texttt{sfGFP} (209 eligible codons), why does the embedder write 1 full tile plus 81 bits of a 2nd tile?
+  \item What is the difference between an \emph{uninformed} detector and a \emph{Kerckhoffs informed warden}?
+  \item Why does Rank-2 RSCU (\texttt{helixsign}) achieve $\text{AUC} \approx 0.48$ against a naive-trained detector yet jump to $0.9132$ against an informed $k$-mer warden?
+  \item How does DPE ensure that encoder and decoder agree on block boundaries and probability tables without storing extra metadata?
+  \item Why does NMC-DPE mask carrier codons while supplying unmasked amino acids at every position?
+  \item What happens to raw (pre-ECC) recovery under just 0.5\% insertion noise without alignment, and how does \texttt{align.ts} mitigate indels?
+  \item Are the 16-bit owner, project, and batch codes encrypted inside the DNA? What actually stops an outsider from reading or forging them?
+  \item Why did DPE-Context outperform NMC-DPE on informed $k$-mer AUC ($0.7388$ vs. $0.7945$) despite NMC having lower per-site cross-entropy ($1.5302$ vs. $1.5349$ bits/site)?
+\end{enumerate}
+
+\subsection{Answers to Self-Check Questions}
+\begin{enumerate}
+  \item Because \texttt{M} (\texttt{ATG}) and \texttt{W} (\texttt{TGG}) each have only one codon, and stop codons terminate translation; modifying them would alter the protein.
+  \item \texttt{ownerCode} (16 bits), \texttt{projectCode} (16 bits), \texttt{batchCode} (16 bits), and truncated \texttt{HMAC-SHA256} (16 bits), totaling 64 bits (8 bytes).
+  \item Up to 4 unknown byte errors ($2t \le 8$) or up to 8 known byte erasures ($e \le 8$), or any combination satisfying $2t + e \le 8$.
+  \item Because the verifier does not know \texttt{ownerCode} before extracting the payload; binding $K_{\text{carrier}}$ to \texttt{MASTER\_KEY} and \texttt{sequence.length} lets the verifier reconstruct the carrier permutation first.
+  \item A full $\mathrm{RS}(16,8)$ codeword is 128 bits. $209 = 1 \times 128 + 81$, so the 128-bit codeword wraps modulo 128, giving 81 bits a second vote.
+  \item An uninformed detector is trained against a different (e.g., naive) watermarking scheme; an informed warden knows the target scheme's algorithm and trains on samples from that exact scheme under independent keys.
+  \item Rank-2 never emits 3rd--6th synonymous codons at carrier sites. A detector trained on naive tags does not look for that pattern, whereas an informed warden learns the missing rare-codon signature directly.
+  \item Block boundaries depend only on invariant amino acid counts ($\prod |\mathcal{S}(a_j)| \ge 256$ or max 10 sites), and host models (\texttt{gene}, \texttt{context}, \texttt{neural}) condition only on unmasked non-carrier codons and amino acids.
+  \item Masking carriers prevents the model from seeing the watermarked codon choices, while unmasked amino acids restrict the output head (via \texttt{aa\_mask}) strictly to synonymous codons for protein invariance.
+  \item Raw recovery collapses to $0.7\%$ ($99.3\%$ erasures) because an insertion shifts the downstream codon reading frame. \texttt{align.ts} performs banded global alignment to a reference and flags any split codon as a contiguous-offset \texttt{null} erasure for Reed--Solomon.
+  \item No, the 48 identity bits are packed unencrypted. Outsiders without \texttt{MASTER\_KEY} cannot find the keyed carrier positions to read them, and cannot forge a valid 16-bit \texttt{HMAC-SHA256} tag.
+  \item DPE-Context explicitly chains dicodon transitions across adjacent carrier sites within a block, whereas NMC-DPE predicts each masked carrier independently from non-carrier sites.
+\end{enumerate}
+
+\subsection{Scope Gaps (Not Covered by the Code)}
+To keep this guide strictly grounded in the repository, the following topics are explicitly noted as \textbf{not covered by the code}:
+\begin{itemize}
+  \item \textbf{Wet-lab synthesis and sequencing:} All channel noise and robustness numbers are computational simulations (\texttt{channel.py}, \texttt{attackService.ts}); physical DNA synthesis and sequencing validation are not present.
+  \item \textbf{Multi-host fallback tables:} Although \texttt{StampRequest} accepts a \texttt{host} string, \texttt{backend/src/core/codons.ts} only implements \emph{E. coli} K-12 (\texttt{EC\_K12\_CODON\_RANKING}), and \texttt{verifyService.ts} hardcodes \texttt{'E. coli K-12'} when calling \texttt{mlExtract}.
+  \item \textbf{Live \texttt{/ml/embed\_dpe} neural mode:} \texttt{dpe.py} and \texttt{nmc.py} implement \texttt{neural} mode (NMC-DPE), but \texttt{ml/api/serve.py} currently whitelists only \texttt{global}, \texttt{gene}, and \texttt{context} on the HTTP endpoint.
+  \item \textbf{Multi-user API authentication:} Backend routes have in-memory per-IP rate limiting (\texttt{rateLimit.ts}) but no session/JWT auth layer; ownership relies on \texttt{MASTER\_KEY} and \texttt{HMAC-SHA256}.
+\end{itemize}
+
+\section*{References}
+\begin{enumerate}
+\item G.~M. Church, Y.~Gao, and S.~Kosuri, ``Next-generation digital information storage in DNA,'' \emph{Science}, vol.~337, no.~6102, p.~1628, Sep. 2012.
+\item N.~Goldman, P.~Bertone, S.~Chen, C.~Dessimoz, E.~M. LeProust, B.~Sipos, and E.~Birney, ``Towards practical, high-capacity, low-maintenance information storage in synthesized DNA,'' \emph{Nature}, vol.~494, no.~7435, pp.~77--80, Feb. 2013.
+\item Y.~Erlich and D.~Zielinski, ``DNA Fountain enables a robust and efficient storage architecture,'' \emph{Science}, vol.~355, no.~6328, pp.~950--954, Mar. 2017.
+\item D.~G. Gibson \emph{et~al.}, ``Creation of a bacterial cell controlled by a chemically synthesized genome,'' \emph{Science}, vol.~329, no.~5987, pp.~52--56, Jul. 2010.
+\item D.~Heider and A.~Barnekow, ``DNA-based watermarks using the DNA-Crypt algorithm,'' \emph{BMC Bioinformatics}, vol.~8, no.~1, p.~176, May 2007.
+\item M.~Liss, D.~Daubert, K.~Brunner, K.~Kliche, U.~Hammes, A.~Leiherer, and R.~Wagner, ``Embedding permanent watermarks in synthetic genes,'' \emph{PLoS ONE}, vol.~7, no.~8, p.~e42465, Aug. 2012.
+\item D.~Haughton and F.~Balado, ``BioCode: two biologically compatible algorithms for embedding data in non-coding and coding regions of DNA,'' \emph{BMC Bioinformatics}, vol.~14, no.~1, p.~121, Apr. 2013.
+\item J.~E. Gallegos, D.~M. Kar, I.~Ray, I.~Ray, and J.~Peccoud, ``Securing the exchange of synthetic genetic constructs using digital signatures,'' \emph{ACS Synthetic Biology}, vol.~9, no.~10, pp.~2656--2664, Oct. 2020.
+\item P.~M. Sharp and W.-H. Li, ``The codon Adaptation Index---a measure of directional synonymous codon usage bias, and its potential applications,'' \emph{Nucleic Acids Research}, vol.~15, no.~3, pp.~1281--1295, Feb. 1987.
+\item A.~Kerckhoffs, ``La cryptographie militaire,'' \emph{Journal des Sciences Militaires}, vol.~IX, pp.~5--38, Jan. 1883.
+\item C.~Cachin, ``An information-theoretic model for steganography,'' in \emph{Proc. Int. Workshop on Information Hiding (IH)}, LNCS, vol.~1525, Springer, 1998, pp.~306--318.
+\item T.~Filler, J.~Judas, and J.~Fridrich, ``Minimizing additive distortion in steganography using syndrome-trellis codes,'' \emph{IEEE Trans. Information Forensics and Security}, vol.~6, no.~3, pp.~920--935, Sep. 2011.
+\item S.~Zhang, Z.~Yang, J.~Yang, and Y.~Huang, ``Provably secure generative linguistic steganography,'' in \emph{Findings of the Association for Computational Linguistics: ACL-IJCNLP}, 2021, pp.~3046--3055.
+\item J.~Fridrich and J.~Kodovsk\'{y}, ``Rich models for steganalysis of digital images,'' \emph{IEEE Trans. Information Forensics and Security}, vol.~7, no.~3, pp.~868--882, Jun. 2012.
+\item T.~Chen and C.~Guestrin, ``XGBoost: A scalable tree boosting system,'' in \emph{Proc. 22nd ACM SIGKDD Int. Conf. Knowledge Discovery and Data Mining}, Aug. 2016, pp.~785--794.
+\item A.~Vaswani \emph{et~al.}, ``Attention is all you need,'' in \emph{Advances in Neural Information Processing Systems (NeurIPS)}, vol.~30, 2017, pp.~5998--6008.
+\end{enumerate}
+
+\end{document}

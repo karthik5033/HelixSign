@@ -1,0 +1,292 @@
+/* guide.css — Textbook / Learning Guide styling for pandoc HTML -> PDF */
+
+@page {
+  size: letter;
+  margin: 0.85in 0.85in 0.9in 0.85in;
+  @bottom-center {
+    content: counter(page);
+    font-family: "Segoe UI", Arial, sans-serif;
+    font-size: 9pt;
+    color: #475569;
+  }
+}
+
+@page :first {
+  @bottom-center {
+    content: "";
+  }
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  background: #ffffff;
+  color: #1e293b;
+  font-family: "Georgia", "Times New Roman", serif;
+  font-size: 10.5pt;
+  line-height: 1.46;
+}
+
+body {
+  max-width: 6.8in;
+  margin: 0 auto;
+}
+
+@media print {
+  body {
+    max-width: none;
+    margin: 0;
+  }
+}
+
+/* Title block */
+header#title-block-header {
+  text-align: center;
+  padding: 1.6in 0.2in 0.8in 0.2in;
+  border-bottom: 2px solid #0f172a;
+  margin-bottom: 0.4in;
+  break-after: page;
+}
+
+h1.title {
+  font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+  font-size: 24pt;
+  font-weight: 700;
+  line-height: 1.2;
+  color: #0f172a;
+  margin: 0 0 12pt 0;
+  break-before: auto;
+}
+
+p.subtitle {
+  font-family: "Segoe UI", Arial, sans-serif;
+  font-size: 12pt;
+  color: #475569;
+  margin: 0 0 24pt 0;
+}
+
+p.author, p.date {
+  font-family: "Segoe UI", Arial, sans-serif;
+  font-size: 10.5pt;
+  color: #334155;
+  margin: 4pt 0;
+}
+
+/* Table of Contents */
+nav#TOC {
+  break-after: page;
+  padding-top: 8pt;
+}
+
+nav#TOC::before {
+  content: "Contents";
+  display: block;
+  font-family: "Segoe UI", Arial, sans-serif;
+  font-size: 16pt;
+  font-weight: 700;
+  color: #0f172a;
+  border-bottom: 1.5px solid #cbd5e1;
+  padding-bottom: 6pt;
+  margin-bottom: 12pt;
+}
+
+nav#TOC ul {
+  list-style: none;
+  padding-left: 0;
+  margin: 0;
+}
+
+nav#TOC ul ul {
+  padding-left: 16pt;
+}
+
+nav#TOC li {
+  margin: 3.5pt 0;
+  font-family: "Segoe UI", Arial, sans-serif;
+  font-size: 9.8pt;
+}
+
+nav#TOC a {
+  color: #1e293b;
+  text-decoration: none;
+}
+
+/* Headings */
+h1, h2, h3, h4 {
+  font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+  color: #0f172a;
+  break-after: avoid;
+  page-break-after: avoid;
+}
+
+section.level1 > h1 {
+  font-size: 17pt;
+  font-weight: 700;
+  border-bottom: 1.5px solid #2563eb;
+  padding-bottom: 4pt;
+  margin-top: 0;
+  margin-bottom: 12pt;
+  break-before: page;
+  page-break-before: always;
+}
+
+/* First chapter shouldn't insert an extra blank page right after TOC break */
+nav#TOC + section.level1 > h1 {
+  break-before: auto;
+  page-break-before: auto;
+}
+
+h2 {
+  font-size: 13pt;
+  font-weight: 700;
+  color: #1e3a8a;
+  margin-top: 18pt;
+  margin-bottom: 7pt;
+}
+
+h3 {
+  font-size: 11pt;
+  font-weight: 700;
+  color: #334155;
+  margin-top: 13pt;
+  margin-bottom: 5pt;
+}
+
+p {
+  margin: 0 0 8.5pt 0;
+  text-align: left;
+}
+
+ul, ol {
+  margin: 0 0 9pt 0;
+  padding-left: 20pt;
+}
+
+li {
+  margin-bottom: 3.5pt;
+}
+
+/* Code & Preformatted */
+code {
+  font-family: "Cascadia Code", "Consolas", "Courier New", monospace;
+  font-size: 8.8pt;
+  background: #f1f5f9;
+  padding: 1pt 3pt;
+  border-radius: 2pt;
+  color: #0f172a;
+}
+
+pre {
+  font-family: "Cascadia Code", "Consolas", "Courier New", monospace;
+  font-size: 8.3pt;
+  line-height: 1.38;
+  background: #f8fafc;
+  border: 1px solid #cbd5e1;
+  border-left: 3.5px solid #2563eb;
+  border-radius: 3pt;
+  padding: 8pt 10pt;
+  margin: 8pt 0 11pt 0;
+  white-space: pre-wrap;
+  word-break: break-word;
+  break-inside: avoid;
+  page-break-inside: avoid;
+}
+
+pre code {
+  background: transparent;
+  padding: 0;
+  font-size: inherit;
+}
+
+/* Tables */
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 10pt 0 13pt 0;
+  font-family: "Segoe UI", Arial, sans-serif;
+  font-size: 8.8pt;
+  line-height: 1.35;
+  break-inside: avoid;
+  page-break-inside: avoid;
+}
+
+caption {
+  caption-side: top;
+  text-align: left;
+  font-weight: 700;
+  font-size: 9.2pt;
+  color: #0f172a;
+  margin-bottom: 5pt;
+}
+
+thead tr {
+  border-top: 1.5px solid #0f172a;
+  border-bottom: 1.2px solid #0f172a;
+  background: #f8fafc;
+}
+
+th, td {
+  padding: 5pt 6pt;
+  text-align: left;
+  vertical-align: top;
+  border-bottom: 0.5px solid #e2e8f0;
+}
+
+tbody tr:last-child td {
+  border-bottom: 1.5px solid #0f172a;
+}
+
+/* Figures */
+figure {
+  margin: 12pt 0 14pt 0;
+  text-align: center;
+  break-inside: avoid;
+  page-break-inside: avoid;
+}
+
+figure img {
+  max-width: 100%;
+  max-height: 4.5in;
+  height: auto;
+  border: 0.5px solid #e2e8f0;
+  border-radius: 3pt;
+}
+
+figcaption {
+  font-family: "Segoe UI", Arial, sans-serif;
+  font-size: 8.6pt;
+  color: #475569;
+  text-align: left;
+  margin-top: 5pt;
+  line-height: 1.35;
+}
+
+/* Blockquotes as callouts */
+blockquote {
+  margin: 10pt 0 12pt 0;
+  padding: 8pt 12pt;
+  background: #eff6ff;
+  border-left: 3.5px solid #2563eb;
+  border-radius: 2pt;
+  font-size: 9.8pt;
+  color: #1e293b;
+  break-inside: avoid;
+  page-break-inside: avoid;
+}
+
+blockquote p:last-child {
+  margin-bottom: 0;
+}
+
+/* MathML */
+math {
+  font-size: 102%;
+}
+
+math[display="block"] {
+  margin: 8pt 0;
+}

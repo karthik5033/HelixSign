@@ -105,7 +105,7 @@ export const DOC_ARTICLES: Record<string, DocArticle> = {
         },
         {
           title: "Distribution-Preserving Embedder (DPE)",
-          description: "Samples carrier codons to match host codon statistics while respecting homopolymer and GC constraints; detectability increases with carrier count under an informed warden (see /benchmark).",
+          description: "Samples carrier codons to match host codon statistics. Homopolymer run length and GC content are measured and reported after stamping, not enforced during codon choice; detectability increases with carrier count under an informed warden (see /benchmark).",
         },
         {
           title: "Cryptographic HKDF Keyed Allocation",
@@ -251,7 +251,7 @@ curl -X POST https://api.helixsign.bio/v1/stealth \\
     title: "System Architecture",
     readingTime: "4 min read",
     lead: "Detailed blueprint of the 5-layer HelixSign architecture: Sequence Ingestion, HKDF Key Derivation, Galois Field RS(16,8) Codec, Distribution-Preserving Embedder (DPE), and Provenance Registry.",
-    badges: ["Microservices", "FastAPI", "DPE", "SQLite / Postgres"],
+    badges: ["Microservices", "FastAPI", "DPE", "SQLite (node:sqlite)"],
     content: {
       overviewText: "HelixSign is structured as an end-to-end pipeline designed for synthetic biology provenance workflows, DNA synthesis checks, and informed-warden steganalysis auditing.",
       keyPoints: [

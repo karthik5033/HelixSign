@@ -10,7 +10,7 @@ Three deployable parts in one monorepo:
 
 - **Frontend (Next.js):** UI, calls the backend over HTTPS JSON. Deployed on Vercel.
 - **Backend (FastAPI):** HTTP API, registry access, coding/crypto layer, attack suite, request validation. Imports the ML package in-process. Deployed on Hugging Face Spaces or Render.
-- **ML/Data package (Python):** codon tables, embedder, learned realism refiner, detectors, channel simulator, evaluation. Imported by the backend as a library; trained offline on Colab or Kaggle.
+- **ML/Data package (Python):** codon tables, embedder, detectors, channel simulator, evaluation. (A learned realism refiner was planned but is **not implemented**; no code exists.) Imported by the backend as a library; trained offline on Colab or Kaggle.
 - **Database (Supabase Postgres):** registry of stamps.
 
 The backend calls the ML package only through a small set of frozen function signatures (Section 5). This is what lets three people work in parallel.
@@ -69,7 +69,7 @@ Separate dependency files per area: `frontend/package.json`, `backend/requiremen
 Two levels, same interface:
 
 1. Rule-based (ship first): bias which synonymous option is used toward the host codon usage table and avoid homopolymers longer than a threshold and extreme local GC.
-2. Learned (upgrade): a small conditional model plus a discriminator trained with a WGAN-GP objective and a k-mer MMD regularizer, adjusting choices within the allowed synonymous set. If the learned refiner does not converge in time, the product ships with level 1 and the paper reports level 2 as ablation or future work.
+2. Learned (upgrade) **(NOT IMPLEMENTED: planned only, no code exists)**: a small conditional model plus a discriminator trained with a WGAN-GP objective and a k-mer MMD regularizer, adjusting choices within the allowed synonymous set. If the learned refiner does not converge in time, the product ships with level 1 and the paper reports level 2 as ablation or future work.
 
 ### 4.5 Decoder (ML owner)
 - Extraction step reads the synonymous choice at each carrier position and returns soft bit estimates with confidence.
@@ -89,7 +89,7 @@ Decision owner: Member C with Member B. Whatever is chosen, the UI must show hon
 
 ### 4.8 Detectors (ML owner)
 - Detector 1: k-mer frequency features (k = 3 to 6) with XGBoost, trained on real E. coli CDS windows vs naive-encoded and stamped windows.
-- Detector 2 (held-out, never used in training of the refiner): small 1D CNN over one-hot windows.
+- Detector 2 (held-out): small 1D CNN over one-hot windows. (The refiner it was to be held out from is **not implemented**.)
 - Both return a probability that the input is synthetic.
 - Offline evaluation script produces AUC numbers saved as a static results file that the API serves to the Stealth Check screen.
 
@@ -182,6 +182,6 @@ Indexes: owner_code, sequence_hash. Row-level security off for the demo; the DB 
 ## 13. Technical Risks
 - ViennaRNA or PyTorch install size on free hosting: keep inference CPU-only, drop ViennaRNA if needed.
 - Cold starts: ping the backend before the demo.
-- Learned refiner may not converge: ship rule-based first.
+- Learned refiner may not converge: ship rule-based first. **(NOT IMPLEMENTED: planned only, no code exists)**
 - Indel robustness: decision spike and honest reporting.
 - Capacity on short genes: capacity endpoint and clear errors; use a longer demo gene.

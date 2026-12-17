@@ -44,7 +44,7 @@ What this project adds:
 - Stealth that is measured against trained detectors, not just claimed.
 - Robustness that is measured against an interactive attack suite.
 - A usable product layer (stamp, verify, trace, registry) for ordinary labs.
-- Adversarially trained realism on top of a function-preserving encoder.
+- Adversarially trained realism on top of a function-preserving encoder. **(NOT IMPLEMENTED: planned only, no code exists)**
 
 ## 7. Features and Priorities
 Priority key: P0 must ship, P1 should ship, P2 nice to have.
@@ -129,7 +129,7 @@ Acceptance criteria:
 - The limitations section states that heavy synonymous recoding can erase a stamp.
 
 ## 12. Risks
-- ML scope: GAN training may not converge in time. Mitigation: ship a rule-based realism step first, add the learned refiner as a drop-in upgrade behind the same interface.
+- ML scope: GAN training may not converge in time. Mitigation: ship a rule-based realism step first, add the learned refiner as a drop-in upgrade behind the same interface. **(NOT IMPLEMENTED: planned only, no code exists)**
 - Indel handling is the hardest robustness case. Mitigation: decision spike early (see TRD), and be honest in the demo about current limits.
 - Integration conflicts between three people. Mitigation: contract-first workflow (04-API-CONTRACT.md) and folder ownership (05-GIT-WORKFLOW.md).
 - Free-tier hosting cold starts. Mitigation: warm-up ping before the demo, small CPU-friendly models.

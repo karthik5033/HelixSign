@@ -108,6 +108,9 @@ describe('stamp -> verify -> attack pipeline', () => {
     const trace = await runTrace(suspect);
     expect(trace.data.matches.length).toBeGreaterThan(0);
     expect(trace.data.matches[0].owner).toBe(request.ownerName);
-    expect(trace.data.matches[0].similarityPercent).toBeGreaterThan(90);
+    // A 10% synonymous shuffle lands near 90% identity, so don't pin the
+    // threshold to that exact value: a swap costs 1 or 2 nt depending on the
+    // codon pair, which the shared RSCU ranking decides.
+    expect(trace.data.matches[0].similarityPercent).toBeGreaterThan(85);
   });
 });

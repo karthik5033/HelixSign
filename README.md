@@ -9,7 +9,7 @@
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.7-3178C6?style=for-the-badge&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
 [![FastAPI](https://img.shields.io/badge/Inference_API-FastAPI-009688?style=for-the-badge&logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 [![PyTorch](https://img.shields.io/badge/Deep_Learning-PyTorch%202.2-EE4C2C?style=for-the-badge&logo=pytorch&logoColor=white)](https://pytorch.org/)
-[![Supabase](https://img.shields.io/badge/Database-Supabase%20Postgres-3ECF8E?style=for-the-badge&logo=supabase&logoColor=white)](https://supabase.com/)
+[![SQLite](https://img.shields.io/badge/Database-SQLite%20(node%3Asqlite)-003B57?style=for-the-badge&logo=sqlite&logoColor=white)](https://nodejs.org/api/sqlite.html)
 [![License](https://img.shields.io/badge/License-MIT-blue?style=for-the-badge)](LICENSE)
 
 </div>
@@ -35,14 +35,13 @@ Prior literature has proposed watermarking plasmids or synthetic genes, with dif
 | **Heider & Barnekow** | *BMC Bioinformatics (2007)* | Non-coding DNA barcode | ❌ Disrupted | ❌ Rule-based | ❌ None | ❌ Script only |
 | **Liss et al.** | *PLOS ONE (2012)* | Basic synonymous steganography | ✅ 100% | ❌ Heuristic | ❌ None | ❌ Research paper |
 | **Gallegos et al. (Peccoud Lab)** | *ACS Synth. Biol. (2020)* | Plasmid digital signature | ❌ Extra bases | ❌ High visibility | ❌ None | ⚠️ Pilot CLI |
-| **DNAMark / CentralMark** | *NeurIPS (2025)* | Generative language model watermarks | ⚠️ Probabilistic | ⚠️ Partial | ❌ Static evaluation | ❌ Library only |
 | **SynthID-Bio (DeepMind)** | *Google DeepMind (2026)* | ProteinMPNN amino acid nudging | ❌ Alters Protein | ⚠️ Sequence level | ❌ None | ⚠️ Internal tool |
-| **🧬 HelixSign (Ours)** | **2026** | **Keyed HKDF + RS(16,8) over GF(256) + Codon DPE** | **✅ 100% Invariant** | **Rank-2 RSCU: k-mer AUC $0.9132 \pm 0.0051$, CNN AUC $0.7503 \pm 0.0068$; DPE (8–128 sites): k-mer AUC $0.5204$–$0.8501$** | **✅ Attacker Arena (5 vectors)** | **✅ Full Web Platform & API** |
+| **🧬 HelixSign (Ours)** | **2026** | **Keyed HKDF + RS(16,8) over GF(256) + Codon DPE** | **✅ 100% Invariant** | **Rank-2 RSCU: k-mer AUC $0.9132 \pm 0.0051$, CNN AUC $0.7369 \pm 0.0291$; DPE (8–128 sites): k-mer AUC $0.5204$–$0.8501$** | **✅ Attacker Arena (5 vectors)** | **✅ Full Web Platform & API** |
 
 ### Critical Failure Modes in Existing Solutions:
 1. **Exogenous Sequence Vulnerability:** Non-coding barcode inserts introduce distinct sequence signatures easily identified by sequence alignment (BLAST) and excised via CRISPR-Cas or restriction digestion without impacting host cell viability.
 2. **Translational Perturbation:** Approaches that modify amino acid sequences risk altering enzyme folding kinetics, binding affinity, or catalytic efficiency.
-3. **Statistical Detectability:** Naive synonymous replacement (e.g., always choosing the rarest synonymous codon) creates strong codon bias shifts detected at $0.9996$ k-mer AUC and $0.9886 \pm 0.0184$ 1D-CNN AUC.
+3. **Statistical Detectability:** Naive synonymous replacement (e.g., always choosing the rarest synonymous codon) creates strong codon bias shifts detected at $0.9996 \pm 0.0000$ k-mer AUC and $0.9736 \pm 0.0316$ 1D-CNN AUC.
 4. **Evolutionary Degradation:** Replication drift (substitutions, insertions, deletions) and targeted synonymous re-encoding attacks degrade uncoded watermarks.
 
 ---
@@ -53,7 +52,7 @@ Prior literature has proposed watermarking plasmids or synthetic genes, with dif
 By restricting the watermarking action space strictly to the synonymous codon manifold of degenerate amino acids, HelixSign guarantees that the translated protein sequence $\mathcal{P}(s')$ of the watermarked construct is **100% identical** to the un-watermarked wildtype $\mathcal{P}(s)$.
 
 ### 2. Distribution-Preserving Embedder (DPE)
-To reduce statistical bias relative to naive or deterministic rank-2 codon mapping, the DPE samples synonymous codons at carrier positions to match native host codon usage statistics (*Escherichia coli* K-12) while respecting homopolymer and GC constraints. As shown in the capacity/stealth frontier below, statistical detectability depends directly on how many carrier sites are embedded per gene.
+To reduce statistical bias relative to naive or deterministic rank-2 codon mapping, the DPE samples synonymous codons at carrier positions to match native host codon usage statistics (*Escherichia coli* K-12). It does **not** enforce homopolymer or GC constraints: those are only measured and reported after stamping, never used to constrain the choice. As shown in the capacity/stealth frontier below, statistical detectability depends directly on how many carrier sites are embedded per gene.
 
 ### 3. Keyed Cryptographic Carrier Permutation
 To prevent unauthorized extraction or localized tampering, carrier codon positions are selected via an **HKDF (HMAC-based Extract-and-Expand Key Derivation Function)** initialized with a master secret and construct metadata. Without the private key, an adversary cannot determine which codons carry payload bits versus background host adaptation.
@@ -72,17 +71,18 @@ HelixSign is evaluated under an **informed-warden** threat model (recorded in [`
 
 > Adversary knows the embedding algorithm and holds stamped samples; only the key (carrier positions + payload bits) is secret. Detectors are trained on the same scheme they are evaluated on, with a different watermark key and disjoint genes.
 
-- **Evaluation corpus:** *Escherichia coli* K-12, `2,400` train genes and `568` test genes (`gene-level; test genes never seen in training`), evaluated across seeds `42`, `100`, and `2026`.
-- **Why earlier near-chance (`0.50`) claims were wrong:** Earlier evaluations scored detectors trained on a *different* watermark scheme than the one under test (a **mis-specified** warden). When trained on the wrong scheme, detectors collapse to roughly coin-flip accuracy (`0.4806` k-mer and `0.4874` CNN on Rank-2 RSCU; `0.4701` k-mer and `0.5308` CNN on Naive). Under the proper informed-warden model, detectors are far stronger:
+- **Evaluation corpus:** *Escherichia coli* K-12, partitioned at the gene level into `2,655` train / `548` validation / `568` test genes (test genes never seen in training). The k-mer and CNN detectors are trained on a random cap of `2,400` of the training genes; the NMC host model is trained on all `2,655`. Evaluated across seeds `42`, `100`, and `2026`. Source of record: `ml/artifacts/informed_warden_full.json`.
+- **Why earlier near-chance (`0.50`) claims were wrong:** Earlier evaluations scored detectors trained on a *different* watermark scheme than the one under test (a **mis-specified** warden). When trained on the wrong scheme, detectors collapse to roughly coin-flip accuracy (`0.4806` k-mer and `0.4824` CNN on Rank-2 RSCU; `0.4701` k-mer and `0.5153` CNN on Naive). Under the proper informed-warden model, detectors are far stronger:
 
 | Scheme | Description | Informed k-mer AUC | Informed 1D-CNN AUC | Mis-specified k-mer AUC | Mis-specified 1D-CNN AUC |
 | :--- | :--- | :---: | :---: | :---: | :---: |
-| **Naive (least-frequent codon)** | Deliberately detectable control: always picks the rarest synonymous codon. | `0.9996` | `0.9886 ± 0.0184` | `0.4701` | `0.5308` |
-| **Rank-2 RSCU (original HelixSign)** | Bit 0 to the most frequent synonymous codon, bit 1 to the second most frequent. | `0.9132 ± 0.0051` | `0.7503 ± 0.0068` | `0.4806` | `0.4874` |
+| **Naive (least-frequent codon)** | Deliberately detectable control: always picks the rarest synonymous codon. | `0.9996 ± 0.0000` | `0.9736 ± 0.0316` | `0.4701` | `0.5153` |
+| **Rank-2 RSCU (original HelixSign)** | Bit 0 to the most frequent synonymous codon, bit 1 to the second most frequent. | `0.9132 ± 0.0051` | `0.7369 ± 0.0291` | `0.4806` | `0.4824` |
 
 ### Caveats
 - AUC is a property of a corpus, not of a single sequence; there is no per-request stealth AUC.
 - Each detector is trained on the same scheme it is scored against, with a different watermark key and disjoint genes (informed-warden model).
+- **Carrier-count mismatch (`M=64` vs. live full-gene tiling):** The corpus AUCs above (`0.9132` k-mer / `0.7369` CNN) are measured at `M = 64` carrier sites per gene (`ml/artifacts/informed_warden_full.json`), whereas the live `stampService` (`buildCarrierLayout`) tiles the 128-bit codeword across **all eligible codons** (e.g. `209` sites on `sfGFP`). Because detectability rises with carrier count (`0.5204` at `M=8` $\to$ `0.8501` at `M=128` for `dpe_context`), the shipped full-gene configuration is more detectable than the `M=64` benchmark figure.
 - Stealth here means statistical indistinguishability only. The biological cost of the substitutions (mRNA folding, tRNA adaptation, expression) is not measured yet.
 
 ---

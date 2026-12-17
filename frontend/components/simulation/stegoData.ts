@@ -17,13 +17,15 @@ export const GC_WINDOWS = Array.from({ length: Math.ceil(SIM.codonCount / GC_WIN
   return { before: gc(GFP.sequence.slice(a, b)), after: gc(STAMPED.slice(a, b)) };
 });
 
-// Informed-warden AUCs (k-mer / CNN), mean of 3 seeds: ml/artifacts/informed_warden_v2.json.
+// Informed-warden AUCs (k-mer / CNN), mean of 3 seeds at M=64 carriers: ml/artifacts/informed_warden_full.json.
+// dpe_neural is not in that run; its numbers come from the six-scheme informed_warden_v2.json run.
+// Note: the live stampService tiles all eligible codons (e.g., 209 on sfGFP), which is more detectable than M=64.
 // The detector knows the algorithm and trains on stamps made with another key; 0.5 = can't tell.
 export const WARDEN = [
-  { scheme: "naive", short: "naive", kmer: 1.0, cnn: 0.982 },
-  { scheme: "helixsign", short: "rank-2 (live)", kmer: 0.914, cnn: 0.757 },
-  { scheme: "dpe_global", short: "DPE global", kmer: 0.805, cnn: 0.605 },
-  { scheme: "dpe_gene", short: "DPE gene", kmer: 0.795, cnn: 0.607 },
-  { scheme: "dpe_context", short: "DPE context", kmer: 0.736, cnn: 0.563 },
-  { scheme: "dpe_neural", short: "DPE NMC", kmer: 0.794, cnn: 0.585 },
+  { scheme: "naive", short: "naive", kmer: 0.9996, cnn: 0.9736 },
+  { scheme: "helixsign", short: "rank-2 (live)", kmer: 0.9132, cnn: 0.7369 },
+  { scheme: "dpe_global", short: "DPE global", kmer: 0.8032, cnn: 0.6066 },
+  { scheme: "dpe_gene", short: "DPE gene", kmer: 0.7962, cnn: 0.5977 },
+  { scheme: "dpe_context", short: "DPE context", kmer: 0.7388, cnn: 0.5590 },
+  { scheme: "dpe_neural", short: "DPE NMC (v2 run)", kmer: 0.7945, cnn: 0.5854 },
 ];

@@ -1,0 +1,2426 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.14" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <meta name="author" content="Grounded in the HelixSign Repository (backend/, ml/, frontend/, paper/)" />
+  <title>HelixSign: A Complete Learning Guide</title>
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    span.smallcaps{font-variant: small-caps;}
+    em, em em em, em em em em em {
+      font-style: italic;
+    }
+    em em, em em em em {
+      font-style: normal;
+    }
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }  </style>
+  <link rel="stylesheet" href="guide.css" />
+</head>
+<body>
+<header id="title-block-header">
+<h1 class="title">HelixSign: A Complete Learning Guide</h1>
+<p class="author">Grounded in the HelixSign Repository
+(<code>backend/</code>, <code>ml/</code>, <code>frontend/</code>,
+<code>paper/</code>)</p>
+<p class="date">Version 1.0 — Repository Study Edition</p>
+</header>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#sec:problem" id="toc-sec:problem">The Problem: Ownership
+Proof for Engineered DNA</a>
+<ul>
+<li><a href="#why-dna-constructs-need-ownership-proof"
+id="toc-why-dna-constructs-need-ownership-proof">Why DNA Constructs Need
+Ownership Proof</a></li>
+<li><a href="#the-threat-model-copying-editing-and-forging"
+id="toc-the-threat-model-copying-editing-and-forging">The Threat Model:
+Copying, Editing, and Forging</a></li>
+</ul></li>
+<li><a href="#sec:primer" id="toc-sec:primer">Background Primer</a>
+<ul>
+<li><a href="#molecular-biology-essentials"
+id="toc-molecular-biology-essentials">Molecular Biology
+Essentials</a></li>
+<li><a href="#steganography-vs.-watermarking-vs.-encryption"
+id="toc-steganography-vs.-watermarking-vs.-encryption">Steganography vs.
+Watermarking vs. Encryption</a></li>
+<li><a href="#cryptographic-primitives-hashes-hmac-and-hkdf"
+id="toc-cryptographic-primitives-hashes-hmac-and-hkdf">Cryptographic
+Primitives: Hashes, HMAC, and HKDF</a></li>
+<li><a href="#error-correcting-codes-reedsolomon-over-mathrmgf28"
+id="toc-error-correcting-codes-reedsolomon-over-mathrmgf28">Error-Correcting
+Codes: Reed–Solomon over
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">G</mi><mi mathvariant="normal">F</mi></mrow><mo stretchy="false" form="prefix">(</mo><msup><mn>2</mn><mn>8</mn></msup><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\mathrm{GF}(2^8)</annotation></semantics></math></a></li>
+</ul></li>
+<li><a href="#sec:architecture" id="toc-sec:architecture">System
+Architecture</a>
+<ul>
+<li><a href="#frontend-frontend" id="toc-frontend-frontend">Frontend
+(<code>frontend/</code>)</a></li>
+<li><a href="#backend-api-backend" id="toc-backend-api-backend">Backend
+API (<code>backend/</code>)</a></li>
+<li><a href="#ml-microservice-ml" id="toc-ml-microservice-ml">ML
+Microservice (<code>ml/</code>)</a></li>
+<li><a href="#registry-database-backendsrcservicessqlite.ts"
+id="toc-registry-database-backendsrcservicessqlite.ts">Registry Database
+(<code>backend/src/services/sqlite.ts</code>)</a></li>
+<li><a href="#complete-api-surface-backendsrcappapi-and-mlapiserve.py"
+id="toc-complete-api-surface-backendsrcappapi-and-mlapiserve.py">Complete
+API Surface (<code>backend/src/app/api/</code> and
+<code>ml/api/serve.py</code>)</a></li>
+</ul></li>
+<li><a href="#sec:pipeline" id="toc-sec:pipeline">The Stamping Pipeline
+Step by Step</a>
+<ul>
+<li><a href="#step-1-identity-name-who-owns-the-construct"
+id="toc-step-1-identity-name-who-owns-the-construct">Step 1: Identity —
+Name Who Owns the Construct</a></li>
+<li><a
+href="#step-2-mac-seal-the-codes-with-a-message-authentication-code"
+id="toc-step-2-mac-seal-the-codes-with-a-message-authentication-code">Step
+2: MAC — Seal the Codes with a Message Authentication Code</a></li>
+<li><a href="#step-3-reedsolomon-add-parity-so-damage-can-be-repaired"
+id="toc-step-3-reedsolomon-add-parity-so-damage-can-be-repaired">Step 3:
+Reed–Solomon — Add Parity So Damage Can Be Repaired</a></li>
+<li><a href="#step-4-bits-unpack-the-codeword-into-128-bits"
+id="toc-step-4-bits-unpack-the-codeword-into-128-bits">Step 4: Bits —
+Unpack the Codeword into 128 Bits</a></li>
+<li><a href="#step-5-carriers-choose-which-codons-carry-bits"
+id="toc-step-5-carriers-choose-which-codons-carry-bits">Step 5: Carriers
+— Choose Which Codons Carry Bits</a></li>
+<li><a href="#step-6-swap-swap-codons-without-changing-the-protein"
+id="toc-step-6-swap-swap-codons-without-changing-the-protein">Step 6:
+Swap — Swap Codons Without Changing the Protein</a></li>
+<li><a href="#step-7-registry-register-the-stamped-gene"
+id="toc-step-7-registry-register-the-stamped-gene">Step 7: Registry —
+Register the Stamped Gene</a></li>
+<li><a href="#step-8-verify-read-the-signature-back"
+id="toc-step-8-verify-read-the-signature-back">Step 8: Verify — Read the
+Signature Back</a></li>
+<li><a
+href="#step-9-key-to-carriers-why-carrier-positions-are-never-stored-in-dna"
+id="toc-step-9-key-to-carriers-why-carrier-positions-are-never-stored-in-dna">Step
+9: Key
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>→</mo><annotation encoding="application/x-tex">\to</annotation></semantics></math>
+Carriers — Why Carrier Positions Are Never Stored in DNA</a></li>
+<li><a href="#step-10-stealth-check-can-a-detector-spot-the-stamp"
+id="toc-step-10-stealth-check-can-a-detector-spot-the-stamp">Step 10:
+Stealth Check — Can a Detector Spot the Stamp?</a></li>
+<li><a href="#step-11-owner-key-vs.-outsider-key"
+id="toc-step-11-owner-key-vs.-outsider-key">Step 11: Owner Key vs.
+Outsider Key</a></li>
+</ul></li>
+<li><a href="#sec:security" id="toc-sec:security">Security Analysis</a>
+<ul>
+<li><a href="#what-the-master-key-protects"
+id="toc-what-the-master-key-protects">What the Master Key
+Protects</a></li>
+<li><a href="#what-is-signed-vs.-not-encrypted"
+id="toc-what-is-signed-vs.-not-encrypted">What Is Signed vs. Not
+Encrypted</a></li>
+<li><a href="#known-security-system-limits"
+id="toc-known-security-system-limits">Known Security &amp; System
+Limits</a></li>
+</ul></li>
+<li><a href="#sec:ml" id="toc-sec:ml">The Machine Learning Layer: NMC,
+DPE, and Stealth Evaluation</a>
+<ul>
+<li><a href="#why-rank-2-fails-an-informed-warden"
+id="toc-why-rank-2-fails-an-informed-warden">Why Rank-2 Fails an
+Informed Warden</a></li>
+<li><a href="#distribution-preserving-embedding-dpe"
+id="toc-distribution-preserving-embedding-dpe">Distribution-Preserving
+Embedding (DPE)</a></li>
+<li><a href="#the-four-dpe-host-models-and-the-nmc-transformer"
+id="toc-the-four-dpe-host-models-and-the-nmc-transformer">The Four DPE
+Host Models and the NMC Transformer</a></li>
+<li><a href="#how-stealth-is-measured"
+id="toc-how-stealth-is-measured">How Stealth Is Measured</a></li>
+<li><a href="#slack-and-capacitystealth-sweep-results"
+id="toc-slack-and-capacitystealth-sweep-results">Slack and
+Capacity–Stealth Sweep Results</a></li>
+</ul></li>
+<li><a href="#sec:robustness" id="toc-sec:robustness">Robustness:
+Stress, Attacks, and Alignment</a>
+<ul>
+<li><a href="#channel-noise-stress-testing-stressservice.ts-channel.py"
+id="toc-channel-noise-stress-testing-stressservice.ts-channel.py">Channel
+Noise &amp; Stress Testing (<code>stressService.ts</code>,
+<code>channel.py</code>)</a></li>
+<li><a href="#adversarial-attack-arena-attackservice.ts"
+id="toc-adversarial-attack-arena-attackservice.ts">Adversarial Attack
+Arena (<code>attackService.ts</code>)</a></li>
+<li><a href="#banded-global-alignment-for-indels-align.ts"
+id="toc-banded-global-alignment-for-indels-align.ts">Banded Global
+Alignment for Indels (<code>align.ts</code>)</a></li>
+</ul></li>
+<li><a href="#sec:research" id="toc-sec:research">Research Results: The
+6-Scheme Benchmark</a>
+<ul>
+<li><a href="#plain-english-takeaways-from-the-paper"
+id="toc-plain-english-takeaways-from-the-paper">Plain-English Takeaways
+from the Paper</a></li>
+<li><a
+href="#experimental-extensions-branch-expresearch-iterations-iterations-150"
+id="toc-experimental-extensions-branch-expresearch-iterations-iterations-150">Experimental
+Extensions (Branch <code>exp/research-iterations</code>, Iterations
+1–50)</a></li>
+</ul></li>
+<li><a href="#sec:howto" id="toc-sec:howto">How to Run and Test
+HelixSign</a>
+<ul>
+<li><a href="#first-time-setup" id="toc-first-time-setup">First-Time
+Setup</a></li>
+<li><a href="#running-all-three-services"
+id="toc-running-all-three-services">Running All Three Services</a></li>
+<li><a href="#running-tests-and-benchmarks"
+id="toc-running-tests-and-benchmarks">Running Tests and
+Benchmarks</a></li>
+<li><a href="#deploying-to-vercel"
+id="toc-deploying-to-vercel">Deploying to Vercel</a></li>
+</ul></li>
+<li><a href="#sec:glossary" id="toc-sec:glossary">Glossary and
+Self-Check Questions</a>
+<ul>
+<li><a href="#glossary" id="toc-glossary">Glossary</a></li>
+<li><a href="#self-check-questions"
+id="toc-self-check-questions">Self-Check Questions</a></li>
+<li><a href="#answers-to-self-check-questions"
+id="toc-answers-to-self-check-questions">Answers to Self-Check
+Questions</a></li>
+<li><a href="#scope-gaps-not-covered-by-the-code"
+id="toc-scope-gaps-not-covered-by-the-code">Scope Gaps (Not Covered by
+the Code)</a></li>
+</ul></li>
+<li><a href="#references" id="toc-references">References</a></li>
+</ul>
+</nav>
+<blockquote>
+<p><strong>How to use this guide.</strong> This book is written for a
+student who knows basic programming (functions, arrays, bits, HTTP APIs)
+and wants to understand the entire <strong>HelixSign</strong>
+project—from why synthetic DNA needs ownership proof, to the
+cryptography and error-correcting codes in <code>backend/</code>, to the
+neural language model and steganalysis research in <code>ml/</code> and
+<code>paper/main.tex</code>. Every number, symbol name, and file path is
+taken directly from the repository. Whenever a detail is absent from the
+code or paper, this guide states <em>“not covered by the code”</em>
+rather than guessing.</p>
+</blockquote>
+<h1 id="sec:problem">The Problem: Ownership Proof for Engineered
+DNA</h1>
+<h2 id="why-dna-constructs-need-ownership-proof">Why DNA Constructs Need
+Ownership Proof</h2>
+<p>Biotech startups, university laboratories, and synthetic biology
+developers invest substantial time and capital into designing engineered
+plasmids, metabolic pathways, and synthetic genes. Once a physical DNA
+sample leaves a lab—whether shipped to a collaborator, tested in a
+partner facility, or cultured in an engineered microbial strain—it is
+easy to copy. Unlike a signed PDF or a password-protected server, a DNA
+molecule replicates itself inside a host cell (such as <em>Escherichia
+coli</em> K-12) and carries no built-in metadata header explaining who
+created it.</p>
+<p>Without a verifiable provenance mechanism, three practical problems
+arise (documented in <code>docs/papers/proto.pdf</code> and
+<code>paper/main.tex</code>):</p>
+<ol>
+<li><p><strong>Sample theft or leakage:</strong> If a proprietary
+plasmid or engineered strain appears in an unauthorized product or
+competitor’s culture, the original creator has no cryptographic proof
+that the sequence originated from their lab.</p></li>
+<li><p><strong>Biological fragility of naive tags:</strong> Simply
+appending an artificial DNA barcode (a non-coding “watermark” sequence)
+to a plasmid is brittle. Any competitor or bioinformatician can spot an
+unannotated non-coding block and delete it with standard restriction
+enzymes or PCR primers without affecting the gene’s function.
+Furthermore, inserting random DNA inside a coding region breaks the
+protein or harms the host organism.</p></li>
+<li><p><strong>Evolutionary drift and sequencing noise:</strong> Living
+cells mutate over generations, and DNA synthesis and sequencing (such as
+Illumina or Oxford Nanopore platforms) introduce base substitutions,
+insertions, and deletions (indels) <span class="citation"
+data-cites="erlich2017 heider2007"></span>. A fragile tag degrades over
+time unless it is protected by error-correcting codes.</p></li>
+</ol>
+<p>Early DNA watermarking methods—such as DNA-Crypt <span
+class="citation" data-cites="heider2007"></span>, Liss et al.’s
+open-reading-frame steganography <span class="citation"
+data-cites="liss2012"></span>, BioCode <span class="citation"
+data-cites="haughton2013"></span>, and Gallegos et al.’s plasmid digital
+signatures <span class="citation"
+data-cites="gallegos2020"></span>—established that ownership information
+can be hidden inside coding regions using synonymous codon
+substitutions. However, as <code>paper/main.tex</code> demonstrates, a
+scheme that looks hidden to a naive detector can still be exposed if an
+adversary knows the embedding algorithm and trains a classifier
+specifically on its statistical footprint.</p>
+<h2 id="the-threat-model-copying-editing-and-forging">The Threat Model:
+Copying, Editing, and Forging</h2>
+<p>HelixSign’s security model is explicitly grounded in
+<strong>Kerckhoffs’s principle</strong> <span class="citation"
+data-cites="kerckhoffs1883"></span>: <em>the security of the watermark
+must rely only on the secrecy of the cryptographic key, never on keeping
+the algorithm secret.</em> Both <code>paper/main.tex</code>
+(Section III-A) and <code>backend/src/services/attackService.ts</code>
+formalize what an adversary can do.</p>
+<h3 id="adversary-capabilities">Adversary Capabilities</h3>
+<p>An attacker (often called the <em>warden</em> in steganography
+literature <span class="citation" data-cites="cachin1998"></span>) is
+assumed to have:</p>
+<ul>
+<li><p><strong>Full algorithmic knowledge:</strong> The attacker knows
+the exact HelixSign embedding rules, the host codon usage tables (<em>E.
+coli</em> K-12 MG1655), and even the carrier budget
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>M</mi><annotation encoding="application/x-tex">M</annotation></semantics></math>.</p></li>
+<li><p><strong>Access to stamped DNA and reference genomes:</strong> The
+attacker possesses the watermarked coding sequence
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>s</mi><mo>′</mo></msup><annotation encoding="application/x-tex">s&#39;</annotation></semantics></math>
+and public reference genomes.</p></li>
+<li><p><strong>Informed steganalysis (<em>Kerckhoffs
+warden</em>):</strong> In the research threat model
+(<code>ml/training/informed_warden.py</code>,
+<code>paper/main.tex</code>), the adversary can generate or collect a
+training corpus of native and watermarked genes produced by the
+<em>same</em> scheme under independent keys, train a machine-learning
+detector
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math>-mer
+XGBoost or 1D CNN), and test whether a new unseen gene carries a
+watermark.</p></li>
+<li><p><strong>Sequence editing and biological attacks:</strong> The
+attacker can apply random point mutations, trim the
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mn>5</mn><mo>′</mo></msup><annotation encoding="application/x-tex">5&#39;</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mn>3</mn><mo>′</mo></msup><annotation encoding="application/x-tex">3&#39;</annotation></semantics></math>
+ends of the sequence, delete contiguous internal blocks, shuffle
+synonymous codons, or re-synonymize a fraction of codons toward host
+frequencies
+(<code>backend/src/services/attackService.ts</code>).</p></li>
+</ul>
+<h3 id="adversary-goals">Adversary Goals</h3>
+<p>Against this backdrop, the attacker tries to achieve one of three
+goals:</p>
+<ol>
+<li><p><strong>Detection (Steganalysis):</strong> Distinguish stamped
+constructs from natural host genes better than random guessing
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mtext mathvariant="normal">ROC-AUC</mtext><mo>&gt;</mo><mn>0.5</mn></mrow><annotation encoding="application/x-tex">\text{ROC-AUC} &gt; 0.5</annotation></semantics></math>).</p></li>
+<li><p><strong>Removal or Corruption (Robustness Attack):</strong> Strip
+or scramble the hidden ownership ID without destroying the biological
+function (amino acid translation) of the protein.</p></li>
+<li><p><strong>Forgery:</strong> Craft a fake watermark claiming that
+someone else’s construct belongs to the attacker, or impersonate another
+lab’s owner ID without possessing the master key.</p></li>
+</ol>
+<blockquote>
+<p><strong>Honest scope and known limit.</strong> HelixSign explicitly
+acknowledges a fundamental physical limit (<code>paper/main.tex</code>
+Section VI; <code>docs/papers/proto.pdf</code> Section 7): an attacker
+who re-synonymizes a large fraction of codons across the entire gene can
+erase any codon-level watermark while preserving the protein. HelixSign
+measures this break-point rather than claiming absolute immunity.
+Furthermore, all validation in the repository is <em>in silico</em>
+(computational); wet-lab synthesis and sequencing are not covered by the
+code.</p>
+</blockquote>
+<h1 id="sec:primer">Background Primer</h1>
+<p>Before diving into HelixSign’s code, this chapter builds the biology,
+information-hiding, cryptography, and coding-theory foundations used
+throughout the repository.</p>
+<h2 id="molecular-biology-essentials">Molecular Biology Essentials</h2>
+<h3 id="dna-bases-and-codons">DNA, Bases, and Codons</h3>
+<p>Deoxyribonucleic acid (DNA) is a sequence over a four-letter alphabet
+of nucleotides (bases): Adenine (<code>A</code>), Cytosine
+(<code>C</code>), Guanine (<code>G</code>), and Thymine
+(<code>T</code>). In protein-coding regions—called <strong>coding
+sequences (CDS)</strong>—nucleotides are read in consecutive
+non-overlapping triplets called <strong>codons</strong>. Since there are
+4 choices at each of the 3 positions, there are
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mn>4</mn><mn>3</mn></msup><mo>=</mo><mn>64</mn></mrow><annotation encoding="application/x-tex">4^3 = 64</annotation></semantics></math>
+possible codons.</p>
+<h3 id="the-genetic-code-and-synonymous-codons">The Genetic Code and
+Synonymous Codons</h3>
+<p>Cells translate each codon into one of 20 standard amino acids (or a
+stop signal) using the standard bacterial genetic code (NCBI Translation
+Table 11, implemented in <code>backend/src/core/codons.ts</code> and
+<code>ml/genestamp_ml/bio.py</code>). Because 64 codons map to only 20
+amino acids plus stop codons (<code>TAA</code>, <code>TAG</code>,
+<code>TGA</code>), most amino acids are encoded by multiple
+<strong>synonymous codons</strong>.</p>
+<ul>
+<li><p><strong>Degenerate (eligible) amino acids:</strong> 18 of the 20
+amino acids have between 2 and 6 synonymous codons (for example,
+Phenylalanine <code>F</code> has <code>TTC</code> and <code>TTT</code>;
+Leucine <code>L</code> has 6 codons: <code>CTG</code>, <code>TTA</code>,
+<code>TTG</code>, <code>CTT</code>, <code>CTC</code>,
+<code>CTA</code>).</p></li>
+<li><p><strong>Non-degenerate (ineligible) codons:</strong> Methionine
+(<code>M</code>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>→</mo><annotation encoding="application/x-tex">\to</annotation></semantics></math>
+<code>ATG</code>), Tryptophan (<code>W</code>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>→</mo><annotation encoding="application/x-tex">\to</annotation></semantics></math>
+<code>TGG</code>), and the three stop codons (<code>*</code>) have no
+synonymous coding alternatives for watermarking. HelixSign never
+modifies these sites.</p></li>
+</ul>
+<p>This redundancy is the foundation of <strong>protein
+invariance</strong>: swapping a codon for one of its synonyms changes
+the DNA nucleotides while leaving the translated protein
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="script">𝒫</mi><mo stretchy="false" form="prefix">(</mo><mi>s</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\mathcal{P}(s)</annotation></semantics></math>
+100% identical. Table <a href="#tab:bit_pairs" data-reference-type="ref"
+data-reference="tab:bit_pairs">1</a> lists the exact top-2 <em>E.
+coli</em> K-12 synonymous codon pairs used by
+<code>backend/src/core/codons.ts</code>
+(<code>EC_K12_CODON_RANKING</code>) to encode bit <code>0</code> vs. bit
+<code>1</code>.</p>
+<table id="tab:bit_pairs">
+<caption>Top-2 <em>E. coli</em> K-12 synonymous codon pairs
+(<code>bit 0</code> / <code>bit 1</code>) in
+<code>backend/src/core/codons.ts</code>.</caption>
+<thead>
+<tr>
+<th style="text-align: left;"><strong>AA</strong></th>
+<th style="text-align: left;"><strong>Bit 0</strong></th>
+<th style="text-align: left;"><strong>Bit 1</strong></th>
+<th style="text-align: left;"><strong>Family</strong></th>
+<th style="text-align: left;"><strong>AA</strong></th>
+<th style="text-align: left;"><strong>Bit 0</strong></th>
+<th style="text-align: left;"><strong>Bit 1</strong></th>
+<th style="text-align: left;"><strong>Family</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><code>F</code></td>
+<td style="text-align: left;"><code>TTC</code></td>
+<td style="text-align: left;"><code>TTT</code></td>
+<td style="text-align: left;">2 codons</td>
+<td style="text-align: left;"><code>H</code></td>
+<td style="text-align: left;"><code>CAT</code></td>
+<td style="text-align: left;"><code>CAC</code></td>
+<td style="text-align: left;">2 codons</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>L</code></td>
+<td style="text-align: left;"><code>CTG</code></td>
+<td style="text-align: left;"><code>TTA</code></td>
+<td style="text-align: left;">6 codons</td>
+<td style="text-align: left;"><code>Q</code></td>
+<td style="text-align: left;"><code>CAG</code></td>
+<td style="text-align: left;"><code>CAA</code></td>
+<td style="text-align: left;">2 codons</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>I</code></td>
+<td style="text-align: left;"><code>ATC</code></td>
+<td style="text-align: left;"><code>ATT</code></td>
+<td style="text-align: left;">3 codons</td>
+<td style="text-align: left;"><code>N</code></td>
+<td style="text-align: left;"><code>AAC</code></td>
+<td style="text-align: left;"><code>AAT</code></td>
+<td style="text-align: left;">2 codons</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>V</code></td>
+<td style="text-align: left;"><code>GTG</code></td>
+<td style="text-align: left;"><code>GTT</code></td>
+<td style="text-align: left;">4 codons</td>
+<td style="text-align: left;"><code>K</code></td>
+<td style="text-align: left;"><code>AAA</code></td>
+<td style="text-align: left;"><code>AAG</code></td>
+<td style="text-align: left;">2 codons</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>S</code></td>
+<td style="text-align: left;"><code>AGC</code></td>
+<td style="text-align: left;"><code>TCT</code></td>
+<td style="text-align: left;">6 codons</td>
+<td style="text-align: left;"><code>D</code></td>
+<td style="text-align: left;"><code>GAT</code></td>
+<td style="text-align: left;"><code>GAC</code></td>
+<td style="text-align: left;">2 codons</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>P</code></td>
+<td style="text-align: left;"><code>CCG</code></td>
+<td style="text-align: left;"><code>CCA</code></td>
+<td style="text-align: left;">4 codons</td>
+<td style="text-align: left;"><code>E</code></td>
+<td style="text-align: left;"><code>GAA</code></td>
+<td style="text-align: left;"><code>GAG</code></td>
+<td style="text-align: left;">2 codons</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>T</code></td>
+<td style="text-align: left;"><code>ACC</code></td>
+<td style="text-align: left;"><code>ACG</code></td>
+<td style="text-align: left;">4 codons</td>
+<td style="text-align: left;"><code>C</code></td>
+<td style="text-align: left;"><code>TGC</code></td>
+<td style="text-align: left;"><code>TGT</code></td>
+<td style="text-align: left;">2 codons</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>A</code></td>
+<td style="text-align: left;"><code>GCG</code></td>
+<td style="text-align: left;"><code>GCA</code></td>
+<td style="text-align: left;">4 codons</td>
+<td style="text-align: left;"><code>R</code></td>
+<td style="text-align: left;"><code>CGT</code></td>
+<td style="text-align: left;"><code>CGC</code></td>
+<td style="text-align: left;">6 codons</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>Y</code></td>
+<td style="text-align: left;"><code>TAC</code></td>
+<td style="text-align: left;"><code>TAT</code></td>
+<td style="text-align: left;">2 codons</td>
+<td style="text-align: left;"><code>G</code></td>
+<td style="text-align: left;"><code>GGT</code></td>
+<td style="text-align: left;"><code>GGC</code></td>
+<td style="text-align: left;">4 codons</td>
+</tr>
+</tbody>
+</table>
+<h3 id="gc-content-and-codon-usage-bias">GC Content and Codon Usage
+Bias</h3>
+<ul>
+<li><p><strong>GC content:</strong> The percentage of bases in a
+sequence that are either <code>G</code> or <code>C</code>:
+<math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mtext mathvariant="normal">GC</mtext><mo stretchy="false" form="prefix">(</mo><mi>s</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mfrac><mrow><mtext mathvariant="normal">count</mtext><mo stretchy="false" form="prefix">(</mo><mtext mathvariant="monospace">𝙶</mtext><mo stretchy="false" form="postfix">)</mo><mo>+</mo><mtext mathvariant="normal">count</mtext><mo stretchy="false" form="prefix">(</mo><mtext mathvariant="monospace">𝙲</mtext><mo stretchy="false" form="postfix">)</mo></mrow><mrow><mo stretchy="false" form="prefix">|</mo><mi>s</mi><mo stretchy="false" form="prefix">|</mo></mrow></mfrac><mo>×</mo><mn>100</mn><mi>%</mi><mi>.</mi></mrow><annotation encoding="application/x-tex">\text{GC}(s) = \frac{\text{count}(\texttt{G}) + \text{count}(\texttt{C})}{|s|} \times 100\%.</annotation></semantics></math>
+In <code>backend/src/core/sequence.ts</code>, <code>gcContent()</code>
+computes this percentage, and <code>longestHomopolymer()</code> checks
+the longest run of identical consecutive bases (e.g.,
+<code>AAAAAA</code>), because long homopolymers cause DNA synthesis and
+sequencing errors.</p></li>
+<li><p><strong>Codon usage bias and CAI:</strong> Real organisms do not
+use synonymous codons equally. In <em>E. coli</em> K-12, for instance,
+<code>CTG</code> is far more common for Leucine than <code>CTA</code>.
+Sharp and Li <span class="citation" data-cites="sharp1987"></span>
+introduced the <strong>Codon Adaptation Index (CAI)</strong> to quantify
+how closely a gene’s codon choices match a host organism’s preferred
+codons. Both <code>backend/src/core/sequence.ts</code>
+(<code>codonUsageSimilarity</code>) and
+<code>ml/genestamp_ml/bio.py</code> measure how much watermarking shifts
+GC content and codon usage.</p></li>
+</ul>
+<h2 id="steganography-vs.-watermarking-vs.-encryption">Steganography vs.
+Watermarking vs. Encryption</h2>
+<p>Students often confuse these three terms; HelixSign uses all three
+concepts in distinct roles:</p>
+<ul>
+<li><p><strong>Encryption</strong> scrambles a message so its content is
+unreadable without a key, but the ciphertext itself looks obviously
+random. Encrypted DNA would stand out immediately to any
+bioinformatician.</p></li>
+<li><p><strong>Steganography</strong> hides the very <em>existence</em>
+of a message inside an innocent-looking cover medium (here, a natural
+coding sequence) <span class="citation" data-cites="cachin1998"></span>.
+Stealth is measured by whether a statistical detector (warden) can
+distinguish covered objects from natural objects.</p></li>
+<li><p><strong>Watermarking</strong> embeds an ownership or provenance
+identifier into an object so that it survives benign or adversarial
+modifications (mutations, trimming) and can be verified later <span
+class="citation" data-cites="heider2007 liss2012"></span>.</p></li>
+</ul>
+<p>HelixSign is a <strong>stealth-tested DNA watermark</strong>: it
+hides a short, authenticated ownership ID inside synonymous codon
+choices while aiming for both statistical naturalness (steganographic
+stealth) and survival under mutations (watermarking robustness).</p>
+<h2 id="cryptographic-primitives-hashes-hmac-and-hkdf">Cryptographic
+Primitives: Hashes, HMAC, and HKDF</h2>
+<p>HelixSign’s cryptographic layer lives in
+<code>backend/src/core/crypto.ts</code> (and is mirrored in browser
+WebCrypto in
+<code>frontend/components/simulation/stegoKeys.ts</code>):</p>
+<ul>
+<li><p><strong>Cryptographic Hash (<code>SHA-256</code>):</strong> A
+one-way deterministic function mapping arbitrary bytes to a 256-bit
+(32-byte) digest. Changing even one nucleotide completely changes the
+SHA-256 hash. HelixSign uses SHA-256 to hash sequences for registry
+lookup and to map text names (like <code>"Acme Bio"</code>) into 16-bit
+integer codes.</p></li>
+<li><p><strong>HMAC-SHA256 (Message Authentication Code):</strong> A
+keyed hash
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mtext mathvariant="normal">HMAC</mtext><mo stretchy="false" form="prefix">(</mo><mi>K</mi><mo>,</mo><mi>m</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\text{HMAC}(K, m)</annotation></semantics></math>
+that proves both <em>data integrity</em> (nothing was altered) and
+<em>authenticity</em> (whoever created the tag knew key
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>K</mi><annotation encoding="application/x-tex">K</annotation></semantics></math>).
+HelixSign truncates HMAC-SHA256 to 16 bits (2 bytes) so the entire
+authenticated payload fits inside a single gene.</p></li>
+<li><p><strong>HKDF (HMAC-based Key Derivation Function):</strong> Takes
+one high-entropy master secret
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>K</mi><mtext mathvariant="normal">master</mtext></msub><annotation encoding="application/x-tex">K_{\text{master}}</annotation></semantics></math>
+and derives independent, domain-separated subkeys using distinct
+<code>salt</code> and <code>info</code> strings. HelixSign derives:</p>
+<ol>
+<li><p>A per-owner MAC key
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>K</mi><mtext mathvariant="normal">owner</mtext></msub><annotation encoding="application/x-tex">K_{\text{owner}}</annotation></semantics></math>
+(salted by the 16-bit owner code), and</p></li>
+<li><p>A per-construct carrier-placement key
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>K</mi><mtext mathvariant="normal">carrier</mtext></msub><annotation encoding="application/x-tex">K_{\text{carrier}}</annotation></semantics></math>
+(salted by <code>CARRIER_SALT</code> and bound to sequence
+length).</p></li>
+</ol></li>
+</ul>
+<h2
+id="error-correcting-codes-reedsolomon-over-mathrmgf28">Error-Correcting
+Codes: Reed–Solomon over
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">G</mi><mi mathvariant="normal">F</mi></mrow><mo stretchy="false" form="prefix">(</mo><msup><mn>2</mn><mn>8</mn></msup><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\mathrm{GF}(2^8)</annotation></semantics></math></h2>
+<p>When DNA is synthesized, replicated, or sequenced, bases can flip
+(substitutions) or drop out (deletions). A <strong>Reed–Solomon
+(RS)</strong> code adds redundant parity bytes to a message so errors
+can be repaired mathematically during decoding.</p>
+<p>HelixSign implements a systematic
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">R</mi><mi mathvariant="normal">S</mi></mrow><mo stretchy="false" form="prefix">(</mo><mi>n</mi><mo>=</mo><mn>16</mn><mo>,</mo><mi>k</mi><mo>=</mo><mn>8</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\mathrm{RS}(n=16, k=8)</annotation></semantics></math>
+code over the Galois Field
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">G</mi><mi mathvariant="normal">F</mi></mrow><mo stretchy="false" form="prefix">(</mo><msup><mn>2</mn><mn>8</mn></msup><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\mathrm{GF}(2^8)</annotation></semantics></math>
+in <code>backend/src/core/ecc.ts</code>:</p>
+<ul>
+<li><p>Each symbol is 1 byte (8 bits), representing an element of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">G</mi><mi mathvariant="normal">F</mi></mrow><mo stretchy="false" form="prefix">(</mo><mn>256</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\mathrm{GF}(256)</annotation></semantics></math>
+with primitive polynomial <code>0x11d</code>
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>x</mi><mn>8</mn></msup><mo>+</mo><msup><mi>x</mi><mn>4</mn></msup><mo>+</mo><msup><mi>x</mi><mn>3</mn></msup><mo>+</mo><msup><mi>x</mi><mn>2</mn></msup><mo>+</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">x^8 + x^4 + x^3 + x^2 + 1</annotation></semantics></math>).</p></li>
+<li><p>An
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>8</mn><annotation encoding="application/x-tex">8</annotation></semantics></math>-byte
+payload
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi><mo>=</mo><mn>8</mn></mrow><annotation encoding="application/x-tex">k = 8</annotation></semantics></math>)
+is appended with
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>8</mn><annotation encoding="application/x-tex">8</annotation></semantics></math>
+parity bytes
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>−</mo><mi>k</mi><mo>=</mo><mn>8</mn></mrow><annotation encoding="application/x-tex">n - k = 8</annotation></semantics></math>),
+forming a
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>16</mn><annotation encoding="application/x-tex">16</annotation></semantics></math>-byte
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>128</mn><annotation encoding="application/x-tex">128</annotation></semantics></math>-bit)
+codeword.</p></li>
+<li><p><strong>Correction bound:</strong> For
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>n</mi><mtext mathvariant="normal">sym</mtext></msub><mo>=</mo><mn>8</mn></mrow><annotation encoding="application/x-tex">n_{\text{sym}} = 8</annotation></semantics></math>
+parity bytes, the decoder can repair up to
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>t</mi><annotation encoding="application/x-tex">t</annotation></semantics></math>
+unknown byte errors and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>e</mi><annotation encoding="application/x-tex">e</annotation></semantics></math>
+known <em>erasures</em> (bytes whose positions are known to be missing
+or unreliable, such as <code>N</code> bases or alignment gaps) whenever:
+<math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mi>t</mi><mo>+</mo><mi>e</mi><mo>≤</mo><mn>8</mn><mi>.</mi></mrow><annotation encoding="application/x-tex">2t + e \le 8.</annotation></semantics></math>
+In the two extremes,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">R</mi><mi mathvariant="normal">S</mi></mrow><mo stretchy="false" form="prefix">(</mo><mn>16</mn><mo>,</mo><mn>8</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\mathrm{RS}(16,8)</annotation></semantics></math>
+corrects up to <strong>4 unknown byte errors</strong>
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>t</mi><mo>=</mo><mn>4</mn><mo>,</mo><mi>e</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">t=4, e=0</annotation></semantics></math>)
+or up to <strong>8 known byte erasures</strong>
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>t</mi><mo>=</mo><mn>0</mn><mo>,</mo><mi>e</mi><mo>=</mo><mn>8</mn></mrow><annotation encoding="application/x-tex">t=0, e=8</annotation></semantics></math>).</p></li>
+</ul>
+<h1 id="sec:architecture">System Architecture</h1>
+<p>HelixSign is organized as a three-tier web and machine-learning
+platform: a Next.js <strong>Frontend</strong> (port <code>3000</code>),
+a Next.js <strong>Backend API</strong> (port <code>3001</code>), and a
+Python FastAPI <strong>ML Microservice</strong> (port
+<code>8000</code>), backed by a local <strong>SQLite</strong> registry
+database. Figure <a href="#fig:architecture" data-reference-type="ref"
+data-reference="fig:architecture">1</a> illustrates how these components
+communicate.</p>
+<figure id="fig:architecture" data-latex-placement="ht">
+<img src="figures/fig_architecture.png" />
+<figcaption>HelixSign three-tier system architecture. The Frontend
+proxies <code>/api/*</code> requests to the Backend and
+<code>/ml/*</code> requests to the ML microservice. When the ML service
+is offline or <code>USE_STUBS=true</code>, the Backend falls back to
+local deterministic TypeScript implementations.</figcaption>
+</figure>
+<h2 id="frontend-frontend">Frontend (<code>frontend/</code>)</h2>
+<p>Built with Next.js 15 (React 19, TypeScript, Tailwind CSS, Three.js,
+Recharts), the frontend provides:</p>
+<ul>
+<li><p><strong>Interactive 11-Step 3D Simulation</strong>
+(<code>/simulation</code> and embedded on <code>/</code>): Visualizes
+every stage of the stamping and verification pipeline on a real gene
+(<code>sfGFP</code>) using Three.js (<code>HelixSimulation.tsx</code>,
+<code>pipelineScene.ts</code>).</p></li>
+<li><p><strong>Product Workspace Pages</strong>
+(<code>app/(auth)/</code>): <code>/stamp</code>, <code>/verify</code>,
+<code>/stealth</code>, <code>/stress</code>, <code>/registry</code>,
+<code>/settings</code>, plus media steganography demos
+(<code>/image-stego</code>, <code>/audio-stego</code>,
+<code>/pdf-stego</code>).</p></li>
+<li><p><strong>Research &amp; Documentation Pages:</strong>
+<code>/architecture</code>, <code>/benchmark</code>,
+<code>/docs</code>.</p></li>
+<li><p><strong>API Proxy Rewrites</strong>
+(<code>frontend/next.config.mjs</code>): Forwards
+<code>/api/:path*</code> to <code>BACKEND_API_URL</code> (default
+<code>http://localhost:3001</code>) and <code>/ml/:path*</code> to
+<code>ML_SERVICE_URL</code> (default
+<code>http://127.0.0.1:8000</code>). Client requests are wrapped with a
+15,000 ms timeout in
+<code>frontend/lib/mlPipelineClient.ts</code>.</p></li>
+</ul>
+<h2 id="backend-api-backend">Backend API (<code>backend/</code>)</h2>
+<p>Built with Next.js 15 App Router API routes
+(<code>runtime = 'nodejs'</code>), the backend owns all cryptography,
+Reed–Solomon coding, alignment, persistence, and orchestration:</p>
+<ul>
+<li><p><strong>Core Library (<code>backend/src/core/</code>):</strong>
+Pure TypeScript modules for <code>crypto.ts</code>,
+<code>payload.ts</code>, <code>ecc.ts</code>, <code>carrier.ts</code>,
+<code>codons.ts</code>, <code>embed.ts</code>, <code>sequence.ts</code>,
+and <code>align.ts</code>.</p></li>
+<li><p><strong>Service Layer
+(<code>backend/src/services/</code>):</strong> Implements
+<code>stampService</code>, <code>verifyService</code>,
+<code>traceService</code>, <code>stealthService</code>,
+<code>stressService</code>, <code>attackService</code>,
+<code>benchmarkService</code>, <code>registry</code>,
+<code>sqlite</code>, and <code>mlClient</code>.</p></li>
+<li><p><strong>Fallback Stubs:</strong> If <code>USE_STUBS=true</code>
+(or if the ML microservice is unreachable), <code>mlClient.ts</code>
+transparently falls back to local deterministic TypeScript codon
+embedding, soft-bit extraction, channel noise simulation, and a
+hash-based synthetic detector stub.</p></li>
+</ul>
+<h2 id="ml-microservice-ml">ML Microservice (<code>ml/</code>)</h2>
+<p>Built with Python FastAPI (<code>ml/api/serve.py</code>), PyTorch,
+scikit-learn, and XGBoost, the ML service provides:</p>
+<ul>
+<li><p><strong>Steganalysis Detectors:</strong> Pre-trained
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math>-mer
+XGBoost (<code>artifacts/kmer_detector.pkl</code>) and 1D-CNN
+(<code>artifacts/cnn_detector.pt</code>) classifiers exposed at
+<code>POST /ml/detect</code>.</p></li>
+<li><p><strong>Distribution-Preserving Embedder
+(<code>dpe.py</code>):</strong> Group-balanced block coding exposed at
+<code>POST /ml/embed_dpe</code> and <code>POST /ml/extract_dpe</code>
+for modes <code>global</code>, <code>gene</code>, and
+<code>context</code> (note: <code>neural</code> mode is implemented in
+<code>dpe.py</code> and <code>nmc.py</code> and evaluated in the
+research benchmarks, while <code>serve.py</code> currently whitelists
+only <code>global</code>, <code>gene</code>, and
+<code>context</code>).</p></li>
+<li><p><strong>Neural Masked-Codon Model (<code>nmc.py</code>):</strong>
+A 4-layer Transformer trained on <em>E. coli</em> K-12 MG1655 coding
+sequences (<code>artifacts/nmc/nmc.pt</code>).</p></li>
+<li><p><strong>Channel &amp; Codon Endpoints:</strong>
+<code>/ml/embed</code>, <code>/ml/extract</code>,
+<code>/ml/channel</code>, <code>/ml/naive-encode</code>,
+<code>/ml/codon-usage</code>, <code>/ml/warden</code>, and
+<code>/health</code>.</p></li>
+</ul>
+<h2 id="registry-database-backendsrcservicessqlite.ts">Registry Database
+(<code>backend/src/services/sqlite.ts</code>)</h2>
+<p>The backend uses Node.js 22’s built-in <code>node:sqlite</code>
+(<code>DatabaseSync</code>) to maintain two tables (locally at
+<code>backend/data/helixsign.db</code>, or
+<code>/tmp/helixsign.db</code> on Vercel with an <code>:memory:</code>
+fallback):</p>
+<table>
+<caption>SQLite registry schema in
+<code>backend/src/services/sqlite.ts</code>.</caption>
+<thead>
+<tr>
+<th style="text-align: left;"><strong>Table</strong></th>
+<th style="text-align: left;"><strong>Key Columns</strong></th>
+<th style="text-align: left;"><strong>Purpose</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><code>stamps</code></td>
+<td style="text-align: left;"><code>id</code> (PK),
+<code>owner_code</code>, <code>project_code</code>,</td>
+<td style="text-align: left;">Stores every stamped DNA construct,</td>
+</tr>
+<tr>
+<td style="text-align: left;"></td>
+<td style="text-align: left;"><code>batch_code</code>,
+<code>sequence_hash</code> (unique),</td>
+<td style="text-align: left;">SHA-256 hashes, carrier positions
+(JSON),</td>
+</tr>
+<tr>
+<td style="text-align: left;"></td>
+<td style="text-align: left;"><code>stamped_sequence</code>,
+<code>carrier_positions</code></td>
+<td style="text-align: left;">host, capacity stats, and timestamp.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>entity_codes</code></td>
+<td style="text-align: left;"><code>(kind, name)</code> (PK),
+<code>code</code> (unique per kind)</td>
+<td style="text-align: left;">Maps human-readable <code>owner</code>,
+<code>project</code>,</td>
+</tr>
+<tr>
+<td style="text-align: left;"></td>
+<td style="text-align: left;"><code>kind</code>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>∈</mo><mo stretchy="false" form="prefix">{</mo><mtext mathvariant="monospace">𝚘𝚠𝚗𝚎𝚛</mtext><mo>,</mo><mtext mathvariant="monospace">𝚙𝚛𝚘𝚓𝚎𝚌𝚝</mtext><mo>,</mo><mtext mathvariant="monospace">𝚋𝚊𝚝𝚌𝚑</mtext><mo stretchy="false" form="postfix">}</mo></mrow><annotation encoding="application/x-tex">\in \{\texttt{owner},\texttt{project},\texttt{batch}\}</annotation></semantics></math></td>
+<td style="text-align: left;">and <code>batch</code> names to 16-bit
+codes.</td>
+</tr>
+</tbody>
+</table>
+<h2
+id="complete-api-surface-backendsrcappapi-and-mlapiserve.py">Complete
+API Surface (<code>backend/src/app/api/</code> and
+<code>ml/api/serve.py</code>)</h2>
+<p>Every backend route sets <code>runtime = 'nodejs'</code> and
+<code>dynamic = 'force-dynamic'</code> (except
+<code>/api/benchmark</code>, which is <code>force-static</code>).
+Table <a href="#tab:api_routes" data-reference-type="ref"
+data-reference="tab:api_routes">2</a> summarizes all endpoints across
+both services.</p>
+<table id="tab:api_routes">
+<caption>Backend (<code>:3001</code>) and ML (<code>:8000</code>) HTTP
+API endpoints.</caption>
+<thead>
+<tr>
+<th style="text-align: left;"><strong>Endpoint</strong></th>
+<th style="text-align: left;"><strong>Service</strong></th>
+<th style="text-align: left;"><strong>Responsibility</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><code>GET /api/health</code></td>
+<td style="text-align: left;">Backend</td>
+<td style="text-align: left;">Reports <code>stubsActive</code>,
+<code>mlServiceConnected</code>, <code>databaseConnected</code>.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>POST /api/stamp</code></td>
+<td style="text-align: left;">Backend</td>
+<td style="text-align: left;">Assigns codes, packs MAC+RS, embeds bits,
+stores in SQLite.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>POST /api/verify</code></td>
+<td style="text-align: left;">Backend</td>
+<td style="text-align: left;">Exact hash, 6-mer fuzzy align, or
+self-describing decode.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>POST /api/trace</code></td>
+<td style="text-align: left;">Backend</td>
+<td style="text-align: left;">Top-5 6-mer matches + tampered-region diff
+(20 req/min).</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>POST /api/stealth</code></td>
+<td style="text-align: left;">Backend</td>
+<td style="text-align: left;">Runs <code>k-mer</code>/CNN vs. naive
+baseline + corpus benchmark.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>POST /api/stress</code></td>
+<td style="text-align: left;">Backend</td>
+<td style="text-align: left;">Multi-trial channel noise + 7-point sweep
+(20 req/min).</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>POST /api/attack</code></td>
+<td style="text-align: left;">Backend</td>
+<td style="text-align: left;">5 adversarial attacks + break-points (30
+req/min).</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>GET /api/benchmark</code></td>
+<td style="text-align: left;">Backend</td>
+<td style="text-align: left;">Static JSON from
+<code>backend/data/benchmark.json</code>.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>GET /api/registry</code></td>
+<td style="text-align: left;">Backend</td>
+<td style="text-align: left;">Paginated list of registered stamps
+ordered by <code>created_at</code>.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>POST /ml/embed</code>,
+<code>/ml/extract</code></td>
+<td style="text-align: left;">ML</td>
+<td style="text-align: left;">Rank-2 synonymous codon embedding and
+soft-bit extraction.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>POST /ml/embed_dpe</code>,
+<code>/ml/extract_dpe</code></td>
+<td style="text-align: left;">ML</td>
+<td style="text-align: left;">DPE embedding/extraction
+(<code>global</code>, <code>gene</code>, <code>context</code>).</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>POST /ml/detect</code>,
+<code>/ml/channel</code></td>
+<td style="text-align: left;">ML</td>
+<td style="text-align: left;">Trained XGBoost/CNN probabilities and
+channel noise simulator.</td>
+</tr>
+</tbody>
+</table>
+<h1 id="sec:pipeline">The Stamping Pipeline Step by Step</h1>
+<p>To make the entire pipeline concrete, this chapter follows the
+<strong>11 interactive steps</strong> of the frontend simulation
+(<code>frontend/components/simulation/HelixSimulation.tsx</code>) and
+traces real values generated by running <code>backend/src/core/</code>
+on the <code>sfGFP</code> reporter gene (<code>717 bp</code>,
+<code>239 codons</code>, <code>209</code> eligible codons) with the
+public test master key <code>DEMO_KEY = "11".repeat(32)</code> (32 bytes
+of <code>0x11</code>, stored in <code>simulationData.ts</code> and
+<code>backend/tests/setup.ts</code>).</p>
+<figure id="fig:pipeline" data-latex-placement="ht">
+<img src="figures/fig_pipeline.png" />
+<figcaption>End-to-end HelixSign cryptographic, ECC, and DPE pipeline
+from <code>paper/figures/fig_pipeline.png</code>.</figcaption>
+</figure>
+<figure id="fig:payload_ecc" data-latex-placement="ht">
+<img src="figures/fig_payload_ecc.png" />
+<figcaption>Worked example of Steps 1–5 on <code>sfGFP</code>
+(<code>Acme Bio</code> / <code>GFP Reporter</code> /
+<code>Batch-01</code>): 8-byte authenticated payload, systematic
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">R</mi><mi mathvariant="normal">S</mi></mrow><mo stretchy="false" form="prefix">(</mo><mn>16</mn><mo>,</mo><mn>8</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\mathrm{RS}(16,8)</annotation></semantics></math>
+codeword, and keyed tiling across 209 eligible codons.</figcaption>
+</figure>
+<table>
+<caption>Summary of the 11 interactive simulation steps in
+<code>frontend/components/simulation/HelixSimulation.tsx</code>.</caption>
+<thead>
+<tr>
+<th style="text-align: right;"><strong>Step</strong></th>
+<th style="text-align: left;"><strong>Title</strong></th>
+<th style="text-align: left;"><strong>Key Artifact / Concrete
+<code>sfGFP</code> Value</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: right;">1</td>
+<td style="text-align: left;">Identity</td>
+<td style="text-align: left;"><code>0x9B40</code>, <code>0xC39F</code>,
+<code>0x1DB2</code> (16-bit codes)</td>
+</tr>
+<tr>
+<td style="text-align: right;">2</td>
+<td style="text-align: left;">MAC</td>
+<td style="text-align: left;"><code>0xC9FD</code> via HKDF + HMAC-SHA256
+(8-byte payload)</td>
+</tr>
+<tr>
+<td style="text-align: right;">3</td>
+<td style="text-align: left;">Reed–Solomon</td>
+<td style="text-align: left;">Parity
+<code>35 0F 72 DA 1C 99 E9 E2</code>
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">R</mi><mi mathvariant="normal">S</mi></mrow><mo stretchy="false" form="prefix">(</mo><mn>16</mn><mo>,</mo><mn>8</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\mathrm{RS}(16,8)</annotation></semantics></math>)</td>
+</tr>
+<tr>
+<td style="text-align: right;">4</td>
+<td style="text-align: left;">Bits</td>
+<td style="text-align: left;">128 bits MSB-first (<code>68</code> ones,
+<code>60</code> zeros)</td>
+</tr>
+<tr>
+<td style="text-align: right;">5</td>
+<td style="text-align: left;">Carriers</td>
+<td style="text-align: left;">209 eligible codons; bits 0–5 at
+<code>160, 70, 8, 199, 105, 59</code></td>
+</tr>
+<tr>
+<td style="text-align: right;">6</td>
+<td style="text-align: left;">Swap</td>
+<td style="text-align: left;">Top-2 <em>E. coli</em> codons
+(<code>CTT-&gt;TTA</code>, <code>ACT-&gt;ACC</code>)</td>
+</tr>
+<tr>
+<td style="text-align: right;">7</td>
+<td style="text-align: left;">Registry</td>
+<td style="text-align: left;">132 codons rewritten, GC
+<code>38.8% -&gt; 44.8%</code>, 100% protein match</td>
+</tr>
+<tr>
+<td style="text-align: right;">8</td>
+<td style="text-align: left;">Verify</td>
+<td style="text-align: left;">Recovers
+<code>0x9B40 0xC39F 0x1DB2</code>, MAC valid, confidence
+<code>0.993</code></td>
+</tr>
+<tr>
+<td style="text-align: right;">9</td>
+<td style="text-align: left;">Key
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>→</mo><annotation encoding="application/x-tex">\to</annotation></semantics></math>
+carriers</td>
+<td
+style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>209</mn><mi>!</mi><mo>≈</mo><msup><mn>10</mn><mn>396</mn></msup></mrow><annotation encoding="application/x-tex">209! \approx 10^{396}</annotation></semantics></math>
+permutations; bound to <code>length=717</code></td>
+</tr>
+<tr>
+<td style="text-align: right;">10</td>
+<td style="text-align: left;">Stealth check</td>
+<td style="text-align: left;">Rank-2 k-mer AUC <code>0.914</code> vs.
+DPE-Context <code>0.736</code></td>
+</tr>
+<tr>
+<td style="text-align: right;">11</td>
+<td style="text-align: left;">Owner vs. outsider</td>
+<td style="text-align: left;">WebCrypto test: <code>DEMO_KEY</code>
+passes MAC, outsider fails</td>
+</tr>
+</tbody>
+</table>
+<h2 id="step-1-identity-name-who-owns-the-construct">Step 1: Identity —
+Name Who Owns the Construct</h2>
+<p>Human-readable names are too long to store directly inside a short
+DNA tag. Instead, <code>backend/src/services/registry.ts</code>
+(<code>getOrAssignCodes</code>) converts each name into a 16-bit
+unsigned integer (<code>uint16</code>, range <code>0..65535</code>):</p>
+<ol>
+<li><p>Compute <code>SHA-256("${kind}:${name}")</code> and read the
+first 2 bytes as a big-endian <code>uint16</code>.</p></li>
+<li><p>Check the <code>entity_codes</code> table. If that code is
+already assigned to a different name of the same kind, linearly probe
+<code>(base + offset) &amp; 0xffff</code> until a free code is
+found.</p></li>
+</ol>
+<p><strong>Worked Example (<code>simulationData.ts</code>):</strong></p>
+<ul>
+<li><p><code>owner</code>: <code>"Acme Bio"</code>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>→</mo><annotation encoding="application/x-tex">\to</annotation></semantics></math>
+<code>0x9B40</code> (<code>39744</code>, bytes
+<code>9B 40</code>)</p></li>
+<li><p><code>project</code>: <code>"GFP Reporter"</code>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>→</mo><annotation encoding="application/x-tex">\to</annotation></semantics></math>
+<code>0xC39F</code> (<code>50079</code>, bytes
+<code>C3 9F</code>)</p></li>
+<li><p><code>batch</code>: <code>"Batch-01"</code>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>→</mo><annotation encoding="application/x-tex">\to</annotation></semantics></math>
+<code>0x1DB2</code> (<code>7602</code>, bytes
+<code>1D B2</code>)</p></li>
+</ul>
+<h2
+id="step-2-mac-seal-the-codes-with-a-message-authentication-code">Step
+2: MAC — Seal the Codes with a Message Authentication Code</h2>
+<p>In <code>backend/src/core/payload.ts</code>
+(<code>packPayload</code>), the three 16-bit codes are packed into the
+first 6 bytes of an 8-byte buffer (big-endian). Next,
+<code>deriveOwnerKey(masterKey, ownerCode)</code> computes a 32-byte
+per-owner key using HKDF-SHA256, and <code>truncatedHmac16</code>
+computes:
+<math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mtext mathvariant="normal">MAC</mtext><mo>=</mo><mtext mathvariant="normal">HMAC-SHA256</mtext><mo minsize="120%" maxsize="120%" stretchy="true" form="prefix">(</mo><msub><mi>K</mi><mtext mathvariant="normal">owner</mtext></msub><mo>,</mo><mspace width="0.222em"></mspace><mtext mathvariant="monospace">&quot;𝙷𝚎𝚕𝚒𝚡𝚂𝚒𝚐𝚗-𝙿𝚊𝚢𝚕𝚘𝚊𝚍-𝙼𝙰𝙲-𝚟𝟷&quot;</mtext><mspace width="0.167em"></mspace><mo stretchy="false" form="postfix">∥</mo><mspace width="0.167em"></mspace><mtext mathvariant="normal">bytes</mtext><mo stretchy="false" form="prefix">[</mo><mn>0</mn><mi>.</mi><mn>.5</mn><mo stretchy="false" form="postfix">]</mo><mo minsize="120%" maxsize="120%" stretchy="true" form="postfix">)</mo><mo stretchy="false" form="prefix">[</mo><mn>0</mn><mi>.</mi><mn>.1</mn><mo stretchy="false" form="postfix">]</mo><mi>.</mi></mrow><annotation encoding="application/x-tex">\text{MAC} = \text{HMAC-SHA256}\big(K_{\text{owner}},\ \texttt{&quot;HelixSign-Payload-MAC-v1&quot;} \,\|\, \text{bytes}[0..5]\big)[0..1].</annotation></semantics></math>
+Those 2 bytes are appended at bytes <code>6..7</code>, yielding an
+8-byte (64-bit) authenticated payload.</p>
+<p><strong>Worked Example:</strong></p>
+<ul>
+<li><p>First 6 bytes: <code>9B 40 C3 9F 1D B2</code></p></li>
+<li><p>Truncated 16-bit MAC: <code>0xC9FD</code></p></li>
+<li><p>Complete 8-byte payload:
+<code>9B 40 C3 9F 1D B2 C9 FD</code></p></li>
+</ul>
+<h2 id="step-3-reedsolomon-add-parity-so-damage-can-be-repaired">Step 3:
+Reed–Solomon — Add Parity So Damage Can Be Repaired</h2>
+<p>Next, <code>rsEncode(payload, 8)</code> in
+<code>backend/src/core/ecc.ts</code> treats the 8 payload bytes as
+message symbols over
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">G</mi><mi mathvariant="normal">F</mi></mrow><mo stretchy="false" form="prefix">(</mo><msup><mn>2</mn><mn>8</mn></msup><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\mathrm{GF}(2^8)</annotation></semantics></math>
+and computes 8 systematic parity bytes.</p>
+<p><strong>Worked Example:</strong></p>
+<ul>
+<li><p>Data bytes <code>[0..7]</code>:
+<code>9B 40 C3 9F 1D B2 C9 FD</code></p></li>
+<li><p>Parity bytes <code>[8..15]</code>:
+<code>35 0F 72 DA 1C 99 E9 E2</code></p></li>
+<li><p>Full 16-byte codeword:
+<code>9B 40 C3 9F 1D B2 C9 FD 35 0F 72 DA 1C 99 E9 E2</code></p></li>
+</ul>
+<p>Up to 4 corrupted bytes anywhere in this 16-byte block (or up to 8
+known erasures) can be mathematically repaired without knowing which
+bytes were damaged.</p>
+<h2 id="step-4-bits-unpack-the-codeword-into-128-bits">Step 4: Bits —
+Unpack the Codeword into 128 Bits</h2>
+<p>The helper <code>bytesToBits()</code> in
+<code>backend/src/core/payload.ts</code> reads each byte MSB-first (from
+bit 7 down to bit 0), turning the 16-byte codeword into an array of 128
+bits.</p>
+<p><strong>Worked Example:</strong></p>
+<ul>
+<li><p>First byte <code>0x9B</code>
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mn>155</mn><mn>10</mn></msub><annotation encoding="application/x-tex">155_{10}</annotation></semantics></math>)
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>→</mo><annotation encoding="application/x-tex">\to</annotation></semantics></math>
+<code>10011011</code></p></li>
+<li><p>Last byte <code>0xE2</code>
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mn>226</mn><mn>10</mn></msub><annotation encoding="application/x-tex">226_{10}</annotation></semantics></math>)
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>→</mo><annotation encoding="application/x-tex">\to</annotation></semantics></math>
+<code>11100010</code></p></li>
+<li><p>Across all 128 bits of the <code>sfGFP</code> codeword,
+<strong>68 bits are <code>1</code></strong> and <strong>60 bits are
+<code>0</code></strong>.</p></li>
+</ul>
+<h2 id="step-5-carriers-choose-which-codons-carry-bits">Step 5: Carriers
+— Choose Which Codons Carry Bits</h2>
+<p>Not every codon can carry a bit, and an attacker must not know which
+codons were chosen. In <code>backend/src/core/carrier.ts</code>
+(<code>buildCarrierLayout</code>):</p>
+<ol>
+<li><p>Filter the gene for <strong>eligible codons</strong>
+(<code>isEligibleCodon</code>). In
+<code>backend/src/core/codons.ts</code>, all 18 multi-codon amino acids
+are eligible (excluding <code>M</code>, <code>W</code>, and stops).
+Note: in the frontend simulation snapshot (<code>stegoKeys.ts</code> /
+<code>simulationData.ts</code>), <code>Gly</code> (<code>G</code>) is
+also excluded, leaving <strong>209 eligible codons</strong> out of 239
+in <code>sfGFP</code>.</p></li>
+<li><p>Verify capacity: at least 128 eligible codons are required
+(<code>tiles = Math.floor(eligible.length / 128)</code>). If fewer than
+128 exist, <code>CapacityError</code> is thrown.</p></li>
+<li><p>Derive the carrier key:
+<math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>K</mi><mtext mathvariant="normal">carrier</mtext></msub><mo>=</mo><mtext mathvariant="normal">HKDF-SHA256</mtext><mo minsize="120%" maxsize="120%" stretchy="true" form="prefix">(</mo><msub><mi>K</mi><mtext mathvariant="normal">master</mtext></msub><mo>,</mo><mspace width="0.222em"></mspace><mtext mathvariant="normal">salt</mtext><mo>=</mo><mtext mathvariant="monospace">&quot;𝙷𝚎𝚕𝚒𝚡𝚂𝚒𝚐𝚗-𝙲𝚊𝚛𝚛𝚒𝚎𝚛-𝚂𝚊𝚕𝚝-𝚟𝟷&quot;</mtext><mo>,</mo><mspace width="0.222em"></mspace><mtext mathvariant="normal">info</mtext><mo>=</mo><mtext mathvariant="monospace">&quot;𝙷𝚎𝚕𝚒𝚡𝚂𝚒𝚐𝚗-𝙲𝚊𝚛𝚛𝚒𝚎𝚛-𝚟𝟷|𝚕𝚎𝚗𝚐𝚝𝚑=𝟽𝟷𝟽&quot;</mtext><mo minsize="120%" maxsize="120%" stretchy="true" form="postfix">)</mo><mi>.</mi></mrow><annotation encoding="application/x-tex">K_{\text{carrier}} = \text{HKDF-SHA256}\big(K_{\text{master}},\ \text{salt}=\texttt{&quot;HelixSign-Carrier-Salt-v1&quot;},\ \text{info}=\texttt{&quot;HelixSign-Carrier-v1|length=717&quot;}\big).</annotation></semantics></math></p></li>
+<li><p>Seed an HMAC-SHA256 counter-mode DRBG
+(<code>createHmacDrbg</code>) with
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>K</mi><mtext mathvariant="normal">carrier</mtext></msub><annotation encoding="application/x-tex">K_{\text{carrier}}</annotation></semantics></math>
+and Fisher–Yates shuffle the 209 eligible codon indices.</p></li>
+</ol>
+<p><strong>Worked Example:</strong></p>
+<ul>
+<li><p>Bits <code>0..5</code> are assigned to codon indices:
+<code>160, 70, 8, 199, 105, 59</code>.</p></li>
+<li><p>Because <code>sfGFP</code> has 209 eligible codons and a codeword
+is 128 bits, the embedder writes <strong>1 full tile (128 bits) + 81
+bits of a 2nd tile</strong> (wrapping via
+<code>bitIndex % 128</code>).</p></li>
+</ul>
+<h2 id="step-6-swap-swap-codons-without-changing-the-protein">Step 6:
+Swap — Swap Codons Without Changing the Protein</h2>
+<p>In <code>backend/src/core/embed.ts</code>
+(<code>embedCodeword</code>), each carrier codon is replaced using the
+top two <em>E. coli</em> K-12 codons for its amino acid
+(<code>BIT_PAIRS[aa][0]</code> for bit <code>0</code>,
+<code>BIT_PAIRS[aa][1]</code> for bit <code>1</code>). If the codon
+already matches the target, it is left untouched.</p>
+<p><strong>Worked Example (first 21-codon window of
+<code>sfGFP</code>):</strong></p>
+<ul>
+<li><p>Codon 6 (Leucine <code>L</code>, bit <code>1</code>, pair
+<code>["CTG","TTA"]</code>): <code>CTT</code>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>→</mo><annotation encoding="application/x-tex">\to</annotation></semantics></math>
+<code>TTA</code></p></li>
+<li><p>Codon 8 (Threonine <code>T</code>, bit <code>0</code>, pair
+<code>["ACC","ACG"]</code>): <code>ACT</code>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>→</mo><annotation encoding="application/x-tex">\to</annotation></semantics></math>
+<code>ACC</code></p></li>
+<li><p>Codon 16 (Glutamate <code>E</code>, bit <code>0</code>, pair
+<code>["GAA","GAG"]</code>): already <code>GAA</code>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>→</mo><annotation encoding="application/x-tex">\to</annotation></semantics></math>
+kept unchanged</p></li>
+</ul>
+<p>After embedding,
+<code>translate(stampedSequence) === translate(sequence)</code> is
+asserted; any mismatch throws an error.</p>
+<pre
+data-caption="Core synonymous codon swap loop and protein-invariance assertion in backend/src/core/embed.ts."><code>const target = codonForBit(aminoAcid, bits[bitIndex % ECC_CODEWORD_BITS] as 0 | 1);
+if (target !== current) {
+  bases[offset] = target[0];
+  bases[offset + 1] = target[1];
+  bases[offset + 2] = target[2];
+  mutations.push({ codonIndex, fromCodon: current, toCodon: target, aminoAcid });
+}
+const stampedSequence = bases.join(&#39;&#39;);
+if (translate(stampedSequence) !== originalProtein) {
+  throw new Error(&#39;Protein identity invariant violated during embedding&#39;);
+}</code></pre>
+<h2 id="step-7-registry-register-the-stamped-gene">Step 7: Registry —
+Register the Stamped Gene</h2>
+<p><code>stampService.ts</code> records the stamped construct in SQLite
+(<code>stamps</code> table), storing the SHA-256 hash of both the
+original and stamped sequences, the stamped DNA string, and the carrier
+positions.</p>
+<p><strong>Worked Example (<code>sfGFP</code> stats):</strong></p>
+<ul>
+<li><p>Codons rewritten: <strong>132 of 239</strong></p></li>
+<li><p>GC content: <strong>38.8%
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>→</mo><annotation encoding="application/x-tex">\to</annotation></semantics></math>
+44.8%</strong></p></li>
+<li><p>Protein identity: <strong>100%</strong></p></li>
+<li><p>Stamped SHA-256:
+<code>a077e2dfbb85569a2030c7dc71e90adeb5069418d38599715a3437fc8b9826c6</code></p></li>
+</ul>
+<h2 id="step-8-verify-read-the-signature-back">Step 8: Verify — Read the
+Signature Back</h2>
+<p>When a suspect sequence arrives at <code>POST /api/verify</code>
+(<code>verifyService.ts</code>):</p>
+<ol>
+<li><p><strong>Exact lookup:</strong> Hash the sequence with SHA-256 and
+check <code>stamps</code>.</p></li>
+<li><p><strong>Fuzzy / aligned lookup:</strong> If edited, search
+<code>findCandidateStamps</code> using 6-mer cosine similarity
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>≥</mo><mn>0.45</mn></mrow><annotation encoding="application/x-tex">\ge 0.45</annotation></semantics></math>).
+If lengths differ (insertions/deletions/trimming), run banded global
+alignment (<code>alignToReferenceDetailed</code> in
+<code>align.ts</code>) and map each carrier codon to its query
+nucleotide offset (<code>mapCarrierOffsets</code>).</p></li>
+<li><p><strong>Self-describing fallback:</strong> If no registry match
+exists, derive the carrier layout directly from
+<code>sequence.length</code> and <code>masterKey</code>.</p></li>
+<li><p><strong>Soft-bit extraction &amp; voting:</strong> Each codon
+returns a soft bit estimate and confidence (<code>0.99</code> for top-2
+codons, <code>0.25</code> for non-top-2 synonyms, <code>0</code> erasure
+for gaps/<code>N</code>/stop). Across tiles, <code>decodeTiles</code>
+computes a confidence-weighted vote for each of the 128 bits, flags any
+byte with a low-confidence bit
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>&lt;</mo><mn>0.5</mn></mrow><annotation encoding="application/x-tex">&lt; 0.5</annotation></semantics></math>)
+as an erasure, runs <code>rsDecode</code>, and verifies the 16-bit MAC
+in constant time.</p></li>
+</ol>
+<p><strong>Worked Example:</strong> On clean stamped <code>sfGFP</code>,
+verification recovers codes <code>0x9B40 0xC39F 0x1DB2</code>,
+<code>MAC = valid</code>, <code>errorsCorrected = 0</code>, and
+<code>confidenceScore = 0.993</code>.</p>
+<h2
+id="step-9-key-to-carriers-why-carrier-positions-are-never-stored-in-dna">Step
+9: Key
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>→</mo><annotation encoding="application/x-tex">\to</annotation></semantics></math>
+Carriers — Why Carrier Positions Are Never Stored in DNA</h2>
+<p>Step 9 highlights that the carrier indices
+(<code>160, 70, 8, 199, ...</code>) are never written into the DNA
+itself. Instead, the verifier re-derives the exact same Fisher–Yates
+permutation from
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>K</mi><mtext mathvariant="normal">master</mtext></msub><annotation encoding="application/x-tex">K_{\text{master}}</annotation></semantics></math>
+and the sequence length. For 209 eligible codons, there are
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>209</mn><mi>!</mi><mo>≈</mo><msup><mn>10</mn><mn>396</mn></msup></mrow><annotation encoding="application/x-tex">209! \approx 10^{396}</annotation></semantics></math>
+possible permutations.</p>
+<h2 id="step-10-stealth-check-can-a-detector-spot-the-stamp">Step 10:
+Stealth Check — Can a Detector Spot the Stamp?</h2>
+<p>The live embedder (<code>embed.ts</code> and
+<code>ml/api/serve.py</code> <code>/ml/embed</code>) uses <strong>rank-2
+RSCU swapping</strong> (there is no GAN in the live app). Because rank-2
+always picks only the top 2 codons per amino acid, it shifts local GC
+content (e.g.,
+<code>38.8% </code><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>→</mo><annotation encoding="application/x-tex">\to</annotation></semantics></math><code> 44.8%</code>
+in <code>sfGFP</code>) and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math>-mer
+frequencies enough for an informed-warden detector to spot (k-mer AUC
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>≈</mo><mn>0.914</mn></mrow><annotation encoding="application/x-tex">\approx 0.914</annotation></semantics></math>).
+Step 10 compares this against the research DPE schemes (including
+<code>dpe_neural</code>), which bring CNN AUC down toward
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.56</mn><mtext mathvariant="normal">–</mtext><mn>0.59</mn></mrow><annotation encoding="application/x-tex">0.56\text{--}0.59</annotation></semantics></math>
+(Chapter <a href="#sec:research" data-reference-type="ref"
+data-reference="sec:research">8</a>).</p>
+<h2 id="step-11-owner-key-vs.-outsider-key">Step 11: Owner Key vs.
+Outsider Key</h2>
+<p>Using browser WebCrypto (<code>stegoKeys.ts</code>), Step 11 lets a
+student test any key against the stamped <code>sfGFP</code> DNA. With
+<code>DEMO_KEY</code>, the decoder visits the true carrier codons,
+recovers <code>Acme Bio / GFP Reporter / Batch-01</code>, and passes the
+MAC check. With any wrong key (e.g., <code>"my-best-guess"</code>), the
+decoder visits unrelated codons, reads random bits, and fails the MAC
+check.</p>
+<h1 id="sec:security">Security Analysis</h1>
+<h2 id="what-the-master-key-protects">What the Master Key Protects</h2>
+<p>In <code>backend/src/core/crypto.ts</code>, the 256-bit
+<code>MASTER_KEY</code> is the single root of trust. From it,
+HKDF-SHA256 derives two cryptographically independent keys:</p>
+<ul>
+<li><p><strong>Carrier-layout key
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>K</mi><mtext mathvariant="normal">carrier</mtext></msub><annotation encoding="application/x-tex">K_{\text{carrier}}</annotation></semantics></math>):</strong>
+Seeds the HMAC-DRBG that permutes eligible codon indices. Without
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>K</mi><mtext mathvariant="normal">master</mtext></msub><annotation encoding="application/x-tex">K_{\text{master}}</annotation></semantics></math>,
+an attacker cannot determine which codons carry bits 0..127 (nor in what
+order), even though they know the length of the gene and the exact
+Fisher–Yates algorithm.</p></li>
+<li><p><strong>Per-owner MAC key
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>K</mi><mtext mathvariant="normal">owner</mtext></msub><annotation encoding="application/x-tex">K_{\text{owner}}</annotation></semantics></math>):</strong>
+Authenticates the 6-byte identity tuple
+<code>[ownerCode, projectCode, batchCode]</code> via
+<code>HMAC-SHA256</code>. Note that
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>K</mi><mtext mathvariant="normal">owner</mtext></msub><annotation encoding="application/x-tex">K_{\text{owner}}</annotation></semantics></math>
+is derived using <code>uint16Bytes(ownerCode)</code> as the HKDF salt,
+so each owner ID has a distinct authentication key.</p></li>
+</ul>
+<pre
+data-caption="Key derivation and constant-time MAC check in backend/src/core/crypto.ts."><code>export function deriveOwnerKey(masterKey: Buffer, ownerCode: number): Buffer {
+  return Buffer.from(
+    hkdfSync(&#39;sha256&#39;, masterKey, uint16Bytes(ownerCode), Buffer.from(HKDF_INFO), 32)
+  );
+}
+
+export function deriveCarrierKey(masterKey: Buffer, sequenceLength: number): Buffer {
+  const salt = Buffer.from(CARRIER_SALT);
+  const info = Buffer.from(`${HKDF_INFO}|length=${sequenceLength}`);
+  return Buffer.from(hkdfSync(&#39;sha256&#39;, masterKey, salt, info, 32));
+}</code></pre>
+<h2 id="what-is-signed-vs.-not-encrypted">What Is Signed vs. Not
+Encrypted</h2>
+<p>A crucial distinction for students:</p>
+<ul>
+<li><p><strong>Signed (MAC-protected):</strong> The 48-bit identity
+triple (<code>ownerCode</code>, <code>projectCode</code>,
+<code>batchCode</code>) is protected by a 16-bit HMAC-SHA256 tag. An
+attacker cannot forge a valid <code>(owner, project, batch, MAC)</code>
+tuple without
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>K</mi><mtext mathvariant="normal">master</mtext></msub><annotation encoding="application/x-tex">K_{\text{master}}</annotation></semantics></math>
+(a random guess has only a
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><msup><mn>2</mn><mn>16</mn></msup><mo>=</mo><mn>1</mn><mi>/</mi><mn>65</mn><mo>,</mo><mn>536</mn></mrow><annotation encoding="application/x-tex">1 / 2^{16} = 1 / 65{,}536</annotation></semantics></math>
+chance of passing the MAC check).</p></li>
+<li><p><strong>Not encrypted:</strong> The 48-bit identity codes
+themselves are <em>not</em> encrypted before RS encoding—they are raw
+big-endian integers packed into bytes <code>0..5</code>. Confidentiality
+of the payload bits relies on the secrecy of the carrier positions
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>K</mi><mtext mathvariant="normal">carrier</mtext></msub><annotation encoding="application/x-tex">K_{\text{carrier}}</annotation></semantics></math>):
+someone who cannot locate the carrier codons cannot extract the 128-bit
+codeword to read the ID.</p></li>
+</ul>
+<h2 id="known-security-system-limits">Known Security &amp; System
+Limits</h2>
+<p>Grounded directly in <code>paper/main.tex</code>,
+<code>backend/src/core/crypto.ts</code>, and
+<code>backend/src/services/</code>:</p>
+<ol>
+<li><p><strong>16-bit MAC truncation:</strong> Because DNA capacity is
+tight (64 payload bits total), the HMAC is truncated to 16 bits. This
+prevents casual forgery
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mn>2</mn><mrow><mi>−</mi><mn>16</mn></mrow></msup><annotation encoding="application/x-tex">2^{-16}</annotation></semantics></math>
+per attempt) but is shorter than standard 128-bit network MACs; online
+verification endpoints are rate-limited
+(<code>backend/src/lib/rateLimit.ts</code>) to deter brute-force
+probing.</p></li>
+<li><p><strong>Development master key fallback:</strong> If
+<code>MASTER_KEY</code> is unset in the environment,
+<code>getMasterKey()</code> logs a warning and derives a deterministic
+development key from a hardcoded seed
+(<code>DEV_MASTER_KEY_SEED</code>). Production deployments must set a
+secret 64-hex-char <code>MASTER_KEY</code>.</p></li>
+<li><p><strong>Whole-gene synonymous recoding:</strong> An attacker
+willing to re-synonymize a large fraction of codons across the entire
+gene can erase any codon-level watermark while preserving the
+protein.</p></li>
+<li><p><strong>Unverified API routes:</strong> The Next.js backend
+routes do not implement user-session authentication or distributed rate
+limiting; <code>rateLimit.ts</code> is an in-memory per-process
+limiter.</p></li>
+</ol>
+<h1 id="sec:ml">The Machine Learning Layer: NMC, DPE, and Stealth
+Evaluation</h1>
+<p>This chapter explains the machine learning research in
+<code>ml/</code>: why the live rank-2 embedder is detectable by an
+informed warden, how <strong>Distribution-Preserving Embedding
+(DPE)</strong> fixes statistical distortion, how the <strong>Neural
+Masked-Codon (NMC)</strong> Transformer models a host genome, and how
+stealth is rigorously measured.</p>
+<h2 id="why-rank-2-fails-an-informed-warden">Why Rank-2 Fails an
+Informed Warden</h2>
+<p>In the live embedder (<code>embed.ts</code> /
+<code>/ml/embed</code>), bit <code>0</code> always maps to the 1st most
+frequent codon and bit <code>1</code> always maps to the 2nd most
+frequent codon. Rare 3rd–6th codons (e.g., <code>TTG</code>,
+<code>CTT</code>, <code>CTC</code>, <code>CTA</code> for Leucine) are
+<em>never</em> emitted at carrier sites. When a detector trained on
+naive watermarks sees HelixSign-stamped DNA, it scores AUC
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>≈</mo><mn>0.48</mn></mrow><annotation encoding="application/x-tex">\approx 0.48</annotation></semantics></math>
+(apparently stealthy). However, when an <strong>informed warden</strong>
+knows the rank-2 rule and trains on rank-2-stamped vs. native genes, it
+detects the missing rare codons and shifted
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math>-mers
+with <strong>k-mer AUC
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>=</mo><mn>0.9132</mn></mrow><annotation encoding="application/x-tex">= 0.9132</annotation></semantics></math></strong>
+and <strong>CNN AUC
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>=</mo><mn>0.7369</mn></mrow><annotation encoding="application/x-tex">= 0.7369</annotation></semantics></math></strong>
+(<code>paper/main.tex</code>, Table I).</p>
+<h2 id="distribution-preserving-embedding-dpe">Distribution-Preserving
+Embedding (DPE)</h2>
+<p>Implemented in <code>ml/genestamp_ml/dpe.py</code>, DPE replaces
+fixed bit-to-codon rules with <strong>keyed group-balanced block
+coding</strong> inspired by adaptive dynamic grouping (ADG) <span
+class="citation" data-cites="zhang2021adg"></span>:</p>
+<ol>
+<li><p><strong>Block partitioning (<code>split_blocks</code>):</strong>
+Consecutive sorted carrier positions are grouped into blocks until the
+Cartesian product of synonymous family sizes reaches
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>∏</mo><mo stretchy="false" form="prefix">|</mo><mi mathvariant="script">𝒮</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>a</mi><mi>j</mi></msub><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="prefix">|</mo><mo>≥</mo><mn>256</mn></mrow><annotation encoding="application/x-tex">\prod |\mathcal{S}(a_j)| \ge 256</annotation></semantics></math>
+(<code>DEFAULT_MIN_OUTCOMES</code>) or the block reaches 10 sites
+(<code>DEFAULT_MAX_BLOCK</code>). Because boundaries depend only on the
+invariant amino acids, encoder and decoder compute identical
+blocks.</p></li>
+<li><p><strong>Group-balanced coding
+(<code>build_block_table</code>):</strong> All
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>=</mo><mo stretchy="false" form="prefix">|</mo><msub><mi mathvariant="normal">Ω</mi><mi>b</mi></msub><mo stretchy="false" form="prefix">|</mo></mrow><annotation encoding="application/x-tex">n = |\Omega_b|</annotation></semantics></math>
+valid synonymous codon tuples in block
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>b</mi><annotation encoding="application/x-tex">b</annotation></semantics></math>
+are enumerated with their host probability
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>p</mi><mi>o</mi></msub><annotation encoding="application/x-tex">p_o</annotation></semantics></math>.
+Using a slack parameter
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>s</mi><annotation encoding="application/x-tex">s</annotation></semantics></math>
+(default <code>DEFAULT_SLACK_BITS = 6</code>), the block carries:
+<math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>t</mi><mi>b</mi></msub><mo>=</mo><mrow><mi mathvariant="normal">max</mi><mo>&#8289;</mo></mrow><mo minsize="120%" maxsize="120%" stretchy="true" form="prefix">(</mo><mn>0</mn><mo>,</mo><mspace width="0.222em"></mspace><mo stretchy="false" form="prefix">⌊</mo><msub><mrow><mi mathvariant="normal">log</mi><mo>&#8289;</mo></mrow><mn>2</mn></msub><mi>n</mi><mo stretchy="false" form="postfix">⌋</mo><mo>−</mo><mi>s</mi><mo minsize="120%" maxsize="120%" stretchy="true" form="postfix">)</mo><mspace width="1.0em"></mspace><mtext mathvariant="normal">bits,</mtext></mrow><annotation encoding="application/x-tex">t_b = \max\big(0,\ \lfloor \log_2 n \rfloor - s\big) \quad \text{bits,}</annotation></semantics></math>
+partitioned into
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mn>2</mn><msub><mi>t</mi><mi>b</mi></msub></msup><annotation encoding="application/x-tex">2^{t_b}</annotation></semantics></math>
+groups
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">{</mo><msub><mi>G</mi><mn>0</mn></msub><mo>,</mo><mi>…</mi><mo>,</mo><msub><mi>G</mi><mrow><msup><mn>2</mn><msub><mi>t</mi><mi>b</mi></msub></msup><mo>−</mo><mn>1</mn></mrow></msub><mo stretchy="false" form="postfix">}</mo></mrow><annotation encoding="application/x-tex">\{G_0, \dots, G_{2^{t_b}-1}\}</annotation></semantics></math>.
+Outcomes are sorted by probability descending and assigned greedily
+(Longest Processing Time) to the group with the smallest current
+probability mass
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>W</mi><mi>g</mi></msub><mo>=</mo><msub><mo>∑</mo><mrow><mi>o</mi><mo>∈</mo><msub><mi>G</mi><mi>g</mi></msub></mrow></msub><msub><mi>p</mi><mi>o</mi></msub></mrow><annotation encoding="application/x-tex">W_g = \sum_{o \in G_g} p_o</annotation></semantics></math>.</p></li>
+<li><p><strong>Keyed sampling &amp; keyless decoding:</strong></p>
+<ul>
+<li><p><em>Embed:</em> The
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>t</mi><mi>b</mi></msub><annotation encoding="application/x-tex">t_b</annotation></semantics></math>
+payload bits pick group
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>g</mi><annotation encoding="application/x-tex">g</annotation></semantics></math>.
+A keyed uniform random value
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>u</mi><mi>b</mi></msub><mo>∈</mo><mo stretchy="false" form="prefix">[</mo><mn>0</mn><mo>,</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">u_b \in [0, 1)</annotation></semantics></math>
+derived from
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mtext mathvariant="normal">SHA-256</mtext><mo stretchy="false" form="prefix">(</mo><mi>K</mi><mspace width="0.167em"></mspace><mo stretchy="false" form="postfix">∥</mo><mspace width="0.167em"></mspace><mtext mathvariant="monospace">&quot;|𝚍𝚙𝚎|&quot;</mtext><mspace width="0.167em"></mspace><mo stretchy="false" form="postfix">∥</mo><mspace width="0.167em"></mspace><mi>b</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\text{SHA-256}(K \,\|\, \texttt{&quot;|dpe|&quot;} \,\|\, b)</annotation></semantics></math>
+samples an outcome
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>o</mi><mo>*</mo></msup><mo>∈</mo><msub><mi>G</mi><mi>g</mi></msub></mrow><annotation encoding="application/x-tex">o^* \in G_g</annotation></semantics></math>
+proportional to
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>p</mi><msup><mi>o</mi><mo>*</mo></msup></msub><mi>/</mi><msub><mi>W</mi><mi>g</mi></msub></mrow><annotation encoding="application/x-tex">p_{o^*} / W_g</annotation></semantics></math>.</p></li>
+<li><p><em>Extract:</em> The decoder rebuilds the identical table
+without
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>K</mi><annotation encoding="application/x-tex">K</annotation></semantics></math>,
+looks up the observed codon tuple
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>o</mi><mo>*</mo></msup><annotation encoding="application/x-tex">o^*</annotation></semantics></math>,
+and outputs the
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>t</mi><mi>b</mi></msub><annotation encoding="application/x-tex">t_b</annotation></semantics></math>-bit
+binary index of its group
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>g</mi><annotation encoding="application/x-tex">g</annotation></semantics></math>.</p></li>
+</ul></li>
+</ol>
+<figure id="fig:dpe_grouping" data-latex-placement="ht">
+<img src="figures/fig_dpe_grouping.png" style="width:92.0%" />
+<figcaption>Illustrative DPE group-balanced block coding for
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>t</mi><mi>b</mi></msub><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">t_b = 1</annotation></semantics></math>
+bit
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mn>2</mn><mi>t</mi></msup><mo>=</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">2^t = 2</annotation></semantics></math>
+groups) from <code>paper/figures/fig_dpe_grouping.png</code>. Outcomes
+are partitioned so each group carries roughly
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>W</mi><mi>g</mi></msub><mo>≈</mo><mn>1</mn><mi>/</mi><msup><mn>2</mn><mi>t</mi></msup></mrow><annotation encoding="application/x-tex">W_g \approx 1/2^t</annotation></semantics></math>
+probability mass, bounding statistical distortion.</figcaption>
+</figure>
+<p>If every group has total mass
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>W</mi><mi>g</mi></msub><mo>≈</mo><msup><mn>2</mn><mrow><mi>−</mi><msub><mi>t</mi><mi>b</mi></msub></mrow></msup></mrow><annotation encoding="application/x-tex">W_g \approx 2^{-t_b}</annotation></semantics></math>,
+then averaging over a uniform secret key yields output probability
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>q</mi><mi>o</mi></msub><mo>=</mo><msup><mn>2</mn><mrow><mi>−</mi><msub><mi>t</mi><mi>b</mi></msub></mrow></msup><mo>⋅</mo><mo stretchy="false" form="prefix">(</mo><msub><mi>p</mi><mi>o</mi></msub><mi>/</mi><msub><mi>W</mi><mi>g</mi></msub><mo stretchy="false" form="postfix">)</mo><mo>≈</mo><msub><mi>p</mi><mi>o</mi></msub></mrow><annotation encoding="application/x-tex">q_o = 2^{-t_b} \cdot (p_o / W_g) \approx p_o</annotation></semantics></math>—matching
+the natural host distribution <span class="citation"
+data-cites="cachin1998"></span>!</p>
+<h2 id="the-four-dpe-host-models-and-the-nmc-transformer">The Four DPE
+Host Models and the NMC Transformer</h2>
+<p>DPE can plug in four different host probability models
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>c</mi><mi>i</mi></msub><mo>∣</mo><mtext mathvariant="normal">context</mtext><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">P(c_i \mid \text{context})</annotation></semantics></math>
+(<code>dpe.py</code>, <code>nmc.py</code>):</p>
+<ol>
+<li><p><strong><code>global</code>:</strong> Genome-wide codon
+frequencies from <em>E. coli</em> K-12.</p></li>
+<li><p><strong><code>gene</code>:</strong> Codon frequencies estimated
+strictly from the <em>non-carrier</em> sites of the current gene,
+smoothed toward <code>global</code>
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>α</mi><mtext mathvariant="normal">gene</mtext></msub><mo>=</mo><mn>8.0</mn></mrow><annotation encoding="application/x-tex">\alpha_{\text{gene}} = 8.0</annotation></semantics></math>).</p></li>
+<li><p><strong><code>context</code>:</strong> Dicodon transition
+frequencies
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>P</mi><mtext mathvariant="normal">di</mtext></msub><mo stretchy="false" form="prefix">(</mo><mi>c</mi><mo>∣</mo><msub><mi>c</mi><mtext mathvariant="normal">prev</mtext></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">P_{\text{di}}(c \mid c_{\text{prev}})</annotation></semantics></math>
+(<code>artifacts/dicodon_ecoli.json</code>), smoothed toward
+<code>gene</code>
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>α</mi><mtext mathvariant="normal">ctx</mtext></msub><mo>=</mo><mn>16.0</mn></mrow><annotation encoding="application/x-tex">\alpha_{\text{ctx}} = 16.0</annotation></semantics></math>).</p></li>
+<li><p><strong><code>neural</code> (NMC-DPE):</strong> A bidirectional
+Transformer (<code>MaskedCodonModel</code> in
+<code>ml/genestamp_ml/nmc.py</code>) that predicts each masked carrier
+codon from the protein and all unmasked non-carrier codons.</p></li>
+</ol>
+<h3 id="nmc-architecture-inputs-and-outputs">NMC Architecture, Inputs,
+and Outputs</h3>
+<ul>
+<li><p><strong>Inputs:</strong> A coding sequence of up to
+<code>max_len = 1024</code> codons. Carrier positions are replaced with
+<code>MASK_ID = 64</code> (<code>PAD_ID = 65</code>, vocabulary size
+66), while the true amino acid IDs <code>aas</code> are supplied
+unmasked at every position.</p></li>
+<li><p><strong>Embeddings:</strong> At each position
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>i</mi><annotation encoding="application/x-tex">i</annotation></semantics></math>,
+the model sums three learned embeddings:
+<code>codon_emb(codons) + aa_emb(aas) + pos_emb(pos)</code> with
+dimension <code>d_model = 192</code> and dropout
+<code>0.1</code>.</p></li>
+<li><p><strong>Encoder:</strong> 4-layer
+<code>nn.TransformerEncoder</code> (<code>n_heads = 6</code>,
+<code>dim_feedforward = 768</code>, GELU activation,
+<code>norm_first = True</code>).</p></li>
+<li><p><strong>Output head:</strong> <code>LayerNorm(192)</code>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>→</mo><annotation encoding="application/x-tex">\to</annotation></semantics></math>
+<code>Linear(192, 64)</code>, plus a fixed <code>aa_mask</code> buffer
+that sets logits of non-synonymous codons to
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mi>∞</mi></mrow><annotation encoding="application/x-tex">-\infty</annotation></semantics></math>.
+Softmax therefore produces a valid distribution strictly over
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="script">𝒮</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>a</mi><mi>i</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\mathcal{S}(a_i)</annotation></semantics></math>—guaranteeing
+100% protein invariance.</p></li>
+<li><p><strong>Synchronization invariance &amp; quantisation:</strong>
+Both encoder and decoder mask the exact same carrier positions
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi mathvariant="script">𝒞</mi><annotation encoding="application/x-tex">\mathcal{C}</annotation></semantics></math>
+and observe the exact same non-carrier codons and amino acids, so they
+compute identical distributions. Probabilities are quantised to integer
+counts summing to <code>QUANT_TOTAL = 4096</code>
+(<code>quantise_family_probs</code>) for exact IEEE-754 cross-device
+determinism.</p></li>
+</ul>
+<pre
+data-caption="MaskedCodonModel architecture definition in ml/genestamp\_ml/nmc.py."><code>self.codon_emb = nn.Embedding(CODON_VOCAB_SIZE, d_model, padding_idx=PAD_ID)
+self.aa_emb = nn.Embedding(self.n_aa + 1, d_model, padding_idx=self.aa_pad_id)
+self.pos_emb = nn.Embedding(max_len, d_model)
+encoder_layer = nn.TransformerEncoderLayer(
+    d_model=d_model, nhead=n_heads, dim_feedforward=dim_feedforward,
+    dropout=dropout, activation=&quot;gelu&quot;, batch_first=True, norm_first=True,
+)
+self.encoder = nn.TransformerEncoder(encoder_layer, num_layers=n_layers, enable_nested_tensor=False)
+self.norm = nn.LayerNorm(d_model)
+self.head = nn.Linear(d_model, 64)</code></pre>
+<h3
+id="training-data-and-procedure-mltrainingtrain_nmc.py-nmc_training.json">Training
+Data and Procedure (<code>ml/training/train_nmc.py</code>,
+<code>nmc_training.json</code>)</h3>
+<ul>
+<li><p><strong>Dataset:</strong> <em>E. coli</em> K-12 MG1655 coding
+sequences partitioned at the gene level into
+<code>train_genes = 2,655</code> and <code>val_genes = 548</code> (with
+the 5 noise-benchmark test genes
+<code>b3920, b1703, b2022, b0930, b0568</code> strictly
+excluded).</p></li>
+<li><p><strong>Hyperparameters:</strong> 60 epochs, batch size 8,
+<code>AdamW</code>
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mtext mathvariant="normal">lr</mtext><mo>=</mo><mn>3</mn><mo>×</mo><msup><mn>10</mn><mrow><mi>−</mi><mn>4</mn></mrow></msup></mrow><annotation encoding="application/x-tex">\text{lr} = 3 \times 10^{-4}</annotation></semantics></math>,
+weight decay
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0.01</mn><annotation encoding="application/x-tex">0.01</annotation></semantics></math>,
+cosine annealing to
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.05</mn><mo>×</mo><mtext mathvariant="normal">lr</mtext></mrow><annotation encoding="application/x-tex">0.05 \times \text{lr}</annotation></semantics></math>),
+random masking of <code>mask_rate = 0.2</code> of eligible codons per
+gene, gradient clipping at
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>1.0</mn><annotation encoding="application/x-tex">1.0</annotation></semantics></math>,
+<code>bfloat16</code> AMP, seed
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>42</mn><annotation encoding="application/x-tex">42</annotation></semantics></math>.</p></li>
+<li><p><strong>Loss &amp; validation:</strong> Masked cross-entropy
+normalized by
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">ln</mi><mo>&#8289;</mo></mrow><mn>2</mn></mrow><annotation encoding="application/x-tex">\ln 2</annotation></semantics></math>
+to bits per site. Over <strong>34,321 masked validation sites</strong>,
+NMC reaches its best checkpoint at <strong>epoch 24</strong> with
+<strong>1.5302 bits/site</strong>, outperforming <code>global</code>
+(<strong>1.5721 bits/site</strong>) and dicodon <code>context</code>
+(<strong>1.5349 bits/site</strong>).</p></li>
+</ul>
+<h2 id="how-stealth-is-measured">How Stealth Is Measured</h2>
+<p>Steganalysis is evaluated by two held-out detectors on 568 native vs.
+568 watermarked test genes (<code>ml/training/informed_warden.py</code>,
+<code>ml/genestamp_ml/detectors/</code>):</p>
+<ol>
+<li><p><strong><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math>-mer
+XGBoost (<code>kmer_detector.py</code>):</strong> Extracts normalized
+overlapping
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math>-mer
+frequency histograms for
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi><mo>∈</mo><mo stretchy="false" form="prefix">{</mo><mn>3</mn><mo>,</mo><mn>4</mn><mo>,</mo><mn>6</mn><mo stretchy="false" form="postfix">}</mo></mrow><annotation encoding="application/x-tex">k \in \{3, 4, 6\}</annotation></semantics></math>
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mn>4</mn><mn>3</mn></msup><mo>+</mo><msup><mn>4</mn><mn>4</mn></msup><mo>+</mo><msup><mn>4</mn><mn>6</mn></msup><mo>=</mo><mn>4</mn><mo>,</mo><mn>416</mn></mrow><annotation encoding="application/x-tex">4^3 + 4^4 + 4^6 = 4{,}416</annotation></semantics></math>
+features) and trains
+<code>XGBClassifier(n_estimators=200, max_depth=6, learning_rate=0.1)</code>.</p></li>
+<li><p><strong>1D-CNN (<code>cnn_detector.py</code>):</strong> Takes
+one-hot DNA windows of shape <code>(4, 256)</code> through three
+<code>Conv1d + BatchNorm + ReLU</code> blocks (channels
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>32</mn><mo>→</mo><mn>64</mn><mo>→</mo><mn>128</mn></mrow><annotation encoding="application/x-tex">32 \to 64 \to 128</annotation></semantics></math>,
+kernels
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>7</mn><mo>,</mo><mn>5</mn><mo>,</mo><mn>3</mn></mrow><annotation encoding="application/x-tex">7, 5, 3</annotation></semantics></math>),
+global average pooling, and a 2-layer MLP
+(<code>128 -&gt; 64 -&gt; 1</code>). Trained for 15 epochs with
+<code>BCELoss</code> and <code>Adam(lr=1e-3)</code>; evaluated with
+overlapping windows (stride 128, <code>max</code> aggregation).</p></li>
+</ol>
+<p>For both detectors, the metric is <strong>ROC-AUC</strong>:
+<code>1.0</code> means perfect detection, and <code>0.5</code> means
+random guessing (ideal stealth).</p>
+<h2 id="slack-and-capacitystealth-sweep-results">Slack and
+Capacity–Stealth Sweep Results</h2>
+<table>
+<caption>Slack sweep (<code>ml/artifacts/slack_sweep.json</code>):
+effect of slack
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>s</mi><annotation encoding="application/x-tex">s</annotation></semantics></math>
+on group imbalance and embedding rate.</caption>
+<thead>
+<tr>
+<th style="text-align: right;"><strong>Slack
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>s</mi><annotation encoding="application/x-tex">s</annotation></semantics></math></strong></th>
+<th style="text-align: right;"><strong>Worst Dev. (bits)</strong></th>
+<th style="text-align: right;"><strong>Mean Dev. (bits)</strong></th>
+<th style="text-align: right;"><strong>Rate (bits/site)</strong></th>
+<th style="text-align: right;"><strong>Active Families</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">8.8257</td>
+<td style="text-align: right;">3.6430</td>
+<td style="text-align: right;">1.5556</td>
+<td style="text-align: right;">18</td>
+</tr>
+<tr>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">3.9896</td>
+<td style="text-align: right;">1.1147</td>
+<td style="text-align: right;">1.1898</td>
+<td style="text-align: right;">18</td>
+</tr>
+<tr>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">1.9896</td>
+<td style="text-align: right;">0.2289</td>
+<td style="text-align: right;">0.8241</td>
+<td style="text-align: right;">18</td>
+</tr>
+<tr>
+<td style="text-align: right;"><strong>6</strong></td>
+<td style="text-align: right;"><strong>0.0050</strong></td>
+<td style="text-align: right;"><strong>0.00084</strong></td>
+<td style="text-align: right;"><strong>0.4583</strong></td>
+<td style="text-align: right;"><strong>18</strong></td>
+</tr>
+<tr>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">0.00043</td>
+<td style="text-align: right;">0.00011</td>
+<td style="text-align: right;">0.0926</td>
+<td style="text-align: right;">4</td>
+</tr>
+<tr>
+<td style="text-align: right;">10</td>
+<td style="text-align: right;">0.0000</td>
+<td style="text-align: right;">0.0000</td>
+<td style="text-align: right;">0.0000</td>
+<td style="text-align: right;">0</td>
+</tr>
+</tbody>
+</table>
+<p>At
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>s</mi><mo>=</mo><mn>6</mn></mrow><annotation encoding="application/x-tex">s=6</annotation></semantics></math>
+(the default), worst-case log2 group imbalance drops to <strong>0.0050
+bits</strong> while keeping all 18 amino acid families active at
+<strong>0.4583 bits/site</strong>.</p>
+<table>
+<caption>Carrier capacity–stealth sweep for <code>dpe_context</code>
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>s</mi><mo>=</mo><mn>6</mn></mrow><annotation encoding="application/x-tex">s=6</annotation></semantics></math>,
+seed 42,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math>-mer
+XGBoost informed warden) from <code>ml/artifacts/sweep_*.json</code> and
+<code>paper/main.tex</code> Table II.</caption>
+<thead>
+<tr>
+<th style="text-align: right;"><strong>Carriers
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>M</mi><annotation encoding="application/x-tex">M</annotation></semantics></math></strong></th>
+<th style="text-align: right;"><strong>Approx. Capacity
+(bits)</strong></th>
+<th style="text-align: right;"><strong>Informed
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math>-mer
+AUC</strong></th>
+<th style="text-align: right;"><strong>Accuracy</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: right;">8</td>
+<td
+style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>∼</mo><mn>3.7</mn></mrow><annotation encoding="application/x-tex">\sim 3.7</annotation></semantics></math></td>
+<td style="text-align: right;">0.5204</td>
+<td style="text-align: right;">0.5150</td>
+</tr>
+<tr>
+<td style="text-align: right;">16</td>
+<td
+style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>∼</mo><mn>7.4</mn></mrow><annotation encoding="application/x-tex">\sim 7.4</annotation></semantics></math></td>
+<td style="text-align: right;">0.5422</td>
+<td style="text-align: right;">0.5308</td>
+</tr>
+<tr>
+<td style="text-align: right;">32</td>
+<td
+style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>∼</mo><mn>14.7</mn></mrow><annotation encoding="application/x-tex">\sim 14.7</annotation></semantics></math></td>
+<td style="text-align: right;">0.6117</td>
+<td style="text-align: right;">0.5678</td>
+</tr>
+<tr>
+<td style="text-align: right;">64</td>
+<td
+style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>∼</mo><mn>29.4</mn></mrow><annotation encoding="application/x-tex">\sim 29.4</annotation></semantics></math></td>
+<td style="text-align: right;">0.7316</td>
+<td style="text-align: right;">0.6655</td>
+</tr>
+<tr>
+<td style="text-align: right;">128</td>
+<td
+style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>∼</mo><mn>58.9</mn></mrow><annotation encoding="application/x-tex">\sim 58.9</annotation></semantics></math></td>
+<td style="text-align: right;">0.8501</td>
+<td style="text-align: right;">0.7861</td>
+</tr>
+</tbody>
+</table>
+<h1 id="sec:robustness">Robustness: Stress, Attacks, and Alignment</h1>
+<h2
+id="channel-noise-stress-testing-stressservice.ts-channel.py">Channel
+Noise &amp; Stress Testing (<code>stressService.ts</code>,
+<code>channel.py</code>)</h2>
+<p>To model synthesis, PCR, and sequencing errors,
+<code>ml/genestamp_ml/channel.py</code> (and its TypeScript mirror
+<code>channel()</code> in <code>mlClient.ts</code>) simulates:</p>
+<ul>
+<li><p><strong>Substitutions:</strong> With probability
+<code>substitutionRate</code>, a base mutates (with
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mi>/</mi><mn>3</mn></mrow><annotation encoding="application/x-tex">2/3</annotation></semantics></math>
+probability to its transition partner
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mtext mathvariant="monospace">𝙰</mtext><mo>↔</mo><mtext mathvariant="monospace">𝙶</mtext></mrow><annotation encoding="application/x-tex">\texttt{A}\leftrightarrow\texttt{G}</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mtext mathvariant="monospace">𝙲</mtext><mo>↔</mo><mtext mathvariant="monospace">𝚃</mtext></mrow><annotation encoding="application/x-tex">\texttt{C}\leftrightarrow\texttt{T}</annotation></semantics></math>,
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><mn>3</mn></mrow><annotation encoding="application/x-tex">1/3</annotation></semantics></math>
+to a transversion).</p></li>
+<li><p><strong>Indels:</strong> With probability <code>indelRate</code>,
+a base is either deleted
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>50</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">50\%</annotation></semantics></math>)
+or a random base is inserted
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>50</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">50\%</annotation></semantics></math>).</p></li>
+</ul>
+<p><code>POST /api/stress</code> runs <code>trials</code> noisy channel
+passes at the requested rates plus a 7-point sweep across
+<code>[0.001, 0.005, 0.01, 0.02, 0.03, 0.04, 0.05]</code> and flags
+<code>breakdownThresholdReached = true</code> if recovery drops below
+90%.</p>
+<h2 id="adversarial-attack-arena-attackservice.ts">Adversarial Attack
+Arena (<code>attackService.ts</code>)</h2>
+<p><code>POST /api/attack</code> implements five explicit attacks and
+checks both <code>proteinIntact</code> and
+<code>watermarkSurvived</code>:</p>
+<ol>
+<li><p><code>random_mutation</code>: Point substitutions across the
+sequence (documented break-point: <code>0.035</code>).</p></li>
+<li><p><code>trim_ends</code>: Removes <code>floor(total/2)</code> bases
+from the
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mn>5</mn><mo>′</mo></msup><annotation encoding="application/x-tex">5&#39;</annotation></semantics></math>
+end and the remainder from the
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mn>3</mn><mo>′</mo></msup><annotation encoding="application/x-tex">3&#39;</annotation></semantics></math>
+end (break-point: <code>0.06</code>).</p></li>
+<li><p><code>delete_block</code>: Deletes a contiguous block of
+<code>floor(codonCount * intensity)</code> codons (break-point:
+<code>0.06</code>).</p></li>
+<li><p><code>shuffle_synonymous</code>: Randomly swaps synonymous codons
+at a fraction of sites while keeping the protein 100% intact
+(break-point: <code>0.05</code>).</p></li>
+<li><p><code>resynonymize_fraction</code>: Rewrites a fraction of codons
+toward host-preferred synonyms (break-point:
+<code>0.05</code>).</p></li>
+</ol>
+<h2 id="banded-global-alignment-for-indels-align.ts">Banded Global
+Alignment for Indels (<code>align.ts</code>)</h2>
+<p>A single insertion or deletion shifts every downstream codon reading
+frame by
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>+</mi><mn>1</mn></mrow><annotation encoding="application/x-tex">+1</annotation></semantics></math>
+or
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mn>1</mn></mrow><annotation encoding="application/x-tex">-1</annotation></semantics></math>
+base, breaking naive position-by-position extraction. In
+<code>backend/src/core/align.ts</code>:</p>
+<ul>
+<li><p><code>alignToReferenceDetailed(reference, query, initialBand = 64)</code>
+runs a banded Needleman–Wunsch alignment (<code>MATCH = +2</code>,
+<code>MISMATCH = -1</code>, <code>GAP = -2</code>), retrying up to 4
+times while doubling the band width if the optimal path hits the band
+boundary.</p></li>
+<li><p><code>mapCarrierOffsets(refToQuery, carrierPositions)</code> maps
+each carrier codon index <code>pos</code> to query offset
+<code>q0 = refToQuery[pos * 3]</code> <em>only</em> if all three bases
+<code>q0, q1, q2</code> are present and contiguous
+(<code>q1 === q0 + 1 &amp;&amp; q2 === q1 + 1</code>). Otherwise, it
+emits <code>null</code>, which <code>extractSoftBitsFromOffsets</code>
+treats as a zero-confidence erasure for Reed–Solomon repair.</p></li>
+</ul>
+<pre
+data-caption="Contiguous-codon frame gate in backend/src/core/align.ts (mapCarrierOffsets)."><code>export function mapCarrierOffsets(
+  refToQuery: (number | null)[],
+  carrierPositions: number[],
+): (number | null)[] {
+  return carrierPositions.map((pos) =&gt; {
+    const base = pos * 3;
+    const q0 = refToQuery[base];
+    const q1 = refToQuery[base + 1];
+    const q2 = refToQuery[base + 2];
+    if (q0 === null || q1 === null || q2 === null) return null;
+    if (q1 !== q0 + 1 || q2 !== q1 + 1) return null;
+    return q0;
+  });
+}</code></pre>
+<figure id="fig:noise" data-latex-placement="ht">
+<img src="figures/fig_noise.png" style="width:92.0%" />
+<figcaption>Raw (pre-ECC) bit recovery and erasure rates under
+substitution, insertion, deletion, and combined indel noise
+(<code>paper/figures/fig_noise.png</code>,
+<code>ml/artifacts/noise_benchmark.json</code>).</figcaption>
+</figure>
+<table>
+<caption>Raw (pre-ECC) recovery and erasure rates across 5 genes
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>×</mi><annotation encoding="application/x-tex">\times</annotation></semantics></math>
+30 trials (<code>paper/main.tex</code> Table III,
+<code>ml/artifacts/noise_benchmark.json</code>).</caption>
+<thead>
+<tr>
+<th style="text-align: left;"><strong>Noise Type</strong></th>
+<th style="text-align: left;"><strong>Rate</strong></th>
+<th style="text-align: right;"><strong>Recovery (%)</strong></th>
+<th style="text-align: right;"><strong>Erasure (%)</strong></th>
+<th style="text-align: right;"><strong>Non-Erasure BER (%)</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">Substitution</td>
+<td style="text-align: left;">0.1%</td>
+<td
+style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>100.0</mn><mo>±</mo><mn>0.0</mn></mrow><annotation encoding="application/x-tex">100.0 \pm 0.0</annotation></semantics></math></td>
+<td style="text-align: right;">0.0</td>
+<td style="text-align: right;">0.00</td>
+</tr>
+<tr>
+<td style="text-align: left;">Substitution</td>
+<td style="text-align: left;">1.0%</td>
+<td
+style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>97.7</mn><mo>±</mo><mn>0.2</mn></mrow><annotation encoding="application/x-tex">97.7 \pm 0.2</annotation></semantics></math></td>
+<td style="text-align: right;">0.0</td>
+<td style="text-align: right;">2.33</td>
+</tr>
+<tr>
+<td style="text-align: left;">Substitution</td>
+<td style="text-align: left;">5.0%</td>
+<td
+style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>92.9</mn><mo>±</mo><mn>1.1</mn></mrow><annotation encoding="application/x-tex">92.9 \pm 1.1</annotation></semantics></math></td>
+<td style="text-align: right;">0.0</td>
+<td style="text-align: right;">7.14</td>
+</tr>
+<tr>
+<td style="text-align: left;">Insertion-only</td>
+<td style="text-align: left;">0.1%</td>
+<td
+style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>28.0</mn><mo>±</mo><mn>16.8</mn></mrow><annotation encoding="application/x-tex">28.0 \pm 16.8</annotation></semantics></math></td>
+<td style="text-align: right;">72.0</td>
+<td style="text-align: right;">0.00</td>
+</tr>
+<tr>
+<td style="text-align: left;">Insertion-only</td>
+<td style="text-align: left;">0.5%</td>
+<td
+style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.7</mn><mo>±</mo><mn>1.5</mn></mrow><annotation encoding="application/x-tex">0.7 \pm 1.5</annotation></semantics></math></td>
+<td style="text-align: right;">99.3</td>
+<td style="text-align: right;">0.00</td>
+</tr>
+<tr>
+<td style="text-align: left;">Deletion-only</td>
+<td style="text-align: left;">0.1%</td>
+<td
+style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>28.7</mn><mo>±</mo><mn>17.3</mn></mrow><annotation encoding="application/x-tex">28.7 \pm 17.3</annotation></semantics></math></td>
+<td style="text-align: right;">71.3</td>
+<td style="text-align: right;">0.00</td>
+</tr>
+<tr>
+<td style="text-align: left;">Deletion-only</td>
+<td style="text-align: left;">0.5%</td>
+<td
+style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.7</mn><mo>±</mo><mn>1.5</mn></mrow><annotation encoding="application/x-tex">0.7 \pm 1.5</annotation></semantics></math></td>
+<td style="text-align: right;">99.3</td>
+<td style="text-align: right;">0.00</td>
+</tr>
+<tr>
+<td style="text-align: left;">Combined Indel</td>
+<td style="text-align: left;">0.1%</td>
+<td
+style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>45.0</mn><mo>±</mo><mn>18.0</mn></mrow><annotation encoding="application/x-tex">45.0 \pm 18.0</annotation></semantics></math></td>
+<td style="text-align: right;">54.7</td>
+<td style="text-align: right;">0.69</td>
+</tr>
+<tr>
+<td style="text-align: left;">Combined Indel</td>
+<td style="text-align: left;">1.0%</td>
+<td
+style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>12.6</mn><mo>±</mo><mn>5.4</mn></mrow><annotation encoding="application/x-tex">12.6 \pm 5.4</annotation></semantics></math></td>
+<td style="text-align: right;">84.7</td>
+<td style="text-align: right;">18.78</td>
+</tr>
+</tbody>
+</table>
+<p>The table above highlights an important research honesty point:
+without registry-assisted alignment, even 0.1% raw indels erase
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>∼</mo><mn>71</mn><mtext mathvariant="normal">–</mtext><mn>72</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">\sim 71\text{--}72\%</annotation></semantics></math>
+of downstream codons due to reading-frame shifts. Registry-based
+alignment (<code>align.ts</code>) is therefore essential whenever indels
+occur.</p>
+<h1 id="sec:research">Research Results: The 6-Scheme Benchmark</h1>
+<p>The central empirical contribution of <code>paper/main.tex</code> is
+the <strong>6-scheme Kerckhoffs informed-warden benchmark</strong>
+(<code>ml/training/informed_warden.py</code>,
+<code>ml/artifacts/informed_warden_full.json</code>,
+<code>informed_warden_v2.json</code>), evaluated across 3 random seeds
+(<code>42, 100, 2026</code>),
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>M</mi><mo>=</mo><mn>64</mn></mrow><annotation encoding="application/x-tex">M = 64</annotation></semantics></math>
+carriers, slack
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>s</mi><mo>=</mo><mn>6</mn></mrow><annotation encoding="application/x-tex">s = 6</annotation></semantics></math>,
+on 2,400 training genes and 568 held-out test genes from <em>E.
+coli</em> K-12 MG1655.</p>
+<table>
+<caption>Informed-warden vs. naive-trained (uninformed) ROC-AUC
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mtext mathvariant="normal">mean</mtext><mo>±</mo><mtext mathvariant="normal">std</mtext></mrow><annotation encoding="application/x-tex">\text{mean} \pm \text{std}</annotation></semantics></math>
+over 3 seeds) from <code>paper/main.tex</code> Table I.</caption>
+<thead>
+<tr>
+<th style="text-align: left;"><strong>Scheme</strong></th>
+<th
+style="text-align: center;"><strong><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math>-mer
+Uninformed</strong></th>
+<th
+style="text-align: center;"><strong><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math>-mer
+Informed</strong></th>
+<th style="text-align: center;"><strong>CNN Uninformed</strong></th>
+<th style="text-align: center;"><strong>CNN Informed</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">Naive (rarest)</td>
+<td
+style="text-align: center;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.4701</mn><mo>±</mo><mn>0.014</mn></mrow><annotation encoding="application/x-tex">0.4701 \pm 0.014</annotation></semantics></math></td>
+<td
+style="text-align: center;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.9996</mn><mo>±</mo><mn>0.000</mn></mrow><annotation encoding="application/x-tex">0.9996 \pm 0.000</annotation></semantics></math></td>
+<td
+style="text-align: center;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.5153</mn><mo>±</mo><mn>0.065</mn></mrow><annotation encoding="application/x-tex">0.5153 \pm 0.065</annotation></semantics></math></td>
+<td
+style="text-align: center;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.9736</mn><mo>±</mo><mn>0.032</mn></mrow><annotation encoding="application/x-tex">0.9736 \pm 0.032</annotation></semantics></math></td>
+</tr>
+<tr>
+<td style="text-align: left;">Rank-2 RSCU (<code>helixsign</code>)</td>
+<td
+style="text-align: center;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.4806</mn><mo>±</mo><mn>0.016</mn></mrow><annotation encoding="application/x-tex">0.4806 \pm 0.016</annotation></semantics></math></td>
+<td
+style="text-align: center;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.9132</mn><mo>±</mo><mn>0.005</mn></mrow><annotation encoding="application/x-tex">0.9132 \pm 0.005</annotation></semantics></math></td>
+<td
+style="text-align: center;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.4824</mn><mo>±</mo><mn>0.019</mn></mrow><annotation encoding="application/x-tex">0.4824 \pm 0.019</annotation></semantics></math></td>
+<td
+style="text-align: center;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.7369</mn><mo>±</mo><mn>0.029</mn></mrow><annotation encoding="application/x-tex">0.7369 \pm 0.029</annotation></semantics></math></td>
+</tr>
+<tr>
+<td style="text-align: left;">DPE-Global</td>
+<td
+style="text-align: center;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.5832</mn><mo>±</mo><mn>0.005</mn></mrow><annotation encoding="application/x-tex">0.5832 \pm 0.005</annotation></semantics></math></td>
+<td
+style="text-align: center;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.8032</mn><mo>±</mo><mn>0.005</mn></mrow><annotation encoding="application/x-tex">0.8032 \pm 0.005</annotation></semantics></math></td>
+<td
+style="text-align: center;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.5051</mn><mo>±</mo><mn>0.016</mn></mrow><annotation encoding="application/x-tex">0.5051 \pm 0.016</annotation></semantics></math></td>
+<td
+style="text-align: center;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.6066</mn><mo>±</mo><mn>0.021</mn></mrow><annotation encoding="application/x-tex">0.6066 \pm 0.021</annotation></semantics></math></td>
+</tr>
+<tr>
+<td style="text-align: left;">DPE-Gene</td>
+<td
+style="text-align: center;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.5832</mn><mo>±</mo><mn>0.009</mn></mrow><annotation encoding="application/x-tex">0.5832 \pm 0.009</annotation></semantics></math></td>
+<td
+style="text-align: center;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.7962</mn><mo>±</mo><mn>0.010</mn></mrow><annotation encoding="application/x-tex">0.7962 \pm 0.010</annotation></semantics></math></td>
+<td
+style="text-align: center;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.5028</mn><mo>±</mo><mn>0.011</mn></mrow><annotation encoding="application/x-tex">0.5028 \pm 0.011</annotation></semantics></math></td>
+<td
+style="text-align: center;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.5977</mn><mo>±</mo><mn>0.016</mn></mrow><annotation encoding="application/x-tex">0.5977 \pm 0.016</annotation></semantics></math></td>
+</tr>
+<tr>
+<td style="text-align: left;">DPE-Context</td>
+<td
+style="text-align: center;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.5523</mn><mo>±</mo><mn>0.009</mn></mrow><annotation encoding="application/x-tex">0.5523 \pm 0.009</annotation></semantics></math></td>
+<td
+style="text-align: center;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn mathvariant="bold">𝟎.𝟕𝟑𝟖𝟖</mn><mo mathvariant="bold">±</mo><mn mathvariant="bold">𝟎.𝟎𝟏𝟏</mn></mrow><annotation encoding="application/x-tex">\mathbf{0.7388 \pm 0.011}</annotation></semantics></math></td>
+<td
+style="text-align: center;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.5029</mn><mo>±</mo><mn>0.018</mn></mrow><annotation encoding="application/x-tex">0.5029 \pm 0.018</annotation></semantics></math></td>
+<td
+style="text-align: center;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn mathvariant="bold">𝟎.𝟓𝟓𝟗𝟎</mn><mo mathvariant="bold">±</mo><mn mathvariant="bold">𝟎.𝟎𝟏𝟓</mn></mrow><annotation encoding="application/x-tex">\mathbf{0.5590 \pm 0.015}</annotation></semantics></math></td>
+</tr>
+<tr>
+<td style="text-align: left;">NMC-DPE (<code>dpe_neural</code>)</td>
+<td
+style="text-align: center;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.5847</mn><mo>±</mo><mn>0.012</mn></mrow><annotation encoding="application/x-tex">0.5847 \pm 0.012</annotation></semantics></math></td>
+<td
+style="text-align: center;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.7945</mn><mo>±</mo><mn>0.010</mn></mrow><annotation encoding="application/x-tex">0.7945 \pm 0.010</annotation></semantics></math></td>
+<td
+style="text-align: center;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.4979</mn><mo>±</mo><mn>0.013</mn></mrow><annotation encoding="application/x-tex">0.4979 \pm 0.013</annotation></semantics></math></td>
+<td
+style="text-align: center;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.5854</mn><mo>±</mo><mn>0.012</mn></mrow><annotation encoding="application/x-tex">0.5854 \pm 0.012</annotation></semantics></math></td>
+</tr>
+</tbody>
+</table>
+<figure id="fig:warden_heatmap" data-latex-placement="ht">
+<img src="figures/fig_warden_heatmap.png" />
+<figcaption><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>6</mn><mo>×</mo><mn>6</mn></mrow><annotation encoding="application/x-tex">6 \times 6</annotation></semantics></math>
+Kerckhoffs steganalysis matrices from
+<code>paper/figures/fig_warden_heatmap.png</code>. Rows are the scheme
+the detector trained on; columns are the scheme it is tested on. The
+diagonal represents the true informed-warden threat.</figcaption>
+</figure>
+<figure id="fig:informed_vs_uninformed" data-latex-placement="ht">
+<img src="figures/fig_informed_vs_uninformed.png" style="width:92.0%" />
+<figcaption>Uninformed (naive-trained) vs. informed-warden ROC-AUC
+across all six schemes
+(<code>paper/figures/fig_informed_vs_uninformed.png</code>).</figcaption>
+</figure>
+<figure id="fig:sweep" data-latex-placement="ht">
+<img src="figures/fig_sweep.png" style="width:92.0%" />
+<figcaption>Capacity–stealth trade-off for <code>dpe_context</code>
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>s</mi><mo>=</mo><mn>6</mn></mrow><annotation encoding="application/x-tex">s=6</annotation></semantics></math>)
+as carrier count
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>M</mi><annotation encoding="application/x-tex">M</annotation></semantics></math>
+increases from 8 to 128
+(<code>paper/figures/fig_sweep.png</code>).</figcaption>
+</figure>
+<h2 id="plain-english-takeaways-from-the-paper">Plain-English Takeaways
+from the Paper</h2>
+<ol>
+<li><p><strong>Uninformed evaluation is misleading:</strong> Testing a
+new watermark against a detector trained on a naive baseline makes
+Rank-2 RSCU look almost invisible
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mtext mathvariant="normal">AUC</mtext><mo>≈</mo><mn>0.48</mn></mrow><annotation encoding="application/x-tex">\text{AUC} \approx 0.48</annotation></semantics></math>).
+Testing against an informed warden immediately exposes Rank-2
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0.9132</mn><annotation encoding="application/x-tex">0.9132</annotation></semantics></math>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math>-mer
+/
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0.7369</mn><annotation encoding="application/x-tex">0.7369</annotation></semantics></math>
+CNN).</p></li>
+<li><p><strong>DPE cuts detectability sharply:</strong> Moving from
+Rank-2 to DPE-Context drops informed 1D-CNN AUC from
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0.7369</mn><annotation encoding="application/x-tex">0.7369</annotation></semantics></math>
+down to <strong>0.5590</strong> (and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math>-mer
+AUC from
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0.9132</mn><annotation encoding="application/x-tex">0.9132</annotation></semantics></math>
+to <strong>0.7388</strong>).</p></li>
+<li><p><strong>Why DPE-Context beats NMC-DPE on
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math>-mer
+AUC:</strong> Even though NMC achieves better per-site validation
+cross-entropy
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>1.5302</mn><annotation encoding="application/x-tex">1.5302</annotation></semantics></math>
+vs.
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>1.5349</mn><annotation encoding="application/x-tex">1.5349</annotation></semantics></math>
+bits/site), NMC conditions each carrier independently on non-carrier
+sites, whereas adjacent carrier sites in DPE-Context explicitly chain
+dicodon transitions (<code>paper/main.tex</code> Section V-C).</p></li>
+<li><p><strong>Protein invariance holds 100%:</strong> In an exhaustive
+audit (<code>audit/protein_invariance.json</code>) over 4,290 CDS and
+765,026 synonymous mutations, zero protein identity violations
+occurred.</p></li>
+</ol>
+<h2
+id="experimental-extensions-branch-expresearch-iterations-iterations-150">Experimental
+Extensions (Branch <code>exp/research-iterations</code>, Iterations
+1–50)</h2>
+<p>On the experimental branch <code>exp/research-iterations</code>
+(<code>ml/artifacts/EXPERIMENT_REPORT.md</code>), 50 ablation and
+novelty iterations extended the core system along four axes:</p>
+<ul>
+<li><p><strong>Synchronization-Robust Indel Coding (C1,
+<code>sync_hedges.py</code>):</strong> Content-anchored 5-AA carriers
+paired with a HEDGES convolutional keystream, beam-search indel decoder,
+and erasure-aware
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mtext mathvariant="normal">RS</mtext><mo stretchy="false" form="prefix">(</mo><mn>16</mn><mo>,</mo><mn>8</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\text{RS}(16,8)</annotation></semantics></math>
+raise
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.5</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">0.5\%</annotation></semantics></math>
+combined-indel recovery from
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>16.8</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">16.8\%</annotation></semantics></math>
+(baseline) to <strong>93.51% bit / 80.67% post-RS</strong>, and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.1</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">0.1\%</annotation></semantics></math>
+indel to <strong>98.61% bit / 94.00% post-RS</strong>. A parity-balanced
+distribution-preserving variant (<strong>DP-HEDGES</strong>) with sparse
+carriers
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>M</mi><mo>=</mo><mn>160</mn></mrow><annotation encoding="application/x-tex">M=160</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mtext mathvariant="normal">min_gap</mtext><mo>=</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">\text{min\_gap}=2</annotation></semantics></math>)
+achieves <strong>94.44%</strong> post-RS recovery at
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.1</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">0.1\%</annotation></semantics></math>
+indel while lowering informed 1D-CNN AUC to
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0.6716</mn><annotation encoding="application/x-tex">0.6716</annotation></semantics></math>
+(vs. <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0.9947</mn><annotation encoding="application/x-tex">0.9947</annotation></semantics></math>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math>-mer
+AUC for full-gene HEDGES).</p></li>
+<li><p><strong>Spaced Carriers &amp; Combined C3+C4 Stealth:</strong>
+Enforcing
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mtext mathvariant="normal">min_gap</mtext><mo>≥</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">\text{min\_gap} \ge 2</annotation></semantics></math>
+eliminates adjacent masked-carrier dicodon breaks in
+<code>dpe_neural</code>, dropping informed
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math>-mer
+AUC from
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0.7809</mn><annotation encoding="application/x-tex">0.7809</annotation></semantics></math>
+to
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0.7414</mn><annotation encoding="application/x-tex">0.7414</annotation></semantics></math>.
+Combining
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mtext mathvariant="normal">slack</mtext><mo>=</mo><mn>3</mn></mrow><annotation encoding="application/x-tex">\text{slack}=3</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mtext mathvariant="normal">min_gap</mtext><mo>=</mo><mn>3</mn></mrow><annotation encoding="application/x-tex">\text{min\_gap}=3</annotation></semantics></math>,
+and 5’-ramp protection (<code>pos &gt;= 15</code>) pushes
+<code>dpe_context</code> informed 1D-CNN AUC down to
+<strong>0.5370</strong>
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math>-mer
+AUC
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0.7450</mn><annotation encoding="application/x-tex">0.7450</annotation></semantics></math>).</p></li>
+<li><p><strong>Block-Size Rate–Distortion &amp; Codon-Optimization
+Boundary:</strong> Shrinking DPE block size from
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mtext mathvariant="normal">max_block</mtext><mo>=</mo><mn>4</mn></mrow><annotation encoding="application/x-tex">\text{max\_block}=4</annotation></semantics></math>
+to
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mtext mathvariant="normal">max_block</mtext><mo>=</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">\text{max\_block}=2</annotation></semantics></math>
+boosts
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">1\%</annotation></semantics></math>
+substitution post-RS recovery from
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>6.0</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">6.0\%</annotation></semantics></math>
+to <strong>28.75%</strong>
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>4.8</mn><mo>×</mo></mrow><annotation encoding="application/x-tex">4.8\times</annotation></semantics></math>).
+Conversely, under a
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>25</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">25\%</annotation></semantics></math>
+host CAI-maximization attack, Rank-2 retains
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>86.0</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">86.0\%</annotation></semantics></math>
+bit recovery
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>4.0</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">4.0\%</annotation></semantics></math>
+post-RS) while DPE and HEDGES drop to
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>≈</mo><mn>52</mn></mrow><annotation encoding="application/x-tex">\approx 52</annotation></semantics></math>–<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>54</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">54\%</annotation></semantics></math>,
+quantifying the threat-model boundary against deliberate codon
+re-optimization.</p></li>
+<li><p><strong>Wet-Lab 5’-Ramp Protection:</strong> Skipping the first
+15 codons reduces
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mn>5</mn><mo>′</mo></msup><annotation encoding="application/x-tex">5&#39;</annotation></semantics></math>-45 nt
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Δ</mi><mtext mathvariant="normal">GC</mtext></mrow><annotation encoding="application/x-tex">\Delta\text{GC}</annotation></semantics></math>
+and new
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mn>5</mn><mo>′</mo></msup><annotation encoding="application/x-tex">5&#39;</annotation></semantics></math>
+hairpin introduction to <strong>0.00%</strong> across
+<code>dpe_context</code>, <code>dpe_neural</code>, and
+<code>dp_hedges</code>.</p></li>
+</ul>
+<h1 id="sec:howto">How to Run and Test HelixSign</h1>
+<p>The exact setup, run, and test commands from
+<code>HOW_TO_RUN.md</code> and <code>README.md</code> are summarized
+below.</p>
+<h2 id="first-time-setup">First-Time Setup</h2>
+<pre
+data-caption="First-time dependency setup (PowerShell on Windows)."><code># 1. ML Python Environment
+cd ml
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1   # Linux/macOS: source .venv/bin/activate
+pip install -r requirements.txt
+Copy-Item .env.example .env
+
+# 2. Backend Dependencies
+cd ..\backend
+npm install
+Copy-Item .env.example .env
+
+# 3. Frontend Dependencies
+cd ..\frontend
+npm install</code></pre>
+<h2 id="running-all-three-services">Running All Three Services</h2>
+<p>Open three terminals in the project root:</p>
+<pre
+data-caption="Starting the ML service (:8000), Backend (:3001), and Frontend (:3000)."><code># Terminal 1 - ML Service (Port 8000)
+cd ml
+.\.venv\Scripts\Activate.ps1
+uvicorn api.serve:app --host 127.0.0.1 --port 8000 --reload
+
+# Terminal 2 - Backend API (Port 3001)
+cd backend
+npm run dev
+
+# Terminal 3 - Frontend App (Port 3000)
+cd frontend
+npm run dev</code></pre>
+<h2 id="running-tests-and-benchmarks">Running Tests and Benchmarks</h2>
+<pre
+data-caption="Unit, API, ML, and end-to-end benchmark commands."><code># Backend unit &amp; API tests, typecheck, and lint
+cd backend
+npm test
+npm run typecheck
+npm run lint
+
+# ML pytest suite
+cd ml
+.\.venv\Scripts\Activate.ps1
+pytest
+
+# End-to-end 12-sequence benchmark (requires Backend + ML running)
+ml\.venv\Scripts\python.exe scripts\test_all_12_benchmarks.py</code></pre>
+<h2 id="deploying-to-vercel">Deploying to Vercel</h2>
+<p>As documented in <code>HOW_TO_RUN.md</code>, <code>backend/</code>
+and <code>frontend/</code> deploy as two separate Vercel projects pinned
+to Node <code>22.x</code> (for <code>node:sqlite</code>). The backend
+sets <code>MASTER_KEY</code> and automatically uses
+<code>/tmp/helixsign.db</code> and stub mode when
+<code>ML_SERVICE_URL</code> is unset; the frontend sets
+<code>BACKEND_API_URL</code> to the deployed backend URL before
+building.</p>
+<h1 id="sec:glossary">Glossary and Self-Check Questions</h1>
+<h2 id="glossary">Glossary</h2>
+<dl>
+<dt>CDS (Coding Sequence)</dt>
+<dd>
+<p>A DNA sequence whose nucleotides are read in triplets (codons) and
+translated into a protein.</p>
+</dd>
+<dt>Synonymous Codon</dt>
+<dd>
+<p>One of multiple codons that encode the exact same amino acid (e.g.,
+<code>TTC</code> and <code>TTT</code> both encode Phenylalanine
+<code>F</code>).</p>
+</dd>
+<dt>Protein Invariance</dt>
+<dd>
+<p>The guarantee that a watermarked DNA sequence translates to the exact
+same amino acid sequence as the original gene.</p>
+</dd>
+<dt>ROC-AUC</dt>
+<dd>
+<p>Area Under the Receiver Operating Characteristic Curve;
+<code>0.5</code> means random guessing (ideal stealth), <code>1.0</code>
+means perfect detection.</p>
+</dd>
+<dt>Kerckhoffs Informed Warden</dt>
+<dd>
+<p>A steganalysis adversary who knows the exact embedding algorithm and
+trains a detector on samples from that same scheme under independent
+keys <span class="citation" data-cites="kerckhoffs1883"></span>.</p>
+</dd>
+<dt>HKDF / HMAC-SHA256</dt>
+<dd>
+<p>Key derivation and message authentication primitives used to derive
+carrier-placement and owner-MAC keys from <code>MASTER_KEY</code>.</p>
+</dd>
+<dt>Reed–Solomon RS(16,8)</dt>
+<dd>
+<p>An error-correcting code over
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">G</mi><mi mathvariant="normal">F</mi></mrow><mo stretchy="false" form="prefix">(</mo><msup><mn>2</mn><mn>8</mn></msup><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\mathrm{GF}(2^8)</annotation></semantics></math>
+that adds 8 parity bytes to an 8-byte payload, repairing up to 4 byte
+errors or 8 known byte erasures.</p>
+</dd>
+<dt>DPE (Distribution-Preserving Embedding)</dt>
+<dd>
+<p>Keyed group-balanced block coding over synonymous codons that
+preserves the host genome’s statistical distribution.</p>
+</dd>
+<dt>NMC (Neural Masked-Codon Model)</dt>
+<dd>
+<p>A 4-layer bidirectional Transformer trained to predict masked carrier
+codons from the protein and unmasked non-carrier codons.</p>
+</dd>
+<dt>Indel</dt>
+<dd>
+<p>An insertion or deletion of one or more nucleotides, which shifts the
+codon reading frame unless corrected by alignment.</p>
+</dd>
+</dl>
+<h2 id="self-check-questions">Self-Check Questions</h2>
+<ol>
+<li><p>Why does HelixSign exclude Methionine (<code>ATG</code>),
+Tryptophan (<code>TGG</code>), and stop codons as carrier
+sites?</p></li>
+<li><p>What are the four fields inside the 8-byte (64-bit) HelixSign
+payload, and how many bits does each occupy?</p></li>
+<li><p>How many unknown byte errors and how many known byte erasures can
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">R</mi><mi mathvariant="normal">S</mi></mrow><mo stretchy="false" form="prefix">(</mo><mn>16</mn><mo>,</mo><mn>8</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\mathrm{RS}(16,8)</annotation></semantics></math>
+repair?</p></li>
+<li><p>Why is the carrier-layout key
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>K</mi><mtext mathvariant="normal">carrier</mtext></msub><annotation encoding="application/x-tex">K_{\text{carrier}}</annotation></semantics></math>
+bound to <code>sequence.length</code> rather than
+<code>ownerCode</code>?</p></li>
+<li><p>In <code>sfGFP</code> (209 eligible codons), why does the
+embedder write 1 full tile plus 81 bits of a 2nd tile?</p></li>
+<li><p>What is the difference between an <em>uninformed</em> detector
+and a <em>Kerckhoffs informed warden</em>?</p></li>
+<li><p>Why does Rank-2 RSCU (<code>helixsign</code>) achieve
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mtext mathvariant="normal">AUC</mtext><mo>≈</mo><mn>0.48</mn></mrow><annotation encoding="application/x-tex">\text{AUC} \approx 0.48</annotation></semantics></math>
+against a naive-trained detector yet jump to
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0.9132</mn><annotation encoding="application/x-tex">0.9132</annotation></semantics></math>
+against an informed
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math>-mer
+warden?</p></li>
+<li><p>How does DPE ensure that encoder and decoder agree on block
+boundaries and probability tables without storing extra
+metadata?</p></li>
+<li><p>Why does NMC-DPE mask carrier codons while supplying unmasked
+amino acids at every position?</p></li>
+<li><p>What happens to raw (pre-ECC) recovery under just 0.5% insertion
+noise without alignment, and how does <code>align.ts</code> mitigate
+indels?</p></li>
+<li><p>Are the 16-bit owner, project, and batch codes encrypted inside
+the DNA? What actually stops an outsider from reading or forging
+them?</p></li>
+<li><p>Why did DPE-Context outperform NMC-DPE on informed
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math>-mer
+AUC
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0.7388</mn><annotation encoding="application/x-tex">0.7388</annotation></semantics></math>
+vs.
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0.7945</mn><annotation encoding="application/x-tex">0.7945</annotation></semantics></math>)
+despite NMC having lower per-site cross-entropy
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>1.5302</mn><annotation encoding="application/x-tex">1.5302</annotation></semantics></math>
+vs.
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>1.5349</mn><annotation encoding="application/x-tex">1.5349</annotation></semantics></math>
+bits/site)?</p></li>
+</ol>
+<h2 id="answers-to-self-check-questions">Answers to Self-Check
+Questions</h2>
+<ol>
+<li><p>Because <code>M</code> (<code>ATG</code>) and <code>W</code>
+(<code>TGG</code>) each have only one codon, and stop codons terminate
+translation; modifying them would alter the protein.</p></li>
+<li><p><code>ownerCode</code> (16 bits), <code>projectCode</code> (16
+bits), <code>batchCode</code> (16 bits), and truncated
+<code>HMAC-SHA256</code> (16 bits), totaling 64 bits (8 bytes).</p></li>
+<li><p>Up to 4 unknown byte errors
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mi>t</mi><mo>≤</mo><mn>8</mn></mrow><annotation encoding="application/x-tex">2t \le 8</annotation></semantics></math>)
+or up to 8 known byte erasures
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>e</mi><mo>≤</mo><mn>8</mn></mrow><annotation encoding="application/x-tex">e \le 8</annotation></semantics></math>),
+or any combination satisfying
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mi>t</mi><mo>+</mo><mi>e</mi><mo>≤</mo><mn>8</mn></mrow><annotation encoding="application/x-tex">2t + e \le 8</annotation></semantics></math>.</p></li>
+<li><p>Because the verifier does not know <code>ownerCode</code> before
+extracting the payload; binding
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>K</mi><mtext mathvariant="normal">carrier</mtext></msub><annotation encoding="application/x-tex">K_{\text{carrier}}</annotation></semantics></math>
+to <code>MASTER_KEY</code> and <code>sequence.length</code> lets the
+verifier reconstruct the carrier permutation first.</p></li>
+<li><p>A full
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">R</mi><mi mathvariant="normal">S</mi></mrow><mo stretchy="false" form="prefix">(</mo><mn>16</mn><mo>,</mo><mn>8</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\mathrm{RS}(16,8)</annotation></semantics></math>
+codeword is 128 bits.
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>209</mn><mo>=</mo><mn>1</mn><mo>×</mo><mn>128</mn><mo>+</mo><mn>81</mn></mrow><annotation encoding="application/x-tex">209 = 1 \times 128 + 81</annotation></semantics></math>,
+so the 128-bit codeword wraps modulo 128, giving 81 bits a second
+vote.</p></li>
+<li><p>An uninformed detector is trained against a different (e.g.,
+naive) watermarking scheme; an informed warden knows the target scheme’s
+algorithm and trains on samples from that exact scheme under independent
+keys.</p></li>
+<li><p>Rank-2 never emits 3rd–6th synonymous codons at carrier sites. A
+detector trained on naive tags does not look for that pattern, whereas
+an informed warden learns the missing rare-codon signature
+directly.</p></li>
+<li><p>Block boundaries depend only on invariant amino acid counts
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>∏</mo><mo stretchy="false" form="prefix">|</mo><mi mathvariant="script">𝒮</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>a</mi><mi>j</mi></msub><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="prefix">|</mo><mo>≥</mo><mn>256</mn></mrow><annotation encoding="application/x-tex">\prod |\mathcal{S}(a_j)| \ge 256</annotation></semantics></math>
+or max 10 sites), and host models (<code>gene</code>,
+<code>context</code>, <code>neural</code>) condition only on unmasked
+non-carrier codons and amino acids.</p></li>
+<li><p>Masking carriers prevents the model from seeing the watermarked
+codon choices, while unmasked amino acids restrict the output head (via
+<code>aa_mask</code>) strictly to synonymous codons for protein
+invariance.</p></li>
+<li><p>Raw recovery collapses to
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.7</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">0.7\%</annotation></semantics></math>
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>99.3</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">99.3\%</annotation></semantics></math>
+erasures) because an insertion shifts the downstream codon reading
+frame. <code>align.ts</code> performs banded global alignment to a
+reference and flags any split codon as a contiguous-offset
+<code>null</code> erasure for Reed–Solomon.</p></li>
+<li><p>No, the 48 identity bits are packed unencrypted. Outsiders
+without <code>MASTER_KEY</code> cannot find the keyed carrier positions
+to read them, and cannot forge a valid 16-bit <code>HMAC-SHA256</code>
+tag.</p></li>
+<li><p>DPE-Context explicitly chains dicodon transitions across adjacent
+carrier sites within a block, whereas NMC-DPE predicts each masked
+carrier independently from non-carrier sites.</p></li>
+</ol>
+<h2 id="scope-gaps-not-covered-by-the-code">Scope Gaps (Not Covered by
+the Code)</h2>
+<p>To keep this guide strictly grounded in the repository, the following
+topics are explicitly noted as <strong>not covered by the
+code</strong>:</p>
+<ul>
+<li><p><strong>Wet-lab synthesis and sequencing:</strong> All channel
+noise and robustness numbers are computational simulations
+(<code>channel.py</code>, <code>attackService.ts</code>); physical DNA
+synthesis and sequencing validation are not present.</p></li>
+<li><p><strong>Multi-host fallback tables:</strong> Although
+<code>StampRequest</code> accepts a <code>host</code> string,
+<code>backend/src/core/codons.ts</code> only implements <em>E. coli</em>
+K-12 (<code>EC_K12_CODON_RANKING</code>), and
+<code>verifyService.ts</code> hardcodes <code>'E. coli K-12'</code> when
+calling <code>mlExtract</code>.</p></li>
+<li><p><strong>Live <code>/ml/embed_dpe</code> neural mode:</strong>
+<code>dpe.py</code> and <code>nmc.py</code> implement
+<code>neural</code> mode (NMC-DPE), but <code>ml/api/serve.py</code>
+currently whitelists only <code>global</code>, <code>gene</code>, and
+<code>context</code> on the HTTP endpoint.</p></li>
+<li><p><strong>Multi-user API authentication:</strong> Backend routes
+have in-memory per-IP rate limiting (<code>rateLimit.ts</code>) but no
+session/JWT auth layer; ownership relies on <code>MASTER_KEY</code> and
+<code>HMAC-SHA256</code>.</p></li>
+</ul>
+<h1 class="unnumbered" id="references">References</h1>
+<ol>
+<li><p>G. M. Church, Y. Gao, and S. Kosuri, “Next-generation digital
+information storage in DNA,” <em>Science</em>, vol. 337, no. 6102,
+p. 1628, Sep. 2012.</p></li>
+<li><p>N. Goldman, P. Bertone, S. Chen, C. Dessimoz, E. M. LeProust,
+B. Sipos, and E. Birney, “Towards practical, high-capacity,
+low-maintenance information storage in synthesized DNA,”
+<em>Nature</em>, vol. 494, no. 7435, pp. 77–80, Feb. 2013.</p></li>
+<li><p>Y. Erlich and D. Zielinski, “DNA Fountain enables a robust and
+efficient storage architecture,” <em>Science</em>, vol. 355, no. 6328,
+pp. 950–954, Mar. 2017.</p></li>
+<li><p>D. G. Gibson <em>et al.</em>, “Creation of a bacterial cell
+controlled by a chemically synthesized genome,” <em>Science</em>,
+vol. 329, no. 5987, pp. 52–56, Jul. 2010.</p></li>
+<li><p>D. Heider and A. Barnekow, “DNA-based watermarks using the
+DNA-Crypt algorithm,” <em>BMC Bioinformatics</em>, vol. 8, no. 1,
+p. 176, May 2007.</p></li>
+<li><p>M. Liss, D. Daubert, K. Brunner, K. Kliche, U. Hammes,
+A. Leiherer, and R. Wagner, “Embedding permanent watermarks in synthetic
+genes,” <em>PLoS ONE</em>, vol. 7, no. 8, p. e42465, Aug. 2012.</p></li>
+<li><p>D. Haughton and F. Balado, “BioCode: two biologically compatible
+algorithms for embedding data in non-coding and coding regions of DNA,”
+<em>BMC Bioinformatics</em>, vol. 14, no. 1, p. 121, Apr. 2013.</p></li>
+<li><p>J. E. Gallegos, D. M. Kar, I. Ray, I. Ray, and J. Peccoud,
+“Securing the exchange of synthetic genetic constructs using digital
+signatures,” <em>ACS Synthetic Biology</em>, vol. 9, no. 10,
+pp. 2656–2664, Oct. 2020.</p></li>
+<li><p>P. M. Sharp and W.-H. Li, “The codon Adaptation Index—a measure
+of directional synonymous codon usage bias, and its potential
+applications,” <em>Nucleic Acids Research</em>, vol. 15, no. 3,
+pp. 1281–1295, Feb. 1987.</p></li>
+<li><p>A. Kerckhoffs, “La cryptographie militaire,” <em>Journal des
+Sciences Militaires</em>, vol. IX, pp. 5–38, Jan. 1883.</p></li>
+<li><p>C. Cachin, “An information-theoretic model for steganography,” in
+<em>Proc. Int. Workshop on Information Hiding (IH)</em>, LNCS,
+vol. 1525, Springer, 1998, pp. 306–318.</p></li>
+<li><p>T. Filler, J. Judas, and J. Fridrich, “Minimizing additive
+distortion in steganography using syndrome-trellis codes,” <em>IEEE
+Trans. Information Forensics and Security</em>, vol. 6, no. 3,
+pp. 920–935, Sep. 2011.</p></li>
+<li><p>S. Zhang, Z. Yang, J. Yang, and Y. Huang, “Provably secure
+generative linguistic steganography,” in <em>Findings of the Association
+for Computational Linguistics: ACL-IJCNLP</em>, 2021,
+pp. 3046–3055.</p></li>
+<li><p>J. Fridrich and J. Kodovský, “Rich models for steganalysis of
+digital images,” <em>IEEE Trans. Information Forensics and
+Security</em>, vol. 7, no. 3, pp. 868–882, Jun. 2012.</p></li>
+<li><p>T. Chen and C. Guestrin, “XGBoost: A scalable tree boosting
+system,” in <em>Proc. 22nd ACM SIGKDD Int. Conf. Knowledge Discovery and
+Data Mining</em>, Aug. 2016, pp. 785–794.</p></li>
+<li><p>A. Vaswani <em>et al.</em>, “Attention is all you need,” in
+<em>Advances in Neural Information Processing Systems (NeurIPS)</em>,
+vol. 30, 2017, pp. 5998–6008.</p></li>
+</ol>
+</body>
+</html>

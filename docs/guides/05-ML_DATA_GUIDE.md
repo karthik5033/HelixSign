@@ -3,7 +3,7 @@
 **Owner:** Data & Machine Learning Lead (Person 3)  
 **Assigned Folder:** `ml/`  
 **Tech Stack:** Python 3.10+, PyTorch (CPU inference / GPU training), scikit-learn, XGBoost, Biopython, FastAPI / Uvicorn  
-**Role:** Complete ownership of host biological datasets, codon frequency tables, the synonymous embedder/extractor, WGAN-GP realism refiner, detector suite, channel noise simulator, and the lightweight Python inference API.
+**Role:** Complete ownership of host biological datasets, codon frequency tables, the synonymous embedder/extractor, detector suite, channel noise simulator, and the lightweight Python inference API.
 
 ---
 
@@ -11,7 +11,7 @@
 
 **HelixSign** achieves covert, damage-resistant DNA watermarking by embedding error-corrected bits into the **synonymous codon choices** of an open reading frame.
 - **Strict Biological Invariant:** The translated amino acid sequence must remain **100% identical** to the original gene. This is enforced by construction (structural restriction to synonymous codons only).
-- **Adversarial Realism:** To evade detection, the distribution of synonymous codons must statistically match the host genome (*Escherichia coli* K-12). We train a **Wasserstein GAN with Gradient Penalty (WGAN-GP)** and a **k-mer Maximum Mean Discrepancy (MMD)** regularizer.
+- **Adversarial Realism **(NOT IMPLEMENTED: planned only, no code exists)**:** To evade detection, the distribution of synonymous codons must statistically match the host genome (*Escherichia coli* K-12). The plan was to train a **Wasserstein GAN with Gradient Penalty (WGAN-GP)** and a **k-mer Maximum Mean Discrepancy (MMD)** regularizer.
 - **Stealth Evaluation:** We benchmark against two detectors (k-mer XGBoost and a 1D CNN). HelixSign must score near chance (AUC ~ 0.50), while a naive tag baseline gets easily caught (AUC ~ 1.0).
 
 ---
@@ -41,7 +41,7 @@ Examples:
 - `feat/ml/rule-based-embedder-extractor`
 - `feat/ml/channel-noise-simulator`
 - `feat/ml/kmer-and-cnn-detectors`
-- `feat/ml/wgan-realism-refiner`
+- `feat/ml/wgan-realism-refiner` (NOT IMPLEMENTED)
 - `feat/ml/fastapi-inference-service`
 
 ### Daily Git Routine
@@ -85,7 +85,7 @@ ml/
 │       └── cnn_detector.py         # 1D CNN over one-hot DNA windows
 ├── training/
 │   ├── train_detector.py           # Trains k-mer and CNN detectors
-│   ├── train_refiner.py            # WGAN-GP adversarial realism refiner
+│   ├── train_refiner.py            # WGAN-GP refiner (NOT IMPLEMENTED: file does not exist)
 │   └── evaluate.py                 # Generates AUC curves & recovery benchmarks
 ├── api/
 │   └── serve.py                    # Lightweight FastAPI service for Person 2's backend
@@ -121,6 +121,8 @@ ml/
    - Read codon at carrier position $\to$ compare against designated mapping $\to$ emit soft bit estimate (e.g., 0.99 for bit 1, 0.01 for bit 0) and confidence.
 
 ### 5.3 Realism Refinement: WGAN-GP (`training/train_refiner.py`)
+> **NOT IMPLEMENTED.** A design sketch only: `training/train_refiner.py` does not exist and no adversarial/GAN training was ever run. Everything in this section is unbuilt.
+
 When time permits, upgrade the rule-based embedder with an adversarial refiner:
 - **Discriminator ($D$):** 1D CNN operating on one-hot encoded DNA windows ($L = 128$ bp), trained to distinguish native *E. coli* CDS from stamped CDS.
 - **Refiner ($G$):** Adjusts synonymous codon selections within the allowed synonymous subset for each amino acid.
@@ -139,7 +141,7 @@ You must provide two detectors to validate the stealth claims:
      - Class 1: Naively tagged sequences & early synthetic watermarks.
 2. **Detector 2 (Held-Out Deep Learning):**
    - 3-layer 1D CNN with MaxPooling and BatchNorm over one-hot DNA representations.
-   - **Crucial Rule:** Held-out from training the refiner.
+   - **Crucial Rule:** Held-out from training the refiner (moot: the refiner is **not implemented**).
 3. **Success Criterion for Demo:**
    - Naive Tag Baseline: Detector synthetic probability $> 0.95$, $\text{AUC} \approx 0.99–1.00$.
    - HelixSign Steganography: Detector synthetic probability $\approx 0.50$, $\text{AUC} \approx 0.48–0.52$ (chance level).

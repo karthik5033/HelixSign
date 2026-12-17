@@ -489,7 +489,7 @@ export default function HelixSignLandingPage() {
  target: "tour-viz-rs",
  label: "6 / 9 · Survive Mutations & Indels",
  narrative:
- "Even if up to 5% of DNA bases mutate during synthesis or sequencing, Reed-Solomon decoding recovers your exact ownership ID.",
+ "At a 5% base mutation rate, 92.9% of raw watermark bits are still recovered before error correction, measured in silico; Reed-Solomon then works on what the voting stage returns.",
  dwell: 5500,
  },
  {

@@ -7,6 +7,8 @@ Rule-based baseline:
 
 Amino acids with only 1 synonymous codon (Met=ATG, Trp=TGG) are NEVER modified.
 """
+import json
+from functools import lru_cache
 from pathlib import Path
 from typing import List, Tuple
 
@@ -16,36 +18,34 @@ from .bio import load_codon_usage, assert_protein_identity, has_safe_homopolymer
 # Synonymous map builder
 # ---------------------------------------------------------------------------
 
+# Single source of truth shared with backend/src/core/codons.ts.
+CODON_RANKING_PATH = Path(__file__).resolve().parents[2] / "contracts" / "codon_ranking.json"
+
+
+@lru_cache(maxsize=1)
+def load_codon_ranking() -> dict:
+    """Shared ranking ``{aa: [codons, most used first]}`` from contracts/codon_ranking.json."""
+    with CODON_RANKING_PATH.open("r", encoding="utf-8") as fh:
+        return json.load(fh)["ranking"]
+
+
 def get_synonymous_map(codon_usage: dict) -> dict:
-    """Build mapping: amino_acid -> list of codons sorted by RSCU descending.
+    """Build mapping: amino_acid -> codons ranked most to least used.
 
-    Only includes amino acids that have at least 2 synonymous codons (i.e.
-    excludes Met and Trp which have a single codon each).
-
-    Args:
-        codon_usage: Codon usage dict as returned by :func:`~bio.load_codon_usage`.
+    The order comes from contracts/codon_ranking.json (RSCU descending, generated
+    by ml/scripts/build_codon_ranking.py) so the Python and TypeScript embedders
+    agree bit for bit. Only amino acids listed as eligible in *codon_usage* with
+    at least 2 synonymous codons are included (Met and Trp are excluded).
 
     Returns:
-        dict: ``{"F": ["TTC", "TTT"], "L": ["CTG", "CTC", ...], ...}``
-              Codons are sorted by RSCU (highest first).
+        dict: ``{"F": ["TTT", "TTC"], "L": ["CTG", "TTA", ...], ...}``
     """
-    codon_table: dict = codon_usage.get("codon_table", {})
-    synonymous_groups: dict = codon_usage.get("synonymous_groups", {})
-    eligible_aas: list = codon_usage.get("eligible_amino_acids", [])
-
+    ranking = load_codon_ranking()
     syn_map: dict = {}
-    for aa in eligible_aas:
-        codons = synonymous_groups.get(aa, [])
-        if len(codons) < 2:
-            continue
-        # Sort by RSCU descending; fall back to 0.0 if codon absent
-        sorted_codons = sorted(
-            codons,
-            key=lambda c: codon_table.get(c, {}).get("rscu", 0.0),
-            reverse=True,
-        )
-        syn_map[aa] = sorted_codons
-
+    for aa in codon_usage.get("eligible_amino_acids", []):
+        codons = ranking.get(aa, [])
+        if len(codons) >= 2:
+            syn_map[aa] = list(codons)
     return syn_map
 
 

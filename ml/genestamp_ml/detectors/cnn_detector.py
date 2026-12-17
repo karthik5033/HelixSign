@@ -8,7 +8,8 @@ Architecture:
   - Conv1D(128, kernel=3) -> BatchNorm -> ReLU -> GlobalAvgPool
   - Dense(64) -> ReLU -> Dropout(0.3) -> Dense(1) -> Sigmoid
 
-Held-out from WGAN-GP refiner training (used only for final stealth eval).
+Trained only as a steganalysis detector, on genes disjoint from the stamping
+evaluation set. There is no adversarial/GAN training loop in this project.
 """
 import numpy as np
 import random

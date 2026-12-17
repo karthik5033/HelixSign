@@ -1,10 +1,18 @@
 {
   "generated": "2026-12-08",
-  "source": "informed_warden.json",
+  "source": "ml/artifacts/informed_warden_full.json",
   "threatModel": "Adversary knows the embedding algorithm and holds stamped samples; only the key (carrier positions + payload bits) is secret. Detectors are trained on the same scheme they are evaluated on, with a different watermark key and disjoint genes.",
+  "carrierCaveat": "Corpus AUCs are measured at M=64 carrier sites per gene; the live stampService tiles all eligible codons (e.g. 209 on sfGFP), which is more detectable.",
   "corpus": {
     "host": "Escherichia coli K-12",
-    "trainGenes": 2400,
+    "geneSplit": {
+      "train": 2655,
+      "validation": 548,
+      "test": 568,
+      "detectorTrainCap": 2400,
+      "nmcTrain": 2655
+    },
+    "trainGenes": 2655,
     "testGenes": 568,
     "seeds": [
       42,
@@ -49,9 +57,9 @@
         "uninformedAucBest": 0.4806
       },
       "cnn": {
-        "informedAuc": 0.7503,
-        "informedStd": 0.0068,
-        "uninformedAucBest": 0.4874
+        "informedAuc": 0.7369,
+        "informedStd": 0.0291,
+        "uninformedAucBest": 0.4824
       }
     }
   ],
