@@ -26,6 +26,7 @@ import {
   embedCropResilientTiles,
   extractCropResilientTiles,
   detectStego,
+  imageToPixelExactCanvas,
   universalExtract,
   type StegoPayload,
   type StegoDetectionResult,
@@ -150,16 +151,7 @@ function ImageStegoContent() {
   } | null>(null);
   const [isRunningAnalysis, setIsRunningAnalysis] = useState(false);
 
-  const fileToCanvas = async (blobOrFile: Blob): Promise<HTMLCanvasElement> => {
-    const bitmap = await createImageBitmap(blobOrFile);
-    const canvas = document.createElement("canvas");
-    canvas.width = bitmap.width;
-    canvas.height = bitmap.height;
-    const ctx = canvas.getContext("2d");
-    if (!ctx) throw new Error("Could not acquire 2D canvas context.");
-    ctx.drawImage(bitmap, 0, 0);
-    return canvas;
-  };
+  const fileToCanvas = imageToPixelExactCanvas;
 
   const handleCarrierSelect = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];

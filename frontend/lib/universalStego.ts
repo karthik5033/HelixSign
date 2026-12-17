@@ -36,6 +36,36 @@ const MAGIC_TILE = new Uint8Array([0x48, 0x4C, 0x58, 0x54, 0x49, 0x4C, 0x31]); /
 
 const DEFAULT_KEY_PASSPHRASE = "HelixSign-QuantumBio-2026-MasterKey";
 
+/**
+ * Decodes an image to a canvas with colour management OFF. Left on, the browser applies any
+ * embedded ICC / gAMA profile while decoding, which shifts every channel by a digit or two and
+ * wipes the LSB watermark - and editors routinely attach such a profile when you crop and save.
+ */
+export async function imageToPixelExactCanvas(blob: Blob): Promise<HTMLCanvasElement> {
+  const bitmap = await createImageBitmap(blob, {
+    colorSpaceConversion: "none",
+    premultiplyAlpha: "none",
+  });
+  const canvas = document.createElement("canvas");
+  canvas.width = bitmap.width;
+  canvas.height = bitmap.height;
+  const ctx = canvas.getContext("2d", { willReadFrequently: true });
+  if (!ctx) throw new Error("Could not acquire 2D canvas context.");
+  ctx.drawImage(bitmap, 0, 0);
+  return canvas;
+}
+
+/** Names the carrier's format when it is one that does not preserve exact pixels. */
+function lossyImageFormat(bytes: Uint8Array): string | null {
+  const is = (off: number, sig: number[]) => sig.every((b, i) => bytes[off + i] === b);
+  if (is(0, [0x89, 0x50, 0x4e, 0x47])) return null; // PNG
+  if (is(0, [0x42, 0x4d])) return null; // BMP
+  if (is(0, [0xff, 0xd8, 0xff])) return "JPEG";
+  if (is(0, [0x52, 0x49, 0x46, 0x46]) && is(8, [0x57, 0x45, 0x42, 0x50])) return "WebP";
+  if (is(0, [0x47, 0x49, 0x46, 0x38])) return "GIF";
+  return null;
+}
+
 // ---------------------------------------------------------------------------
 // Cryptographic Helpers (Web Crypto API)
 // ---------------------------------------------------------------------------
@@ -433,11 +463,12 @@ export async function embedCropResilientTiles(
   tileSize = Math.ceil(tileSize / 8) * 8;
 
   if (tileSize > Math.min(W, H)) {
-    tileSize = Math.min(W, H);
+    // Must stay on the 48..96 multiple-of-8 grid the extractor scans, else recovery silently fails.
+    tileSize = Math.floor(Math.min(W, H) / 8) * 8;
   }
 
   const tileCapacityBits = tileSize * tileSize * 3;
-  if (packetBits > tileCapacityBits) {
+  if (tileSize < 48 || packetBits > tileCapacityBits) {
     throw new Error("Image dimensions too small to fit a crop-resilient tile. Use Universal Polyglot Container mode.");
   }
 
@@ -510,6 +541,7 @@ export async function extractCropResilientTiles(
   // for an unknown shift (sx, sy). Fold all pixels by (x % T, y % T) once, majority-vote each
   // bit across every copy (heals scribbles), then a shift is just a cyclic rotation of the
   // folded tile. Needs only a T x T crop, not a whole aligned tile.
+  let bestMagicErr = 56;
   for (const T of candidateSizes) {
     if (T > W || T > H) continue;
     const N = T * T;
@@ -559,9 +591,10 @@ export async function extractCropResilientTiles(
     for (let sy = 0; sy < T; sy++) {
       for (let sx = 0; sx < T; sx++) {
         let err = 0;
-        for (let i = 0; i < 56 && err <= 8; i++) {
+        for (let i = 0; i < 56 && err <= 9; i++) {
           err += bitAt(i, sx, sy) ^ ((MAGIC_TILE[i >> 3] >> (7 - (i % 8))) & 1);
         }
+        if (err < bestMagicErr) bestMagicErr = err;
         if (err <= 8) candidates.push({ err, sx, sy });
       }
     }
@@ -582,10 +615,16 @@ export async function extractCropResilientTiles(
       `Image is only ${W}×${H} px. Crop recovery needs at least 48×48 px (up to 96×96 px for larger payloads).`
     );
   }
+  if (bestMagicErr <= 8) {
+    throw new Error(
+      "A HelixSign tile was found in these pixels but could not be decrypted — the passphrase does not match the " +
+        "one used to stamp this image (or the hidden payload itself was painted over)."
+    );
+  }
   throw new Error(
-    `No crop-resilient tile could be decrypted from this ${W}×${H} px image. Recovery needs a crop of at least ` +
-      "one tile (48–96 px square, depending on payload size), saved losslessly (PNG) with no resizing, rotation " +
-      "or JPEG re-compression, and enough untouched pixels to outvote any drawing. Also check the passphrase."
+    `No HelixSign tile survives in this ${W}×${H} px image. The pixels carry no intact watermark, so the crop was ` +
+      "re-encoded somewhere: save the crop losslessly as PNG, with no resizing, rotation, JPEG step or screenshot in " +
+      "between. (If it was already a clean PNG crop, this image was never stamped.)"
   );
 }
 
@@ -625,13 +664,9 @@ export async function detectStego(file: File | Blob): Promise<StegoDetectionResu
   // If file is an image, check LSB header via canvas
   if (file.type.startsWith("image/") && typeof window !== "undefined") {
     try {
-      const bitmap = await createImageBitmap(file);
-      const canvas = document.createElement("canvas");
-      canvas.width = bitmap.width;
-      canvas.height = bitmap.height;
+      const canvas = await imageToPixelExactCanvas(file);
       const ctx = canvas.getContext("2d");
       if (ctx) {
-        ctx.drawImage(bitmap, 0, 0);
         const imgData = ctx.getImageData(0, 0, Math.min(100, canvas.width), 1);
         const data = imgData.data;
 
@@ -702,16 +737,20 @@ export async function universalExtract(
   }
 
   let imageErr: string | null = null;
+  const lossy = lossyImageFormat(new Uint8Array(await file.slice(0, 16).arrayBuffer()));
+  if (lossy) {
+    throw new Error(
+      `This carrier is a ${lossy} file. ${lossy} re-encoding rewrites every pixel, which destroys the ` +
+        "least-significant-bit watermark. Re-export or re-crop the stamped image as PNG and try again."
+    );
+  }
+
   // 2. If it is an image, attempt Crop-Resilient Spatial Tiling first (survives cropping & re-renders)
   if (file.type.startsWith("image/") && typeof window !== "undefined") {
     try {
-      const bitmap = await createImageBitmap(file);
-      const canvas = document.createElement("canvas");
-      canvas.width = bitmap.width;
-      canvas.height = bitmap.height;
+      const canvas = await imageToPixelExactCanvas(file);
       const ctx = canvas.getContext("2d");
       if (ctx) {
-        ctx.drawImage(bitmap, 0, 0);
         try {
           const payload = await extractCropResilientTiles(canvas, password);
           return { payload, mode: "Crop-Resilient Spatial Tiling (Survives Cropping & Edits)" };

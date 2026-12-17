@@ -14,7 +14,8 @@
     "build": "next build",
     "start": "next start",
     "lint": "next lint",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "test:stego": "node --experimental-strip-types tests/cropResilientTiles.test.ts"
   },
   "dependencies": {
     "@types/three": "^0.187.0",
