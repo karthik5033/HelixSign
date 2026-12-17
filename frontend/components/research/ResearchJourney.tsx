@@ -109,6 +109,7 @@ function Phase({
   title,
   lede,
   visual,
+  bottom,
   horizontal = false,
   children,
 }: {
@@ -118,6 +119,7 @@ function Phase({
   title: string;
   lede: string;
   visual?: React.ReactNode;
+  bottom?: React.ReactNode;
   horizontal?: boolean;
   children: React.ReactNode;
 }) {
@@ -144,12 +146,13 @@ function Phase({
             </h2>
           </div>
           <div className={`grid grid-cols-1 ${visual ? "lg:grid-cols-12 gap-8 items-start" : ""}`}>
-            <div className={visual ? "lg:col-span-5" : "max-w-[74ch]"}>
+            <div className={visual ? "lg:col-span-6 min-w-0" : "max-w-[74ch]"}>
               <p className="text-[15px] leading-[1.65] text-[#4b5563]">{lede}</p>
               {children}
             </div>
-            {visual && <div className="lg:col-span-7 min-w-0">{visual}</div>}
+            {visual && <div className="lg:col-span-6 min-w-0">{visual}</div>}
           </div>
+          {bottom && <div className="mt-6">{bottom}</div>}
         </div>
       </section>
     );
@@ -192,6 +195,7 @@ function Phase({
           <p className="mt-4 max-w-[68ch] text-[16px] leading-[1.7] text-[#4b5563]">{lede}</p>
           {visual}
           {children}
+          {bottom}
         </div>
       </div>
     </section>
@@ -493,16 +497,47 @@ export default function ResearchJourney() {
           title="One missing base undoes all of it"
           lede="Carriers were addressed by position: the n-th eligible codon, counted from the start. An insertion or deletion moves every downstream codon boundary, so the decoder reads across frames and the carriers it finds are not the carriers that were written. An indel rate of 0.1% already leaves 72% of carriers unreadable. Reed–Solomon cannot rescue this — it corrects a few corrupted bytes, not a shift that corrupts everything after it."
           visual={
-          <Plate
-            title="Carrier-bit recovery under insertions, deletions, and both"
-            source="5 genes × 30 trials per rate, raw recovery without ECC. Source: ml/artifacts/noise_benchmark.json"
-          >
-            <RateCurves
-              series={INDEL_CURVES}
-              ticks={[0.1, 0.5, 1, 2]}
-              label="Recovery collapses under indels: insertions fall from 28 percent at 0.1 percent to 0.67 at 0.5 percent and zero beyond; deletions follow the same path; combined indels fall from 45 percent to 16.8 and then 5.8 percent."
-            />
-          </Plate>
+          <div className="space-y-5">
+            <Plate
+              title="Carrier-bit recovery under insertions, deletions, and both"
+              source="5 genes × 30 trials per rate, raw recovery without ECC. Source: ml/artifacts/noise_benchmark.json"
+            >
+              <RateCurves
+                series={INDEL_CURVES}
+                ticks={[0.1, 0.5, 1, 2]}
+                label="Recovery collapses under indels: insertions fall from 28 percent at 0.1 percent to 0.67 at 0.5 percent and zero beyond; deletions follow the same path; combined indels fall from 45 percent to 16.8 and then 5.8 percent."
+              />
+            </Plate>
+            <div className="overflow-x-auto rounded-xl border border-[#e5e7eb] bg-white px-4 py-3">
+              <table className="w-full text-left border-collapse">
+                <caption className="sr-only">
+                  Share of carriers unreadable by combined indel rate
+                </caption>
+                <thead>
+                  <tr className="border-b border-[#e5e7eb]">
+                    <th className="py-1.5 pr-4 text-[11px] font-mono uppercase tracking-[0.08em] text-[#6b7280] font-medium">
+                      Combined indel rate
+                    </th>
+                    <th className="py-1.5 text-right text-[11px] font-mono uppercase tracking-[0.08em] text-[#6b7280] font-medium">
+                      Carriers unreadable
+                    </th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {ERASURE_AT.map((r) => (
+                    <tr key={r.rate} className="border-b border-[#f3f4f6] last:border-b-0">
+                      <td className="py-2 pr-4 font-mono tabular-nums text-[13px] text-[#171717]">
+                        {r.rate}
+                      </td>
+                      <td className="py-2 text-right font-mono tabular-nums text-[13px] text-[#171717]">
+                        {r.erased.toFixed(1)}%
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
           }
         >
 
@@ -513,36 +548,6 @@ export default function ResearchJourney() {
               { value: "92.0%", label: "Carriers unreadable at a 2% indel rate" },
             ]}
           />
-
-          <div className="mt-8 overflow-x-auto">
-            <table className="w-full min-w-[420px] text-left border-collapse">
-              <caption className="sr-only">
-                Share of carriers unreadable by combined indel rate
-              </caption>
-              <thead>
-                <tr className="border-b border-[#e5e7eb]">
-                  <th className="py-2 pr-4 text-[11px] font-mono uppercase tracking-[0.08em] text-[#6b7280] font-medium">
-                    Combined indel rate
-                  </th>
-                  <th className="py-2 text-right text-[11px] font-mono uppercase tracking-[0.08em] text-[#6b7280] font-medium">
-                    Carriers unreadable
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
-                {ERASURE_AT.map((r) => (
-                  <tr key={r.rate} className="border-b border-[#f3f4f6]">
-                    <td className="py-2.5 pr-4 font-mono tabular-nums text-[13px] text-[#171717]">
-                      {r.rate}
-                    </td>
-                    <td className="py-2.5 text-right font-mono tabular-nums text-[13px] text-[#171717]">
-                      {r.erased.toFixed(1)}%
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
 
           <Note kind="limit" title="The question this forced">
             A carrier has to be findable without counting from the start of the gene. Nothing in
@@ -592,42 +597,43 @@ export default function ResearchJourney() {
           title="The audit that withdrew our own headline"
           lede="Before that number went anywhere, a read-only audit asked a narrow question: what was the decoder actually handed? It was being called with the amino-acid sequence of the unmutated gene — which gives away the reading frame outright — and with the encoder's own list of carrier positions. A verifier in the field holds a key and a sequencing read. The comparison was unfair in the other direction too: the baseline it beat had been given only the mutated sequence. The figure was withdrawn in the repository before it reached the paper."
           visual={
-          <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-px bg-[#e5e7eb] border border-[#e5e7eb] rounded-xl overflow-hidden">
-            <div className="bg-white p-5">
-              <p className="text-[11px] font-mono uppercase tracking-[0.08em] text-[#6b7280]">
-                What the decoder was given
-              </p>
-              <ul className="mt-3 space-y-2 text-[14px] leading-relaxed text-[#171717]">
-                <li>The noisy sequence</li>
-                <li>The secret key</li>
-                <li className="text-[#c2410c]">The unmutated amino-acid sequence</li>
-                <li className="text-[#c2410c]">The encoder&apos;s true carrier positions</li>
-              </ul>
+          <div className="space-y-5">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-px bg-[#e5e7eb] border border-[#e5e7eb] rounded-xl overflow-hidden">
+              <div className="bg-white p-5">
+                <p className="text-[11px] font-mono uppercase tracking-[0.08em] text-[#6b7280]">
+                  What the decoder was given
+                </p>
+                <ul className="mt-3 space-y-2 text-[14px] leading-relaxed text-[#171717]">
+                  <li>The noisy sequence</li>
+                  <li>The secret key</li>
+                  <li className="text-[#c2410c]">The unmutated amino-acid sequence</li>
+                  <li className="text-[#c2410c]">The encoder&apos;s true carrier positions</li>
+                </ul>
+              </div>
+              <div className="bg-white p-5">
+                <p className="text-[11px] font-mono uppercase tracking-[0.08em] text-[#6b7280]">
+                  What a verifier actually holds
+                </p>
+                <ul className="mt-3 space-y-2 text-[14px] leading-relaxed text-[#171717]">
+                  <li>The noisy sequence</li>
+                  <li>The secret key</li>
+                  <li className="text-[#6b7280]">Nothing else</li>
+                  <li className="text-[#6b7280]">Nothing else</li>
+                </ul>
+              </div>
             </div>
-            <div className="bg-white p-5">
-              <p className="text-[11px] font-mono uppercase tracking-[0.08em] text-[#6b7280]">
-                What a verifier actually holds
-              </p>
-              <ul className="mt-3 space-y-2 text-[14px] leading-relaxed text-[#171717]">
-                <li>The noisy sequence</li>
-                <li>The secret key</li>
-                <li className="text-[#6b7280]">Nothing else</li>
-                <li className="text-[#6b7280]">Nothing else</li>
-              </ul>
-            </div>
+            <p className="text-[14.5px] leading-[1.65] text-[#4b5563]">
+              A key-only decoder was written to replace it, and two defects surfaced at once. The
+              frame tracker wandered off the true reading frame even on clean sequences, deriving
+              the wrong carriers where there was no damage at all. Worse, reading frames three
+              apart are the same frame with the codon index shifted by one, so a single deletion
+              was read as two insertions: the right bases, numbered wrongly, which misaligns every
+              bit. Correcting the frame prior fixed both — carrier relock after a one-base deletion
+              went from a Jaccard of 0.32 to 0.95.
+            </p>
           </div>
           }
         >
-
-          <p className="mt-6 max-w-[68ch] text-[15px] leading-[1.65] text-[#4b5563]">
-            A key-only decoder was written to replace it, and two defects surfaced at once. The
-            frame tracker wandered off the true reading frame even on clean sequences, deriving
-            the wrong carriers where there was no damage at all. Worse, reading frames three
-            apart are the same frame with the codon index shifted by one, so a single deletion
-            was read as two insertions: the right bases, numbered wrongly, which misaligns every
-            bit. Correcting the frame prior fixed both — carrier relock after a one-base deletion
-            went from a Jaccard of 0.32 to 0.95.
-          </p>
 
           <Figures
             items={[
@@ -663,8 +669,7 @@ export default function ResearchJourney() {
             />
           </Plate>
           }
-        >
-
+          bottom={
           <Figures
             items={[
               { value: "93.3%", label: "Payloads recovered blind at a 0.1% indel rate", strong: true },
@@ -675,7 +680,8 @@ export default function ResearchJourney() {
               },
             ]}
           />
-
+          }
+        >
           <Note kind="limit" title="It stops working at 2% indels">
             At a 2% indel rate the blind decoder recovers 10.7% of payloads and the oracle 12.0%.
             Neither is a usable claim; the robustness statement ends at roughly 1%.
@@ -693,12 +699,27 @@ export default function ResearchJourney() {
           title="A warden who already knows the algorithm"
           lede="Surviving noise is not the same as going unnoticed. The threat model assumes the adversary knows the embedding scheme and holds stamped samples; only the key is secret. Detectors are trained on the same scheme they are tested on, with a different watermark key and disjoint genes. A naive embedder — always take the rarest synonymous codon — is caught outright at 0.9996 AUC. HelixSign as shipped sits at 0.914. The distribution-preserving embedder changes which synonymous codon carries a bit so that the codon statistics of the corpus, the gene, or the local dicodon context are preserved while the same bits go in: context-conditioned DPE pulls the k-mer detector down to 0.736 and the 1D-CNN to 0.5625, within touching distance of chance."
           visual={
-          <Plate
-            title="Informed-warden detector AUC by embedding scheme"
-            source="Matched condition: detector trained and tested on the same scheme, different watermark key, disjoint genes. 3 seeds, 64 carrier sites, 6 slack bits, 2,400 train / 568 test sequences. Source: ml/artifacts/informed_warden_v2.json"
-          >
-            <WardenBars rows={WARDEN} />
-          </Plate>
+          <div className="space-y-5">
+            <Plate
+              title="Informed-warden detector AUC by embedding scheme"
+              source="Matched condition: detector trained and tested on the same scheme, different watermark key, disjoint genes. 3 seeds, 64 carrier sites, 6 slack bits, 2,400 train / 568 test sequences. Source: ml/artifacts/informed_warden_v2.json"
+            >
+              <WardenBars rows={WARDEN} />
+            </Plate>
+            <p className="text-[14.5px] leading-[1.65] text-[#4b5563]">
+              A neural codon model (1.53 bits per site on validation) supplies those proposals and
+              doubles as its own warden: scoring sequences by model surprisal alone separates
+              stamped from wild-type at an AUC of {NMC_SURPRISAL_AUC[0].auc.toFixed(4)} for global
+              DPE, but only {NMC_SURPRISAL_AUC[3].auc.toFixed(4)} for the neural variant — near
+              chance against the embedder built from the same model.
+            </p>
+            <p className="text-[14.5px] leading-[1.65] text-[#4b5563]">
+              Quieter costs recovery. The stealth-tuned DP-HEDGES variant that pulls the k-mer
+              detector to 0.919 returns 79.1% of carrier bits at a 0.5% indel rate against the
+              89.5% the blind content-anchored decoder manages — and that 79.1% is itself a
+              reference-assisted figure. This is the trade the next phase plots.
+            </p>
+          </div>
           }
         >
 
@@ -708,21 +729,6 @@ export default function ResearchJourney() {
             changes is that the stamped corpus stops looking different from the unstamped one to a
             detector trained on exactly this scheme.
           </Note>
-
-          <p className="mt-8 max-w-[68ch] text-[16px] leading-[1.7] text-[#4b5563]">
-            A neural codon model (1.53 bits per site on validation) supplies those proposals and
-            doubles as its own warden: scoring sequences by model surprisal alone separates
-            stamped from wild-type at an AUC of {NMC_SURPRISAL_AUC[0].auc.toFixed(4)} for global
-            DPE, but only {NMC_SURPRISAL_AUC[3].auc.toFixed(4)} for the neural variant — near
-            chance against the embedder built from the same model.
-          </p>
-
-          <p className="mt-6 max-w-[68ch] text-[16px] leading-[1.7] text-[#4b5563]">
-            Quieter costs recovery. The stealth-tuned DP-HEDGES variant that pulls the k-mer
-            detector to 0.919 returns 79.1% of carrier bits at a 0.5% indel rate against the
-            89.5% the blind content-anchored decoder manages — and that 79.1% is itself a
-            reference-assisted figure. This is the trade the next phase plots.
-          </p>
 
           <Figures
             items={[
@@ -748,13 +754,13 @@ export default function ResearchJourney() {
           title="What still breaks it"
           lede="Two limits are real and neither is closed. An adversary who can re-synthesize the gene can rewrite the carrier codons, and a watermark that must not perturb the biology has only so much room to hide in."
           visual={
-          <div className="space-y-6">
-            <Plate
-              title="Bit recovery under an optimized re-encoding attack"
-              source="All three arms are decoded reference-assisted, so these are upper bounds on what an attacker leaves behind. The 0% point is the unattacked sequence and is 100% by construction, not a measurement; every other point is measured. Post-RS payload recovery is 4% for HelixSign at 25% coverage and 0% everywhere beyond it. Source: ml/artifacts/phase5_experiments.json"
-            >
-              <AttackDecay series={ATTACK_SERIES} />
-            </Plate>
+          <div>
+            <p className="text-[15px] leading-[1.65] text-[#4b5563]">
+              Past a quarter of the carriers rewritten, no scheme here returns a payload. The honest
+              reading: this is provenance evidence against noise, handling, and casual tampering —
+              not a mark that survives a determined re-synthesis. That is a property of the
+              substrate rather than of this implementation.
+            </p>
             <Plate
               title="Detectability against recovery — the frontier the project walks"
               source="Each point is one configuration; hollow points were scored with the reference-assisted decoder and are upper bounds. Conditions differ per point and are printed beside it. Sources: ml/artifacts/phase5_experiments.json, c1_blind_benchmark.json, informed_warden_v2.json"
@@ -763,73 +769,75 @@ export default function ResearchJourney() {
             </Plate>
           </div>
           }
-        >
-
-          <p className="mt-8 max-w-[68ch] text-[16px] leading-[1.7] text-[#4b5563]">
-            Past a quarter of the carriers rewritten, no scheme here returns a payload. The honest
-            reading: this is provenance evidence against noise, handling, and casual tampering —
-            not a mark that survives a determined re-synthesis. That is a property of the
-            substrate rather than of this implementation.
-          </p>
-
-          <div className="mt-10 overflow-x-auto">
-            <table className="w-full min-w-[620px] text-left border-collapse">
-              <caption className="text-[11px] font-mono uppercase tracking-[0.08em] text-[#6b7280] text-left pb-3">
-                Biological cost per scheme
-              </caption>
-              <thead>
-                <tr className="border-y border-[#e5e7eb]">
-                  <th className="py-2.5 pr-4 text-[11px] font-mono uppercase tracking-[0.08em] text-[#6b7280] font-medium">
-                    Scheme
-                  </th>
-                  <th className="py-2.5 px-3 text-right text-[11px] font-mono uppercase tracking-[0.08em] text-[#6b7280] font-medium">
-                    Δ GC (5′)
-                  </th>
-                  <th className="py-2.5 px-3 text-right text-[11px] font-mono uppercase tracking-[0.08em] text-[#6b7280] font-medium">
-                    New hairpins
-                  </th>
-                  <th className="py-2.5 px-3 text-right text-[11px] font-mono uppercase tracking-[0.08em] text-[#6b7280] font-medium">
-                    Forbidden motifs
-                  </th>
-                  <th className="py-2.5 px-3 text-right text-[11px] font-mono uppercase tracking-[0.08em] text-[#6b7280] font-medium">
-                    Homopolymer &gt; 4
-                  </th>
-                  <th className="py-2.5 pl-3 text-right text-[11px] font-mono uppercase tracking-[0.08em] text-[#6b7280] font-medium">
-                    Δ CAI
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
-                {FITNESS.map((f) => (
-                  <tr key={f.scheme} className="border-b border-[#f3f4f6]">
-                    <td className="py-3 pr-4 text-[13.5px] text-[#171717]">{f.scheme}</td>
-                    <td className="py-3 px-3 text-right font-mono tabular-nums text-[13px] text-[#171717]">
-                      {f.gc5.toFixed(1)}
-                    </td>
-                    <td className="py-3 px-3 text-right font-mono tabular-nums text-[13px] text-[#171717]">
-                      {f.hairpin}%
-                    </td>
-                    <td className="py-3 px-3 text-right font-mono tabular-nums text-[13px] text-[#171717]">
-                      {f.forbidden}%
-                    </td>
-                    <td className="py-3 px-3 text-right font-mono tabular-nums text-[13px] text-[#171717]">
-                      {f.homopolymer}%
-                    </td>
-                    <td className="py-3 pl-3 text-right font-mono tabular-nums text-[13px] text-[#171717]">
-                      {f.cai > 0 ? "+" : ""}
-                      {f.cai.toFixed(4)}
-                    </td>
+          bottom={
+          <div>
+            <div className="overflow-x-auto rounded-xl border border-[#e5e7eb] bg-white px-5 py-4">
+              <table className="w-full min-w-[620px] text-left border-collapse">
+                <caption className="text-[11px] font-mono uppercase tracking-[0.08em] text-[#6b7280] text-left pb-3">
+                  Biological cost per scheme
+                </caption>
+                <thead>
+                  <tr className="border-y border-[#e5e7eb]">
+                    <th className="py-2.5 pr-4 text-[11px] font-mono uppercase tracking-[0.08em] text-[#6b7280] font-medium">
+                      Scheme
+                    </th>
+                    <th className="py-2.5 px-3 text-right text-[11px] font-mono uppercase tracking-[0.08em] text-[#6b7280] font-medium">
+                      Δ GC (5′)
+                    </th>
+                    <th className="py-2.5 px-3 text-right text-[11px] font-mono uppercase tracking-[0.08em] text-[#6b7280] font-medium">
+                      New hairpins
+                    </th>
+                    <th className="py-2.5 px-3 text-right text-[11px] font-mono uppercase tracking-[0.08em] text-[#6b7280] font-medium">
+                      Forbidden motifs
+                    </th>
+                    <th className="py-2.5 px-3 text-right text-[11px] font-mono uppercase tracking-[0.08em] text-[#6b7280] font-medium">
+                      Homopolymer &gt; 4
+                    </th>
+                    <th className="py-2.5 pl-3 text-right text-[11px] font-mono uppercase tracking-[0.08em] text-[#6b7280] font-medium">
+                      Δ CAI
+                    </th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
+                </thead>
+                <tbody>
+                  {FITNESS.map((f) => (
+                    <tr key={f.scheme} className="border-b border-[#f3f4f6] last:border-b-0">
+                      <td className="py-3 pr-4 text-[13.5px] text-[#171717]">{f.scheme}</td>
+                      <td className="py-3 px-3 text-right font-mono tabular-nums text-[13px] text-[#171717]">
+                        {f.gc5.toFixed(1)}
+                      </td>
+                      <td className="py-3 px-3 text-right font-mono tabular-nums text-[13px] text-[#171717]">
+                        {f.hairpin}%
+                      </td>
+                      <td className="py-3 px-3 text-right font-mono tabular-nums text-[13px] text-[#171717]">
+                        {f.forbidden}%
+                      </td>
+                      <td className="py-3 px-3 text-right font-mono tabular-nums text-[13px] text-[#171717]">
+                        {f.homopolymer}%
+                      </td>
+                      <td className="py-3 pl-3 text-right font-mono tabular-nums text-[13px] text-[#171717]">
+                        {f.cai > 0 ? "+" : ""}
+                        {f.cai.toFixed(4)}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            <Source>
+              Rates are the share of stamped genes acquiring a new defect. Context-conditioned DPE
+              holds GC content and hairpin structure exactly where the shipped scheme shifts them,
+              and pays for it in forbidden motifs and homopolymer runs. Source:
+              ml/artifacts/phase5_experiments.json
+            </Source>
           </div>
-          <Source>
-            Rates are the share of stamped genes acquiring a new defect. Context-conditioned DPE
-            holds GC content and hairpin structure exactly where the shipped scheme shifts them,
-            and pays for it in forbidden motifs and homopolymer runs. Source:
-            ml/artifacts/phase5_experiments.json
-          </Source>
+          }
+        >
+          <Plate
+            title="Bit recovery under an optimized re-encoding attack"
+            source="All three arms are decoded reference-assisted, so these are upper bounds on what an attacker leaves behind. The 0% point is the unattacked sequence and is 100% by construction, not a measurement; every other point is measured. Post-RS payload recovery is 4% for HelixSign at 25% coverage and 0% everywhere beyond it. Source: ml/artifacts/phase5_experiments.json"
+          >
+            <AttackDecay series={ATTACK_SERIES} />
+          </Plate>
         </Phase>
         )}
 
@@ -918,7 +926,7 @@ export default function ResearchJourney() {
               Steganalysis benchmark in full
             </Link>
             <Link
-              href="/simulation"
+              href="/simulation?mode=codon-channel"
               className="bg-white hover:bg-[#fafafa] border border-[#e5e7eb] text-[#171717] font-medium px-5 py-2.5 rounded-lg transition-colors text-sm"
             >
               Run the channel simulation
