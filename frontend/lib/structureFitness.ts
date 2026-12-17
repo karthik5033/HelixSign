@@ -5,6 +5,15 @@
 
 import { atomKey, type Atom, type Mesh, type Structure } from "./structureFormats.ts";
 
+export interface RamachandranPoint {
+  resSeq: number;
+  chainID: string;
+  phiOrig: number;
+  psiOrig: number;
+  phiStamped: number;
+  psiStamped: number;
+}
+
 export interface ProteinFitnessMetrics {
   kind: "protein";
   rmsdAll: number;
@@ -17,6 +26,8 @@ export interface ProteinFitnessMetrics {
   secondaryStructureChanged: number;
   residueCount: number;
   perAtomDisplacement: Float32Array;
+  ramachandranPoints: RamachandranPoint[];
+  bondLengthDeltas: number[];
 }
 
 export interface MeshFitnessMetrics {
@@ -154,6 +165,7 @@ function compareProteins(orig: Structure, stamped: Structure): ProteinFitnessMet
   }
 
   const bondedPairs = new Set<string>();
+  const bondLengthDeltas: number[] = [];
   let bondLengthMaxDelta = 0;
   let clashCountBefore = 0;
   let clashCountAfter = 0;
@@ -179,6 +191,7 @@ function compareProteins(orig: Structure, stamped: Structure): ProteinFitnessMet
         bondedPairs.add(`${i}:${j}`);
         const dStamp = dist(bi, bj);
         const delta = Math.abs(dStamp - dOrig);
+        bondLengthDeltas.push(delta);
         if (delta > bondLengthMaxDelta) bondLengthMaxDelta = delta;
         continue;
       }
@@ -192,6 +205,7 @@ function compareProteins(orig: Structure, stamped: Structure): ProteinFitnessMet
   // Phi/Psi dihedrals & DSSP-lite secondary structure
   const resOrig = extractBackboneResidues(orig.atoms);
   const resStamp = extractBackboneResidues(matchedStamped);
+  const ramachandranPoints: RamachandranPoint[] = [];
   let phiPsiMaxDeltaDeg = 0;
   let secondaryStructureChanged = 0;
 
@@ -247,6 +261,16 @@ function compareProteins(orig: Structure, stamped: Structure): ProteinFitnessMet
     if (classifySs(phiO, psiO) !== classifySs(phiS, psiS)) {
       secondaryStructureChanged++;
     }
+    if (phiO !== null && psiO !== null && phiS !== null && psiS !== null) {
+      ramachandranPoints.push({
+        resSeq: currO.resSeq,
+        chainID: currO.chainID,
+        phiOrig: phiO,
+        psiOrig: psiO,
+        phiStamped: phiS,
+        psiStamped: psiS,
+      });
+    }
   }
 
   return {
@@ -261,6 +285,8 @@ function compareProteins(orig: Structure, stamped: Structure): ProteinFitnessMet
     secondaryStructureChanged,
     residueCount: resOrig.length,
     perAtomDisplacement,
+    ramachandranPoints,
+    bondLengthDeltas,
   };
 }
 

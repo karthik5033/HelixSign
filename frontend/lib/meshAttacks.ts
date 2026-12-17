@@ -340,6 +340,31 @@ export interface AttackMatrixRow {
   bitErrorRate: number;
   confidence: number;
   rmsdOfAttack: number;
+  reason: string;
+  attacked: Structure | Mesh;
+}
+
+function describeAttackOutcome(
+  attack: string,
+  params: string,
+  verdict: VerifyVerdict,
+  rawReason: string,
+  delta: number,
+): string {
+  if (verdict === "VERIFIED") return rawReason;
+  if (attack === "roundDecimals") {
+    return `Rounding to 0.01 Å erases a ${delta.toFixed(3)} Å QIM lattice (Δ/4 = ${(delta / 4).toFixed(4)} Å < 0.005 Å).`;
+  }
+  if (attack === "gaussianNoise") {
+    return `Coordinate noise (${params}) pushes carriers across the ${(delta / 2).toFixed(3)} Å QIM decision boundary.`;
+  }
+  if (attack === "reEmbedWithOtherKey") {
+    return "Overwriting with another key shifts carrier coordinates and breaks the original MAC.";
+  }
+  if (attack === "cropFraction" || attack === "cropChains") {
+    return "Too many carrier sites were deleted to reconstruct the 96-bit payload.";
+  }
+  return rawReason;
 }
 
 export async function runAttackMatrix(
@@ -371,6 +396,8 @@ export async function runAttackMatrix(
       bitErrorRate: res.bitErrorRate,
       confidence: res.confidence,
       rmsdOfAttack: matchedRmsd(stamped, attacked, superposeRmsd),
+      reason: describeAttackOutcome(attack, params, res.verdict, res.reason, delta),
+      attacked,
     });
   };
 

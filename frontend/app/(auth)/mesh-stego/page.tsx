@@ -27,6 +27,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { MetricCard } from "@/components/shared/MetricCard";
 import { EmptyState } from "@/components/shared/EmptyState";
 import { StructureViewer, type ViewerMode } from "@/components/mesh-stego/StructureViewer";
+import { MeshAnalysisTab } from "@/components/mesh-stego/MeshAnalysisTab";
 import {
   atomKey,
   detectFormat,
@@ -1130,14 +1131,28 @@ function MeshStegoContent() {
       )}
 
       {activeTab === "analysis" && (
-        <Card className="border-[#e5e7eb] bg-white">
-          <CardHeader>
-            <CardTitle className="text-sm">Attack &amp; Robustness Matrix</CardTitle>
-            <CardDescription className="text-xs">
-              Run rigid transforms, Gaussian noise sweeps, cropping, and format conversions against the stamped structure.
-            </CardDescription>
-          </CardHeader>
-        </Card>
+        <MeshAnalysisTab
+          originalData={originalData}
+          sourceName={sourceName}
+          embedResult={embedResult}
+          fitness={fitness}
+          owner={owner}
+          secret={secret}
+          delta={delta}
+          onSendToExtract={(name, attacked, refOriginal, usedOwner, usedSecret, usedDelta) => {
+            setAttackedData({ name, data: attacked });
+            setSuspectName(name);
+            setSuspectData(attacked);
+            setRefName(sourceName);
+            setRefData(refOriginal);
+            setExtractOwner(usedOwner);
+            setExtractSecret(usedSecret);
+            setDelta(usedDelta);
+            setVerifyResult(null);
+            setExtractError(null);
+            switchTab("extract");
+          }}
+        />
       )}
 
       {activeTab === "architecture" && (
