@@ -11,6 +11,7 @@ import {
   DEFAULT_QIM_DELTA,
   embed,
   kabsch,
+  MIN_QIM_DELTA,
   qimExtractBit,
   rmsdAfterSuperposition,
   verify,
@@ -150,6 +151,29 @@ const cifText = writeMmcif(res1.stamped);
 const fromCif = parseMmcif(cifText);
 const vCif = await verify(fromCif, { owner: OWNER, secret: SECRET });
 ok(vCif.verdict === "VERIFIED", `PDB->mmCIF->parse VERIFIED (got ${vCif.verdict})`);
+
+// 9. Rounding-safety guard: delta values that 3-decimal rounding can corrupt
+//    must be rejected at embed time, not silently produce flipped bits.
+//    Measured: delta=0.0021 passed the old `delta/4 > 0.0005` guard yet flipped
+//    5.9% of bits, because projection error reaches 0.0005*sqrt(3), not 0.0005.
+for (const badDelta of [0.0021, 0.003, MIN_QIM_DELTA - 1e-6]) {
+  let threw = false;
+  try {
+    await embed(parsePdb(crnText), { owner: OWNER, secret: SECRET, delta: badDelta });
+  } catch {
+    threw = true;
+  }
+  ok(threw, `unsafe delta ${badDelta} rejected by embed`);
+}
+{
+  let threw = false;
+  try {
+    await embed(parsePdb(crnText), { owner: OWNER, secret: SECRET, delta: 0.004 });
+  } catch {
+    threw = true;
+  }
+  ok(!threw, "settings minimum delta 0.004 accepted");
+}
 
 if (fails > 0) {
   console.error(`${fails} check(s) failed`);
