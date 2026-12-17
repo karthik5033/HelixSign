@@ -44,9 +44,16 @@ function cleanTmpFiles() {
   try {
     const nextDir = path.join(process.cwd(), '.next');
     const buildIdPath = path.join(nextDir, 'BUILD_ID');
-    if (fs.existsSync(buildIdPath)) {
-      // A prior `next build` leaves production manifests/chunks that break `next dev`
-      // with `__webpack_modules__[moduleId] is not a function`.
+    const routesManifestPath = path.join(nextDir, 'routes-manifest.json');
+    const middlewareManifestPath = path.join(nextDir, 'server', 'middleware-manifest.json');
+    if (
+      fs.existsSync(nextDir) &&
+      (fs.existsSync(buildIdPath) ||
+        !fs.existsSync(routesManifestPath) ||
+        !fs.existsSync(middlewareManifestPath))
+    ) {
+      // A prior `next build` or interrupted `.next` cache leaves incomplete/prod
+      // manifests that break `next dev` with ENOENT or webpack module errors.
       fs.rmSync(nextDir, { recursive: true, force: true });
       return;
     }

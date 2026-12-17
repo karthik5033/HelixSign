@@ -16,7 +16,10 @@
     "lint": "next lint",
     "typecheck": "tsc --noEmit",
     "test:stego": "node --experimental-strip-types tests/cropResilientTiles.test.ts",
-    "test:dna": "node --experimental-strip-types tests/naturalDna.test.ts"
+    "test:stamp": "node --experimental-strip-types tests/wobbleStamp.test.ts",
+    "test:dna": "node --experimental-strip-types tests/naturalDna.test.ts",
+    "test:pipeline": "node --experimental-strip-types tests/pipelineTheatre.check.ts",
+    "test:ledger": "node --experimental-strip-types tests/ledgerTotals.check.ts"
   },
   "dependencies": {
     "@types/three": "^0.187.0",
