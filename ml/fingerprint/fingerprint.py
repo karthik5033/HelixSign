@@ -41,6 +41,8 @@ REPETITION = 3
 TOTAL_PROJECTIONS = PAYLOAD_BITS * REPETITION
 SPARSE_K = 1024
 DEFAULT_MARGIN = 0.06
+# Margins are compared with this slack so an exactly-met constraint counts as met.
+MARGIN_TOL = 1e-9
 HKDF_SALT = b"HelixSign-ModelFP-v1"
 
 
@@ -195,7 +197,9 @@ def embed_weights(
         for j, (idx, vals) in enumerate(projections):
             b_j = targets[j]
             proj = float(np.dot(w[idx], vals.astype(np.float64)))
-            if b_j * proj < margin:
+            # Tolerance: a margin met exactly still fails a bare `<` once float
+            # error creeps in, so the loop spins to max_iters taking zero-size steps.
+            if b_j * proj < margin - MARGIN_TOL:
                 violations += 1
                 step = (b_j * margin - proj)  # ||X_j||^2 == 1.0
                 w[idx] += step * vals.astype(np.float64)

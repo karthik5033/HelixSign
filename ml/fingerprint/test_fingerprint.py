@@ -3,8 +3,12 @@
 from __future__ import annotations
 
 import struct
+import sys
 import tempfile
 from pathlib import Path
+
+# Runnable directly (`python ml/fingerprint/test_fingerprint.py`), not only via -m.
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
 import numpy as np
 
