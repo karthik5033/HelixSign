@@ -1,0 +1,98 @@
+{
+  "scheme": "C1_blind_vs_baselines",
+  "genes": [
+    "b0568",
+    "b0930",
+    "b1703",
+    "b2022",
+    "b3920"
+  ],
+  "trials_per_gene": 30,
+  "rates": [
+    0.001,
+    0.005,
+    0.01,
+    0.02
+  ],
+  "arm_definitions": {
+    "index_baseline": "Existing HKDF index-permutation watermarking; decoder receives ONLY the secret key and noisy sequence (no reference sequence or true carriers).",
+    "content_anchored_blind": "New blind joint frame-drift and content-anchored HEDGES decoder (decode_hedges_cds_blind); decoder receives ONLY the secret key, payload length, codon usage table, and noisy sequence.",
+    "reference_assisted": "Existing decode_hedges_cds oracle upper bound; decoder receives the unmutated reference amino-acid sequence (ref_aas) and the encoder's true carrier indices in addition to the secret key and noisy sequence."
+  },
+  "note": "reference_assisted is an oracle upper bound that requires the unmutated reference amino-acid sequence and true carrier positions; it is NOT a blind robustness claim. Only index_baseline and content_anchored_blind reflect key-only verification.",
+  "elapsed_sec": 414.99,
+  "results": {
+    "0.1%": {
+      "indel_rate": 0.001,
+      "index_baseline": {
+        "trials": 150,
+        "mean_bit_recovery_pct": 67.53,
+        "post_rs_payload_recovery_pct": 34.0
+      },
+      "content_anchored_blind": {
+        "trials": 150,
+        "mean_bit_recovery_pct": 97.93,
+        "post_rs_payload_recovery_pct": 93.33
+      },
+      "reference_assisted": {
+        "trials": 150,
+        "mean_bit_recovery_pct": 98.45,
+        "post_rs_payload_recovery_pct": 93.33
+      }
+    },
+    "0.5%": {
+      "indel_rate": 0.005,
+      "index_baseline": {
+        "trials": 150,
+        "mean_bit_recovery_pct": 51.46,
+        "post_rs_payload_recovery_pct": 2.0
+      },
+      "content_anchored_blind": {
+        "trials": 150,
+        "mean_bit_recovery_pct": 89.48,
+        "post_rs_payload_recovery_pct": 68.67
+      },
+      "reference_assisted": {
+        "trials": 150,
+        "mean_bit_recovery_pct": 94.14,
+        "post_rs_payload_recovery_pct": 72.0
+      }
+    },
+    "1.0%": {
+      "indel_rate": 0.01,
+      "index_baseline": {
+        "trials": 150,
+        "mean_bit_recovery_pct": 50.87,
+        "post_rs_payload_recovery_pct": 0.67
+      },
+      "content_anchored_blind": {
+        "trials": 150,
+        "mean_bit_recovery_pct": 79.43,
+        "post_rs_payload_recovery_pct": 40.0
+      },
+      "reference_assisted": {
+        "trials": 150,
+        "mean_bit_recovery_pct": 86.59,
+        "post_rs_payload_recovery_pct": 45.33
+      }
+    },
+    "2.0%": {
+      "indel_rate": 0.02,
+      "index_baseline": {
+        "trials": 150,
+        "mean_bit_recovery_pct": 50.61,
+        "post_rs_payload_recovery_pct": 0.0
+      },
+      "content_anchored_blind": {
+        "trials": 150,
+        "mean_bit_recovery_pct": 64.84,
+        "post_rs_payload_recovery_pct": 10.67
+      },
+      "reference_assisted": {
+        "trials": 150,
+        "mean_bit_recovery_pct": 76.08,
+        "post_rs_payload_recovery_pct": 12.0
+      }
+    }
+  }
+}

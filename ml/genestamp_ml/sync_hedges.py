@@ -17,7 +17,7 @@ from __future__ import annotations
 
 import hashlib
 import hmac
-from typing import Dict, List, Optional, Sequence, Tuple
+from typing import Any, Dict, List, Optional, Sequence, Set, Tuple, Union
 
 from Bio.Data import CodonTable
 
@@ -250,6 +250,63 @@ def _aa_sequence(seq: str) -> List[str]:
     return [CODON_TO_AA.get(seq[i * 3 : i * 3 + 3].upper(), "X") for i in range(len(seq) // 3)]
 
 
+def _anchor_tag(key: bytes, window: str, occ: int = 0) -> bytes:
+    return hmac.new(key, f"anchor|{window}|{occ}".encode("utf-8"), hashlib.sha256).digest()
+
+
+_ANCHOR_PAD = "-"
+
+
+def _aa_window_at(aas: Sequence[str], idx: int, step: int = 1) -> str:
+    """Return the 5-AA context window centered at *idx*, padded at both ends with '-'."""
+    n = len(aas)
+    return "".join(
+        aas[idx + step * j] if 0 <= idx + step * j < n else _ANCHOR_PAD
+        for j in (-2, -1, 0, 1, 2)
+    )
+
+
+def _select_carriers_from_aas(
+    aas: Sequence[str],
+    codon_usage: dict,
+    key: bytes,
+    n_carriers: Optional[int] = None,
+    min_gap: int = 1,
+    min_codon_pos: int = 0,
+) -> List[int]:
+    """Select eligible carrier codon indices from *aas* via keyed 5-AA HMAC anchors."""
+    ranking = rank_codons_by_frequency(codon_usage)
+    n_codons = len(aas)
+    eligible = [
+        i for i in range(min_codon_pos, n_codons)
+        if aas[i] in ranking and len(ranking[aas[i]]) >= 2
+    ]
+    if not eligible:
+        return []
+
+    seen_motifs: Dict[str, int] = {}
+    scored: List[Tuple[bytes, int]] = []
+    for pos in eligible:
+        w = _aa_window_at(aas, pos, step=1)
+        occ = seen_motifs.get(w, 0)
+        seen_motifs[w] = occ + 1
+        tag = _anchor_tag(key, w, occ)
+        scored.append((tag, pos))
+
+    if (n_carriers is None or n_carriers >= len(eligible)) and min_gap <= 1:
+        return eligible
+
+    scored.sort(key=lambda item: (item[0], item[1]))
+    chosen: List[int] = []
+    target_n = len(eligible) if n_carriers is None else n_carriers
+    for _, pos in scored:
+        if min_gap <= 1 or all(abs(pos - c) >= min_gap for c in chosen):
+            chosen.append(pos)
+            if len(chosen) >= target_n:
+                break
+    return sorted(chosen)
+
+
 def select_content_anchored_carriers(
     seq: str,
     codon_usage: dict,
@@ -263,34 +320,14 @@ def select_content_anchored_carriers(
     Returns the selected codon indices sorted in 5' -> 3' genomic order so
     sequential HEDGES decoding can track local frame shifts.
     """
-    ranking = rank_codons_by_frequency(codon_usage)
-    aas = _aa_sequence(seq)
-    n_codons = len(aas)
-    eligible = [
-        i for i in range(min_codon_pos, n_codons)
-        if aas[i] in ranking and len(ranking[aas[i]]) >= 2
-    ]
-    if (n_carriers is None or n_carriers >= len(eligible)) and min_gap <= 1:
-        return eligible
-
-    seen_motifs: Dict[str, int] = {}
-    scored: List[Tuple[bytes, int]] = []
-    for pos in eligible:
-        w = "".join(aas[j] if 0 <= j < n_codons else "-" for j in range(pos - 2, pos + 3))
-        occ = seen_motifs.get(w, 0)
-        seen_motifs[w] = occ + 1
-        tag = hmac.new(key, f"anchor|{w}|{occ}".encode("utf-8"), hashlib.sha256).digest()
-        scored.append((tag, pos))
-
-    scored.sort(key=lambda item: (item[0], item[1]))
-    chosen: List[int] = []
-    target_n = len(eligible) if n_carriers is None else n_carriers
-    for _, pos in scored:
-        if min_gap <= 1 or all(abs(pos - c) >= min_gap for c in chosen):
-            chosen.append(pos)
-            if len(chosen) >= target_n:
-                break
-    return sorted(chosen)
+    return _select_carriers_from_aas(
+        _aa_sequence(seq),
+        codon_usage,
+        key,
+        n_carriers=n_carriers,
+        min_gap=min_gap,
+        min_codon_pos=min_codon_pos,
+    )
 
 
 # ---------------------------------------------------------------------------
@@ -335,11 +372,12 @@ def encode_hedges_cds(
     min_gap: int = 1,
     min_codon_pos: int = 0,
     anchor_key: Optional[bytes] = None,
+    content_anchored: bool = True,
 ) -> Tuple[str, List[int]]:
     """Encode *bits* into *seq* using HEDGES keystream over content-anchored carriers."""
     pairs, _, _ = _build_pair_map(codon_usage)
     aas = _aa_sequence(seq)
-    if max_carriers is not None or min_gap > 1 or min_codon_pos > 0:
+    if content_anchored:
         carriers = select_content_anchored_carriers(
             seq,
             codon_usage,
@@ -349,7 +387,9 @@ def encode_hedges_cds(
             min_codon_pos=min_codon_pos,
         )
     else:
-        carriers = [i for i, aa in enumerate(aas) if aa in pairs]
+        carriers = [i for i, aa in enumerate(aas) if i >= min_codon_pos and aa in pairs]
+        if max_carriers is not None:
+            carriers = carriers[:max_carriers]
     if len(carriers) < len(bits):
         raise ValueError(f"Need {len(bits)} eligible codons, found {len(carriers)}")
 
@@ -551,4 +591,415 @@ def decode_hedges_cds(
 
     final_bits = [1 if votes[i] > 0 else 0 for i in range(n_bits)]
     confs = [abs(votes[i]) / counts[i] if counts[i] > 0 else 0.0 for i in range(n_bits)]
+    return final_bits, confs
+
+
+# ---------------------------------------------------------------------------
+# Blind (Key-Only) Content-Anchored Carrier Derivation & HEDGES Decoder
+# ---------------------------------------------------------------------------
+
+def _drift_transitions(indel_cost: float) -> Tuple[Tuple[int, float], ...]:
+    return (
+        (0, 0.0),
+        (-1, indel_cost),
+        (1, indel_cost),
+        (-2, 2.0 * indel_cost),
+        (2, 2.0 * indel_cost),
+        (-3, 2.6 * indel_cost),
+        (3, 2.6 * indel_cost),
+    )
+
+
+def _estimate_frame_aas_blind(
+    noisy_seq: str,
+    codon_usage: dict,
+    max_drift: int = 12,
+    indel_cost: float = 1.35,
+    sub_cost: float = 1.05,
+) -> List[str]:
+    """Viterbi frame-drift tracker recovering synchronized amino acids from *noisy_seq* alone."""
+    seq = noisy_seq.strip().upper()
+    n_seq = len(seq)
+    if n_seq < 3:
+        return []
+
+    # A length that is a multiple of 3 with no internal stop is itself the frame evidence:
+    # there is no indel to track, so skip Viterbi (whose cost model can prefer a cheaper frame).
+    naive = _aa_sequence(seq)
+    if n_seq % 3 == 0 and "*" not in naive[:-1]:
+        return naive
+
+    # Drifts that differ by 3 describe the SAME reading frame with the codon index shifted
+    # by one (e.g. -1 "one deletion" vs +2 "two insertions"). Per-codon emission evidence is
+    # too weak to separate them, so the frame prior must carry it: fewer net indels wins.
+    indel_cost *= 3.0
+
+    pairs, _, _ = _build_pair_map(codon_usage)
+    aa_at = [CODON_TO_AA.get(seq[i : i + 3], "X") for i in range(n_seq - 2)]
+    n_aa = len(aa_at)
+    stop_penalty = 2.5 * sub_cost
+
+    emit_costs: List[float] = [0.0] * n_aa
+    for i in range(n_aa):
+        aa = aa_at[i]
+        is_terminal = i + 6 > n_seq
+        if aa == "*":
+            emit_costs[i] = 0.0 if is_terminal else stop_penalty
+        elif aa in pairs:
+            emit_costs[i] = _codon_match_cost(seq[i : i + 3], pairs[aa], sub_cost=sub_cost)
+        elif aa in ("M", "W"):
+            emit_costs[i] = 0.0
+        else:
+            emit_costs[i] = sub_cost
+
+    drift_steps = _drift_transitions(indel_cost)
+    dp: Dict[int, float] = {0: 0.0}
+    backpointers: List[Dict[int, int]] = []
+    completed: List[Tuple[float, int, int]] = []
+    c_max = (n_seq + max_drift) // 3 + 2
+
+    for c in range(c_max):
+        if not dp:
+            break
+        next_dp: Dict[int, float] = {}
+        next_bp: Dict[int, int] = {}
+        for d, cost in dp.items():
+            nt_pos = 3 * c + d
+            if nt_pos < 0:
+                continue
+            if nt_pos + 3 > n_seq:
+                end_pen = max(0, nt_pos - n_seq) * indel_cost
+                completed.append((cost + end_pen, c, d))
+                continue
+            emit_c = emit_costs[nt_pos]
+            for delta_d, pen in drift_steps:
+                new_d = d + delta_d
+                if new_d < -max_drift or new_d > max_drift:
+                    continue
+                nxt_pos = 3 * (c + 1) + new_d
+                if nxt_pos < 0 or nxt_pos > n_seq + 2:
+                    continue
+                cand_cost = cost + emit_c + pen
+                if new_d not in next_dp or cand_cost < next_dp[new_d]:
+                    next_dp[new_d] = cand_cost
+                    next_bp[new_d] = d
+        backpointers.append(next_bp)
+        dp = next_dp
+
+    if completed:
+        _, end_c, cur_d = min(completed, key=lambda item: item[0])
+    elif dp:
+        cur_d = min(dp, key=dp.__getitem__)
+        end_c = len(backpointers)
+    else:
+        return _aa_sequence(seq)
+
+    d_path = [0] * end_c
+    for c in range(end_c - 1, -1, -1):
+        prev_d = backpointers[c].get(cur_d, 0)
+        d_path[c] = prev_d
+        cur_d = prev_d
+
+    return [
+        aa_at[3 * c + d_val]
+        for c, d_val in enumerate(d_path)
+        if 0 <= 3 * c + d_val < n_aa
+    ]
+
+
+def derive_carriers_blind(
+    noisy_seq: str,
+    codon_usage: dict,
+    key: bytes,
+    max_carriers: Optional[int] = None,
+    min_gap: int = 1,
+    min_codon_pos: int = 0,
+    drift: int = 0,
+    drift_start_codon: int = 0,
+) -> List[int]:
+    """Re-derive carrier codon indices from *noisy_seq* and *key* alone (no reference).
+
+    When *drift* is non-zero, applies that nucleotide offset from codon index
+    *drift_start_codon* onward instead of running Viterbi frame estimation.
+    """
+    seq = noisy_seq.strip().upper()
+    if drift != 0:
+        n_seq = len(seq)
+        n_codons = max(0, (n_seq - drift) // 3)
+        sync_aas: List[str] = []
+        for c in range(n_codons):
+            nt_pos = 3 * c + (drift if c >= drift_start_codon else 0)
+            if 0 <= nt_pos and nt_pos + 3 <= n_seq:
+                sync_aas.append(CODON_TO_AA.get(seq[nt_pos : nt_pos + 3], "X"))
+            else:
+                sync_aas.append("X")
+    else:
+        sync_aas = _estimate_frame_aas_blind(seq, codon_usage)
+    return _select_carriers_from_aas(
+        sync_aas,
+        codon_usage,
+        key,
+        n_carriers=max_carriers,
+        min_gap=min_gap,
+        min_codon_pos=min_codon_pos,
+    )
+
+
+def decode_hedges_cds_blind(
+    noisy_seq: str,
+    n_bits: int,
+    codon_usage: dict,
+    key: bytes,
+    beam_width: int = 128,
+    max_drift: int = 12,
+    indel_cost: float = 1.35,
+    sub_cost: float = 1.05,
+    max_carriers: Optional[int] = None,
+    min_gap: int = 1,
+    min_codon_pos: int = 0,
+    return_metadata: bool = False,
+) -> Union[Tuple[List[int], List[float]], Tuple[List[int], List[float], Dict[str, Any]]]:
+    """Key-only blind HEDGES beam-search decoder over (codon c, nt_pos, drift d, k, state).
+
+    Jointly estimates reading-frame drift and local content-anchored carrier
+    identity from *noisy_seq* alone without any reference sequence or carrier list.
+    Returns ``(final_bits, confs)`` matching :func:`decode_hedges_cds`, or
+    ``(final_bits, confs, metadata)`` when *return_metadata* is True.
+    """
+    empty_meta: Dict[str, Any] = {"carriers": [], "best_carriers": [], "final_drift": 0}
+    if n_bits <= 0:
+        return ([], [], empty_meta) if return_metadata else ([], [])
+    seq = noisy_seq.strip().upper()
+    n_seq = len(seq)
+    if n_seq < 3:
+        empty_bits, empty_confs = [0] * n_bits, [0.0] * n_bits
+        return (empty_bits, empty_confs, empty_meta) if return_metadata else (empty_bits, empty_confs)
+
+    pairs, _, _ = _build_pair_map(codon_usage)
+    aa_at = [CODON_TO_AA.get(seq[i : i + 3], "X") for i in range(n_seq - 2)]
+    n_aa = len(aa_at)
+
+    selected_codons: Optional[Set[int]] = None
+    if max_carriers is not None or min_gap > 1 or min_codon_pos > 0:
+        sync_aas = _estimate_frame_aas_blind(
+            seq,
+            codon_usage,
+            max_drift=max_drift,
+            indel_cost=indel_cost,
+            sub_cost=sub_cost,
+        )
+        selected_codons = set(
+            _select_carriers_from_aas(
+                sync_aas,
+                codon_usage,
+                key,
+                n_carriers=max_carriers,
+                min_gap=min_gap,
+                min_codon_pos=min_codon_pos,
+            )
+        )
+
+    codon_costs: List[Optional[Tuple[float, float]]] = [None] * n_aa
+    for i in range(n_aa):
+        aa = aa_at[i]
+        if aa in pairs:
+            c0, c1 = pairs[aa]
+            obs = seq[i : i + 3]
+            codon_costs[i] = (
+                _codon_match_cost(obs, (c0,), sub_cost=sub_cost),
+                _codon_match_cost(obs, (c1,), sub_cost=sub_cost),
+            )
+
+    zk_cache: Dict[Tuple[int, int], int] = {}
+
+    def _get_zk(k_idx: int, st: int) -> int:
+        ck = (k_idx, st)
+        val = zk_cache.get(ck)
+        if val is None:
+            val = _hedges_key_bit(key, k_idx, st)
+            zk_cache[ck] = val
+        return val
+
+    def _is_local_carrier(nt_pos: int, codon_idx: int) -> bool:
+        if codon_idx < min_codon_pos:
+            return False
+        if selected_codons is not None and codon_idx not in selected_codons:
+            return False
+        return aa_at[nt_pos] in pairs
+
+    drift_steps = _drift_transitions(indel_cost)
+    tile_mismatch_cost = 0.5 * sub_cost
+    stop_penalty = 2.5 * sub_cost
+
+    # Node table: (parent_idx, bit, codon_idx)
+    nodes: List[Tuple[int, int, int]] = [(-1, 0, -1)]
+    # Beam entry: (cost, d, k, state, node_idx, tile0_bits)
+    beam: List[Tuple[float, int, int, int, int, int]] = [(0.0, 0, 0, 0, 0, 0)]
+    completed: List[Tuple[float, int, int]] = []
+    c_max = (n_seq + max_drift) // 3 + 2
+
+    for c in range(c_max):
+        if not beam:
+            break
+        # Deduplicate by (d, k, state) -> (best_cost, node_idx, tile0_bits)
+        next_beam: Dict[Tuple[int, int, int], Tuple[float, int, int]] = {}
+
+        for cost, d, k, state, node_idx, tile0_bits in beam:
+            nt_pos = 3 * c + d
+            if nt_pos < 0:
+                continue
+            if nt_pos + 3 > n_seq:
+                end_pen = max(0, nt_pos - n_seq) * indel_cost
+                completed.append((cost + end_pen, node_idx, d))
+                continue
+
+            aa = aa_at[nt_pos]
+            is_terminal = nt_pos + 6 > n_seq
+
+            if _is_local_carrier(nt_pos, c):
+                costs_pair = codon_costs[nt_pos]
+                assert costs_pair is not None
+                c_sym0, c_sym1 = costs_pair
+                zk = _get_zk(k, state)
+                for bit in (0, 1):
+                    sym = bit ^ zk
+                    sc = c_sym0 if sym == 0 else c_sym1
+                    if k >= n_bits:
+                        ref_bit = (tile0_bits >> (k % n_bits)) & 1
+                        if bit != ref_bit:
+                            sc += tile_mismatch_cost
+                        new_tile0 = tile0_bits
+                    else:
+                        new_tile0 = (tile0_bits | (1 << k)) if bit == 1 else tile0_bits
+                    new_k = k + 1
+                    new_state = ((state << 1) | bit) & _PREV_BITS_MASK
+                    new_node = -1
+
+                    for delta_d, pen in drift_steps:
+                        new_d = d + delta_d
+                        if new_d < -max_drift or new_d > max_drift:
+                            continue
+                        nxt_pos = 3 * (c + 1) + new_d
+                        if nxt_pos < 0 or nxt_pos > n_seq + 2:
+                            continue
+                        tot = cost + sc + pen
+                        ks = (new_d, new_k, new_state)
+                        prev = next_beam.get(ks)
+                        if prev is None or tot < prev[0]:
+                            if new_node < 0:
+                                new_node = len(nodes)
+                                nodes.append((node_idx, bit, c))
+                            next_beam[ks] = (tot, new_node, new_tile0)
+
+                # On an indel step, allow non-carrier transition (e.g. M/W damaged into eligible AA)
+                for delta_d, pen in drift_steps[1:]:
+                    new_d = d + delta_d
+                    if new_d < -max_drift or new_d > max_drift:
+                        continue
+                    nxt_pos = 3 * (c + 1) + new_d
+                    if nxt_pos < 0 or nxt_pos > n_seq + 2:
+                        continue
+                    tot = cost + pen + 1.5 * sub_cost
+                    ks = (new_d, k, state)
+                    prev = next_beam.get(ks)
+                    if prev is None or tot < prev[0]:
+                        next_beam[ks] = (tot, node_idx, tile0_bits)
+            else:
+                base_c = (
+                    0.0
+                    if (is_terminal or aa in ("M", "W"))
+                    else (stop_penalty if aa == "*" else sub_cost)
+                )
+                indel_noncarrier_c = 0.0 if (is_terminal or aa in ("M", "W")) else 0.3 * sub_cost
+                for delta_d, pen in drift_steps:
+                    new_d = d + delta_d
+                    if new_d < -max_drift or new_d > max_drift:
+                        continue
+                    nxt_pos = 3 * (c + 1) + new_d
+                    if nxt_pos < 0 or nxt_pos > n_seq + 2:
+                        continue
+                    step_c = base_c if delta_d == 0 else indel_noncarrier_c
+                    tot = cost + step_c + pen
+                    ks = (new_d, k, state)
+                    prev = next_beam.get(ks)
+                    if prev is None or tot < prev[0]:
+                        next_beam[ks] = (tot, node_idx, tile0_bits)
+
+                # On an indel step, allow carrier transition (carrier damaged into M/W/*)
+                if not is_terminal and c >= min_codon_pos:
+                    for bit in (0, 1):
+                        sc = 0.4 * sub_cost
+                        if k >= n_bits:
+                            ref_bit = (tile0_bits >> (k % n_bits)) & 1
+                            if bit != ref_bit:
+                                sc += tile_mismatch_cost
+                            new_tile0 = tile0_bits
+                        else:
+                            new_tile0 = (tile0_bits | (1 << k)) if bit == 1 else tile0_bits
+                        new_k = k + 1
+                        new_state = ((state << 1) | bit) & _PREV_BITS_MASK
+                        new_node = -1
+                        for delta_d, pen in drift_steps[1:]:
+                            new_d = d + delta_d
+                            if new_d < -max_drift or new_d > max_drift:
+                                continue
+                            nxt_pos = 3 * (c + 1) + new_d
+                            if nxt_pos < 0 or nxt_pos > n_seq + 2:
+                                continue
+                            tot = cost + sc + pen
+                            ks = (new_d, new_k, new_state)
+                            prev = next_beam.get(ks)
+                            if prev is None or tot < prev[0]:
+                                if new_node < 0:
+                                    new_node = len(nodes)
+                                    nodes.append((node_idx, bit, c))
+                                next_beam[ks] = (tot, new_node, new_tile0)
+
+        if not next_beam:
+            break
+
+        beam = sorted(
+            (
+                (c_val, d_val, k_val, st_val, n_id, t0)
+                for (d_val, k_val, st_val), (c_val, n_id, t0) in next_beam.items()
+            ),
+            key=lambda x: x[0],
+        )[:beam_width]
+
+    if completed:
+        _, best_node, final_drift = min(completed, key=lambda x: x[0])
+    elif beam:
+        best_node = beam[0][4]
+        final_drift = beam[0][1]
+    else:
+        empty_bits, empty_confs = [0] * n_bits, [0.0] * n_bits
+        return (empty_bits, empty_confs, empty_meta) if return_metadata else (empty_bits, empty_confs)
+
+    raw_bits: List[int] = []
+    best_carriers: List[int] = []
+    cur = best_node
+    while cur > 0:
+        parent, b, carrier_c = nodes[cur]
+        raw_bits.append(b)
+        best_carriers.append(carrier_c)
+        cur = parent
+    raw_bits.reverse()
+    best_carriers.reverse()
+
+    votes = [0.0] * n_bits
+    counts = [0] * n_bits
+    for idx, b in enumerate(raw_bits):
+        m = idx % n_bits
+        votes[m] += 1.0 if b == 1 else -1.0
+        counts[m] += 1
+
+    final_bits = [1 if votes[i] > 0 else 0 for i in range(n_bits)]
+    confs = [abs(votes[i]) / counts[i] if counts[i] > 0 else 0.0 for i in range(n_bits)]
+    if return_metadata:
+        meta: Dict[str, Any] = {
+            "carriers": best_carriers,
+            "best_carriers": best_carriers,
+            "final_drift": final_drift,
+        }
+        return final_bits, confs, meta
     return final_bits, confs
