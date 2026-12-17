@@ -1,0 +1,333 @@
+{
+  "proteins": [
+    {
+      "file": "proteins/1BPI.pdb",
+      "pdbId": "1BPI",
+      "format": "pdb",
+      "totalAtoms": 637,
+      "heavyAtoms": 470,
+      "bytes": 81324,
+      "source": "https://files.rcsb.org/download/1BPI.pdb"
+    },
+    {
+      "file": "proteins/1CRN.pdb",
+      "pdbId": "1CRN",
+      "format": "pdb",
+      "totalAtoms": 327,
+      "heavyAtoms": 327,
+      "bytes": 49491,
+      "source": "https://files.rcsb.org/download/1CRN.pdb"
+    },
+    {
+      "file": "proteins/1CSP.pdb",
+      "pdbId": "1CSP",
+      "format": "pdb",
+      "totalAtoms": 545,
+      "heavyAtoms": 505,
+      "bytes": 70875,
+      "source": "https://files.rcsb.org/download/1CSP.pdb"
+    },
+    {
+      "file": "proteins/1EMA.pdb",
+      "pdbId": "1EMA",
+      "format": "pdb",
+      "totalAtoms": 1866,
+      "heavyAtoms": 1771,
+      "bytes": 190188,
+      "source": "https://files.rcsb.org/download/1EMA.pdb"
+    },
+    {
+      "file": "proteins/1ENH.pdb",
+      "pdbId": "1ENH",
+      "format": "pdb",
+      "totalAtoms": 499,
+      "heavyAtoms": 466,
+      "bytes": 63018,
+      "source": "https://files.rcsb.org/download/1ENH.pdb"
+    },
+    {
+      "file": "proteins/1L2Y.pdb",
+      "pdbId": "1L2Y",
+      "format": "pdb",
+      "totalAtoms": 11552,
+      "heavyAtoms": 5852,
+      "bytes": 959202,
+      "source": "https://files.rcsb.org/download/1L2Y.pdb"
+    },
+    {
+      "file": "proteins/1LYZ.cif",
+      "pdbId": "1LYZ",
+      "format": "mmcif",
+      "totalAtoms": 1102,
+      "heavyAtoms": 1001,
+      "bytes": 245475,
+      "source": "https://files.rcsb.org/download/1LYZ.cif"
+    },
+    {
+      "file": "proteins/1LYZ.pdb",
+      "pdbId": "1LYZ",
+      "format": "pdb",
+      "totalAtoms": 1102,
+      "heavyAtoms": 1001,
+      "bytes": 145962,
+      "source": "https://files.rcsb.org/download/1LYZ.pdb"
+    },
+    {
+      "file": "proteins/1MBN.pdb",
+      "pdbId": "1MBN",
+      "format": "pdb",
+      "totalAtoms": 1260,
+      "heavyAtoms": 1260,
+      "bytes": 147420,
+      "source": "https://files.rcsb.org/download/1MBN.pdb"
+    },
+    {
+      "file": "proteins/1SHG.pdb",
+      "pdbId": "1SHG",
+      "format": "pdb",
+      "totalAtoms": 472,
+      "heavyAtoms": 472,
+      "bytes": 61641,
+      "source": "https://files.rcsb.org/download/1SHG.pdb"
+    },
+    {
+      "file": "proteins/1TRZ.pdb",
+      "pdbId": "1TRZ",
+      "format": "pdb",
+      "totalAtoms": 926,
+      "heavyAtoms": 803,
+      "bytes": 130572,
+      "source": "https://files.rcsb.org/download/1TRZ.pdb"
+    },
+    {
+      "file": "proteins/1UBQ.cif",
+      "pdbId": "1UBQ",
+      "format": "mmcif",
+      "totalAtoms": 660,
+      "heavyAtoms": 602,
+      "bytes": 103220,
+      "source": "https://files.rcsb.org/download/1UBQ.cif"
+    },
+    {
+      "file": "proteins/1UBQ.pdb",
+      "pdbId": "1UBQ",
+      "format": "pdb",
+      "totalAtoms": 660,
+      "heavyAtoms": 602,
+      "bytes": 78570,
+      "source": "https://files.rcsb.org/download/1UBQ.pdb"
+    },
+    {
+      "file": "proteins/1VII.pdb",
+      "pdbId": "1VII",
+      "format": "pdb",
+      "totalAtoms": 596,
+      "heavyAtoms": 295,
+      "bytes": 62694,
+      "source": "https://files.rcsb.org/download/1VII.pdb"
+    },
+    {
+      "file": "proteins/2GB1.pdb",
+      "pdbId": "2GB1",
+      "format": "pdb",
+      "totalAtoms": 855,
+      "heavyAtoms": 436,
+      "bytes": 86103,
+      "source": "https://files.rcsb.org/download/2GB1.pdb"
+    },
+    {
+      "file": "proteins/3RN3.pdb",
+      "pdbId": "3RN3",
+      "format": "pdb",
+      "totalAtoms": 1069,
+      "heavyAtoms": 962,
+      "bytes": 123039,
+      "source": "https://files.rcsb.org/download/3RN3.pdb"
+    },
+    {
+      "file": "proteins/4HHB.pdb",
+      "pdbId": "4HHB",
+      "format": "pdb",
+      "totalAtoms": 4779,
+      "heavyAtoms": 4558,
+      "bytes": 473850,
+      "source": "https://files.rcsb.org/download/4HHB.pdb"
+    }
+  ],
+  "models": [
+    {
+      "file": "models/cancer_mlp_128_64_f16.safetensors",
+      "tensors": 6,
+      "params": 12354,
+      "bytes": 25252,
+      "metadata": {
+        "dataset": "sklearn.load_breast_cancer",
+        "arch": "30-128-64-2",
+        "dtype": "F16",
+        "test_accuracy": "0.9912"
+      }
+    },
+    {
+      "file": "models/cancer_mlp_64_32_f32.safetensors",
+      "tensors": 6,
+      "params": 4130,
+      "bytes": 17064,
+      "metadata": {
+        "dataset": "sklearn.load_breast_cancer",
+        "arch": "30-64-32-2",
+        "dtype": "F32",
+        "test_accuracy": "0.9912"
+      }
+    },
+    {
+      "file": "models/cancer_mlp_64_32_fp_helix.safetensors",
+      "tensors": 6,
+      "params": 4130,
+      "bytes": 17144,
+      "metadata": {
+        "dataset": "sklearn.load_breast_cancer",
+        "arch": "30-64-32-2",
+        "dtype": "F32",
+        "test_accuracy": "0.9912",
+        "fingerprinted": "true",
+        "owner": "HelixSign Lab",
+        "secret": "helixsign-test-dataset-key"
+      }
+    },
+    {
+      "file": "models/digits_mlp_128_64_f32.safetensors",
+      "tensors": 6,
+      "params": 17226,
+      "bytes": 69448,
+      "metadata": {
+        "dataset": "sklearn.load_digits",
+        "arch": "64-128-64-10",
+        "dtype": "F32",
+        "test_accuracy": "0.9917"
+      }
+    },
+    {
+      "file": "models/digits_mlp_256_128_f32.safetensors",
+      "tensors": 6,
+      "params": 50826,
+      "bytes": 203864,
+      "metadata": {
+        "dataset": "sklearn.load_digits",
+        "arch": "64-256-128-10",
+        "dtype": "F32",
+        "test_accuracy": "0.9722"
+      }
+    },
+    {
+      "file": "models/digits_mlp_32_16_f32.safetensors",
+      "tensors": 6,
+      "params": 2778,
+      "bytes": 11648,
+      "metadata": {
+        "dataset": "sklearn.load_digits",
+        "arch": "64-32-16-10",
+        "dtype": "F32",
+        "test_accuracy": "0.9556"
+      }
+    },
+    {
+      "file": "models/digits_mlp_64_32_bf16.safetensors",
+      "tensors": 6,
+      "params": 6570,
+      "bytes": 26824,
+      "metadata": {
+        "dataset": "sklearn.load_digits",
+        "arch": "64-64-32-10",
+        "dtype": "BF16",
+        "test_accuracy": "0.9500"
+      }
+    },
+    {
+      "file": "models/digits_mlp_64_32_f16.safetensors",
+      "tensors": 6,
+      "params": 6570,
+      "bytes": 13676,
+      "metadata": {
+        "dataset": "sklearn.load_digits",
+        "arch": "64-64-32-10",
+        "dtype": "F16",
+        "test_accuracy": "0.9500"
+      }
+    },
+    {
+      "file": "models/digits_mlp_64_32_f32.safetensors",
+      "tensors": 6,
+      "params": 6570,
+      "bytes": 26824,
+      "metadata": {
+        "dataset": "sklearn.load_digits",
+        "arch": "64-64-32-10",
+        "dtype": "F32",
+        "test_accuracy": "0.9500"
+      }
+    },
+    {
+      "file": "models/digits_mlp_64_32_fp_acme.safetensors",
+      "tensors": 6,
+      "params": 6570,
+      "bytes": 26904,
+      "metadata": {
+        "dataset": "sklearn.load_digits",
+        "arch": "64-64-32-10",
+        "dtype": "F32",
+        "test_accuracy": "0.9500",
+        "fingerprinted": "true",
+        "owner": "Acme Bio",
+        "secret": "helixsign-test-dataset-key"
+      }
+    },
+    {
+      "file": "models/iris_mlp_32_16_f32.safetensors",
+      "tensors": 6,
+      "params": 739,
+      "bytes": 3476,
+      "metadata": {
+        "dataset": "sklearn.load_iris",
+        "arch": "4-32-16-3",
+        "dtype": "F32",
+        "test_accuracy": "0.9667"
+      }
+    },
+    {
+      "file": "models/iris_mlp_64_32_f16.safetensors",
+      "tensors": 6,
+      "params": 2499,
+      "bytes": 5518,
+      "metadata": {
+        "dataset": "sklearn.load_iris",
+        "arch": "4-64-32-3",
+        "dtype": "F16",
+        "test_accuracy": "0.9333"
+      }
+    },
+    {
+      "file": "models/wine_mlp_48_24_f32.safetensors",
+      "tensors": 6,
+      "params": 1923,
+      "bytes": 8220,
+      "metadata": {
+        "dataset": "sklearn.load_wine",
+        "arch": "13-48-24-3",
+        "dtype": "F32",
+        "test_accuracy": "0.9444"
+      }
+    },
+    {
+      "file": "models/wine_mlp_64_32_bf16.safetensors",
+      "tensors": 6,
+      "params": 3075,
+      "bytes": 12836,
+      "metadata": {
+        "dataset": "sklearn.load_wine",
+        "arch": "13-64-32-3",
+        "dtype": "BF16",
+        "test_accuracy": "1.0000"
+      }
+    }
+  ]
+}
