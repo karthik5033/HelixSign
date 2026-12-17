@@ -44,7 +44,12 @@ export function MetricCard({
 
         {/* Value and Change Badge */}
         <div className="mt-3 flex items-center justify-between gap-3 flex-wrap">
-          <div className="min-w-0 text-2xl sm:text-[28px] font-semibold tracking-tight text-[#171717] font-mono leading-tight whitespace-nowrap">
+          <div
+            className={cn(
+              "min-w-0 font-semibold tracking-tight text-[#171717] font-mono leading-tight break-words",
+              String(value).length > 8 ? "text-xl sm:text-2xl" : "text-2xl sm:text-[28px] whitespace-nowrap",
+            )}
+          >
             {value}
           </div>
           {change && (

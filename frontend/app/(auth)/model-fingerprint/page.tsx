@@ -718,8 +718,8 @@ function ModelFingerprintContent() {
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
                 <MetricCard
                   title="Weights Changed"
-                  value={`${embedResult.stats.changedWeights} / ${embedResult.stats.weightCount}`}
-                  subtext={`${embedResult.stats.iterations} projection iters`}
+                  value={embedResult.stats.changedWeights.toLocaleString()}
+                  subtext={`of ${embedResult.stats.weightCount.toLocaleString()} (${embedResult.stats.iterations} iters)`}
                 />
                 <MetricCard
                   title="Max |Δw|"
