@@ -440,7 +440,7 @@ function MeshStegoContent() {
     : 0;
 
   return (
-    <div className="p-6 max-w-[1440px] mx-auto w-full space-y-6">
+    <div className="p-6 max-w-7xl mx-auto w-full space-y-6">
       {/* Header & Tab Strip */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#e5e7eb] pb-4">
         <div>
@@ -471,9 +471,9 @@ function MeshStegoContent() {
 
       {/* EMBED TAB */}
       {activeTab === "embed" && (
-        <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
           {/* Left: Input Panel */}
-          <div className="xl:col-span-3 space-y-4">
+          <div className="lg:col-span-4 xl:col-span-3 min-w-0 space-y-4">
             <Card className="border-[#e5e7eb] bg-white">
               <CardHeader className="pb-3">
                 <CardTitle className="text-sm font-semibold">1. Input Structure / Mesh</CardTitle>
@@ -628,7 +628,7 @@ function MeshStegoContent() {
           </div>
 
           {/* Center: 3D Structure / Mesh Viewer */}
-          <div className="xl:col-span-5 space-y-4">
+          <div className="lg:col-span-8 xl:col-span-5 min-w-0 space-y-4">
             <StructureViewer
               structure={
                 originalData && isStructure(originalData)
@@ -679,7 +679,7 @@ function MeshStegoContent() {
           </div>
 
           {/* Right: Result Stats & Fitness Verdict */}
-          <div className="xl:col-span-4 space-y-4">
+          <div className="lg:col-span-12 xl:col-span-4 min-w-0 space-y-4">
             {embedResult && fitness && verdict ? (
               <>
                 <div className="grid grid-cols-2 gap-3">
@@ -795,9 +795,9 @@ function MeshStegoContent() {
 
       {/* EXTRACT TAB */}
       {activeTab === "extract" && (
-        <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
           {/* Left: Suspect & Reference Inputs */}
-          <div className="xl:col-span-4 space-y-4">
+          <div className="lg:col-span-5 xl:col-span-4 min-w-0 space-y-4">
             <Card className="border-[#e5e7eb] bg-white">
               <CardHeader className="pb-3">
                 <CardTitle className="text-sm font-semibold">1. Suspect Structure / Mesh</CardTitle>
@@ -980,7 +980,7 @@ function MeshStegoContent() {
           </div>
 
           {/* Right: Decoder Results, Bit Grid, & Suspect Viewer */}
-          <div className="xl:col-span-8 space-y-4">
+          <div className="lg:col-span-7 xl:col-span-8 min-w-0 space-y-4">
             {!suspectData ? (
               <EmptyState
                 title="No suspect structure loaded"
@@ -996,7 +996,7 @@ function MeshStegoContent() {
                   </CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-4">
-                  <div className="grid grid-cols-12 gap-1">
+                  <div className="grid grid-cols-8 sm:grid-cols-12 gap-1">
                     {Array.from({ length: 96 }).map((_, i) => (
                       <div
                         key={i}
@@ -1129,7 +1129,7 @@ function MeshStegoContent() {
                     </div>
                   </CardHeader>
                   <CardContent>
-                    <div className="grid grid-cols-12 gap-1">
+                    <div className="grid grid-cols-8 sm:grid-cols-12 gap-1">
                       {verifyResult.bits.map((b, idx) => {
                         const erased = verifyResult.bitErased[idx];
                         const conf = verifyResult.bitConfidences[idx] ?? 0;
@@ -1225,7 +1225,7 @@ function MeshStegoContent() {
                 <div className="text-[11px] font-mono uppercase tracking-wider text-[#6b7280] mb-2">
                   Embed Path (Browser WebCrypto)
                 </div>
-                <div className="grid grid-cols-1 md:grid-cols-7 gap-2 items-stretch">
+                <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2 items-stretch">
                   {[
                     { step: "1. Secret", sub: "User passphrase", accent: false },
                     { step: "2. HKDF-SHA256", sub: "selection / dir / MAC keys", accent: true },
@@ -1240,7 +1240,7 @@ function MeshStegoContent() {
                       style={{ animationDelay: `${i * 180}ms` }}
                       className={`relative rounded-lg border p-2.5 flex flex-col justify-between transition-all ${
                         node.accent
-                          ? "border-[#f97316]/60 bg-[#fff7ed] animate-pulse"
+                          ? "border-[#f97316] bg-[#fff7ed]"
                           : "border-[#e5e7eb] bg-[#fafafa]"
                       }`}
                     >
@@ -1255,7 +1255,7 @@ function MeshStegoContent() {
                 <div className="text-[11px] font-mono uppercase tracking-wider text-[#6b7280] mb-2">
                   Verify Path (Blind or Reference-Aligned)
                 </div>
-                <div className="grid grid-cols-1 md:grid-cols-5 gap-2 items-stretch">
+                <div className="grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-5 gap-2 items-stretch">
                   {[
                     { step: "1. Suspect Structure", sub: "PDB / mmCIF / OBJ / STL" },
                     { step: "2. Optional Kabsch", sub: "3x3 SVD pose alignment if ref given" },
@@ -1312,7 +1312,7 @@ function MeshStegoContent() {
 
       {activeTab === "settings" && (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-          <Card className="lg:col-span-7 border-[#e5e7eb] bg-white">
+          <Card className="lg:col-span-7 min-w-0 border-[#e5e7eb] bg-white">
             <CardHeader className="pb-3 border-b border-[#e5e7eb]">
               <CardTitle className="text-sm flex items-center gap-2">
                 <Sliders className="w-4 h-4 text-[#f97316]" />
@@ -1442,7 +1442,7 @@ function MeshStegoContent() {
             </CardContent>
           </Card>
 
-          <Card className="lg:col-span-5 border-[#e5e7eb] bg-white">
+          <Card className="lg:col-span-5 min-w-0 border-[#e5e7eb] bg-white">
             <CardHeader className="pb-3 border-b border-[#e5e7eb]">
               <CardTitle className="text-sm">Active Configuration</CardTitle>
               <CardDescription className="text-xs">Current lattice &amp; carrier bounds</CardDescription>

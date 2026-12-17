@@ -544,7 +544,7 @@ function ModelFingerprintContent() {
   const selectedAttackRow = selectedAttackIdx !== null ? attackRows[selectedAttackIdx] ?? null : null;
 
   return (
-    <div className="p-6 max-w-7xl mx-auto space-y-6">
+    <div className="p-6 max-w-7xl mx-auto w-full space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#e5e7eb] pb-4">
         <div>
           <div className="flex items-center gap-2">
@@ -587,7 +587,7 @@ function ModelFingerprintContent() {
       {/* TAB 1: EMBED */}
       {activeTab === "embed" && (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-          <div className="lg:col-span-4 space-y-4">
+          <div className="lg:col-span-4 min-w-0 space-y-4">
             <Card className="border-[#e5e7eb] bg-white">
               <CardHeader className="pb-3 border-b border-[#e5e7eb]">
                 <CardTitle className="text-sm flex items-center gap-2">
@@ -705,7 +705,7 @@ function ModelFingerprintContent() {
             </Card>
           </div>
 
-          <div className="lg:col-span-8 space-y-4">
+          <div className="lg:col-span-8 min-w-0 space-y-4">
             <NetworkViewer3D
               file={embedResult?.file ?? baselineFile}
               baselineFile={baselineFile}
@@ -778,7 +778,7 @@ function ModelFingerprintContent() {
       {/* TAB 2: VERIFY */}
       {activeTab === "verify" && (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-          <Card className="lg:col-span-4 border-[#e5e7eb] bg-white">
+          <Card className="lg:col-span-4 min-w-0 border-[#e5e7eb] bg-white">
             <CardHeader className="pb-3 border-b border-[#e5e7eb]">
               <CardTitle className="text-sm flex items-center gap-2">
                 <ShieldCheck className="w-4 h-4 text-[#f97316]" />
@@ -880,7 +880,7 @@ function ModelFingerprintContent() {
             </CardContent>
           </Card>
 
-          <div className="lg:col-span-8 space-y-4">
+          <div className="lg:col-span-8 min-w-0 space-y-4">
             {!verifyResult ? (
               <Card className="border-[#e5e7eb] bg-white">
                 <CardContent className="py-10 space-y-3">
@@ -942,7 +942,7 @@ function ModelFingerprintContent() {
                     </div>
                   </CardHeader>
                   <CardContent>
-                    <div className="grid grid-cols-16 gap-1">
+                    <div className="grid grid-cols-8 sm:grid-cols-16 gap-1">
                       {verifyResult.bits.map((b, i) => (
                         <div
                           key={i}
@@ -1151,7 +1151,7 @@ function ModelFingerprintContent() {
               </CardDescription>
             </CardHeader>
             <CardContent className="pt-5">
-              <div className="grid grid-cols-1 md:grid-cols-5 gap-2">
+              <div className="grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-5 gap-2">
                 {[
                   { step: "1. Secret", sub: "User passphrase", accent: false },
                   { step: "2. HKDF-SHA256", sub: "projKey + macKey", accent: true },

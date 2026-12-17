@@ -150,13 +150,13 @@ export function TensorHeatmap({ original, fingerprinted }: TensorHeatmapProps) {
             { label: "Fingerprinted", ref: fpRef },
             { label: `|Δw| × ${amplify} (Exaggerated)`, ref: deltaRef },
           ].map((panel) => (
-            <div key={panel.label} className="space-y-1">
+            <div key={panel.label} className="space-y-1 min-w-0">
               <div className="text-[11px] font-mono text-[#6b7280]">{panel.label}</div>
               <div className="border border-[#e5e7eb] rounded bg-[#fafafa] p-1 flex items-center justify-center">
                 <canvas
                   ref={panel.ref}
                   style={{ imageRendering: "pixelated" }}
-                  className="w-full h-36 object-contain"
+                  className="w-full max-w-full h-36 object-contain"
                 />
               </div>
             </div>

@@ -44,7 +44,7 @@ export default function ProductsPage() {
             Explore Our Watermarking &amp; Steganography Products
           </h1>
           <p className="text-sm text-[#6b7280] max-w-2xl">
-            Choose a workspace below to embed error-corrected ownership watermarks into biological DNA sequences or digital images &amp; files.
+            Choose a workspace below to embed cryptographic ownership watermarks into DNA sequences, 3D protein/CAD structures, AI model weights, or media files.
           </p>
         </div>
 
@@ -119,7 +119,7 @@ export default function ProductsPage() {
             <h2 className="text-base font-semibold text-[#171717]">New Products (Beta)</h2>
             <span className="text-[11px] font-mono text-[#6b7280]">More formats coming soon</span>
           </div>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <Card className="flex flex-col justify-between bg-[#ffffff]">
               <CardHeader className="pb-3 border-b border-[#e5e7eb]">
                 <div className="flex items-center justify-between">
