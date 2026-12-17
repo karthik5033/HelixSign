@@ -568,8 +568,16 @@ export interface ExtractOptions {
   expectedOwner?: string;
 }
 
+export interface AlignmentDiagnostics {
+  rotationAngleDeg: number;
+  translation: Point3;
+  rmsdAfterSuperposition: number;
+}
+
 export interface ExtractResult {
   bits: (0 | 1)[];
+  bitConfidences: number[];
+  bitErased: boolean[];
   payload: Uint8Array;
   macValid: boolean;
   ownerIdMatches: boolean;
@@ -577,7 +585,10 @@ export interface ExtractResult {
   confidence: number;
   carriersFound: number;
   carriersExpected: number;
+  foundCarrierKeys: string[];
+  missingCarrierKeys: string[];
   mode: "blind" | "aligned";
+  alignment?: AlignmentDiagnostics;
 }
 
 export type VerifyVerdict = "VERIFIED" | "NOT_FOUND" | "TAMPERED";
@@ -626,6 +637,7 @@ export async function extract(
 
   let mode: "blind" | "aligned" = "blind";
   let transform: ((x: number, y: number, z: number) => Point3) | null = null;
+  let alignment: AlignmentDiagnostics | undefined;
   let carrierBasis = suspectList;
 
   if (options.reference) {
@@ -644,6 +656,15 @@ export async function extract(
     if (matchedP.length >= 3) {
       const k = kabsch(matchedP, matchedQ);
       transform = k.apply;
+      const tr = k.rotation[0][0] + k.rotation[1][1] + k.rotation[2][2];
+      const cosAng = Math.max(-1, Math.min(1, (tr - 1) / 2));
+      const rotationAngleDeg = (Math.acos(cosAng) * 180) / Math.PI;
+      const [rx, ry, rz] = k.apply(0, 0, 0);
+      alignment = {
+        rotationAngleDeg,
+        translation: [rx, ry, rz],
+        rmsdAfterSuperposition: rmsdAfterSuperposition(matchedP, matchedQ),
+      };
     }
   }
 
@@ -663,14 +684,21 @@ export async function extract(
 
   const softSum = new Float64Array(MESH_PAYLOAD_BITS);
   const hardVotes: (0 | 1)[][] = Array.from({ length: MESH_PAYLOAD_BITS }, () => []);
+  const bitMargins: number[][] = Array.from({ length: MESH_PAYLOAD_BITS }, () => []);
+  const foundCarrierKeys: string[] = [];
+  const missingCarrierKeys: string[] = [];
   let carriersFound = 0;
   let marginSum = 0;
 
   for (let c = 0; c < chosen.length; c++) {
     const item = chosen[c];
     const rawPt = suspectMap.get(item.key);
-    if (!rawPt) continue; // missing atom/vertex -> erasure
+    if (!rawPt) {
+      missingCarrierKeys.push(item.key);
+      continue; // missing atom/vertex -> erasure
+    }
 
+    foundCarrierKeys.push(item.key);
     carriersFound++;
     const [px, py, pz] = transform ? transform(rawPt[0], rawPt[1], rawPt[2]) : rawPt;
     const bitIndex = Math.floor(c / repetition);
@@ -685,15 +713,28 @@ export async function extract(
     const soft = d0 - d1; // >0 favors 1, <0 favors 0
     softSum[bitIndex] += soft;
     hardVotes[bitIndex].push(d1 < d0 ? 1 : 0);
-    marginSum += Math.min(1, Math.abs(soft) / (delta / 2));
+    const normMargin = Math.min(1, Math.abs(soft) / (delta / 2));
+    bitMargins[bitIndex].push(normMargin);
+    marginSum += normMargin;
   }
 
   const bits: (0 | 1)[] = [];
+  const bitConfidences: number[] = [];
+  const bitErased: boolean[] = [];
   let disagreements = 0;
   for (let b = 0; b < MESH_PAYLOAD_BITS; b++) {
     const bit: 0 | 1 = softSum[b] > 0 ? 1 : 0;
     bits.push(bit);
-    for (const v of hardVotes[b]) {
+    const votes = hardVotes[b];
+    if (votes.length === 0) {
+      bitErased.push(true);
+      bitConfidences.push(0);
+    } else {
+      bitErased.push(false);
+      const meanM = bitMargins[b].reduce((s, v) => s + v, 0) / votes.length;
+      bitConfidences.push(Math.max(0, Math.min(1, meanM)));
+    }
+    for (const v of votes) {
       if (v !== bit) disagreements++;
     }
   }
@@ -726,6 +767,8 @@ export async function extract(
 
   return {
     bits,
+    bitConfidences,
+    bitErased,
     payload,
     macValid,
     ownerIdMatches,
@@ -733,7 +776,10 @@ export async function extract(
     confidence,
     carriersFound,
     carriersExpected,
+    foundCarrierKeys,
+    missingCarrierKeys,
     mode,
+    alignment,
   };
 }
 

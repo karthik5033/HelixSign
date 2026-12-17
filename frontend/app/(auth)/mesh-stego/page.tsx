@@ -4,6 +4,7 @@ import React, { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import {
   Activity,
+  AlertTriangle,
   Box,
   CheckCircle2,
   Copy,
@@ -13,7 +14,9 @@ import {
   FileCode2,
   KeyRound,
   Layers,
+  Play,
   RefreshCw,
+  ShieldAlert,
   ShieldCheck,
   Sliders,
   Upload,
@@ -40,7 +43,7 @@ import {
   type StructureFormat,
 } from "@/lib/structureFormats";
 import { SAMPLE_STRUCTURES } from "@/lib/sampleStructures";
-import { DEFAULT_QIM_DELTA, embed, type CarrierRecord, type EmbedResult } from "@/lib/meshStego";
+import { DEFAULT_QIM_DELTA, embed, verify, type CarrierRecord, type EmbedResult, type VerifyResult } from "@/lib/meshStego";
 import { compare, fitnessVerdict, type FitnessMetrics, type FitnessVerdict } from "@/lib/structureFitness";
 
 type ActiveTab = "embed" | "extract" | "analysis" | "architecture" | "settings";
@@ -132,6 +135,22 @@ function MeshStegoContent() {
   const [viewerMode, setViewerMode] = useState<ViewerMode>("structure");
   const [copiedPayload, setCopiedPayload] = useState<boolean>(false);
 
+  // Extract tab & Analysis handoff state
+  const suspectInputRef = useRef<HTMLInputElement>(null);
+  const refInputRef = useRef<HTMLInputElement>(null);
+  const [attackedData, setAttackedData] = useState<{ name: string; data: Structure | Mesh } | null>(null);
+  const [suspectName, setSuspectName] = useState<string>("");
+  const [suspectData, setSuspectData] = useState<Structure | Mesh | null>(null);
+  const [refName, setRefName] = useState<string>("");
+  const [refData, setRefData] = useState<Structure | Mesh | null>(null);
+  const [extractOwner, setExtractOwner] = useState<string>("Acme Bio");
+  const [extractSecret, setExtractSecret] = useState<string>("helixsign-mesh-demo-key");
+  const [showExtractSecret, setShowExtractSecret] = useState<boolean>(false);
+  const [isExtracting, setIsExtracting] = useState<boolean>(false);
+  const [extractError, setExtractError] = useState<string | null>(null);
+  const [verifyResult, setVerifyResult] = useState<VerifyResult | null>(null);
+  const [extractViewerMode, setExtractViewerMode] = useState<ViewerMode>("carriers");
+
   // Load default 1CRN sample on mount
   useEffect(() => {
     void loadSample(SAMPLE_STRUCTURES[0].file, SAMPLE_STRUCTURES[0].format);
@@ -211,6 +230,11 @@ function MeshStegoContent() {
       setVerdict(v);
       setFingerprintHex(fp);
       setViewerMode("carriers");
+      setSuspectData(res.stamped);
+      setSuspectName(`${sourceName.replace(/\.[^.]+$/, "")}.stamped.${sourceFormat === "mmcif" ? "cif" : sourceFormat}`);
+      setExtractOwner(owner.trim());
+      setExtractSecret(secret);
+      setVerifyResult(null);
     } catch (err) {
       setEmbedError(err instanceof Error ? err.message : "Embedding failed.");
     } finally {
@@ -260,6 +284,92 @@ function MeshStegoContent() {
     a.click();
     URL.revokeObjectURL(url);
   }
+
+  async function handleSuspectFile(file: File) {
+    setExtractError(null);
+    if (file.size > MAX_FILE_BYTES) {
+      setExtractError(`File too large (${(file.size / (1024 * 1024)).toFixed(1)} MB). Max allowed is 10 MB.`);
+      return;
+    }
+    try {
+      const text = await file.text();
+      const fmt = detectFormat(file.name, text);
+      if (fmt === "unknown") {
+        setExtractError("Unsupported format. Upload a .pdb, .cif/.mmcif, .obj, or ASCII .stl file.");
+        return;
+      }
+      setSuspectData(parseByFormat(text, fmt));
+      setSuspectName(file.name);
+      setVerifyResult(null);
+    } catch (err) {
+      setExtractError(err instanceof Error ? err.message : "Failed to parse suspect file.");
+    }
+  }
+
+  async function handleReferenceFile(file: File) {
+    setExtractError(null);
+    if (file.size > MAX_FILE_BYTES) {
+      setExtractError(`Reference too large (${(file.size / (1024 * 1024)).toFixed(1)} MB). Max allowed is 10 MB.`);
+      return;
+    }
+    try {
+      const text = await file.text();
+      const fmt = detectFormat(file.name, text);
+      if (fmt === "unknown") {
+        setExtractError("Unsupported reference format.");
+        return;
+      }
+      setRefData(parseByFormat(text, fmt));
+      setRefName(file.name);
+      setVerifyResult(null);
+    } catch (err) {
+      setExtractError(err instanceof Error ? err.message : "Failed to parse reference file.");
+    }
+  }
+
+  async function handleRunDecoder() {
+    if (!suspectData) return;
+    if (!extractSecret.trim() || !extractOwner.trim()) {
+      setExtractError("Owner name and secret key are required to decode.");
+      return;
+    }
+    setIsExtracting(true);
+    setExtractError(null);
+    try {
+      const res = await verify(suspectData, {
+        owner: extractOwner.trim(),
+        secret: extractSecret,
+        delta,
+        reference: refData ?? undefined,
+      });
+      setVerifyResult(res);
+      setExtractViewerMode("carriers");
+    } catch (err) {
+      setExtractError(err instanceof Error ? err.message : "Decoding failed.");
+    } finally {
+      setIsExtracting(false);
+    }
+  }
+
+  const foundCarrierSet = useMemo(
+    () => (verifyResult ? new Set(verifyResult.foundCarrierKeys) : undefined),
+    [verifyResult],
+  );
+  const missingCarrierSet = useMemo(
+    () => (verifyResult ? new Set(verifyResult.missingCarrierKeys) : undefined),
+    [verifyResult],
+  );
+
+  const decodedTimestampStr = useMemo(() => {
+    if (!verifyResult) return "—";
+    const dv = new DataView(
+      verifyResult.payload.buffer,
+      verifyResult.payload.byteOffset,
+      verifyResult.payload.byteLength,
+    );
+    const mins = dv.getUint32(4, false);
+    return new Date(mins * 60000).toISOString().replace("T", " ").slice(0, 16) + " UTC";
+  }, [verifyResult]);
 
   const carrierKeys = useMemo(
     () => (embedResult ? new Set(embedResult.carriers.map((c: CarrierRecord) => c.key)) : undefined),
@@ -631,18 +741,392 @@ function MeshStegoContent() {
         </div>
       )}
 
-      {/* Placeholder tabs to be expanded in follow-up tasks */}
+      {/* EXTRACT TAB */}
       {activeTab === "extract" && (
-        <Card className="border-[#e5e7eb] bg-white">
-          <CardHeader>
-            <CardTitle className="text-sm">Extract &amp; Kabsch Verify</CardTitle>
-            <CardDescription className="text-xs">
-              {embedResult
-                ? `Last stamped structure (${sourceName}) is buffered in session state for blind or reference-aligned verification.`
-                : "Embed a structure first or upload a suspect file to verify."}
-            </CardDescription>
-          </CardHeader>
-        </Card>
+        <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
+          {/* Left: Suspect & Reference Inputs */}
+          <div className="xl:col-span-4 space-y-4">
+            <Card className="border-[#e5e7eb] bg-white">
+              <CardHeader className="pb-3">
+                <CardTitle className="text-sm font-semibold">1. Suspect Structure / Mesh</CardTitle>
+                <CardDescription className="text-xs">
+                  Upload a suspect file or reuse the last stamped / attacked copy.
+                </CardDescription>
+              </CardHeader>
+              <CardContent className="space-y-3">
+                <div className="flex flex-wrap gap-2">
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    onClick={() => suspectInputRef.current?.click()}
+                    className="h-8 text-xs gap-1.5"
+                  >
+                    <Upload className="w-3.5 h-3.5" />
+                    Upload file
+                  </Button>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    disabled={!embedResult}
+                    onClick={() => {
+                      if (!embedResult) return;
+                      setSuspectData(embedResult.stamped);
+                      setSuspectName(`${sourceName.replace(/\.[^.]+$/, "")}.stamped`);
+                      setVerifyResult(null);
+                    }}
+                    className="h-8 text-xs"
+                  >
+                    Use last stamped
+                  </Button>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    disabled={!attackedData}
+                    onClick={() => {
+                      if (!attackedData) return;
+                      setSuspectData(attackedData.data);
+                      setSuspectName(attackedData.name);
+                      setVerifyResult(null);
+                    }}
+                    className="h-8 text-xs"
+                  >
+                    Use attacked copy from Analysis
+                  </Button>
+                </div>
+                <input
+                  ref={suspectInputRef}
+                  type="file"
+                  accept=".pdb,.ent,.cif,.mmcif,.obj,.stl"
+                  className="hidden"
+                  onChange={(e) => {
+                    const f = e.target.files?.[0];
+                    if (f) void handleSuspectFile(f);
+                  }}
+                />
+                <div className="rounded-lg border border-[#e5e7eb] bg-[#fafafa] px-3 py-2 text-xs font-mono text-[#171717]">
+                  {suspectData ? `Suspect: ${suspectName}` : "No suspect loaded"}
+                </div>
+              </CardContent>
+            </Card>
+
+            <Card className="border-[#e5e7eb] bg-white">
+              <CardHeader className="pb-3">
+                <CardTitle className="text-sm font-semibold">2. Verification Key &amp; Reference</CardTitle>
+                <CardDescription className="text-xs">
+                  Providing the original reference enables Kabsch superposition, making verification invariant to arbitrary 3D rotation and translation.
+                </CardDescription>
+              </CardHeader>
+              <CardContent className="space-y-3">
+                <div className="space-y-1">
+                  <label className="text-xs font-medium text-[#171717]">Expected Owner</label>
+                  <Input
+                    value={extractOwner}
+                    onChange={(e) => setExtractOwner(e.target.value)}
+                    className="h-8 text-xs"
+                  />
+                </div>
+                <div className="space-y-1">
+                  <label className="text-xs font-medium text-[#171717]">Secret Key</label>
+                  <div className="relative">
+                    <Input
+                      type={showExtractSecret ? "text" : "password"}
+                      value={extractSecret}
+                      onChange={(e) => setExtractSecret(e.target.value)}
+                      className="h-8 text-xs pr-8 font-mono"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowExtractSecret((v) => !v)}
+                      className="absolute right-2 top-1/2 -translate-y-1/2 text-[#6b7280] hover:text-[#171717] cursor-pointer"
+                    >
+                      {showExtractSecret ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
+                    </button>
+                  </div>
+                </div>
+
+                <div className="pt-1 space-y-2 border-t border-[#f3f4f6]">
+                  <label className="text-xs font-medium text-[#171717] block">
+                    Optional Reference Original (Aligned Mode)
+                  </label>
+                  <div className="flex flex-wrap gap-2">
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      onClick={() => refInputRef.current?.click()}
+                      className="h-7 text-[11px]"
+                    >
+                      Upload reference
+                    </Button>
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      disabled={!originalData}
+                      onClick={() => {
+                        if (!originalData) return;
+                        setRefData(originalData);
+                        setRefName(sourceName);
+                        setVerifyResult(null);
+                      }}
+                      className="h-7 text-[11px]"
+                    >
+                      Use last original
+                    </Button>
+                    {refData && (
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        onClick={() => {
+                          setRefData(null);
+                          setRefName("");
+                          setVerifyResult(null);
+                        }}
+                        className="h-7 text-[11px]"
+                      >
+                        Clear (Blind)
+                      </Button>
+                    )}
+                  </div>
+                  <input
+                    ref={refInputRef}
+                    type="file"
+                    accept=".pdb,.ent,.cif,.mmcif,.obj,.stl"
+                    className="hidden"
+                    onChange={(e) => {
+                      const f = e.target.files?.[0];
+                      if (f) void handleReferenceFile(f);
+                    }}
+                  />
+                  <div className="text-[11px] font-mono text-[#6b7280]">
+                    Mode: {refData ? `Aligned (${refName})` : "Blind (no reference)"}
+                  </div>
+                </div>
+
+                {extractError && (
+                  <div className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700">
+                    {extractError}
+                  </div>
+                )}
+
+                <Button
+                  type="button"
+                  onClick={() => void handleRunDecoder()}
+                  disabled={!suspectData || isExtracting}
+                  className="w-full h-9 text-xs bg-[#171717] hover:bg-[#262626] text-white gap-1.5"
+                >
+                  <Play className="w-3.5 h-3.5" />
+                  {isExtracting ? "Decoding..." : "Run decoder"}
+                </Button>
+              </CardContent>
+            </Card>
+          </div>
+
+          {/* Right: Decoder Results, Bit Grid, & Suspect Viewer */}
+          <div className="xl:col-span-8 space-y-4">
+            {!suspectData ? (
+              <EmptyState
+                title="No suspect structure loaded"
+                description="Upload a suspect .pdb, .cif, .obj, or .stl file on the left, or click Use last stamped to run blind or Kabsch-aligned extraction."
+                icon={<ShieldCheck className="w-6 h-6" />}
+              />
+            ) : !verifyResult ? (
+              <Card className="border-[#e5e7eb] bg-white">
+                <CardHeader className="pb-3">
+                  <CardTitle className="text-sm font-semibold">96-bit QIM Decoder Preview</CardTitle>
+                  <CardDescription className="text-xs">
+                    This diagram is only an illustration. Run the decoder to replay the real verification on your file.
+                  </CardDescription>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                  <div className="grid grid-cols-12 gap-1">
+                    {Array.from({ length: 96 }).map((_, i) => (
+                      <div
+                        key={i}
+                        className="h-5 rounded border border-[#e5e7eb] bg-[#fafafa] flex items-center justify-center font-mono text-[10px] text-[#a1a1aa]"
+                      >
+                        ·
+                      </div>
+                    ))}
+                  </div>
+                  <div className="flex items-center justify-between pt-2">
+                    <span className="text-xs text-[#6b7280]">
+                      Ready to decode <span className="font-mono text-[#171717]">{suspectName}</span>
+                    </span>
+                    <Button
+                      type="button"
+                      size="sm"
+                      onClick={() => void handleRunDecoder()}
+                      disabled={isExtracting}
+                      className="h-8 text-xs bg-[#171717] text-white gap-1.5"
+                    >
+                      <Play className="w-3.5 h-3.5" />
+                      Run decoder
+                    </Button>
+                  </div>
+                </CardContent>
+              </Card>
+            ) : (
+              <>
+                {/* Verdict Banner */}
+                <div
+                  className={`rounded-xl border p-4 flex flex-wrap items-center justify-between gap-4 ${
+                    verifyResult.verdict === "VERIFIED"
+                      ? "border-emerald-200 bg-emerald-50 text-emerald-900"
+                      : verifyResult.verdict === "TAMPERED"
+                      ? "border-amber-200 bg-amber-50 text-amber-900"
+                      : "border-[#e5e7eb] bg-[#fafafa] text-[#52525b]"
+                  }`}
+                >
+                  <div className="flex items-start gap-3">
+                    {verifyResult.verdict === "VERIFIED" ? (
+                      <ShieldCheck className="w-5 h-5 text-emerald-600 mt-0.5 shrink-0" />
+                    ) : verifyResult.verdict === "TAMPERED" ? (
+                      <AlertTriangle className="w-5 h-5 text-amber-600 mt-0.5 shrink-0" />
+                    ) : (
+                      <ShieldAlert className="w-5 h-5 text-[#6b7280] mt-0.5 shrink-0" />
+                    )}
+                    <div>
+                      <div className="text-sm font-semibold tracking-tight">
+                        Verdict: {verifyResult.verdict}
+                      </div>
+                      <p className="text-xs mt-0.5 opacity-90">{verifyResult.reason}</p>
+                    </div>
+                  </div>
+                  <span className="px-2.5 py-1 rounded-md border border-current/20 font-mono text-[11px] uppercase">
+                    {verifyResult.mode === "aligned" ? "Kabsch-aligned" : "Blind"}
+                  </span>
+                </div>
+
+                {/* Metrics Grid */}
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                  <MetricCard
+                    title="Decoded Owner ID"
+                    value={`0x${toHex(verifyResult.payload.subarray(0, 4))}`}
+                    subtext={verifyResult.ownerIdMatches ? "Matches expected" : "Owner mismatch"}
+                  />
+                  <MetricCard
+                    title="MAC Valid"
+                    value={verifyResult.macValid ? "YES" : "NO"}
+                    subtext={`BER ${(verifyResult.bitErrorRate * 100).toFixed(1)}%`}
+                  />
+                  <MetricCard
+                    title="Carriers Found"
+                    value={`${verifyResult.carriersFound}/${verifyResult.carriersExpected}`}
+                    subtext={`${verifyResult.missingCarrierKeys.length} erased`}
+                  />
+                  <MetricCard
+                    title="Confidence"
+                    value={`${(verifyResult.confidence * 100).toFixed(1)}%`}
+                    subtext={decodedTimestampStr}
+                  />
+                </div>
+
+                {/* Confidence Gauge & Aligned Diagnostics */}
+                <Card className="border-[#e5e7eb] bg-white">
+                  <CardContent className="p-4 space-y-3">
+                    <div className="flex items-center justify-between text-xs">
+                      <span className="font-medium text-[#171717]">Soft Lattice Confidence</span>
+                      <span className="font-mono text-[#6b7280]">
+                        {(verifyResult.confidence * 100).toFixed(1)}% · Timestamp: {decodedTimestampStr}
+                      </span>
+                    </div>
+                    <div className="h-2 w-full rounded-full bg-[#f4f4f5] overflow-hidden">
+                      <div
+                        className="h-full bg-[#f97316] transition-all"
+                        style={{ width: `${Math.round(verifyResult.confidence * 100)}%` }}
+                      />
+                    </div>
+                    {verifyResult.mode === "aligned" && verifyResult.alignment && (
+                      <div className="pt-2 border-t border-[#f3f4f6] grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs font-mono text-[#4b5563]">
+                        <div>
+                          Rotation: <span className="text-[#171717]">{verifyResult.alignment.rotationAngleDeg.toFixed(2)}°</span>
+                        </div>
+                        <div>
+                          Translation:{" "}
+                          <span className="text-[#171717]">
+                            [{verifyResult.alignment.translation.map((v) => v.toFixed(2)).join(", ")}] Å
+                          </span>
+                        </div>
+                        <div>
+                          Superposed RMSD:{" "}
+                          <span className="text-[#171717]">
+                            {verifyResult.alignment.rmsdAfterSuperposition.toFixed(5)} Å
+                          </span>
+                        </div>
+                      </div>
+                    )}
+                  </CardContent>
+                </Card>
+
+                {/* 96-bit Grid Visual */}
+                <Card className="border-[#e5e7eb] bg-white">
+                  <CardHeader className="pb-2">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <CardTitle className="text-xs font-semibold uppercase tracking-wider text-[#171717]">
+                        96-Bit Payload Grid (Coloured by Soft Confidence, Erasures Hatched)
+                      </CardTitle>
+                      <span className="text-[11px] font-mono text-[#6b7280]">
+                        Payload: 0x{toHex(verifyResult.payload)}
+                      </span>
+                    </div>
+                  </CardHeader>
+                  <CardContent>
+                    <div className="grid grid-cols-12 gap-1">
+                      {verifyResult.bits.map((b, idx) => {
+                        const erased = verifyResult.bitErased[idx];
+                        const conf = verifyResult.bitConfidences[idx] ?? 0;
+                        return (
+                          <div
+                            key={idx}
+                            title={`Bit ${idx}: ${erased ? "ERASED" : `${b} (conf ${(conf * 100).toFixed(0)}%)`}`}
+                            style={
+                              erased
+                                ? {
+                                    backgroundImage:
+                                      "repeating-linear-gradient(45deg, #fee2e2, #fee2e2 3px, #fecaca 3px, #fecaca 6px)",
+                                  }
+                                : {
+                                    backgroundColor:
+                                      b === 1
+                                        ? `rgba(249, 115, 22, ${0.2 + 0.75 * conf})`
+                                        : `rgba(23, 23, 23, ${0.1 + 0.65 * conf})`,
+                                  }
+                            }
+                            className={`h-6 rounded border text-[10px] font-mono flex items-center justify-center ${
+                              erased
+                                ? "border-red-300 text-red-700"
+                                : b === 1 || conf > 0.6
+                                ? "border-black/10 text-white font-semibold"
+                                : "border-[#e5e7eb] text-[#171717]"
+                            }`}
+                          >
+                            {erased ? "?" : b}
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </CardContent>
+                </Card>
+
+                {/* Suspect 3D Viewer */}
+                <StructureViewer
+                  structure={isStructure(suspectData) ? suspectData : null}
+                  mesh={!isStructure(suspectData) ? suspectData : null}
+                  carrierKeys={foundCarrierSet}
+                  missingCarrierKeys={missingCarrierSet}
+                  carrierFoundColor="#16a34a"
+                  mode={extractViewerMode}
+                  onModeChange={setExtractViewerMode}
+                />
+              </>
+            )}
+          </div>
+        </div>
       )}
 
       {activeTab === "analysis" && (

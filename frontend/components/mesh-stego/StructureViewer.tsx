@@ -14,6 +14,8 @@ export interface StructureViewerProps {
   mesh?: Mesh | null;
   comparison?: Structure | Mesh | null;
   carrierKeys?: Set<string> | string[];
+  missingCarrierKeys?: Set<string> | string[];
+  carrierFoundColor?: string;
   perAtomDisplacement?: Float32Array | null;
   mode?: ViewerMode;
   onModeChange?: (mode: ViewerMode) => void;
@@ -105,6 +107,8 @@ export function StructureViewer({
   mesh,
   comparison,
   carrierKeys,
+  missingCarrierKeys,
+  carrierFoundColor,
   perAtomDisplacement,
   mode: controlledMode,
   onModeChange,
@@ -142,6 +146,11 @@ export function StructureViewer({
     if (!carrierKeys) return new Set<string>();
     return carrierKeys instanceof Set ? carrierKeys : new Set(carrierKeys);
   }, [carrierKeys]);
+
+  const missingSet = useMemo(() => {
+    if (!missingCarrierKeys) return new Set<string>();
+    return missingCarrierKeys instanceof Set ? missingCarrierKeys : new Set(missingCarrierKeys);
+  }, [missingCarrierKeys]);
 
   const maxDisp = useMemo(() => {
     if (!perAtomDisplacement || perAtomDisplacement.length === 0) return 0.006;
@@ -251,7 +260,15 @@ export function StructureViewer({
         atomMesh.setMatrixAt(i, tmpMat);
 
         if (mode === "carriers") {
-          tmpColor.set(isCar ? "#f97316" : isDark ? "#334155" : "#d4d4d8");
+          tmpColor.set(
+            missingSet.has(key)
+              ? "#ef4444"
+              : isCar
+              ? (carrierFoundColor ?? "#f97316")
+              : isDark
+              ? "#334155"
+              : "#d4d4d8",
+          );
         } else if (mode === "displacement heatmap") {
           heatmapColor(disp / maxDisp, tmpColor);
         } else if (mode === "overlay") {
@@ -403,7 +420,7 @@ export function StructureViewer({
         vMesh.setMatrixAt(i, tmpMat);
 
         if (mode === "carriers") {
-          tmpColor.set(isCar ? "#f97316" : "#94a3b8");
+          tmpColor.set(missingSet.has(key) ? "#ef4444" : isCar ? (carrierFoundColor ?? "#f97316") : "#94a3b8");
         } else if (mode === "displacement heatmap") {
           heatmapColor(disp / maxDisp, tmpColor);
         } else if (mode === "overlay") {
@@ -499,7 +516,7 @@ export function StructureViewer({
         container.removeChild(renderer.domElement);
       }
     };
-  }, [structure, mesh, comparison, carrierSet, perAtomDisplacement, mode, amplification, wireframe, isDark, maxDisp]);
+  }, [structure, mesh, comparison, carrierSet, missingSet, carrierFoundColor, perAtomDisplacement, mode, amplification, wireframe, isDark, maxDisp]);
 
   return (
     <div
