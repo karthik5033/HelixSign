@@ -265,15 +265,9 @@ export default function StampPage() {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
 
-  const [sequenceInput, setSequenceInput] = useState<string>(
-    construct.originalSequence || ""
-  );
-  const [geneName, setGeneName] = useState<string>(
-    construct.geneName || ""
-  );
-  const [isEditingSeq, setIsEditingSeq] = useState<boolean>(
-    Boolean(construct.originalSequence)
-  );
+  const [sequenceInput, setSequenceInput] = useState<string>("");
+  const [geneName, setGeneName] = useState<string>("");
+  const [isEditingSeq, setIsEditingSeq] = useState<boolean>(false);
   const [simStep, setSimStep] = useState<number>(0);
 
   useEffect(() => {
