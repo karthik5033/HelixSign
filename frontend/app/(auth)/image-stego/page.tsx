@@ -121,6 +121,9 @@ function ImageStegoContent() {
     atgcPreview: string;
     totalBases: number;
     payloadBytes: number;
+    inputSize: number;
+    inputFormat: string;
+    baselinePngSize: number | null;
     detectedFormat: string;
     roundTripVerified: boolean;
     roundTripMessage: string;
@@ -140,6 +143,7 @@ function ImageStegoContent() {
   const [extractedResult, setExtractedResult] = useState<{ payload: StegoPayload; mode: string } | null>(null);
   const [copiedMsg, setCopiedMsg] = useState(false);
   const [traceEvents, setTraceEvents] = useState<TraceEvent[] | null>(null);
+  const [simulationFinished, setSimulationFinished] = useState(false);
 
   // Pixel & Crop Analysis states
   const diffCanvasRef = useRef<HTMLCanvasElement>(null);
@@ -218,12 +222,18 @@ function ImageStegoContent() {
       let outBlob: Blob;
       let outName = carrierFile.name;
       let usedMode = "";
+      let baselinePngSize: number | null = null;
+      const inputExt = (carrierFile.type.split("/")[1] || carrierFile.name.split(".").pop() || "FILE")
+        .toUpperCase()
+        .replace("JPEG", "JPEG");
 
       if (embedMode === "image_crop_tiles") {
         if (!carrierFile.type.startsWith("image/")) {
           throw new Error("Crop-Resilient Tiling requires an image carrier.");
         }
         const canvas = await fileToCanvas(carrierFile);
+        const pngBase = await new Promise<Blob | null>((res) => canvas.toBlob(res, "image/png"));
+        baselinePngSize = pngBase ? pngBase.size : null;
         outBlob = await embedCropResilientTiles(canvas, payload, pass);
         outName = `${carrierFile.name.replace(/\.[^.]+$/, "")}_tiled.png`;
         usedMode = "Crop-Resilient Spatial Tiling";
@@ -232,6 +242,8 @@ function ImageStegoContent() {
           throw new Error("Pixel LSB mode requires an image carrier.");
         }
         const canvas = await fileToCanvas(carrierFile);
+        const pngBase = await new Promise<Blob | null>((res) => canvas.toBlob(res, "image/png"));
+        baselinePngSize = pngBase ? pngBase.size : null;
         outBlob = await embedImageLsb(canvas, payload, pass);
         outName = `${carrierFile.name.replace(/\.[^.]+$/, "")}_lsb.png`;
         usedMode = "Pixel-Level LSB (AES-256-GCM)";
@@ -273,6 +285,9 @@ function ImageStegoContent() {
         atgcPreview: atgcFull.slice(0, 120),
         totalBases: atgcFull.length,
         payloadBytes: payloadRaw.length,
+        inputSize: carrierFile.size,
+        inputFormat: inputExt,
+        baselinePngSize,
         detectedFormat,
         roundTripVerified,
         roundTripMessage,
@@ -375,6 +390,7 @@ function ImageStegoContent() {
     setExtractError(null);
     setExtractedResult(null);
     setTraceEvents(null);
+    setSimulationFinished(false);
     const events: TraceEvent[] = [];
     try {
       const res = await universalExtract(
@@ -763,8 +779,37 @@ function ImageStegoContent() {
                     <span className="font-mono font-medium text-[#f97316]">{embedResult.usedMode}</span>
                   </div>
                   <div className="flex justify-between">
-                    <span className="text-[#6b7280]">Output Size</span>
-                    <span className="font-mono text-[#171717]">{formatBytes(embedResult.blob.size)}</span>
+                    <span className="text-[#6b7280]">Input Size ({embedResult.inputFormat})</span>
+                    <span className="font-mono text-[#171717]">
+                      {formatBytes(embedResult.inputSize)}
+                    </span>
+                  </div>
+                  {embedResult.baselinePngSize !== null && (
+                    <div className="flex justify-between">
+                      <span className="text-[#6b7280]">
+                        {embedResult.inputFormat === "PNG"
+                          ? "Canvas Re-encode (32-bit RGBA)"
+                          : "PNG Conversion (Unwatermarked)"}
+                      </span>
+                      <span className="font-mono text-[#171717]">
+                        {formatBytes(embedResult.baselinePngSize)}
+                      </span>
+                    </div>
+                  )}
+                  <div className="flex justify-between">
+                    <span className="text-[#6b7280]">Watermark Overhead</span>
+                    <span className="font-mono text-[#171717]">
+                      {(() => {
+                        const refSize = embedResult.baselinePngSize ?? embedResult.inputSize;
+                        const delta = embedResult.blob.size - refSize;
+                        const sign = delta >= 0 ? "+" : "-";
+                        return `${sign}${formatBytes(Math.abs(delta))} (${embedResult.payloadBytes} B payload)`;
+                      })()}
+                    </span>
+                  </div>
+                  <div className="flex justify-between border-t border-[#e5e7eb] pt-2">
+                    <span className="text-[#6b7280] font-medium">Final Output Size</span>
+                    <span className="font-mono font-medium text-[#171717]">{formatBytes(embedResult.blob.size)}</span>
                   </div>
                   <div className="flex justify-between">
                     <span className="text-[#6b7280]">Output SHA-256</span>
@@ -972,6 +1017,7 @@ function ImageStegoContent() {
             previewUrl={extractPreviewUrl}
             fileName={extractFile?.name ?? null}
             onRun={handleExtract}
+            onFinishedChange={setSimulationFinished}
           />
           <Card>
             <CardHeader className="pb-3 border-b border-[#e5e7eb]">
@@ -980,7 +1026,11 @@ function ImageStegoContent() {
             <CardContent className="pt-4">
               {!extractedResult ? (
                 <p className="py-12 text-center text-xs text-[#6b7280]">
-                  Upload a watermarked image or file and click <strong>Detect &amp; Extract Payload</strong>.
+                  Upload a watermarked image or file and click <strong>Detect &amp; Recover Secret</strong>.
+                </p>
+              ) : !simulationFinished ? (
+                <p className="py-10 text-center text-xs text-[#6b7280]">
+                  Running recovery simulation… Decrypted payload will appear once the simulation completes (or click <strong>Skip</strong> above).
                 </p>
               ) : (
                 <div className="space-y-4 text-xs">

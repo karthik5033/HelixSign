@@ -389,6 +389,7 @@ export function ExtractSimulation({
   previewUrl,
   fileName,
   onRun,
+  onFinishedChange,
 }: {
   events: TraceEvent[] | null;
   running: boolean;
@@ -396,6 +397,7 @@ export function ExtractSimulation({
   previewUrl: string | null;
   fileName: string | null;
   onRun?: () => void;
+  onFinishedChange?: (finished: boolean) => void;
 }) {
   const [foldN, setFoldN] = useState(0); // tile-size candidates revealed so far
   const { stages, verdict } = useMemo(
@@ -445,6 +447,10 @@ export function ExtractSimulation({
 
   const finished = !!events && shown > stages.length;
   const ok = events?.some((e) => e.kind === "done" && e.ok);
+
+  useEffect(() => {
+    onFinishedChange?.(finished);
+  }, [finished, onFinishedChange]);
 
   return (
     <Card>
