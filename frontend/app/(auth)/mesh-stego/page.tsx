@@ -1,0 +1,707 @@
+"use client";
+
+import React, { Suspense, useEffect, useMemo, useRef, useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
+import {
+  Activity,
+  Box,
+  CheckCircle2,
+  Copy,
+  Download,
+  Eye,
+  EyeOff,
+  FileCode2,
+  KeyRound,
+  Layers,
+  RefreshCw,
+  ShieldCheck,
+  Sliders,
+  Upload,
+} from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { MetricCard } from "@/components/shared/MetricCard";
+import { EmptyState } from "@/components/shared/EmptyState";
+import { StructureViewer, type ViewerMode } from "@/components/mesh-stego/StructureViewer";
+import {
+  atomKey,
+  detectFormat,
+  parseMmcif,
+  parseObj,
+  parsePdb,
+  parseStlAscii,
+  writeMmcif,
+  writeObj,
+  writePdb,
+  writeStlAscii,
+  type Mesh,
+  type Structure,
+  type StructureFormat,
+} from "@/lib/structureFormats";
+import { SAMPLE_STRUCTURES } from "@/lib/sampleStructures";
+import { DEFAULT_QIM_DELTA, embed, type CarrierRecord, type EmbedResult } from "@/lib/meshStego";
+import { compare, fitnessVerdict, type FitnessMetrics, type FitnessVerdict } from "@/lib/structureFitness";
+
+type ActiveTab = "embed" | "extract" | "analysis" | "architecture" | "settings";
+
+const MAX_FILE_BYTES = 10 * 1024 * 1024;
+
+function isStructure(x: Structure | Mesh): x is Structure {
+  return "atoms" in x;
+}
+
+function toHex(bytes: Uint8Array): string {
+  return Array.from(bytes)
+    .map((b) => b.toString(16).padStart(2, "0"))
+    .join("");
+}
+
+async function computeFingerprintHex(input: Structure | Mesh): Promise<string> {
+  const keys: string[] = [];
+  if (isStructure(input)) {
+    for (const a of input.atoms) {
+      if (a.element.trim().toUpperCase() === "H") continue;
+      if (a.resName.trim().toUpperCase() === "HOH") continue;
+      keys.push(atomKey(a));
+    }
+  } else {
+    const n = Math.floor(input.vertices.length / 3);
+    for (let i = 0; i < n; i++) keys.push(String(i));
+  }
+  keys.sort();
+  const data = new TextEncoder().encode(keys.join("\n"));
+  const hash = await globalThis.crypto.subtle.digest("SHA-256", data);
+  return toHex(new Uint8Array(hash));
+}
+
+function parseByFormat(text: string, fmt: Exclude<StructureFormat, "unknown">): Structure | Mesh {
+  if (fmt === "pdb") return parsePdb(text);
+  if (fmt === "mmcif") return parseMmcif(text);
+  if (fmt === "obj") return parseObj(text);
+  return parseStlAscii(text);
+}
+
+function serializeByFormat(data: Structure | Mesh, fmt: Exclude<StructureFormat, "unknown">): string {
+  if (isStructure(data)) {
+    return fmt === "mmcif" ? writeMmcif(data) : writePdb(data);
+  }
+  return fmt === "stl" ? writeStlAscii(data) : writeObj(data);
+}
+
+function MeshStegoContent() {
+  const searchParams = useSearchParams();
+  const router = useRouter();
+  const urlTab = (searchParams.get("tab") as ActiveTab) || "embed";
+
+  const [activeTab, setActiveTab] = useState<ActiveTab>(
+    ["embed", "extract", "analysis", "architecture", "settings"].includes(urlTab) ? urlTab : "embed",
+  );
+
+  useEffect(() => {
+    if (["embed", "extract", "analysis", "architecture", "settings"].includes(urlTab)) {
+      setActiveTab(urlTab);
+    }
+  }, [urlTab]);
+
+  const switchTab = (t: ActiveTab) => {
+    setActiveTab(t);
+    router.replace(t === "embed" ? "/mesh-stego" : `/mesh-stego?tab=${t}`);
+  };
+
+  // Input & Settings state
+  const fileInputRef = useRef<HTMLInputElement>(null);
+  const [sourceName, setSourceName] = useState<string>("1CRN.pdb");
+  const [sourceFormat, setSourceFormat] = useState<Exclude<StructureFormat, "unknown">>("pdb");
+  const [originalData, setOriginalData] = useState<Structure | Mesh | null>(null);
+  const [loadError, setLoadError] = useState<string | null>(null);
+  const [isDragging, setIsDragging] = useState(false);
+
+  const [owner, setOwner] = useState<string>("Acme Bio");
+  const [secret, setSecret] = useState<string>("helixsign-mesh-demo-key");
+  const [showSecret, setShowSecret] = useState<boolean>(false);
+  const [delta, setDelta] = useState<number>(DEFAULT_QIM_DELTA);
+
+  // Embed output state (retained for Extract & Analysis tabs)
+  const [isEmbedding, setIsEmbedding] = useState<boolean>(false);
+  const [embedError, setEmbedError] = useState<string | null>(null);
+  const [embedResult, setEmbedResult] = useState<EmbedResult<Structure | Mesh> | null>(null);
+  const [fitness, setFitness] = useState<FitnessMetrics | null>(null);
+  const [verdict, setVerdict] = useState<FitnessVerdict | null>(null);
+  const [fingerprintHex, setFingerprintHex] = useState<string>("");
+  const [viewerMode, setViewerMode] = useState<ViewerMode>("structure");
+  const [copiedPayload, setCopiedPayload] = useState<boolean>(false);
+
+  // Load default 1CRN sample on mount
+  useEffect(() => {
+    void loadSample(SAMPLE_STRUCTURES[0].file, SAMPLE_STRUCTURES[0].format);
+  }, []);
+
+  async function loadSample(url: string, fmt: Exclude<StructureFormat, "unknown">) {
+    setLoadError(null);
+    try {
+      const res = await fetch(url);
+      if (!res.ok) throw new Error(`Failed to fetch sample (${res.status})`);
+      const text = await res.text();
+      const parsed = parseByFormat(text, fmt);
+      setSourceName(url.split("/").pop() || `sample.${fmt}`);
+      setSourceFormat(fmt);
+      setOriginalData(parsed);
+      setEmbedResult(null);
+      setFitness(null);
+      setVerdict(null);
+      setEmbedError(null);
+    } catch (err) {
+      setLoadError(err instanceof Error ? err.message : "Failed to load sample");
+    }
+  }
+
+  async function handleFile(file: File) {
+    setLoadError(null);
+    if (file.size > MAX_FILE_BYTES) {
+      setLoadError(`File too large (${(file.size / (1024 * 1024)).toFixed(1)} MB). Max allowed is 10 MB.`);
+      return;
+    }
+    try {
+      const text = await file.text();
+      const fmt = detectFormat(file.name, text);
+      if (fmt === "unknown") {
+        setLoadError("Unsupported format. Upload a .pdb, .cif/.mmcif, .obj, or ASCII .stl file.");
+        return;
+      }
+      const parsed = parseByFormat(text, fmt);
+      const count = isStructure(parsed) ? parsed.atoms.length : parsed.vertices.length / 3;
+      if (count === 0) {
+        setLoadError("No valid atoms or mesh vertices found in the uploaded file.");
+        return;
+      }
+      setSourceName(file.name);
+      setSourceFormat(fmt);
+      setOriginalData(parsed);
+      setEmbedResult(null);
+      setFitness(null);
+      setVerdict(null);
+      setEmbedError(null);
+    } catch (err) {
+      setLoadError(err instanceof Error ? err.message : "Failed to parse file.");
+    }
+  }
+
+  function generateRandomSecret() {
+    const bytes = new Uint8Array(16);
+    globalThis.crypto.getRandomValues(bytes);
+    setSecret(toHex(bytes));
+  }
+
+  async function handleEmbed() {
+    if (!originalData) return;
+    if (!owner.trim() || !secret.trim()) {
+      setEmbedError("Owner name and secret key are required.");
+      return;
+    }
+    setIsEmbedding(true);
+    setEmbedError(null);
+    try {
+      const res = await embed(originalData, { owner: owner.trim(), secret, delta });
+      const fit = compare(originalData, res.stamped);
+      const v = fitnessVerdict(fit);
+      const fp = await computeFingerprintHex(originalData);
+      setEmbedResult(res);
+      setFitness(fit);
+      setVerdict(v);
+      setFingerprintHex(fp);
+      setViewerMode("carriers");
+    } catch (err) {
+      setEmbedError(err instanceof Error ? err.message : "Embedding failed.");
+    } finally {
+      setIsEmbedding(false);
+    }
+  }
+
+  function downloadStampedFile() {
+    if (!embedResult) return;
+    const text = serializeByFormat(embedResult.stamped, sourceFormat);
+    const ext = sourceFormat === "mmcif" ? "cif" : sourceFormat;
+    const base = sourceName.replace(/\.[^.]+$/, "");
+    const blob = new Blob([text], { type: "text/plain;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `${base}.stamped.${ext}`;
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+
+  function downloadCertificate() {
+    if (!embedResult) return;
+    const payload = embedResult.payload;
+    const dv = new DataView(payload.buffer, payload.byteOffset, payload.byteLength);
+    const cert = {
+      schema: "HelixSign-Mesh-Certificate-v1",
+      sourceFile: sourceName,
+      format: sourceFormat,
+      owner,
+      ownerIdHex: toHex(payload.subarray(0, 4)),
+      timestampMin: dv.getUint32(4, false),
+      hmacTagHex: toHex(payload.subarray(8, 12)),
+      structureFingerprintSha256: fingerprintHex,
+      carrierCount: embedResult.stats.carrierCount,
+      repetition: embedResult.stats.repetition,
+      deltaAngstrom: delta,
+      maxDisplacement: embedResult.stats.maxDisplacement,
+      rmsd: embedResult.stats.rmsd,
+      fitnessVerdict: verdict?.pass ?? null,
+    };
+    const blob = new Blob([JSON.stringify(cert, null, 2)], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `${sourceName.replace(/\.[^.]+$/, "")}.certificate.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+
+  const carrierKeys = useMemo(
+    () => (embedResult ? new Set(embedResult.carriers.map((c: CarrierRecord) => c.key)) : undefined),
+    [embedResult],
+  );
+
+  const perItemDisp = useMemo(() => {
+    if (!fitness) return null;
+    return fitness.kind === "protein" ? fitness.perAtomDisplacement : fitness.perVertexDisplacement;
+  }, [fitness]);
+
+  const activeCount = originalData
+    ? isStructure(originalData)
+      ? originalData.atoms.length
+      : Math.floor(originalData.vertices.length / 3)
+    : 0;
+
+  return (
+    <div className="p-6 max-w-[1440px] mx-auto w-full space-y-6">
+      {/* Header & Tab Strip */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#e5e7eb] pb-4">
+        <div>
+          <h1 className="text-xl font-semibold tracking-tight text-[#171717]">
+            3D Mesh &amp; Protein PDB Provenance
+          </h1>
+          <p className="text-xs text-[#6b7280] mt-0.5">
+            Keyed Quantization Index Modulation (QIM) over 3D atomic and vertex coordinates with Kabsch alignment.
+          </p>
+        </div>
+        <div className="flex flex-wrap items-center gap-1.5">
+          {(["embed", "extract", "analysis", "architecture", "settings"] as ActiveTab[]).map((t) => (
+            <button
+              key={t}
+              type="button"
+              onClick={() => switchTab(t)}
+              className={`px-3 py-1.5 rounded-lg text-xs font-medium capitalize transition-colors cursor-pointer ${
+                activeTab === t
+                  ? "bg-[#171717] text-white"
+                  : "bg-[#fafafa] text-[#6b7280] border border-[#e5e7eb] hover:text-[#171717]"
+              }`}
+            >
+              {t}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {/* EMBED TAB */}
+      {activeTab === "embed" && (
+        <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
+          {/* Left: Input Panel */}
+          <div className="xl:col-span-3 space-y-4">
+            <Card className="border-[#e5e7eb] bg-white">
+              <CardHeader className="pb-3">
+                <CardTitle className="text-sm font-semibold">1. Input Structure / Mesh</CardTitle>
+                <CardDescription className="text-xs">
+                  Upload `.pdb`, `.cif`, `.obj`, or ASCII `.stl` (max 10 MB) or pick a verified sample.
+                </CardDescription>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <div
+                  onDragOver={(e) => {
+                    e.preventDefault();
+                    setIsDragging(true);
+                  }}
+                  onDragLeave={() => setIsDragging(false)}
+                  onDrop={(e) => {
+                    e.preventDefault();
+                    setIsDragging(false);
+                    const f = e.dataTransfer.files?.[0];
+                    if (f) void handleFile(f);
+                  }}
+                  onClick={() => fileInputRef.current?.click()}
+                  className={`rounded-xl border-2 border-dashed p-4 text-center cursor-pointer transition-colors ${
+                    isDragging
+                      ? "border-[#f97316] bg-[#fff7ed]"
+                      : "border-[#e5e7eb] bg-[#fafafa] hover:border-[#d4d4d8]"
+                  }`}
+                >
+                  <Upload className="w-5 h-5 mx-auto text-[#6b7280] mb-1.5" />
+                  <p className="text-xs font-medium text-[#171717]">Drop file or click to browse</p>
+                  <p className="text-[11px] text-[#6b7280] mt-0.5 font-mono">
+                    Active: {sourceName} ({activeCount} {originalData && isStructure(originalData) ? "atoms" : "verts"})
+                  </p>
+                  <input
+                    ref={fileInputRef}
+                    type="file"
+                    accept=".pdb,.ent,.cif,.mmcif,.obj,.stl"
+                    className="hidden"
+                    onChange={(e) => {
+                      const f = e.target.files?.[0];
+                      if (f) void handleFile(f);
+                    }}
+                  />
+                </div>
+
+                <div className="space-y-1.5">
+                  <label className="text-[11px] font-medium text-[#6b7280] uppercase tracking-wider">
+                    RCSB &amp; Mesh Samples
+                  </label>
+                  <div className="grid grid-cols-1 gap-1.5">
+                    {SAMPLE_STRUCTURES.map((s) => (
+                      <button
+                        key={s.id}
+                        type="button"
+                        onClick={() => void loadSample(s.file, s.format)}
+                        className={`text-left px-2.5 py-2 rounded-lg border text-xs transition-colors cursor-pointer ${
+                          sourceName === s.file.split("/").pop()
+                            ? "border-[#f97316] bg-[#fff7ed] text-[#171717]"
+                            : "border-[#e5e7eb] bg-white text-[#4b5563] hover:bg-[#fafafa]"
+                        }`}
+                      >
+                        <div className="font-medium flex items-center justify-between">
+                          <span>{s.label}</span>
+                          <span className="font-mono text-[10px] text-[#6b7280]">{s.atomOrVertexCount}</span>
+                        </div>
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                {loadError && (
+                  <div className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700">
+                    {loadError}
+                  </div>
+                )}
+              </CardContent>
+            </Card>
+
+            <Card className="border-[#e5e7eb] bg-white">
+              <CardHeader className="pb-3">
+                <CardTitle className="text-sm font-semibold">2. Watermark Credentials</CardTitle>
+                <CardDescription className="text-xs">
+                  HKDF-SHA256 derives carrier selection, QIM directions, and MAC keys in-browser.
+                </CardDescription>
+              </CardHeader>
+              <CardContent className="space-y-3">
+                <div className="space-y-1">
+                  <label className="text-xs font-medium text-[#171717]">Owner Name</label>
+                  <Input
+                    value={owner}
+                    onChange={(e) => setOwner(e.target.value)}
+                    placeholder="e.g. Acme Bio"
+                    className="h-8 text-xs"
+                  />
+                </div>
+
+                <div className="space-y-1">
+                  <div className="flex items-center justify-between">
+                    <label className="text-xs font-medium text-[#171717]">Secret Key</label>
+                    <button
+                      type="button"
+                      onClick={generateRandomSecret}
+                      className="inline-flex items-center gap-1 text-[11px] text-[#f97316] hover:underline cursor-pointer"
+                    >
+                      <RefreshCw className="w-3 h-3" />
+                      Generate
+                    </button>
+                  </div>
+                  <div className="relative">
+                    <Input
+                      type={showSecret ? "text" : "password"}
+                      value={secret}
+                      onChange={(e) => setSecret(e.target.value)}
+                      className="h-8 text-xs pr-8 font-mono"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowSecret((v) => !v)}
+                      className="absolute right-2 top-1/2 -translate-y-1/2 text-[#6b7280] hover:text-[#171717] cursor-pointer"
+                      aria-label={showSecret ? "Hide secret" : "Show secret"}
+                    >
+                      {showSecret ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
+                    </button>
+                  </div>
+                </div>
+
+                <div className="flex items-center justify-between text-[11px] text-[#6b7280] pt-1">
+                  <span>QIM Step (Δ)</span>
+                  <button
+                    type="button"
+                    onClick={() => switchTab("settings")}
+                    className="font-mono text-[#171717] hover:text-[#f97316] underline cursor-pointer"
+                  >
+                    {delta.toFixed(4)} Å (edit)
+                  </button>
+                </div>
+
+                {embedError && (
+                  <div className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700">
+                    {embedError}
+                  </div>
+                )}
+
+                <Button
+                  onClick={() => void handleEmbed()}
+                  disabled={!originalData || isEmbedding}
+                  className="w-full h-9 text-xs bg-[#171717] hover:bg-[#262626] text-white"
+                >
+                  {isEmbedding ? "Embedding..." : "Embed watermark"}
+                </Button>
+              </CardContent>
+            </Card>
+          </div>
+
+          {/* Center: 3D Structure / Mesh Viewer */}
+          <div className="xl:col-span-5 space-y-4">
+            <StructureViewer
+              structure={
+                originalData && isStructure(originalData)
+                  ? viewerMode === "overlay"
+                    ? originalData
+                    : ((embedResult?.stamped as Structure | undefined) ?? originalData)
+                  : null
+              }
+              mesh={
+                originalData && !isStructure(originalData)
+                  ? viewerMode === "overlay"
+                    ? originalData
+                    : ((embedResult?.stamped as Mesh | undefined) ?? originalData)
+                  : null
+              }
+              comparison={embedResult?.stamped ?? null}
+              carrierKeys={carrierKeys}
+              perAtomDisplacement={perItemDisp}
+              mode={viewerMode}
+              onModeChange={setViewerMode}
+            />
+
+            {embedResult && (
+              <Card className="border-[#e5e7eb] bg-white">
+                <CardContent className="p-4 flex flex-wrap items-center justify-between gap-3">
+                  <div className="space-y-1">
+                    <div className="text-xs font-semibold text-[#171717] flex items-center gap-1.5">
+                      <CheckCircle2 className="w-4 h-4 text-[#f97316]" />
+                      <span>Watermark embedded ({embedResult.stats.carrierCount} carriers, R={embedResult.stats.repetition})</span>
+                    </div>
+                    <p className="text-[11px] font-mono text-[#6b7280]">
+                      Payload: 0x{toHex(embedResult.payload)} · MAC: 0x{toHex(embedResult.payload.subarray(8, 12))}
+                    </p>
+                  </div>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <Button variant="outline" size="sm" onClick={downloadStampedFile} className="h-8 text-xs gap-1.5">
+                      <Download className="w-3.5 h-3.5" />
+                      Download .{sourceFormat === "mmcif" ? "cif" : sourceFormat}
+                    </Button>
+                    <Button variant="outline" size="sm" onClick={downloadCertificate} className="h-8 text-xs gap-1.5">
+                      <FileCode2 className="w-3.5 h-3.5" />
+                      Certificate JSON
+                    </Button>
+                  </div>
+                </CardContent>
+              </Card>
+            )}
+          </div>
+
+          {/* Right: Result Stats & Fitness Verdict */}
+          <div className="xl:col-span-4 space-y-4">
+            {embedResult && fitness && verdict ? (
+              <>
+                <div className="grid grid-cols-2 gap-3">
+                  <MetricCard
+                    title={fitness.kind === "protein" ? "Total Atoms" : "Total Vertices"}
+                    value={activeCount}
+                    icon={<Box className="w-4 h-4" />}
+                  />
+                  <MetricCard
+                    title="Carriers Selected"
+                    value={embedResult.stats.carrierCount}
+                    subtext={`96 bits × R=${embedResult.stats.repetition}`}
+                    icon={<KeyRound className="w-4 h-4" />}
+                  />
+                  <MetricCard
+                    title="Max Displacement"
+                    value={`${embedResult.stats.maxDisplacement.toFixed(4)} Å`}
+                    subtext={`Bound ≤ ${(delta / 2 + 0.0005).toFixed(4)} Å`}
+                    icon={<Activity className="w-4 h-4" />}
+                  />
+                  <MetricCard
+                    title={fitness.kind === "protein" ? "All-Atom RMSD" : "Vertex RMSD"}
+                    value={`${(fitness.kind === "protein" ? fitness.rmsdAll : fitness.vertexRmsd).toFixed(5)} Å`}
+                    subtext="< 0.01 Å threshold"
+                    icon={<ShieldCheck className="w-4 h-4" />}
+                  />
+                  {fitness.kind === "protein" ? (
+                    <>
+                      <MetricCard
+                        title="φ/ψ Max Delta"
+                        value={`${fitness.phiPsiMaxDeltaDeg.toFixed(3)}°`}
+                        subtext={`SS changes: ${fitness.secondaryStructureChanged}`}
+                      />
+                      <MetricCard
+                        title="Steric Clashes"
+                        value={`${fitness.clashCountBefore} → ${fitness.clashCountAfter}`}
+                        subtext={`Bond Δ ≤ ${fitness.bondLengthMaxDelta.toFixed(4)} Å`}
+                      />
+                    </>
+                  ) : (
+                    <>
+                      <MetricCard
+                        title="Normal Angle Δ"
+                        value={`${fitness.maxNormalAngleDeg.toFixed(3)}°`}
+                        subtext="Max triangle normal shift"
+                      />
+                      <MetricCard
+                        title="Mesh Volume"
+                        value={fitness.volumeAfter.toFixed(3)}
+                        subtext={`Before: ${fitness.volumeBefore.toFixed(3)}`}
+                      />
+                    </>
+                  )}
+                </div>
+
+                <Card
+                  className={`border ${
+                    verdict.pass ? "border-emerald-200 bg-emerald-50/50" : "border-amber-200 bg-amber-50/50"
+                  }`}
+                >
+                  <CardHeader className="pb-2">
+                    <CardTitle className="text-xs font-semibold uppercase tracking-wider text-[#171717]">
+                      Structural Fitness Verdict: {verdict.pass ? "PASS" : "CHECK"}
+                    </CardTitle>
+                  </CardHeader>
+                  <CardContent className="space-y-2 text-xs text-[#4b5563]">
+                    <p>{verdict.summary}</p>
+                    <ul className="space-y-1 font-mono text-[11px] text-[#6b7280]">
+                      {verdict.details.map((d) => (
+                        <li key={d}>• {d}</li>
+                      ))}
+                    </ul>
+                  </CardContent>
+                </Card>
+
+                <Card className="border-[#e5e7eb] bg-white">
+                  <CardContent className="p-4 space-y-2">
+                    <div className="flex items-center justify-between">
+                      <span className="text-xs font-medium text-[#171717]">96-bit Payload &amp; HMAC Tag</span>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          void navigator.clipboard.writeText(toHex(embedResult.payload));
+                          setCopiedPayload(true);
+                          setTimeout(() => setCopiedPayload(false), 1500);
+                        }}
+                        className="inline-flex items-center gap-1 text-[11px] text-[#6b7280] hover:text-[#171717] cursor-pointer"
+                      >
+                        <Copy className="w-3 h-3" />
+                        {copiedPayload ? "Copied" : "Copy hex"}
+                      </button>
+                    </div>
+                    <div className="rounded-lg bg-[#fafafa] border border-[#e5e7eb] p-2.5 font-mono text-[11px] break-all text-[#171717]">
+                      {toHex(embedResult.payload)}
+                    </div>
+                    <div className="text-[11px] font-mono text-[#6b7280] flex justify-between">
+                      <span>Owner ID: 0x{toHex(embedResult.payload.subarray(0, 4))}</span>
+                      <span>MAC: 0x{toHex(embedResult.payload.subarray(8, 12))}</span>
+                    </div>
+                  </CardContent>
+                </Card>
+              </>
+            ) : (
+              <EmptyState
+                title="No watermark embedded yet"
+                description="Choose a structure or mesh on the left, enter an owner and secret key, then click Embed watermark to inspect displacement and fitness metrics."
+                icon={<Layers className="w-6 h-6" />}
+              />
+            )}
+          </div>
+        </div>
+      )}
+
+      {/* Placeholder tabs to be expanded in follow-up tasks */}
+      {activeTab === "extract" && (
+        <Card className="border-[#e5e7eb] bg-white">
+          <CardHeader>
+            <CardTitle className="text-sm">Extract &amp; Kabsch Verify</CardTitle>
+            <CardDescription className="text-xs">
+              {embedResult
+                ? `Last stamped structure (${sourceName}) is buffered in session state for blind or reference-aligned verification.`
+                : "Embed a structure first or upload a suspect file to verify."}
+            </CardDescription>
+          </CardHeader>
+        </Card>
+      )}
+
+      {activeTab === "analysis" && (
+        <Card className="border-[#e5e7eb] bg-white">
+          <CardHeader>
+            <CardTitle className="text-sm">Attack &amp; Robustness Matrix</CardTitle>
+            <CardDescription className="text-xs">
+              Run rigid transforms, Gaussian noise sweeps, cropping, and format conversions against the stamped structure.
+            </CardDescription>
+          </CardHeader>
+        </Card>
+      )}
+
+      {activeTab === "architecture" && (
+        <Card className="border-[#e5e7eb] bg-white">
+          <CardHeader>
+            <CardTitle className="text-sm">QIM Coordinate Watermarking Architecture</CardTitle>
+            <CardDescription className="text-xs">
+              HKDF-SHA256 subkeys → HMAC-sorted atomKey carriers → dithered QIM along keyed unit vectors → Kabsch superposition.
+            </CardDescription>
+          </CardHeader>
+        </Card>
+      )}
+
+      {activeTab === "settings" && (
+        <Card className="border-[#e5e7eb] bg-white max-w-lg">
+          <CardHeader>
+            <CardTitle className="text-sm flex items-center gap-2">
+              <Sliders className="w-4 h-4 text-[#f97316]" />
+              QIM Lattice Parameters
+            </CardTitle>
+            <CardDescription className="text-xs">
+              Step Δ must satisfy Δ / 4 &gt; 0.0005 Å (Δ &gt; 0.002 Å) so 3-decimal PDB rounding cannot flip bits.
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-3">
+            <div className="space-y-1">
+              <label className="text-xs font-medium text-[#171717]">QIM Step Δ (Å): {delta.toFixed(4)}</label>
+              <input
+                type="range"
+                min={0.003}
+                max={0.02}
+                step={0.001}
+                value={delta}
+                onChange={(e) => setDelta(Number(e.target.value))}
+                className="w-full accent-[#f97316]"
+              />
+            </div>
+          </CardContent>
+        </Card>
+      )}
+    </div>
+  );
+}
+
+export default function MeshStegoPage() {
+  return (
+    <Suspense fallback={<div className="p-6 text-xs text-[#6b7280]">Loading studio...</div>}>
+      <MeshStegoContent />
+    </Suspense>
+  );
+}
