@@ -8,6 +8,18 @@
 
 ---
 
+> **AUDIT FINDING (2026-12-17): the C1 / Phase 1 recovery numbers below are INVALID as a robustness claim.**
+> A read-only audit of `sync_hedges.py`, `benchmark_c1.py` and `test_sync_hedges.py` found that
+> `decode_hedges_cds(noisy, ref_aas, carriers, ...)` is passed `ref_aas = _aa_sequence(seq)` — the
+> amino-acid sequence of the *unmutated* gene, which supplies the reading frame — and `carriers`,
+> the encoder's *true* carrier positions (`benchmark_c1.py:68-69`). A real verifier holds only the
+> key and the sequenced DNA. Furthermore `decode_hedges_cds` never calls
+> `select_content_anchored_carriers` (`sync_hedges.py:253`), and `encode_hedges_cds` skips it under
+> the benchmark's default arguments, so content-anchored resynchronisation is not exercised at all.
+> The 16.8% -> 72%/93% comparison is therefore not like-for-like: the baseline received only the
+> mutated sequence. Do not quote these figures until the decoder re-derives carriers from the noisy
+> sequence using the key alone, and the baseline is given the same information.
+
 ## 1. Consistency, Deployment & Dev Environment Fixes (Prior Chats)
 
 1. **Vercel Deployment & SQLite Fixes:**
