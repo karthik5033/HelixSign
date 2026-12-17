@@ -455,6 +455,27 @@ def _prev_sources(
     return sources
 
 
+def select_spaced_carriers(
+    eligible: Sequence[int],
+    key: bytes,
+    max_carriers: int,
+    min_gap: int = 2,
+) -> List[int]:
+    """Deterministically select up to *max_carriers* spaced at least *min_gap* codons apart."""
+    scored = []
+    for pos in eligible:
+        digest = hashlib.sha256(key + pos.to_bytes(4, "big")).digest()
+        scored.append((digest, pos))
+    scored.sort(key=lambda item: (item[0], item[1]))
+    chosen: List[int] = []
+    for _, pos in scored:
+        if all(abs(pos - c) >= min_gap for c in chosen):
+            chosen.append(pos)
+            if len(chosen) >= max_carriers:
+                break
+    return sorted(chosen)
+
+
 def embed_dpe(
     dna: str,
     bits: Sequence[int],
@@ -467,6 +488,9 @@ def embed_dpe(
     max_block: int = DEFAULT_MAX_BLOCK,
     dicodon: Optional[Dict[str, Dict[str, int]]] = None,
     nmc_model: Optional[Any] = None,
+    min_codon_pos: int = 0,
+    max_homopolymer_retry: int = 0,
+    avoid_forbidden_motifs: bool = False,
 ) -> Tuple[str, int, List[dict]]:
     """Embed *bits* into *carrier_positions* by host-distribution sampling.
 
@@ -484,6 +508,9 @@ def embed_dpe(
         dicodon: Optional preloaded dicodon count table for ``mode='context'``.
         nmc_model: Optional ``NeuralFamilyModel``, ``MaskedCodonModel``, or
             checkpoint path for ``mode='neural'``.
+        min_codon_pos: Optional 5'-ramp protection (skip carriers with index < min_codon_pos).
+        max_homopolymer_retry: Optional keyed sub-draw retries to avoid >4 bp homopolymers.
+        avoid_forbidden_motifs: When True with retries > 0, also avoid restriction/SD motifs.
 
     Returns:
         ``(stamped_dna, bits_consumed, mutations)``.
@@ -491,12 +518,19 @@ def embed_dpe(
     Raises:
         DpeError: If *bits* runs out before every carrier block is coded.
     """
+    filtered_positions = (
+        [p for p in carrier_positions if p >= min_codon_pos]
+        if min_codon_pos > 0
+        else carrier_positions
+    )
     codons, usable, model, codon_table = _prepare(
-        dna, carrier_positions, codon_usage, mode, dicodon, nmc_model=nmc_model)
+        dna, filtered_positions, codon_usage, mode, dicodon, nmc_model=nmc_model)
 
     out = list(codons)
     mutations: List[dict] = []
     ptr = 0
+
+    from .bio import count_forbidden_motifs, max_homopolymer_run
 
     sizes = [model.size(codon_table[out[p]]["amino_acid"]) for p in usable]
     cursor = 0
@@ -524,14 +558,41 @@ def embed_dpe(
         members = [(c, p) for c, p, g in outcomes if g == group]
         if not members:
             raise DpeError(f"group {group} is empty; block table is malformed")
-        target = _key_uniform(key, b_idx) * sum(p for _, p in members)
-        acc = 0.0
-        chosen = members[-1][0]
-        for codons_tuple, p in members:
-            acc += p
-            if target < acc:
-                chosen = codons_tuple
-                break
+        total_p = sum(p for _, p in members)
+
+        def _draw_for_seed(seed_idx: int) -> tuple[str, ...]:
+            target = _key_uniform(key, seed_idx) * total_p
+            acc = 0.0
+            picked = members[-1][0]
+            for codons_tuple, p in members:
+                acc += p
+                if target < acc:
+                    picked = codons_tuple
+                    break
+            return picked
+
+        chosen = _draw_for_seed(b_idx)
+        if max_homopolymer_retry > 0 or avoid_forbidden_motifs:
+            retries = max(1, max_homopolymer_retry)
+            for attempt in range(retries + 1):
+                cand = _draw_for_seed(b_idx if attempt == 0 else b_idx * 97 + attempt)
+                hp_bad = False
+                motif_bad = False
+                # Check local 5-codon window around each modified site in chunk
+                # so distant pre-existing homopolymers/motifs do not mask local checks.
+                for pos, codon in zip(chunk, cand):
+                    lo = max(0, pos - 2)
+                    hi = min(len(out), pos + 3)
+                    win = list(out[lo:hi])
+                    win[pos - lo] = codon
+                    win_dna = "".join(win)
+                    if max_homopolymer_retry > 0 and max_homopolymer_run(win_dna) > 4:
+                        hp_bad = True
+                    if avoid_forbidden_motifs and count_forbidden_motifs(win_dna)["total"] > 0:
+                        motif_bad = True
+                if not hp_bad and not motif_bad:
+                    chosen = cand
+                    break
 
         for pos, codon in zip(chunk, chosen):
             if codon != out[pos]:

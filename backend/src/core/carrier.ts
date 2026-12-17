@@ -31,12 +31,41 @@ export interface CarrierLayout {
  * Every eligible codon is used. The 128-bit codeword repeats modulo 128, so a
  * partial final copy still contributes redundancy to the first bits.
  */
+export interface CarrierLayoutOptions {
+  /** Minimum codon index (e.g., 15 to protect the 5' 45-nt translation ramp). */
+  minCodonPos?: number;
+  /** Minimum codon spacing between adjacent carriers (e.g., 2 to avoid dicodon breaks). */
+  minGap?: number;
+}
+
 export function buildCarrierLayout(
   referenceSequence: string,
   masterKey: Buffer = getMasterKey(),
+  options?: CarrierLayoutOptions,
 ): CarrierLayout {
-  const eligible = eligibleCodonIndices(referenceSequence);
-  const capacityBits = eligible.length;
+  const minCodonPos = options?.minCodonPos ?? 0;
+  const minGap = options?.minGap ?? 1;
+  const rawEligible = eligibleCodonIndices(referenceSequence);
+  const eligible = minCodonPos > 0
+    ? rawEligible.filter((idx) => idx >= minCodonPos)
+    : rawEligible;
+
+  const key = deriveCarrierKey(masterKey, referenceSequence.length);
+  const prng = createHmacDrbg(key);
+  const shuffled = shuffleInPlace([...eligible], prng);
+
+  let positions = shuffled;
+  if (minGap > 1) {
+    const spaced: number[] = [];
+    for (const pos of shuffled) {
+      if (spaced.every((c) => Math.abs(pos - c) >= minGap)) {
+        spaced.push(pos);
+      }
+    }
+    positions = spaced;
+  }
+
+  const capacityBits = positions.length;
   const tiles = Math.floor(capacityBits / ECC_CODEWORD_BITS);
 
   if (tiles < 1) {
@@ -45,12 +74,8 @@ export function buildCarrierLayout(
     );
   }
 
-  const key = deriveCarrierKey(masterKey, referenceSequence.length);
-  const prng = createHmacDrbg(key);
-  const shuffled = shuffleInPlace([...eligible], prng);
-
   return {
-    positions: shuffled,
+    positions,
     tiles,
     eligibleCodons: eligible.length,
     capacityBits,

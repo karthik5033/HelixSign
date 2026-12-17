@@ -5,7 +5,7 @@ import type { AttackRequest, AttackResponse, AttackType } from '@/types';
 import { randomMutation } from '@/attacks/mutation';
 import { trimEnds } from '@/attacks/trimming';
 import { deleteBlock } from '@/attacks/deletion';
-import { resynonymizeFraction, shuffleSynonymous } from '@/attacks/synonymous';
+import { codonOptimizeFraction, resynonymizeFraction, shuffleSynonymous } from '@/attacks/synonymous';
 import { verifyAgainstReference } from './verifyService';
 
 const BREAK_POINTS: Record<AttackType, number> = {
@@ -14,6 +14,7 @@ const BREAK_POINTS: Record<AttackType, number> = {
   delete_block: 0.06,
   shuffle_synonymous: 0.05,
   resynonymize_fraction: 0.05,
+  codon_optimize: 0.15,
 };
 
 interface AppliedAttack {
@@ -50,6 +51,9 @@ function applyAttack(input: AttackRequest): AppliedAttack {
 
     case 'resynonymize_fraction':
       return resynonymizeFraction(sequence, intensity, input.seed);
+
+    case 'codon_optimize':
+      return codonOptimizeFraction(sequence, intensity, input.seed);
 
     default:
       throw new Error(`Unsupported attack type: ${String(input.attackType)}`);

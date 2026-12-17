@@ -1,0 +1,38 @@
+{
+  "scheme": "C1_hedges_rs16_8",
+  "genes": [
+    "b0568",
+    "b0930",
+    "b1703",
+    "b2022",
+    "b3920"
+  ],
+  "trials_per_gene": 30,
+  "elapsed_sec": 108.13,
+  "results": {
+    "0.1%": {
+      "indel_rate": 0.001,
+      "trials": 150,
+      "mean_bit_recovery_pct": 98.45,
+      "post_rs_payload_recovery_pct": 93.33
+    },
+    "0.5%": {
+      "indel_rate": 0.005,
+      "trials": 150,
+      "mean_bit_recovery_pct": 94.14,
+      "post_rs_payload_recovery_pct": 72.0
+    },
+    "1.0%": {
+      "indel_rate": 0.01,
+      "trials": 150,
+      "mean_bit_recovery_pct": 86.58,
+      "post_rs_payload_recovery_pct": 45.33
+    },
+    "2.0%": {
+      "indel_rate": 0.02,
+      "trials": 150,
+      "mean_bit_recovery_pct": 76.16,
+      "post_rs_payload_recovery_pct": 12.67
+    }
+  }
+}

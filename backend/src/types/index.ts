@@ -63,6 +63,7 @@ export const ATTACK_TYPES = [
   'delete_block',
   'shuffle_synonymous',
   'resynonymize_fraction',
+  'codon_optimize',
 ] as const;
 
 export type AttackType = (typeof ATTACK_TYPES)[number];

@@ -236,3 +236,39 @@ def sequence_stats(original_dna: str, stamped_dna: str, codon_usage: dict) -> di
         "caiSimilarity": round(cai_similarity, 6),
         "longestHomopolymer": longest_hp,
     }
+
+
+FORBIDDEN_MOTIFS: tuple[str, ...] = (
+    "GAATTC",  # EcoRI
+    "GGATCC",  # BamHI
+    "GGTCTC",  # BsaI
+    "CGTCTC",  # BsmBI
+    "AGGAGG",  # Cryptic Shine-Dalgarno
+)
+
+
+def count_forbidden_motifs(seq: str, motifs: tuple[str, ...] = FORBIDDEN_MOTIFS) -> dict:
+    """Count occurrences of restriction sites and cryptic Shine-Dalgarno motifs."""
+    upper = seq.upper()
+    counts = {m: upper.count(m) for m in motifs}
+    return {"total": sum(counts.values()), "counts": counts}
+
+
+def mrna_5prime_metrics(seq: str, nt_window: int = 45) -> dict:
+    """Compute 5'-ramp GC% and a fast reverse-complement hairpin proxy over *nt_window*."""
+    sub = seq[:nt_window].upper()
+    if not sub:
+        return {"gc5Prime": 0.0, "hairpinScore5Prime": 0}
+    comp = str.maketrans("ACGT", "TGCA")
+    max_stem = 0
+    # Check 4-7 bp inverted repeats within the 5' window as a folding stability proxy.
+    for stem_len in range(4, 8):
+        for i in range(0, len(sub) - stem_len * 2 - 2):
+            stem = sub[i : i + stem_len]
+            rc = stem.translate(comp)[::-1]
+            if rc in sub[i + stem_len + 3 :]:
+                max_stem = max(max_stem, stem_len)
+    return {
+        "gc5Prime": round(gc_content(sub), 4),
+        "hairpinScore5Prime": max_stem,
+    }

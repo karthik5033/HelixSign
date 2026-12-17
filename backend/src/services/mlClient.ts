@@ -290,6 +290,77 @@ export function capacity(sequence: string): number {
   return eligibleCodonIndices(sequence).length;
 }
 
+export interface MlSyncEmbedResult {
+  stampedSequence: string;
+  carrierPositions: number[];
+  carrierCount: number;
+  bioStats: MlEmbedResult['bioStats'];
+}
+
+export interface MlSyncExtractResult {
+  bitEstimates: number[];
+  confidences: number[];
+}
+
+export async function syncEmbed(
+  sequence: string,
+  bits: number[],
+  keyHex = '0011223344556677',
+  options?: { maxCarriers?: number; minGap?: number; minCodonPos?: number },
+): Promise<MlSyncEmbedResult> {
+  if (!isStubMode()) {
+    try {
+      return await postJson<MlSyncEmbedResult>('/ml/sync/embed', {
+        sequence,
+        bits,
+        keyHex,
+        maxCarriers: options?.maxCarriers,
+        minGap: options?.minGap ?? 1,
+        minCodonPos: options?.minCodonPos ?? 0,
+      });
+    } catch (error) {
+      console.warn('[helixsign] ML /ml/sync/embed unavailable; using local fallback:', error);
+    }
+  }
+  const positions = eligibleCodonIndices(sequence);
+  const paddedLen = Math.max(8, Math.ceil(bits.length / 8) * 8);
+  const paddedBits = Array.from({ length: paddedLen }, (_, i) => bits[i % bits.length] ?? 0);
+  const res = embedCodeword(sequence, bitsToBytes(paddedBits), positions);
+  return {
+    stampedSequence: res.stampedSequence,
+    carrierPositions: positions,
+    carrierCount: positions.length,
+    bioStats: bioStats(sequence, res.stampedSequence),
+  };
+}
+
+export async function syncExtract(
+  noisySequence: string,
+  referenceProtein: string,
+  carrierPositions: number[],
+  nBits: number,
+  keyHex = '0011223344556677',
+): Promise<MlSyncExtractResult> {
+  if (!isStubMode()) {
+    try {
+      return await postJson<MlSyncExtractResult>('/ml/sync/extract', {
+        noisySequence,
+        referenceProtein,
+        carrierPositions,
+        nBits,
+        keyHex,
+      });
+    } catch (error) {
+      console.warn('[helixsign] ML /ml/sync/extract unavailable; using local fallback:', error);
+    }
+  }
+  const extracted = extractSoftBits(noisySequence, carrierPositions);
+  return {
+    bitEstimates: extracted.estimates.slice(0, nBits),
+    confidences: extracted.confidences.slice(0, nBits),
+  };
+}
+
 export async function mlServiceHealthy(): Promise<boolean> {
   try {
     const controller = new AbortController();

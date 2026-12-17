@@ -1,0 +1,177 @@
+{
+  "n_genes": 568,
+  "n_carriers": 64,
+  "elapsed_sec": 104.07,
+  "per_site": {
+    "wildtype": {
+      "surprisal": {
+        "mean": 1.52627,
+        "std": 0.89901,
+        "n": 36352
+      },
+      "prob": {
+        "mean": 0.40758,
+        "std": 0.20356,
+        "n": 36352
+      },
+      "top1": {
+        "mean": 0.51428,
+        "std": 0.4998,
+        "n": 36352
+      },
+      "rank": {
+        "mean": 0.82656,
+        "std": 1.10074,
+        "n": 36352
+      }
+    },
+    "dpe_neural": {
+      "surprisal": {
+        "mean": 1.52289,
+        "std": 0.89251,
+        "n": 36352
+      },
+      "prob": {
+        "mean": 0.40765,
+        "std": 0.20264,
+        "n": 36352
+      },
+      "top1": {
+        "mean": 0.51026,
+        "std": 0.49989,
+        "n": 36352
+      },
+      "rank": {
+        "mean": 0.82042,
+        "std": 1.0881,
+        "n": 36352
+      }
+    },
+    "dpe_context": {
+      "surprisal": {
+        "mean": 1.615,
+        "std": 0.98398,
+        "n": 36352
+      },
+      "prob": {
+        "mean": 0.39104,
+        "std": 0.20286,
+        "n": 36352
+      },
+      "top1": {
+        "mean": 0.47901,
+        "std": 0.49956,
+        "n": 36352
+      },
+      "rank": {
+        "mean": 0.89745,
+        "std": 1.13701,
+        "n": 36352
+      }
+    },
+    "dpe_global": {
+      "surprisal": {
+        "mean": 1.62215,
+        "std": 0.99106,
+        "n": 36352
+      },
+      "prob": {
+        "mean": 0.38965,
+        "std": 0.20258,
+        "n": 36352
+      },
+      "top1": {
+        "mean": 0.47538,
+        "std": 0.49939,
+        "n": 36352
+      },
+      "rank": {
+        "mean": 0.90603,
+        "std": 1.14198,
+        "n": 36352
+      }
+    },
+    "helixsign": {
+      "surprisal": {
+        "mean": 1.49731,
+        "std": 0.74092,
+        "n": 36352
+      },
+      "prob": {
+        "mean": 0.39633,
+        "std": 0.174,
+        "n": 36352
+      },
+      "top1": {
+        "mean": 0.48759,
+        "std": 0.49985,
+        "n": 36352
+      },
+      "rank": {
+        "mean": 0.66835,
+        "std": 0.82879,
+        "n": 36352
+      }
+    },
+    "non_carrier_wildtype": {
+      "surprisal": {
+        "mean": 1.5383,
+        "std": 0.89966,
+        "n": 35476
+      },
+      "prob": {
+        "mean": 0.40445,
+        "std": 0.20279,
+        "n": 35476
+      },
+      "top1": {
+        "mean": 0.50736,
+        "std": 0.49995,
+        "n": 35476
+      },
+      "rank": {
+        "mean": 0.83829,
+        "std": 1.10783,
+        "n": 35476
+      }
+    }
+  },
+  "per_gene_mean_surprisal": {
+    "wildtype": {
+      "mean": 1.52627,
+      "std": 0.18119,
+      "n": 568
+    },
+    "dpe_neural": {
+      "mean": 1.52289,
+      "std": 0.16407,
+      "n": 568
+    },
+    "dpe_context": {
+      "mean": 1.615,
+      "std": 0.14129,
+      "n": 568
+    },
+    "dpe_global": {
+      "mean": 1.62215,
+      "std": 0.14229,
+      "n": 568
+    },
+    "helixsign": {
+      "mean": 1.49731,
+      "std": 0.12735,
+      "n": 568
+    },
+    "non_carrier_wildtype": {
+      "mean": 1.5378,
+      "std": 0.1791,
+      "n": 568
+    }
+  },
+  "surprisal_only_auc_vs_wildtype": {
+    "dpe_neural": 0.5144,
+    "dpe_context": 0.6323,
+    "dpe_global": 0.6433,
+    "helixsign": 0.598
+  }
+}

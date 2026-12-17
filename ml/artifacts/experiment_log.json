@@ -1,0 +1,543 @@
+{
+  "phase1_c1": [
+    {
+      "iteration": "Iter 1: Baseline HEDGES (beam=64, indel=1.6, hard RS) @ 0.5% indel",
+      "params": {
+        "sub_rate": 0.0,
+        "indel_rate": 0.005,
+        "beam_width": 64,
+        "indel_penalty": 1.6,
+        "sub_cost": 1.15,
+        "use_erasures": false
+      },
+      "metrics": {
+        "trials": 150,
+        "bit_recovery_pct": 93.18,
+        "post_rs_recovery_pct": 72.67,
+        "ecc_success": 109
+      }
+    },
+    {
+      "iteration": "Iter 2: Erasure-aware RS(16,8) (beam=64, indel=1.6) @ 0.5% indel",
+      "params": {
+        "sub_rate": 0.0,
+        "indel_rate": 0.005,
+        "beam_width": 64,
+        "indel_penalty": 1.6,
+        "sub_cost": 1.15,
+        "use_erasures": true
+      },
+      "metrics": {
+        "trials": 150,
+        "bit_recovery_pct": 93.18,
+        "post_rs_recovery_pct": 80.0,
+        "ecc_success": 120
+      }
+    },
+    {
+      "iteration": "Iter 3: Tuned beam=128, indel=1.35, sub=1.05 + erasure RS @ 0.5% indel",
+      "params": {
+        "sub_rate": 0.0,
+        "indel_rate": 0.005,
+        "beam_width": 128,
+        "indel_penalty": 1.35,
+        "sub_cost": 1.05,
+        "use_erasures": true
+      },
+      "metrics": {
+        "trials": 150,
+        "bit_recovery_pct": 93.51,
+        "post_rs_recovery_pct": 80.67,
+        "ecc_success": 121
+      }
+    },
+    {
+      "iteration": "Iter 4: Tuned beam=128, indel=1.15, sub=1.00 + erasure RS @ 0.5% indel",
+      "params": {
+        "sub_rate": 0.0,
+        "indel_rate": 0.005,
+        "beam_width": 128,
+        "indel_penalty": 1.15,
+        "sub_cost": 1.0,
+        "use_erasures": true
+      },
+      "metrics": {
+        "trials": 150,
+        "bit_recovery_pct": 92.98,
+        "post_rs_recovery_pct": 78.67,
+        "ecc_success": 118
+      }
+    },
+    {
+      "iteration": "Iter 5: Best C1 @ 0.1% indel",
+      "params": {
+        "sub_rate": 0.0,
+        "indel_rate": 0.001,
+        "beam_width": 128,
+        "indel_penalty": 1.35,
+        "sub_cost": 1.05,
+        "use_erasures": true
+      },
+      "metrics": {
+        "trials": 150,
+        "bit_recovery_pct": 98.61,
+        "post_rs_recovery_pct": 94.0,
+        "ecc_success": 141
+      }
+    },
+    {
+      "iteration": "Iter 6: Best C1 @ 1.0% sub + 0.5% indel (combined channel)",
+      "params": {
+        "sub_rate": 0.01,
+        "indel_rate": 0.005,
+        "beam_width": 128,
+        "indel_penalty": 1.35,
+        "sub_cost": 1.05,
+        "use_erasures": true
+      },
+      "metrics": {
+        "trials": 150,
+        "bit_recovery_pct": 80.52,
+        "post_rs_recovery_pct": 40.0,
+        "ecc_success": 60
+      }
+    },
+    {
+      "iteration": "Iter 7: Best C1 @ 2.0% sub + 0.5% indel (heavy combined channel)",
+      "params": {
+        "sub_rate": 0.02,
+        "indel_rate": 0.005,
+        "beam_width": 128,
+        "indel_penalty": 1.35,
+        "sub_cost": 1.05,
+        "use_erasures": true
+      },
+      "metrics": {
+        "trials": 150,
+        "bit_recovery_pct": 74.2,
+        "post_rs_recovery_pct": 13.33,
+        "ecc_success": 20
+      }
+    },
+    {
+      "iteration": "Iter 8: Content-anchored 5-AA carrier Jaccard under 1% random base noise",
+      "params": {
+        "n_carriers": 64,
+        "sub_rate": 0.01
+      },
+      "metrics": {
+        "mean_jaccard": 0.928
+      }
+    }
+  ],
+  "elapsed_sec": 295.66,
+  "phase2_c2": [
+    {
+      "iteration": "Iter 9.1: DPE-context post-RS(16,8) (s=4, M=256) @ 1% sub",
+      "metrics": {
+        "trials": 100,
+        "mean_bits_embedded": 173,
+        "bit_recovery_pct": 65.51,
+        "post_rs_recovery_pct": 6.0
+      }
+    },
+    {
+      "iteration": "Iter 9.2: DPE-context post-RS(16,8) (s=4, M=256) @ 2% sub",
+      "metrics": {
+        "trials": 100,
+        "mean_bits_embedded": 173,
+        "bit_recovery_pct": 57.18,
+        "post_rs_recovery_pct": 0.0
+      }
+    },
+    {
+      "iteration": "Iter 9.3: DPE-context post-RS(16,8) (s=4, M=256) @ 3% sub",
+      "metrics": {
+        "trials": 100,
+        "mean_bits_embedded": 173,
+        "bit_recovery_pct": 55.34,
+        "post_rs_recovery_pct": 0.0
+      }
+    },
+    {
+      "iteration": "Iter 10: DPE-context capacity/recovery (s=4, M=128) @ 1% sub",
+      "metrics": {
+        "trials": 50,
+        "mean_bits_embedded": 113,
+        "bit_recovery_pct": 67.26,
+        "post_rs_recovery_pct": 0.0
+      }
+    },
+    {
+      "iteration": "Iter 10: DPE-context capacity/recovery (s=6, M=128) @ 1% sub",
+      "metrics": {
+        "trials": 50,
+        "mean_bits_embedded": 63,
+        "bit_recovery_pct": 64.33,
+        "post_rs_recovery_pct": 0.0
+      }
+    },
+    {
+      "iteration": "Iter 11: Random M=64 DPE-context k-mer AUC",
+      "metrics": {
+        "kmer_auc": 0.7196,
+        "accuracy": 0.6611
+      }
+    },
+    {
+      "iteration": "Iter 14: Cost-selected (4/6-fold) M=64 DPE-context k-mer AUC",
+      "metrics": {
+        "kmer_auc": 0.7891,
+        "accuracy": 0.7165
+      }
+    },
+    {
+      "iteration": "Iter 15: C1 HEDGES informed k-mer AUC (full-gene)",
+      "metrics": {
+        "kmer_auc": 0.9947,
+        "accuracy": 0.956
+      }
+    }
+  ],
+  "phase2_elapsed_sec": 158.14,
+  "phase3_c3": [
+    {
+      "iteration": "Iter 16: C3 per-site NMC surprisal (568 test genes, M=64)",
+      "metrics": {
+        "wildtype_bits": 1.52627,
+        "dpe_neural_bits": 1.52289,
+        "dpe_context_bits": 1.615,
+        "surprisal_1feat_auc_dpe_neural": 0.5144
+      }
+    },
+    {
+      "iteration": "Iter 17: Dicodon transition surprisal -log2 P_di(c_i | c_{i-1}) at carrier sites",
+      "metrics": {
+        "wildtype": 1.7509,
+        "dpe_neural": 1.7509,
+        "dpe_context": 1.7509
+      }
+    },
+    {
+      "iteration": "Iter 18/20: Hybrid NMC + Dicodon (beta=0.0) val cross-entropy",
+      "metrics": {
+        "beta": 0.0,
+        "val_bits_per_site": 1.5238
+      }
+    },
+    {
+      "iteration": "Iter 18/20: Hybrid NMC + Dicodon (beta=0.25) val cross-entropy",
+      "metrics": {
+        "beta": 0.25,
+        "val_bits_per_site": 1.5349
+      }
+    },
+    {
+      "iteration": "Iter 18/20: Hybrid NMC + Dicodon (beta=0.5) val cross-entropy",
+      "metrics": {
+        "beta": 0.5,
+        "val_bits_per_site": 1.5662
+      }
+    },
+    {
+      "iteration": "Iter 18/20: Hybrid NMC + Dicodon (beta=1.0) val cross-entropy",
+      "metrics": {
+        "beta": 1.0,
+        "val_bits_per_site": 1.6957
+      }
+    },
+    {
+      "iteration": "Iter 19: dpe_neural random M=64 k-mer AUC",
+      "metrics": {
+        "min_gap": 1,
+        "kmer_auc": 0.7809,
+        "accuracy": 0.6945
+      }
+    },
+    {
+      "iteration": "Iter 21: dpe_neural spaced (min_gap=2) M=64 k-mer AUC",
+      "metrics": {
+        "min_gap": 2,
+        "kmer_auc": 0.7414,
+        "accuracy": 0.6664
+      }
+    }
+  ],
+  "phase3_elapsed_sec": 259.63,
+  "phase4_c4": [
+    {
+      "iteration": "Iter 22-23: 5'-ramp (first 45 nt) GC shift, CAI delta, and homopolymer (>4 bp) rate",
+      "metrics": {
+        "helixsign": {
+          "mean_abs_5prime_gc_delta_pct": 2.6,
+          "mean_cai_delta": 0.0183,
+          "new_homopolymer_gt4_rate_pct": 0.5,
+          "n_genes": 200
+        },
+        "dpe_context": {
+          "mean_abs_5prime_gc_delta_pct": 2.3222,
+          "mean_cai_delta": 0.00542,
+          "new_homopolymer_gt4_rate_pct": 1.5,
+          "n_genes": 200
+        },
+        "dpe_context_ramp_protected": {
+          "mean_abs_5prime_gc_delta_pct": 0.0,
+          "mean_cai_delta": 0.00298,
+          "new_homopolymer_gt4_rate_pct": 2.5,
+          "n_genes": 200
+        }
+      }
+    },
+    {
+      "iteration": "Iter 24: Homopolymer-guarded DPE (up to 4 keyed retries) + 5'-ramp protection",
+      "metrics": {
+        "n_genes": 200,
+        "new_homopolymer_gt4_rate_pct": 0.5
+      }
+    }
+  ],
+  "phase4_elapsed_sec": 6.65,
+  "phase5": {
+    "iter_26_sparse_hedges_M160": {
+      "bit_recovery": 0.8233,
+      "rs_recovery": 0.5556,
+      "rs_ok": 50,
+      "total": 90,
+      "kmer_auc": 0.9778,
+      "kmer_acc": 0.9167,
+      "n_train": 227,
+      "n_test": 108
+    },
+    "iter_27_dp_hedges_full": {
+      "bit_recovery": 0.8759,
+      "rs_recovery": 0.6133,
+      "rs_ok": 92,
+      "total": 150,
+      "kmer_auc": 0.9904,
+      "kmer_acc": 0.9563,
+      "n_train": 320,
+      "n_test": 160
+    },
+    "iter_28_dp_hedges_M192_gap2": {
+      "bit_recovery": 0.7915,
+      "rs_recovery": 0.4444,
+      "rs_ok": 40,
+      "total": 90,
+      "kmer_auc": 0.9603,
+      "kmer_acc": 0.875,
+      "n_train": 227,
+      "n_test": 108
+    },
+    "iter_29_dp_hedges_M160_gap2_01pct": {
+      "bit_recovery": 0.9717,
+      "rs_recovery": 0.9444,
+      "rs_ok": 85,
+      "total": 90,
+      "kmer_auc": 0.948,
+      "kmer_acc": 0.8704,
+      "n_train": 227,
+      "n_test": 108,
+      "cnn_auc": 0.6716,
+      "cnn_acc": 0.6157
+    },
+    "iter_30_dp_hedges_M160_ramp15": {
+      "bit_recovery": 0.7913,
+      "rs_recovery": 0.5,
+      "rs_ok": 45,
+      "total": 90,
+      "kmer_auc": 0.9192,
+      "kmer_acc": 0.8299,
+      "n_train": 211,
+      "n_test": 97,
+      "cnn_auc": 0.727,
+      "cnn_acc": 0.5155
+    },
+    "iter_31_dpe_ctx_s1_gap2_c4": {
+      "kmer_auc": 0.7865,
+      "kmer_acc": 0.7343,
+      "n_train": 282,
+      "n_test": 143,
+      "cnn_auc": 0.5675,
+      "cnn_acc": 0.549
+    },
+    "iter_32_dpe_ctx_s2_gap2_c4": {
+      "kmer_auc": 0.734,
+      "kmer_acc": 0.6923,
+      "n_train": 282,
+      "n_test": 143,
+      "cnn_auc": 0.5631,
+      "cnn_acc": 0.5
+    },
+    "iter_33_dpe_ctx_s3_gap3_c4": {
+      "kmer_auc": 0.745,
+      "kmer_acc": 0.6818,
+      "n_train": 208,
+      "n_test": 110,
+      "cnn_auc": 0.537,
+      "cnn_acc": 0.5136
+    },
+    "iter_34_dpe_neu_s1_gap2_c4": {
+      "kmer_auc": 0.8167,
+      "kmer_acc": 0.7378,
+      "n_train": 282,
+      "n_test": 143,
+      "cnn_auc": 0.6386,
+      "cnn_acc": 0.5979
+    },
+    "iter_35_dpe_neu_s2_gap2_c4": {
+      "kmer_auc": 0.7434,
+      "kmer_acc": 0.6888,
+      "n_train": 282,
+      "n_test": 143,
+      "cnn_auc": 0.5527,
+      "cnn_acc": 0.521
+    },
+    "iter_36_opt_attack_helixsign": {
+      "25pct": {
+        "bit_recovery": 0.86,
+        "rs_recovery": 0.04
+      },
+      "50pct": {
+        "bit_recovery": 0.6677,
+        "rs_recovery": 0.0
+      },
+      "75pct": {
+        "bit_recovery": 0.5189,
+        "rs_recovery": 0.0
+      },
+      "100pct": {
+        "bit_recovery": 0.4688,
+        "rs_recovery": 0.0
+      }
+    },
+    "iter_37_opt_attack_dpe_context": {
+      "25pct": {
+        "bit_recovery": 0.5242,
+        "rs_recovery": 0.0
+      },
+      "50pct": {
+        "bit_recovery": 0.4684,
+        "rs_recovery": 0.0
+      },
+      "75pct": {
+        "bit_recovery": 0.445,
+        "rs_recovery": 0.0
+      },
+      "100pct": {
+        "bit_recovery": 0.425,
+        "rs_recovery": 0.0
+      }
+    },
+    "iter_38_opt_attack_dpe_neural": {
+      "25pct": {
+        "bit_recovery": 0.5234,
+        "rs_recovery": 0.0
+      },
+      "50pct": {
+        "bit_recovery": 0.4747,
+        "rs_recovery": 0.0
+      },
+      "75pct": {
+        "bit_recovery": 0.4441,
+        "rs_recovery": 0.0
+      },
+      "100pct": {
+        "bit_recovery": 0.4344,
+        "rs_recovery": 0.0
+      }
+    },
+    "iter_39_opt_attack_hedges": {
+      "25pct": {
+        "bit_recovery": 0.5448,
+        "rs_recovery": 0.0
+      },
+      "50pct": {
+        "bit_recovery": 0.487,
+        "rs_recovery": 0.0
+      },
+      "75pct": {
+        "bit_recovery": 0.4916,
+        "rs_recovery": 0.0
+      },
+      "100pct": {
+        "bit_recovery": 0.5047,
+        "rs_recovery": 0.0
+      }
+    },
+    "iter_40_opt_attack_dp_hedges": {
+      "25pct": {
+        "bit_recovery": 0.5448,
+        "rs_recovery": 0.0
+      },
+      "50pct": {
+        "bit_recovery": 0.487,
+        "rs_recovery": 0.0
+      },
+      "75pct": {
+        "bit_recovery": 0.4916,
+        "rs_recovery": 0.0
+      },
+      "100pct": {
+        "bit_recovery": 0.5047,
+        "rs_recovery": 0.0
+      }
+    },
+    "iter_41_dpe_s2_mo4_sub1pct": {
+      "bit_recovery": 0.7726,
+      "rs_recovery": 0.2875,
+      "total": 80
+    },
+    "iter_42_dpe_s2_mo4_sub2pct": {
+      "bit_recovery": 0.658,
+      "rs_recovery": 0.0125,
+      "total": 80
+    },
+    "iter_43_dpe_s3_mo8_sub1pct": {
+      "bit_recovery": 0.6808,
+      "rs_recovery": 0.1,
+      "total": 80
+    },
+    "iter_44_dpe_s3_mo8_sub2pct": {
+      "bit_recovery": 0.6396,
+      "rs_recovery": 0.025,
+      "total": 80
+    },
+    "iter_45_dpe_s2_mo4_sl2_sub05pct": {
+      "bit_recovery": 0.537,
+      "rs_recovery": 0.01,
+      "total": 100
+    },
+    "iter_46_fitness_helixsign": {
+      "mean_abs_delta_gc5": 7.0,
+      "new_hairpin5_rate": 0.4,
+      "new_forbidden_motif_rate": 0.07,
+      "mean_delta_cai": 0.01422,
+      "new_homopolymer_gt4_rate": 0.04
+    },
+    "iter_47_fitness_dpe_context_c4": {
+      "mean_abs_delta_gc5": 0.0,
+      "new_hairpin5_rate": 0.0,
+      "new_forbidden_motif_rate": 0.11,
+      "mean_delta_cai": -0.021,
+      "new_homopolymer_gt4_rate": 0.09
+    },
+    "iter_48_fitness_dpe_neural_c4": {
+      "mean_abs_delta_gc5": 0.0,
+      "new_hairpin5_rate": 0.0,
+      "new_forbidden_motif_rate": 0.14,
+      "mean_delta_cai": -0.0209,
+      "new_homopolymer_gt4_rate": 0.1
+    },
+    "iter_49_fitness_dp_hedges_ramp15": {
+      "mean_abs_delta_gc5": 0.0,
+      "new_hairpin5_rate": 0.0,
+      "new_forbidden_motif_rate": 0.18,
+      "mean_delta_cai": -0.01261,
+      "new_homopolymer_gt4_rate": 0.11
+    },
+    "iter_50_multihost_roundtrip": {
+      "genes_tested": 5,
+      "exact_roundtrip_and_protein_invariant": 5
+    }
+  }
+}

@@ -73,6 +73,7 @@ simulate_channel    = _try_import("genestamp_ml.channel", "simulate_channel")
 # detector classes
 KmerXGBoostDetector = _try_import("genestamp_ml.detectors.kmer_detector", "KmerXGBoostDetector")
 CNNDetector         = _try_import("genestamp_ml.detectors.cnn_detector", "CNNDetector")
+_sync_hedges        = _try_import("genestamp_ml.sync_hedges")
 
 # ---------------------------------------------------------------------------
 # Paths
@@ -257,6 +258,7 @@ class HealthServices(BaseModel):
     kmerDetectorLoaded: bool = Field(..., description="k-mer XGBoost detector weights loaded.")
     cnnDetectorLoaded: bool = Field(..., description="1D CNN detector weights loaded.")
     codonUsageLoaded: bool = Field(..., description="Codon usage table loaded from JSON.")
+    syncHedgesLoaded: bool = Field(default=False, description="C1 content-anchored HEDGES module loaded.")
 
 
 class HealthResponse(BaseModel):
@@ -732,6 +734,7 @@ async def health_check() -> HealthResponse:
             kmerDetectorLoaded=_state.kmer_detector is not None,
             cnnDetectorLoaded=_state.cnn_detector is not None,
             codonUsageLoaded=_state.codon_usage is not None,
+            syncHedgesLoaded=_sync_hedges is not None,
         ),
     )
 
@@ -1404,6 +1407,96 @@ async def warden_endpoint() -> Dict[str, Any]:
             "python training/informed_warden.py --out informed_warden_full.json"
         ),
     )
+
+
+# ---------------------------------------------------------------------------
+# C1: Synchronization-Robust Content-Anchored HEDGES endpoints
+# ---------------------------------------------------------------------------
+
+class SyncEmbedRequest(BaseModel):
+    sequence: str = Field(..., description="CDS DNA sequence (length multiple of 3).")
+    bits: List[int] = Field(..., description="Payload bits (e.g. 128-bit RS codeword).")
+    keyHex: str = Field(default="0011223344556677", description="Hex-encoded HEDGES key.")
+    maxCarriers: Optional[int] = Field(default=None, ge=16, description="Optional sparse carrier cap.")
+    minGap: int = Field(default=1, ge=1, le=10, description="Minimum codon spacing between carriers.")
+    minCodonPos: int = Field(default=0, ge=0, description="Optional 5'-ramp protection start codon.")
+
+
+class SyncEmbedResponse(BaseModel):
+    stampedSequence: str
+    carrierPositions: List[int]
+    carrierCount: int
+    bioStats: BioStats
+
+
+class SyncExtractRequest(BaseModel):
+    noisySequence: str = Field(..., description="Received DNA sequence (may contain indels/substitutions).")
+    referenceProtein: str = Field(..., description="Reference protein amino-acid sequence (or '*' for stop).")
+    carrierPositions: List[int] = Field(..., description="Carrier codon indices used during embedding.")
+    nBits: int = Field(..., ge=8, le=1024, description="Expected payload bit length.")
+    keyHex: str = Field(default="0011223344556677", description="Hex-encoded HEDGES key.")
+    beamWidth: int = Field(default=128, ge=8, le=512)
+    indelPenalty: float = Field(default=1.35, gt=0.0)
+    subCost: float = Field(default=1.05, gt=0.0)
+
+
+class SyncExtractResponse(BaseModel):
+    bitEstimates: List[int]
+    confidences: List[float]
+
+
+@app.post("/ml/sync/embed", response_model=SyncEmbedResponse, tags=["Watermarking"])
+async def sync_embed_endpoint(req: SyncEmbedRequest) -> SyncEmbedResponse:
+    if _sync_hedges is None or _state.codon_usage is None:
+        raise HTTPException(status_code=503, detail="sync_hedges or codon usage unavailable.")
+    seq = req.sequence.strip().upper()
+    _validate_sequence(seq, require_codon_multiple=True)
+    try:
+        key = bytes.fromhex(req.keyHex)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=f"Invalid keyHex: {exc}")
+    try:
+        stamped, carriers = _sync_hedges.encode_hedges_cds(
+            seq,
+            req.bits,
+            _state.codon_usage,
+            key,
+            max_carriers=req.maxCarriers,
+            min_gap=req.minGap,
+            min_codon_pos=req.minCodonPos,
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
+    return SyncEmbedResponse(
+        stampedSequence=stamped,
+        carrierPositions=carriers,
+        carrierCount=len(carriers),
+        bioStats=_compute_bio_stats(seq, stamped),
+    )
+
+
+@app.post("/ml/sync/extract", response_model=SyncExtractResponse, tags=["Watermarking"])
+async def sync_extract_endpoint(req: SyncExtractRequest) -> SyncExtractResponse:
+    if _sync_hedges is None or _state.codon_usage is None:
+        raise HTTPException(status_code=503, detail="sync_hedges or codon usage unavailable.")
+    seq = req.noisySequence.strip().upper()
+    _validate_sequence(seq, require_codon_multiple=False)
+    try:
+        key = bytes.fromhex(req.keyHex)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=f"Invalid keyHex: {exc}")
+    bits, confs = _sync_hedges.decode_hedges_cds(
+        seq,
+        list(req.referenceProtein.strip()),
+        req.carrierPositions,
+        req.nBits,
+        _state.codon_usage,
+        key,
+        beam_width=req.beamWidth,
+        indel_penalty=req.indelPenalty,
+        sub_cost=req.subCost,
+    )
+    return SyncExtractResponse(bitEstimates=bits, confidences=[round(c, 4) for c in confs])
 
 
 # ---------------------------------------------------------------------------

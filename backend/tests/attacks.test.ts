@@ -3,7 +3,7 @@ import { translate } from '@/core/codons';
 import { randomMutation } from '@/attacks/mutation';
 import { trimEnds } from '@/attacks/trimming';
 import { deleteBlock } from '@/attacks/deletion';
-import { resynonymizeFraction, shuffleSynonymous } from '@/attacks/synonymous';
+import { codonOptimizeFraction, resynonymizeFraction, shuffleSynonymous } from '@/attacks/synonymous';
 import { makeCds } from './helpers';
 
 const sequence = makeCds(240, 3);
@@ -48,5 +48,13 @@ describe('attacker arena', () => {
   it('does nothing at zero intensity', () => {
     expect(shuffleSynonymous(sequence, 0, 1).mutationsApplied).toBe(0);
     expect(randomMutation(sequence, 0, 1).mutationsApplied).toBe(0);
+  });
+
+  it('codon optimization attack preserves protein identity and replaces codons deterministically', () => {
+    const first = codonOptimizeFraction(sequence, 1.0, 7);
+    const second = codonOptimizeFraction(sequence, 1.0, 7);
+    expect(first.sequence).toBe(second.sequence);
+    expect(translate(first.sequence)).toBe(protein);
+    expect(first.mutationsApplied).toBeGreaterThan(0);
   });
 });
