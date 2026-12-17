@@ -70,3 +70,9 @@ Branch: `feat/mesh-model-provenance` (no commits to `main`, no pushes, no new np
 - Mesh side P01-P11 all landed; `test:structure` and `test:mesh` pass (RMSD 0.00174 A, phi/psi max 0.423 deg, 19 attack rows in 230 ms, overwrite correctly NOT_FOUND). Kabsch reflection fix is present and rotation recovery is genuinely asserted to 1e-6.
 - Fixed a real bug in `frontend/lib/meshStego.ts` (commit d0f6663): the QIM rounding guard required `delta/4 > 0.0005`, but the decoder projects three rounded coordinates onto a unit direction, so the error bound is `0.0005*sqrt(3) ~ 0.000866`. Deltas in [0.002, 0.00346] passed validation and flipped bits from rounding alone (5.9% at delta=0.0021, measured over 40k random directions). Default 0.006 and the settings floor 0.004 were already safe, so no shipped configuration was affected.
 - Not covered by this pass: `npm run build`, any browser check of /mesh-stego, and the settings floor of 0.004 which now clears the corrected bound by only 15%.
+
+## Review pass 3 (4:33 AM, Claude)
+
+- Model side P12-P18 all landed; ml tests and `test:model` pass. The cross-language test is genuine, not a stub: it extracts Python's fingerprint in TS and also shells out to the Python CLI to verify a TS-embedded model, both directions asserted.
+- Verified by hand beyond the test's own coverage: projections match Python at j = 0, 1, 2, 31, 63, 95, 127, 191 (indices, values and full-vector sums), and the HKDF key schedule and payload construction are identical. The committed crosscheck.json only pins j = 0, so P27 is queued to widen it.
+- `frontend/lib/safetensors.ts` rejected all ten malformed headers thrown at it (out-of-bounds and negative offsets, end before start, overlapping ranges, absurd and oversized header length, shape/byte-span mismatch, non-JSON, truncated, negative dimension); those cases are now pinned in commit f5efbe6. Open gap: Python refuses mixed-dtype checkpoints that TS accepts (P28).
