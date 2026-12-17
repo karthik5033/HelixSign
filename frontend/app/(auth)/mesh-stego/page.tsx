@@ -125,6 +125,11 @@ function MeshStegoContent() {
   const [secret, setSecret] = useState<string>("helixsign-mesh-demo-key");
   const [showSecret, setShowSecret] = useState<boolean>(false);
   const [delta, setDelta] = useState<number>(DEFAULT_QIM_DELTA);
+  const [repetitionSetting, setRepetitionSetting] = useState<number | "auto">("auto");
+  const [excludeHydrogens, setExcludeHydrogens] = useState<boolean>(true);
+  const [excludeWaters, setExcludeWaters] = useState<boolean>(true);
+  const [defaultViewerMode, setDefaultViewerMode] = useState<ViewerMode>("structure");
+  const [settingsLoaded, setSettingsLoaded] = useState<boolean>(false);
 
   // Embed output state (retained for Extract & Analysis tabs)
   const [isEmbedding, setIsEmbedding] = useState<boolean>(false);
@@ -151,6 +156,42 @@ function MeshStegoContent() {
   const [extractError, setExtractError] = useState<string | null>(null);
   const [verifyResult, setVerifyResult] = useState<VerifyResult | null>(null);
   const [extractViewerMode, setExtractViewerMode] = useState<ViewerMode>("carriers");
+
+  // Load persisted settings from localStorage
+  useEffect(() => {
+    try {
+      const raw = globalThis.localStorage?.getItem("helixsign-mesh-settings");
+      if (raw) {
+        const s = JSON.parse(raw);
+        if (typeof s.delta === "number" && s.delta >= 0.004 && s.delta <= 0.02) setDelta(s.delta);
+        if (s.repetitionSetting === "auto" || (typeof s.repetitionSetting === "number" && s.repetitionSetting >= 1)) {
+          setRepetitionSetting(s.repetitionSetting);
+        }
+        if (typeof s.excludeHydrogens === "boolean") setExcludeHydrogens(s.excludeHydrogens);
+        if (typeof s.excludeWaters === "boolean") setExcludeWaters(s.excludeWaters);
+        if (["structure", "carriers", "heatmap", "overlay"].includes(s.defaultViewerMode)) {
+          setDefaultViewerMode(s.defaultViewerMode);
+          setViewerMode(s.defaultViewerMode);
+        }
+      }
+    } catch {
+      // ignore storage errors
+    } finally {
+      setSettingsLoaded(true);
+    }
+  }, []);
+
+  useEffect(() => {
+    if (!settingsLoaded) return;
+    try {
+      globalThis.localStorage?.setItem(
+        "helixsign-mesh-settings",
+        JSON.stringify({ delta, repetitionSetting, excludeHydrogens, excludeWaters, defaultViewerMode }),
+      );
+    } catch {
+      // ignore storage errors
+    }
+  }, [delta, repetitionSetting, excludeHydrogens, excludeWaters, defaultViewerMode, settingsLoaded]);
 
   // Load default 1CRN sample on mount
   useEffect(() => {
@@ -222,7 +263,14 @@ function MeshStegoContent() {
     setIsEmbedding(true);
     setEmbedError(null);
     try {
-      const res = await embed(originalData, { owner: owner.trim(), secret, delta });
+      const res = await embed(originalData, {
+        owner: owner.trim(),
+        secret,
+        delta,
+        repetition: repetitionSetting === "auto" ? undefined : repetitionSetting,
+        excludeHydrogens,
+        excludeWaters,
+      });
       const fit = compare(originalData, res.stamped);
       const v = fitnessVerdict(fit);
       const fp = await computeFingerprintHex(originalData);
@@ -342,6 +390,9 @@ function MeshStegoContent() {
         secret: extractSecret,
         delta,
         reference: refData ?? undefined,
+        repetition: repetitionSetting === "auto" ? undefined : repetitionSetting,
+        excludeHydrogens,
+        excludeWaters,
       });
       setVerifyResult(res);
       setExtractViewerMode("carriers");
@@ -1156,42 +1207,269 @@ function MeshStegoContent() {
       )}
 
       {activeTab === "architecture" && (
-        <Card className="border-[#e5e7eb] bg-white">
-          <CardHeader>
-            <CardTitle className="text-sm">QIM Coordinate Watermarking Architecture</CardTitle>
-            <CardDescription className="text-xs">
-              HKDF-SHA256 subkeys → HMAC-sorted atomKey carriers → dithered QIM along keyed unit vectors → Kabsch superposition.
-            </CardDescription>
-          </CardHeader>
-        </Card>
+        <div className="space-y-6">
+          {/* Animated Pipeline Diagram */}
+          <Card className="border-[#e5e7eb] bg-white">
+            <CardHeader className="pb-3 border-b border-[#e5e7eb]">
+              <CardTitle className="text-sm flex items-center gap-2">
+                <Layers className="w-4 h-4 text-[#f97316]" strokeWidth={1.5} />
+                Keyed QIM Coordinate Watermarking Pipeline
+              </CardTitle>
+              <CardDescription className="text-xs">
+                Deterministic cryptographic key derivation paired with sub-millialign 3D lattice modulation and optional Kabsch pose recovery.
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="pt-5 space-y-5">
+              <div>
+                <div className="text-[11px] font-mono uppercase tracking-wider text-[#6b7280] mb-2">
+                  Embed Path (Browser WebCrypto)
+                </div>
+                <div className="grid grid-cols-1 md:grid-cols-7 gap-2 items-stretch">
+                  {[
+                    { step: "1. Secret", sub: "User passphrase", accent: false },
+                    { step: "2. HKDF-SHA256", sub: "selection / dir / MAC keys", accent: true },
+                    { step: "3. Carrier Select", sub: "HMAC(selKey, atomKey)", accent: false },
+                    { step: "4. 96-bit Payload", sub: "owner + ts + 32b MAC", accent: false },
+                    { step: "5. QIM Lattice", sub: "dithered step Δ along dir", accent: true },
+                    { step: "6. 3-Dec Round", sub: "PDB %8.3f safe (Δ/4 > 0.0005)", accent: false },
+                    { step: "7. Stamped File", sub: "PDB / mmCIF / OBJ / STL", accent: false },
+                  ].map((node, i) => (
+                    <div
+                      key={node.step}
+                      style={{ animationDelay: `${i * 180}ms` }}
+                      className={`relative rounded-lg border p-2.5 flex flex-col justify-between transition-all ${
+                        node.accent
+                          ? "border-[#f97316]/60 bg-[#fff7ed] animate-pulse"
+                          : "border-[#e5e7eb] bg-[#fafafa]"
+                      }`}
+                    >
+                      <div className="text-[11px] font-semibold text-[#171717]">{node.step}</div>
+                      <div className="text-[10px] font-mono text-[#6b7280] mt-1 leading-snug">{node.sub}</div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              <div>
+                <div className="text-[11px] font-mono uppercase tracking-wider text-[#6b7280] mb-2">
+                  Verify Path (Blind or Reference-Aligned)
+                </div>
+                <div className="grid grid-cols-1 md:grid-cols-5 gap-2 items-stretch">
+                  {[
+                    { step: "1. Suspect Structure", sub: "PDB / mmCIF / OBJ / STL" },
+                    { step: "2. Optional Kabsch", sub: "3x3 SVD pose alignment if ref given" },
+                    { step: "3. Re-derive Carriers", sub: "By atomKey / vertex index" },
+                    { step: "4. QIM + Majority Vote", sub: "R-fold soft confidence decode" },
+                    { step: "5. MAC & Verdict", sub: "VERIFIED / TAMPERED / NOT_FOUND" },
+                  ].map((node) => (
+                    <div
+                      key={node.step}
+                      className="rounded-lg border border-[#e5e7eb] bg-[#fafafa] p-2.5 flex flex-col justify-between"
+                    >
+                      <div className="text-[11px] font-semibold text-[#171717]">{node.step}</div>
+                      <div className="text-[10px] font-mono text-[#6b7280] mt-1 leading-snug">{node.sub}</div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+
+          {/* Honest Threat Model & Limits */}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <Card className="border-[#e5e7eb] bg-white">
+              <CardHeader className="pb-2">
+                <CardTitle className="text-sm flex items-center gap-2 text-emerald-700">
+                  <CheckCircle2 className="w-4 h-4" />
+                  What It Survives
+                </CardTitle>
+              </CardHeader>
+              <CardContent className="text-xs text-[#6b7280] space-y-1.5 leading-relaxed">
+                <p>• <strong className="text-[#171717]">Rigid motion (rotation + translation):</strong> recovered in aligned mode via Kabsch superposition against the original structure.</p>
+                <p>• <strong className="text-[#171717]">Atom/line reordering &amp; serial renumbering:</strong> carriers are keyed by <code className="font-mono">atomKey</code> (chain, residue, atom name), not file row index.</p>
+                <p>• <strong className="text-[#171717]">Partial deletion / cropping:</strong> R-fold repetition + majority voting tolerates missing chains or cropped atom subsets.</p>
+                <p>• <strong className="text-[#171717]">Format conversion &amp; small noise:</strong> PDB ↔ mmCIF round-trips and coordinate noise well below Δ/2.</p>
+              </CardContent>
+            </Card>
+
+            <Card className="border-[#e5e7eb] bg-white">
+              <CardHeader className="pb-2">
+                <CardTitle className="text-sm flex items-center gap-2 text-amber-700">
+                  <AlertTriangle className="w-4 h-4" />
+                  Threat Model &amp; Honest Limits
+                </CardTitle>
+              </CardHeader>
+              <CardContent className="text-xs text-[#6b7280] space-y-1.5 leading-relaxed">
+                <p>• <strong className="text-[#171717]">2-decimal coordinate rounding (0.01 Å):</strong> erases a 0.006 Å QIM lattice completely.</p>
+                <p>• <strong className="text-[#171717]">Heavy noise or structural re-refinement:</strong> molecular dynamics, energy minimization, or experimental jitter (~0.1 Å) shifts atoms across lattice boundaries.</p>
+                <p>• <strong className="text-[#171717]">Non-blind alignment requirement:</strong> blind mode assumes the coordinate frame is unchanged; surviving arbitrary rotation/translation requires the original reference file.</p>
+              </CardContent>
+            </Card>
+          </div>
+        </div>
       )}
 
       {activeTab === "settings" && (
-        <Card className="border-[#e5e7eb] bg-white max-w-lg">
-          <CardHeader>
-            <CardTitle className="text-sm flex items-center gap-2">
-              <Sliders className="w-4 h-4 text-[#f97316]" />
-              QIM Lattice Parameters
-            </CardTitle>
-            <CardDescription className="text-xs">
-              Step Δ must satisfy Δ / 4 &gt; 0.0005 Å (Δ &gt; 0.002 Å) so 3-decimal PDB rounding cannot flip bits.
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="space-y-3">
-            <div className="space-y-1">
-              <label className="text-xs font-medium text-[#171717]">QIM Step Δ (Å): {delta.toFixed(4)}</label>
-              <input
-                type="range"
-                min={0.003}
-                max={0.02}
-                step={0.001}
-                value={delta}
-                onChange={(e) => setDelta(Number(e.target.value))}
-                className="w-full accent-[#f97316]"
-              />
-            </div>
-          </CardContent>
-        </Card>
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          <Card className="lg:col-span-7 border-[#e5e7eb] bg-white">
+            <CardHeader className="pb-3 border-b border-[#e5e7eb]">
+              <CardTitle className="text-sm flex items-center gap-2">
+                <Sliders className="w-4 h-4 text-[#f97316]" />
+                3D Structure &amp; Mesh Studio Defaults
+              </CardTitle>
+              <CardDescription className="text-xs">
+                Settings persist locally in your browser and apply to Embed, Extract, and the Attack Lab.
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="pt-4 space-y-5">
+              <div className="space-y-1.5">
+                <div className="flex items-center justify-between">
+                  <label className="text-xs font-medium text-[#171717]">QIM Lattice Step Δ (Å)</label>
+                  <span className="text-xs font-mono text-[#f97316] font-semibold">{delta.toFixed(4)} Å</span>
+                </div>
+                <input
+                  type="range"
+                  min={0.004}
+                  max={0.02}
+                  step={0.001}
+                  value={delta}
+                  onChange={(e) => setDelta(Number(e.target.value))}
+                  className="w-full accent-[#f97316]"
+                />
+                <p className="text-[11px] text-[#6b7280]">
+                  Must satisfy Δ/4 &gt; 0.0005 Å so 3-decimal PDB rounding (%8.3f) cannot flip bits.
+                </p>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label className="text-xs font-medium text-[#171717] block mb-1.5">Redundancy R (Carriers / Bit)</label>
+                  <div className="grid grid-cols-3 gap-1.5">
+                    {(["auto", 3, 4, 5, 6, 8] as Array<"auto" | number>).map((r) => (
+                      <button
+                        key={String(r)}
+                        type="button"
+                        onClick={() => setRepetitionSetting(r)}
+                        className={`px-2.5 py-2 rounded-lg border text-xs font-mono cursor-pointer transition-colors ${
+                          repetitionSetting === r
+                            ? "border-[#171717] bg-[#171717] text-[#ffffff]"
+                            : "border-[#e5e7eb] bg-[#fafafa] text-[#171717] hover:bg-[#ffffff]"
+                        }`}
+                      >
+                        {r === "auto" ? "Auto" : `R=${r}`}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                <div>
+                  <label className="text-xs font-medium text-[#171717] block mb-1.5">Default 3D Viewer Mode</label>
+                  <div className="grid grid-cols-2 gap-1.5">
+                    {(
+                      [
+                        ["structure", "Structure"],
+                        ["carriers", "Carriers"],
+                        ["heatmap", "Heatmap"],
+                        ["overlay", "Overlay"],
+                      ] as Array<[ViewerMode, string]>
+                    ).map(([m, lbl]) => (
+                      <button
+                        key={m}
+                        type="button"
+                        onClick={() => {
+                          setDefaultViewerMode(m);
+                          setViewerMode(m);
+                        }}
+                        className={`px-2.5 py-2 rounded-lg border text-xs cursor-pointer transition-colors ${
+                          defaultViewerMode === m
+                            ? "border-[#171717] bg-[#171717] text-[#ffffff]"
+                            : "border-[#e5e7eb] bg-[#fafafa] text-[#171717] hover:bg-[#ffffff]"
+                        }`}
+                      >
+                        {lbl}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              </div>
+
+              <div className="space-y-2 pt-1">
+                <label className="flex items-center justify-between p-3 rounded-lg border border-[#e5e7eb] bg-[#fafafa] cursor-pointer">
+                  <div>
+                    <div className="text-xs font-medium text-[#171717]">Exclude Hydrogen Atoms (element H)</div>
+                    <div className="text-[11px] text-[#6b7280]">Recommended: avoids shifting proton positions</div>
+                  </div>
+                  <input
+                    type="checkbox"
+                    checked={excludeHydrogens}
+                    onChange={(e) => setExcludeHydrogens(e.target.checked)}
+                    className="accent-[#f97316] w-4 h-4"
+                  />
+                </label>
+                <label className="flex items-center justify-between p-3 rounded-lg border border-[#e5e7eb] bg-[#fafafa] cursor-pointer">
+                  <div>
+                    <div className="text-xs font-medium text-[#171717]">Exclude Solvent Waters (resName HOH)</div>
+                    <div className="text-[11px] text-[#6b7280]">Recommended: solvent waters are frequently stripped</div>
+                  </div>
+                  <input
+                    type="checkbox"
+                    checked={excludeWaters}
+                    onChange={(e) => setExcludeWaters(e.target.checked)}
+                    className="accent-[#f97316] w-4 h-4"
+                  />
+                </label>
+              </div>
+
+              <div className="pt-2 flex justify-end">
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  className="text-xs"
+                  onClick={() => {
+                    setDelta(DEFAULT_QIM_DELTA);
+                    setRepetitionSetting("auto");
+                    setExcludeHydrogens(true);
+                    setExcludeWaters(true);
+                    setDefaultViewerMode("structure");
+                    setViewerMode("structure");
+                  }}
+                >
+                  Reset to Defaults
+                </Button>
+              </div>
+            </CardContent>
+          </Card>
+
+          <Card className="lg:col-span-5 border-[#e5e7eb] bg-white">
+            <CardHeader className="pb-3 border-b border-[#e5e7eb]">
+              <CardTitle className="text-sm">Active Configuration</CardTitle>
+              <CardDescription className="text-xs">Current lattice &amp; carrier bounds</CardDescription>
+            </CardHeader>
+            <CardContent className="pt-4 space-y-2 text-xs">
+              <div className="flex justify-between py-1.5 border-b border-[#f3f4f6]">
+                <span className="text-[#6b7280]">Payload size</span>
+                <span className="font-mono text-[#171717]">96 bits (12 bytes)</span>
+              </div>
+              <div className="flex justify-between py-1.5 border-b border-[#f3f4f6]">
+                <span className="text-[#6b7280]">Max per-atom shift (Δ/2)</span>
+                <span className="font-mono text-[#171717]">±{(delta / 2).toFixed(4)} Å</span>
+              </div>
+              <div className="flex justify-between py-1.5 border-b border-[#f3f4f6]">
+                <span className="text-[#6b7280]">Redundancy R</span>
+                <span className="font-mono text-[#171717]">
+                  {repetitionSetting === "auto" ? "Auto (max(3, floor(N/96)))" : `Fixed R=${repetitionSetting}`}
+                </span>
+              </div>
+              <div className="flex justify-between py-1.5">
+                <span className="text-[#6b7280]">Excluded carriers</span>
+                <span className="font-mono text-[#171717]">
+                  {[excludeHydrogens ? "H" : null, excludeWaters ? "HOH" : null].filter(Boolean).join(", ") || "None"}
+                </span>
+              </div>
+            </CardContent>
+          </Card>
+        </div>
       )}
     </div>
   );

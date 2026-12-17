@@ -17,6 +17,7 @@ import {
   BarChart3,
   Layers,
   Volume2,
+  Box,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { AppLogo } from "@/components/ui/AppLogo";
@@ -47,6 +48,14 @@ export const AUDIO_NAV_ITEMS = [
   { label: "3. SNR & Waveform", href: "/audio-stego?tab=analysis", icon: BarChart3 },
   { label: "4. PCM Architecture", href: "/audio-stego?tab=architecture", icon: Layers },
   { label: "Settings", href: "/audio-stego?tab=settings", icon: Sliders },
+];
+
+export const MESH_NAV_ITEMS = [
+  { label: "1. Embed & Watermark", href: "/mesh-stego", icon: Box },
+  { label: "2. Extract & Verify", href: "/mesh-stego?tab=extract", icon: Unlock },
+  { label: "3. Attack Lab & Fitness", href: "/mesh-stego?tab=analysis", icon: BarChart3 },
+  { label: "4. Watermark Architecture", href: "/mesh-stego?tab=architecture", icon: Layers },
+  { label: "Settings", href: "/mesh-stego?tab=settings", icon: Sliders },
 ];
 
 // useSearchParams needs a Suspense boundary for static prerendering; the fallback renders with no tab.
@@ -127,6 +136,8 @@ function SidebarInner({ tab }: { tab: string | null }) {
           <div className="px-3 pb-2 text-[11px] font-medium uppercase tracking-wider text-[#9ca3af]">
             {pathname?.startsWith("/audio-stego")
               ? "Audio Watermarking"
+              : pathname?.startsWith("/mesh-stego")
+              ? "3D Mesh & PDB"
               : pathname?.startsWith("/image-stego") || pathname?.startsWith("/pdf-stego")
               ? "Media & Docs Stego"
               : "DNA Workflow"}
@@ -135,6 +146,8 @@ function SidebarInner({ tab }: { tab: string | null }) {
 
         {(pathname?.startsWith("/audio-stego")
           ? AUDIO_NAV_ITEMS
+          : pathname?.startsWith("/mesh-stego")
+          ? MESH_NAV_ITEMS
           : pathname?.startsWith("/image-stego") || pathname?.startsWith("/pdf-stego")
           ? IMAGE_NAV_ITEMS
           : NAV_ITEMS

@@ -24,6 +24,9 @@ export interface EmbedOptions {
   secret: string;
   delta?: number;
   timestampMin?: number;
+  repetition?: number;
+  excludeHydrogens?: boolean;
+  excludeWaters?: boolean;
 }
 
 export interface CarrierRecord {
@@ -212,13 +215,16 @@ export async function embed<T extends Structure | Mesh>(
 
   const { selectionKey, directionKey, macKey } = await deriveSubkeys(options.secret);
 
-  // Collect eligible carriers (never move H or HOH waters in protein structures)
+  const excludeH = options.excludeHydrogens ?? true;
+  const excludeW = options.excludeWaters ?? true;
+
+  // Collect eligible carriers (by default never move H or HOH waters in protein structures)
   const eligible: { index: number; key: string }[] = [];
   if (isStructure(input)) {
     for (let i = 0; i < input.atoms.length; i++) {
       const a = input.atoms[i];
-      if (a.element.trim().toUpperCase() === "H") continue;
-      if (a.resName.trim().toUpperCase() === "HOH") continue;
+      if (excludeH && a.element.trim().toUpperCase() === "H") continue;
+      if (excludeW && a.resName.trim().toUpperCase() === "HOH") continue;
       eligible.push({ index: i, key: atomKey(a) });
     }
   } else {
@@ -228,7 +234,10 @@ export async function embed<T extends Structure | Mesh>(
     }
   }
 
-  const repetition = Math.max(3, Math.floor(eligible.length / MESH_PAYLOAD_BITS));
+  const repetition =
+    options.repetition && options.repetition >= 1
+      ? Math.floor(options.repetition)
+      : Math.max(3, Math.floor(eligible.length / MESH_PAYLOAD_BITS));
   const carrierCount = MESH_PAYLOAD_BITS * repetition;
   if (eligible.length < carrierCount) {
     throw new Error(
@@ -566,6 +575,9 @@ export interface ExtractOptions {
   delta?: number;
   reference?: Structure | Mesh;
   expectedOwner?: string;
+  repetition?: number;
+  excludeHydrogens?: boolean;
+  excludeWaters?: boolean;
 }
 
 export interface AlignmentDiagnostics {
@@ -598,7 +610,11 @@ export interface VerifyResult extends ExtractResult {
   reason: string;
 }
 
-function collectEligibleWithCoords(input: Structure | Mesh): {
+function collectEligibleWithCoords(
+  input: Structure | Mesh,
+  excludeH = true,
+  excludeW = true,
+): {
   key: string;
   x: number;
   y: number;
@@ -608,8 +624,8 @@ function collectEligibleWithCoords(input: Structure | Mesh): {
   if (isStructure(input)) {
     for (let i = 0; i < input.atoms.length; i++) {
       const a = input.atoms[i];
-      if (a.element.trim().toUpperCase() === "H") continue;
-      if (a.resName.trim().toUpperCase() === "HOH") continue;
+      if (excludeH && a.element.trim().toUpperCase() === "H") continue;
+      if (excludeW && a.resName.trim().toUpperCase() === "HOH") continue;
       list.push({ key: atomKey(a), x: a.x, y: a.y, z: a.z });
     }
   } else {
@@ -627,9 +643,11 @@ export async function extract(
   options: ExtractOptions,
 ): Promise<ExtractResult> {
   const delta = options.delta ?? DEFAULT_QIM_DELTA;
+  const excludeH = options.excludeHydrogens ?? true;
+  const excludeW = options.excludeWaters ?? true;
   const { selectionKey, directionKey, macKey } = await deriveSubkeys(options.secret);
 
-  const suspectList = collectEligibleWithCoords(suspect);
+  const suspectList = collectEligibleWithCoords(suspect, excludeH, excludeW);
   const suspectMap = new Map<string, Point3>();
   for (const item of suspectList) {
     suspectMap.set(item.key, [item.x, item.y, item.z]);
@@ -642,7 +660,7 @@ export async function extract(
 
   if (options.reference) {
     mode = "aligned";
-    const refList = collectEligibleWithCoords(options.reference);
+    const refList = collectEligibleWithCoords(options.reference, excludeH, excludeW);
     carrierBasis = refList;
     const matchedP: Point3[] = [];
     const matchedQ: Point3[] = [];
@@ -668,7 +686,10 @@ export async function extract(
     }
   }
 
-  const repetition = Math.max(3, Math.floor(carrierBasis.length / MESH_PAYLOAD_BITS));
+  const repetition =
+    options.repetition && options.repetition >= 1
+      ? Math.floor(options.repetition)
+      : Math.max(3, Math.floor(carrierBasis.length / MESH_PAYLOAD_BITS));
   const carriersExpected = MESH_PAYLOAD_BITS * repetition;
   const sortedKeys = carrierBasis.map((e) => e.key).sort();
   const fingerprint = await webSha256(utf8(sortedKeys.join("\n")));
@@ -785,13 +806,24 @@ export async function extract(
 
 export async function verify(
   suspect: Structure | Mesh,
-  options: { owner: string; secret: string; delta?: number; reference?: Structure | Mesh },
+  options: {
+    owner: string;
+    secret: string;
+    delta?: number;
+    reference?: Structure | Mesh;
+    repetition?: number;
+    excludeHydrogens?: boolean;
+    excludeWaters?: boolean;
+  },
 ): Promise<VerifyResult> {
   const res = await extract(suspect, {
     secret: options.secret,
     delta: options.delta,
     reference: options.reference,
     expectedOwner: options.owner,
+    repetition: options.repetition,
+    excludeHydrogens: options.excludeHydrogens,
+    excludeWaters: options.excludeWaters,
   });
 
   let verdict: VerifyVerdict;

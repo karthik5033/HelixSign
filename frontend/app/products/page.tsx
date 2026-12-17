@@ -119,7 +119,7 @@ export default function ProductsPage() {
             <h2 className="text-base font-semibold text-[#171717]">New Products (Beta)</h2>
             <span className="text-[11px] font-mono text-[#6b7280]">More formats coming soon</span>
           </div>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             <Card className="flex flex-col justify-between bg-[#ffffff]">
               <CardHeader className="pb-3 border-b border-[#e5e7eb]">
                 <div className="flex items-center justify-between">
@@ -169,6 +169,31 @@ export default function ProductsPage() {
                 </Link>
               </CardContent>
             </Card>
+
+            <Card className="flex flex-col justify-between bg-[#ffffff]">
+              <CardHeader className="pb-3 border-b border-[#e5e7eb]">
+                <div className="flex items-center justify-between">
+                  <div className="w-10 h-10 rounded-lg border border-[#e5e7eb] bg-[#fafafa] flex items-center justify-center">
+                    <Box className="w-5 h-5 text-[#171717]" strokeWidth={1.5} />
+                  </div>
+                  <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-[#fff7ed] text-[#ea580c] border border-[#fed7aa]">
+                    Live
+                  </span>
+                </div>
+                <CardTitle className="text-base pt-3">3D Mesh &amp; Protein PDB Provenance</CardTitle>
+                <CardDescription className="text-xs leading-relaxed">
+                  Imperceptible coordinate-level QIM watermarking for PDB/mmCIF protein structures and OBJ/STL 3D meshes with Kabsch alignment.
+                </CardDescription>
+              </CardHeader>
+              <CardContent className="pt-4">
+                <Link href="/mesh-stego">
+                  <Button variant="outline" className="w-full text-xs h-9 gap-2 whitespace-nowrap shrink-0">
+                    Open 3D Structure Studio
+                    <ArrowRight className="w-3.5 h-3.5 shrink-0" strokeWidth={1.5} />
+                  </Button>
+                </Link>
+              </CardContent>
+            </Card>
           </div>
         </div>
 
@@ -208,23 +233,6 @@ export default function ProductsPage() {
                   <p className="text-sm font-medium text-[#171717]">CRISPR &amp; RNA Construct Tagging</p>
                   <p className="text-xs text-[#6b7280] mt-1 leading-relaxed">
                     Non-coding UTR and guide-RNA provenance barcoding with secondary-structure preservation.
-                  </p>
-                </div>
-              </div>
-              <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-[#ffffff] text-[#6b7280] border border-[#e5e7eb] whitespace-nowrap shrink-0">
-                Coming Soon
-              </span>
-            </div>
-
-            <div className="p-4 rounded-xl border border-[#e5e7eb] bg-[#fafafa] flex items-start justify-between gap-3">
-              <div className="flex items-start gap-3">
-                <div className="w-9 h-9 rounded-lg border border-[#e5e7eb] bg-[#ffffff] flex items-center justify-center shrink-0">
-                  <Box className="w-4 h-4 text-[#6b7280]" strokeWidth={1.5} />
-                </div>
-                <div>
-                  <p className="text-sm font-medium text-[#171717]">3D Mesh &amp; Protein PDB Provenance</p>
-                  <p className="text-xs text-[#6b7280] mt-1 leading-relaxed">
-                    Imperceptible coordinate-level watermarking for PDB/mmCIF structures and CAD models.
                   </p>
                 </div>
               </div>
