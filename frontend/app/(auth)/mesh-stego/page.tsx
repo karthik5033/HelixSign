@@ -472,8 +472,8 @@ function MeshStegoContent() {
       {/* EMBED TAB */}
       {activeTab === "embed" && (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-          {/* Left: Input Panel */}
-          <div className="lg:col-span-4 xl:col-span-3 min-w-0 space-y-4">
+          {/* Left: Input & Credentials */}
+          <div className="lg:col-span-4 min-w-0 space-y-4">
             <Card className="border-[#e5e7eb] bg-white">
               <CardHeader className="pb-3">
                 <CardTitle className="text-sm font-semibold">1. Input Structure / Mesh</CardTitle>
@@ -522,21 +522,21 @@ function MeshStegoContent() {
                   <label className="text-[11px] font-medium text-[#6b7280] uppercase tracking-wider">
                     RCSB &amp; Mesh Samples
                   </label>
-                  <div className="grid grid-cols-1 gap-1.5">
+                  <div className="grid grid-cols-2 gap-1.5">
                     {SAMPLE_STRUCTURES.map((s) => (
                       <button
                         key={s.id}
                         type="button"
                         onClick={() => void loadSample(s.file, s.format)}
-                        className={`text-left px-2.5 py-2 rounded-lg border text-xs transition-colors cursor-pointer ${
+                        className={`text-left px-2.5 py-2 rounded-lg border text-xs transition-colors cursor-pointer min-w-0 ${
                           sourceName === s.file.split("/").pop()
                             ? "border-[#f97316] bg-[#fff7ed] text-[#171717]"
                             : "border-[#e5e7eb] bg-white text-[#4b5563] hover:bg-[#fafafa]"
                         }`}
                       >
-                        <div className="font-medium flex items-center justify-between">
-                          <span>{s.label}</span>
-                          <span className="font-mono text-[10px] text-[#6b7280]">{s.atomOrVertexCount}</span>
+                        <div className="font-medium flex items-center justify-between gap-1.5">
+                          <span className="truncate">{s.label}</span>
+                          <span className="font-mono text-[10px] text-[#6b7280] shrink-0">{s.atomOrVertexCount}</span>
                         </div>
                       </button>
                     ))}
@@ -627,8 +627,8 @@ function MeshStegoContent() {
             </Card>
           </div>
 
-          {/* Center: 3D Structure / Mesh Viewer */}
-          <div className="lg:col-span-8 xl:col-span-5 min-w-0 space-y-4">
+          {/* Right: 3D Structure / Mesh Viewer & Results */}
+          <div className="lg:col-span-8 min-w-0 space-y-4">
             <StructureViewer
               structure={
                 originalData && isStructure(originalData)
@@ -676,13 +676,10 @@ function MeshStegoContent() {
                 </CardContent>
               </Card>
             )}
-          </div>
 
-          {/* Right: Result Stats & Fitness Verdict */}
-          <div className="lg:col-span-12 xl:col-span-4 min-w-0 space-y-4">
             {embedResult && fitness && verdict ? (
               <>
-                <div className="grid grid-cols-2 gap-3">
+                <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
                   <MetricCard
                     title={fitness.kind === "protein" ? "Total Atoms" : "Total Vertices"}
                     value={activeCount}
@@ -735,52 +732,54 @@ function MeshStegoContent() {
                   )}
                 </div>
 
-                <Card
-                  className={`border ${
-                    verdict.pass ? "border-emerald-200 bg-emerald-50/50" : "border-amber-200 bg-amber-50/50"
-                  }`}
-                >
-                  <CardHeader className="pb-2">
-                    <CardTitle className="text-xs font-semibold uppercase tracking-wider text-[#171717]">
-                      Structural Fitness Verdict: {verdict.pass ? "PASS" : "CHECK"}
-                    </CardTitle>
-                  </CardHeader>
-                  <CardContent className="space-y-2 text-xs text-[#4b5563]">
-                    <p>{verdict.summary}</p>
-                    <ul className="space-y-1 font-mono text-[11px] text-[#6b7280]">
-                      {verdict.details.map((d) => (
-                        <li key={d}>• {d}</li>
-                      ))}
-                    </ul>
-                  </CardContent>
-                </Card>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 items-start">
+                  <Card
+                    className={`border ${
+                      verdict.pass ? "border-emerald-200 bg-emerald-50/50" : "border-amber-200 bg-amber-50/50"
+                    }`}
+                  >
+                    <CardHeader className="pb-2">
+                      <CardTitle className="text-xs font-semibold uppercase tracking-wider text-[#171717]">
+                        Structural Fitness Verdict: {verdict.pass ? "PASS" : "CHECK"}
+                      </CardTitle>
+                    </CardHeader>
+                    <CardContent className="space-y-2 text-xs text-[#4b5563]">
+                      <p>{verdict.summary}</p>
+                      <ul className="space-y-1 font-mono text-[11px] text-[#6b7280]">
+                        {verdict.details.map((d) => (
+                          <li key={d}>• {d}</li>
+                        ))}
+                      </ul>
+                    </CardContent>
+                  </Card>
 
-                <Card className="border-[#e5e7eb] bg-white">
-                  <CardContent className="p-4 space-y-2">
-                    <div className="flex items-center justify-between">
-                      <span className="text-xs font-medium text-[#171717]">96-bit Payload &amp; HMAC Tag</span>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          void navigator.clipboard.writeText(toHex(embedResult.payload));
-                          setCopiedPayload(true);
-                          setTimeout(() => setCopiedPayload(false), 1500);
-                        }}
-                        className="inline-flex items-center gap-1 text-[11px] text-[#6b7280] hover:text-[#171717] cursor-pointer"
-                      >
-                        <Copy className="w-3 h-3" />
-                        {copiedPayload ? "Copied" : "Copy hex"}
-                      </button>
-                    </div>
-                    <div className="rounded-lg bg-[#fafafa] border border-[#e5e7eb] p-2.5 font-mono text-[11px] break-all text-[#171717]">
-                      {toHex(embedResult.payload)}
-                    </div>
-                    <div className="text-[11px] font-mono text-[#6b7280] flex justify-between">
-                      <span>Owner ID: 0x{toHex(embedResult.payload.subarray(0, 4))}</span>
-                      <span>MAC: 0x{toHex(embedResult.payload.subarray(8, 12))}</span>
-                    </div>
-                  </CardContent>
-                </Card>
+                  <Card className="border-[#e5e7eb] bg-white">
+                    <CardContent className="p-4 space-y-2">
+                      <div className="flex items-center justify-between">
+                        <span className="text-xs font-medium text-[#171717]">96-bit Payload &amp; HMAC Tag</span>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            void navigator.clipboard.writeText(toHex(embedResult.payload));
+                            setCopiedPayload(true);
+                            setTimeout(() => setCopiedPayload(false), 1500);
+                          }}
+                          className="inline-flex items-center gap-1 text-[11px] text-[#6b7280] hover:text-[#171717] cursor-pointer"
+                        >
+                          <Copy className="w-3 h-3" />
+                          {copiedPayload ? "Copied" : "Copy hex"}
+                        </button>
+                      </div>
+                      <div className="rounded-lg bg-[#fafafa] border border-[#e5e7eb] p-2.5 font-mono text-[11px] break-all text-[#171717]">
+                        {toHex(embedResult.payload)}
+                      </div>
+                      <div className="text-[11px] font-mono text-[#6b7280] flex justify-between">
+                        <span>Owner ID: 0x{toHex(embedResult.payload.subarray(0, 4))}</span>
+                        <span>MAC: 0x{toHex(embedResult.payload.subarray(8, 12))}</span>
+                      </div>
+                    </CardContent>
+                  </Card>
+                </div>
               </>
             ) : (
               <EmptyState
@@ -797,7 +796,7 @@ function MeshStegoContent() {
       {activeTab === "extract" && (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
           {/* Left: Suspect & Reference Inputs */}
-          <div className="lg:col-span-5 xl:col-span-4 min-w-0 space-y-4">
+          <div className="lg:col-span-4 min-w-0 space-y-4">
             <Card className="border-[#e5e7eb] bg-white">
               <CardHeader className="pb-3">
                 <CardTitle className="text-sm font-semibold">1. Suspect Structure / Mesh</CardTitle>
@@ -980,7 +979,7 @@ function MeshStegoContent() {
           </div>
 
           {/* Right: Decoder Results, Bit Grid, & Suspect Viewer */}
-          <div className="lg:col-span-7 xl:col-span-8 min-w-0 space-y-4">
+          <div className="lg:col-span-8 min-w-0 space-y-4">
             {!suspectData ? (
               <EmptyState
                 title="No suspect structure loaded"
