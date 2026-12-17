@@ -20,7 +20,8 @@
     "test:dna": "node --experimental-strip-types tests/naturalDna.test.ts",
     "test:pipeline": "node --experimental-strip-types tests/pipelineTheatre.check.ts",
     "test:ledger": "node --experimental-strip-types tests/ledgerTotals.check.ts",
-    "test:structure": "node --experimental-strip-types tests/structureFormats.test.ts"
+    "test:structure": "node --experimental-strip-types tests/structureFormats.test.ts",
+    "test:mesh": "node --experimental-strip-types tests/meshStego.test.ts"
   },
   "dependencies": {
     "@types/three": "^0.187.0",
