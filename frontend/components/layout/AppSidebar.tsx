@@ -18,6 +18,7 @@ import {
   Layers,
   Volume2,
   Box,
+  Cpu,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { AppLogo } from "@/components/ui/AppLogo";
@@ -56,6 +57,14 @@ export const MESH_NAV_ITEMS = [
   { label: "3. Attack Lab & Fitness", href: "/mesh-stego?tab=analysis", icon: BarChart3 },
   { label: "4. Watermark Architecture", href: "/mesh-stego?tab=architecture", icon: Layers },
   { label: "Settings", href: "/mesh-stego?tab=settings", icon: Sliders },
+];
+
+export const MODEL_NAV_ITEMS = [
+  { label: "1. Fingerprint Weights", href: "/model-fingerprint", icon: Cpu },
+  { label: "2. Verify & Decode", href: "/model-fingerprint?tab=verify", icon: Unlock },
+  { label: "3. Robustness Lab", href: "/model-fingerprint?tab=analysis", icon: BarChart3 },
+  { label: "4. Architecture", href: "/model-fingerprint?tab=architecture", icon: Layers },
+  { label: "Settings", href: "/model-fingerprint?tab=settings", icon: Sliders },
 ];
 
 // useSearchParams needs a Suspense boundary for static prerendering; the fallback renders with no tab.
@@ -138,6 +147,8 @@ function SidebarInner({ tab }: { tab: string | null }) {
               ? "Audio Watermarking"
               : pathname?.startsWith("/mesh-stego")
               ? "3D Mesh & PDB"
+              : pathname?.startsWith("/model-fingerprint")
+              ? "Model Fingerprinting"
               : pathname?.startsWith("/image-stego") || pathname?.startsWith("/pdf-stego")
               ? "Media & Docs Stego"
               : "DNA Workflow"}
@@ -148,6 +159,8 @@ function SidebarInner({ tab }: { tab: string | null }) {
           ? AUDIO_NAV_ITEMS
           : pathname?.startsWith("/mesh-stego")
           ? MESH_NAV_ITEMS
+          : pathname?.startsWith("/model-fingerprint")
+          ? MODEL_NAV_ITEMS
           : pathname?.startsWith("/image-stego") || pathname?.startsWith("/pdf-stego")
           ? IMAGE_NAV_ITEMS
           : NAV_ITEMS
@@ -156,7 +169,7 @@ function SidebarInner({ tab }: { tab: string | null }) {
           const [base, itemTab] = item.href.split("?tab=");
           const isActive = itemTab
             ? pathname === base && tab === itemTab
-            : base.endsWith("-stego")
+            : base.endsWith("-stego") || base === "/model-fingerprint"
             ? pathname === base && !tab
             : pathname === base || pathname?.startsWith(base + "/");
 

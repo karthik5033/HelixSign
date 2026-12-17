@@ -194,6 +194,31 @@ export default function ProductsPage() {
                 </Link>
               </CardContent>
             </Card>
+
+            <Card className="flex flex-col justify-between bg-[#ffffff]">
+              <CardHeader className="pb-3 border-b border-[#e5e7eb]">
+                <div className="flex items-center justify-between">
+                  <div className="w-10 h-10 rounded-lg border border-[#e5e7eb] bg-[#fafafa] flex items-center justify-center">
+                    <Cpu className="w-5 h-5 text-[#171717]" strokeWidth={1.5} />
+                  </div>
+                  <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-[#fff7ed] text-[#ea580c] border border-[#fed7aa]">
+                    Live
+                  </span>
+                </div>
+                <CardTitle className="text-base pt-3">AI Model Weights Fingerprinting</CardTitle>
+                <CardDescription className="text-xs leading-relaxed">
+                  Spread-spectrum cryptographic ownership signatures for .safetensors checkpoints with in-browser inference &amp; attack evaluation.
+                </CardDescription>
+              </CardHeader>
+              <CardContent className="pt-4">
+                <Link href="/model-fingerprint">
+                  <Button variant="outline" className="w-full text-xs h-9 gap-2 whitespace-nowrap shrink-0">
+                    Open Model Fingerprint Studio
+                    <ArrowRight className="w-3.5 h-3.5 shrink-0" strokeWidth={1.5} />
+                  </Button>
+                </Link>
+              </CardContent>
+            </Card>
           </div>
         </div>
 
@@ -241,22 +266,6 @@ export default function ProductsPage() {
               </span>
             </div>
 
-            <div className="p-4 rounded-xl border border-[#e5e7eb] bg-[#fafafa] flex items-start justify-between gap-3">
-              <div className="flex items-start gap-3">
-                <div className="w-9 h-9 rounded-lg border border-[#e5e7eb] bg-[#ffffff] flex items-center justify-center shrink-0">
-                  <Cpu className="w-4 h-4 text-[#6b7280]" strokeWidth={1.5} />
-                </div>
-                <div>
-                  <p className="text-sm font-medium text-[#171717]">AI Model Weights Fingerprinting</p>
-                  <p className="text-xs text-[#6b7280] mt-1 leading-relaxed">
-                    Cryptographic tensor-layer ownership signatures for safetensors &amp; ONNX bio-models.
-                  </p>
-                </div>
-              </div>
-              <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-[#ffffff] text-[#6b7280] border border-[#e5e7eb] whitespace-nowrap shrink-0">
-                Coming Soon
-              </span>
-            </div>
           </div>
         </div>
       </main>

@@ -1,6 +1,6 @@
 # AI Model Weights Fingerprinting — Concept & Design Notes
 
-> **Status:** Roadmap / Conceptual Design Only (not yet implemented in HelixSign; currently listed as a "Coming Soon" item in `frontend/app/products/page.tsx`).
+> **Status:** Implemented for `.safetensors` (F32 / F16 / BF16) via white-box spread-spectrum projection watermarking in [`ml/fingerprint/`](../ml/fingerprint/), [`frontend/lib/safetensors.ts`](../frontend/lib/safetensors.ts), [`frontend/lib/modelFingerprint.ts`](../frontend/lib/modelFingerprint.ts), and [`frontend/app/(auth)/model-fingerprint/page.tsx`](../frontend/app/(auth)/model-fingerprint/page.tsx). ONNX support remains planned.
 
 ---
 
