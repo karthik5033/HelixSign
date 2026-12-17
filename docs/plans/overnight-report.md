@@ -64,3 +64,9 @@ Branch: `feat/mesh-model-provenance` (no commits to `main`, no pushes, no new np
 1. Should we install `eslint` + `eslint-config-next` in `frontend/devDependencies` in a follow-up commit so `npm run lint` runs during CI/builds?
 2. For very large cryo-EM structures (`> 50,000` atoms), `embed()` (`~303 ms` on 4,779-atom `4HHB`) could be offloaded to a Web Worker if needed — keep synchronous for now or move to a Worker?
 3. Ready to review and merge `feat/mesh-model-provenance` into `main` when approved.
+
+## Review pass 2 (4:15 AM, Claude)
+
+- Mesh side P01-P11 all landed; `test:structure` and `test:mesh` pass (RMSD 0.00174 A, phi/psi max 0.423 deg, 19 attack rows in 230 ms, overwrite correctly NOT_FOUND). Kabsch reflection fix is present and rotation recovery is genuinely asserted to 1e-6.
+- Fixed a real bug in `frontend/lib/meshStego.ts` (commit d0f6663): the QIM rounding guard required `delta/4 > 0.0005`, but the decoder projects three rounded coordinates onto a unit direction, so the error bound is `0.0005*sqrt(3) ~ 0.000866`. Deltas in [0.002, 0.00346] passed validation and flipped bits from rounding alone (5.9% at delta=0.0021, measured over 40k random directions). Default 0.006 and the settings floor 0.004 were already safe, so no shipped configuration was affected.
+- Not covered by this pass: `npm run build`, any browser check of /mesh-stego, and the settings floor of 0.004 which now clears the corrected bound by only 15%.
