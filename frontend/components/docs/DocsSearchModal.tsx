@@ -38,7 +38,14 @@ export function DocsSearchModal({ isOpen, onClose, onSelectTopic }: DocsSearchMo
  doc.title.toLowerCase().includes(q) ||
  doc.lead.toLowerCase().includes(q) ||
  doc.category.toLowerCase().includes(q) ||
- doc.subcategory.toLowerCase().includes(q)
+ doc.subcategory.toLowerCase().includes(q) ||
+ doc.badges.some((b) => b.toLowerCase().includes(q)) ||
+ doc.content.overviewText.toLowerCase().includes(q) ||
+ (doc.content.keyPoints?.some(
+ (kp) => kp.title.toLowerCase().includes(q) || kp.description.toLowerCase().includes(q)
+ ) ?? false) ||
+ (doc.content.tableData?.headers.some((h) => h.toLowerCase().includes(q)) ?? false) ||
+ (doc.content.tableData?.rows.some((r) => r.some((c) => c.toLowerCase().includes(q))) ?? false)
  );
  });
 
@@ -107,7 +114,7 @@ export function DocsSearchModal({ isOpen, onClose, onSelectTopic }: DocsSearchMo
 
  {/* Footer */}
  <div className="px-4 py-2 border-t border-[#e5e7eb] bg-[#fafafa] flex items-center justify-between text-[11px] text-[#6b7280] font-mono">
- <span>Search HelixSign Documentation v2.4.0</span>
+ <span>Search HelixSign Documentation</span>
  <span>Press ESC to close</span>
  </div>
  </div>

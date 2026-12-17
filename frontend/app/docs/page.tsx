@@ -33,6 +33,8 @@ import {
  Info,
  AlertTriangle,
  Lightbulb,
+ ShieldAlert,
+ HelpCircle,
 } from "lucide-react";
 import { AppLogo } from "@/components/ui/AppLogo";
 import { Button } from "@/components/ui/button";
@@ -54,10 +56,13 @@ const ICON_MAP: Record<string, React.ElementType> = {
  FileCode,
  Radio,
  CheckCircle2,
+ BookOpen,
+ ShieldAlert,
+ HelpCircle,
 };
 
 const FRAMEWORK_PILLS = [
- { name: "Python SDK", badge: "v2.0", color: "text-[#6b7280] border-[#e5e7eb] bg-[#fafafa]" },
+ { name: "Next.js 15", badge: "App Router", color: "text-[#6b7280] border-[#e5e7eb] bg-[#fafafa]" },
  { name: "reedsolo GF(2⁸)", badge: "RS(16,8)", color: "text-[#171717] border-[#e5e7eb] bg-[#fafafa]" },
  { name: "PyTorch", badge: "1D-CNN", color: "text-[#6b7280] border-[#e5e7eb] bg-[#fafafa]" },
  { name: "FastAPI", badge: "REST", color: "text-teal-400 border-teal-500/30 bg-teal-500/10" },
@@ -239,8 +244,8 @@ ${currentArticle.content.overviewText}`;
  {/* Sidebar Footer info */}
  <div className="pt-4 mt-auto border-t border-[#e5e7eb] text-[11px] font-mono text-[#6b7280] space-y-1 shrink-0">
  <div className="flex items-center justify-between">
- <span>Spec v2.4.0</span>
- <span className="text-[#6b7280]">EN 1330-9</span>
+ <span>HelixSign Docs</span>
+ <span className="text-[#6b7280]">Table 11</span>
  </div>
  <div className="text-[10px] text-[#6b7280]">
  HelixSign &bull; Table 11 Codec
@@ -296,15 +301,15 @@ ${currentArticle.content.overviewText}`;
  <div className="px-2 space-y-1 text-[11px] text-[#6b7280]">
  <div className="hover:text-[#171717] transition-colors flex items-center gap-1.5">
  <CheckCircle2 className="w-3 h-3 text-[#6b7280]" />
- <span>ASTM E1316</span>
+ <span>RFC 5869 HKDF-SHA256</span>
  </div>
  <div className="hover:text-[#171717] transition-colors flex items-center gap-1.5">
  <CheckCircle2 className="w-3 h-3 text-[#6b7280]" />
- <span>ISO/IEC 27001 Provenance</span>
+ <span>GF(2⁸) RS(16,8) (0x11d)</span>
  </div>
  <div className="hover:text-[#171717] transition-colors flex items-center gap-1.5">
  <CheckCircle2 className="w-3 h-3 text-[#6b7280]" />
- <span>IEEE 1588 PTP</span>
+ <span>NCBI Table 11</span>
  </div>
  </div>
  </div>
@@ -409,7 +414,7 @@ ${currentArticle.content.overviewText}`;
  <h3 className="text-xs font-mono uppercase tracking-wider text-[#6b7280] font-semibold">
  Supported Runtimes &amp; Core Engines
  </h3>
- <span className="text-[11px] font-mono text-[#6b7280]">v2.4 LTS</span>
+ <span className="text-[11px] font-mono text-[#6b7280]">Runtime Stack</span>
  </div>
  <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-2.5">
  {FRAMEWORK_PILLS.map((fw) => (
