@@ -97,7 +97,6 @@ class KmerXGBoostDetector:
             n_estimators=200,
             max_depth=6,
             learning_rate=0.1,
-            use_label_encoder=False,
             eval_metric="logloss",
             random_state=42,
             **xgb_kwargs,

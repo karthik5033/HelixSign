@@ -41,13 +41,23 @@ WM_SEQS = [_bias_seq(s) for s in NATIVE_SEQS]
 # KmerXGBoostDetector
 # ---------------------------------------------------------------------------
 
+@pytest.fixture(scope="module")
+def trained_kmer():
+    det = KmerXGBoostDetector()
+    split = int(0.75 * N_NATIVE)
+    det.fit(NATIVE_SEQS[:split], WM_SEQS[:split])
+    return det, split
+
+
+@pytest.fixture(scope="module")
+def trained_cnn():
+    det = CNNDetector()
+    split = int(0.75 * N_NATIVE)
+    det.fit(NATIVE_SEQS[:split], WM_SEQS[:split], epochs=3)
+    return det, split
+
+
 class TestKmerDetector:
-    @pytest.fixture(scope="class")
-    def trained_kmer(self):
-        det = KmerXGBoostDetector()
-        split = int(0.75 * N_NATIVE)
-        det.fit(NATIVE_SEQS[:split], WM_SEQS[:split])
-        return det, split
 
     def test_fit_returns_info(self, trained_kmer):
         det, split = trained_kmer
@@ -102,12 +112,6 @@ class TestKmerDetector:
 # ---------------------------------------------------------------------------
 
 class TestCNNDetector:
-    @pytest.fixture(scope="class")
-    def trained_cnn(self):
-        det = CNNDetector()
-        split = int(0.75 * N_NATIVE)
-        det.fit(NATIVE_SEQS[:split], WM_SEQS[:split], epochs=3)
-        return det, split
 
     def test_fit_completes(self, trained_cnn):
         det, _ = trained_cnn

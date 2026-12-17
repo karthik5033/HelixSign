@@ -45,8 +45,13 @@ class TestTranslateSeq:
     def test_non_multiple_of_3_gives_partial_or_raises(self):
         # BioPython warns (not raises) on partial codons; both behaviours are acceptable.
         # We just verify no hard crash and the result doesn't contain the extra partial codon.
+        import warnings
+        from Bio import BiopythonWarning
+
         try:
-            result = translate_seq("ATGGC")  # 5 nt — partial codon at end
+            with warnings.catch_warnings():
+                warnings.simplefilter("ignore", BiopythonWarning)
+                result = translate_seq("ATGGC")  # 5 nt — partial codon at end
             # If it returns without raising, it must at least start with 'M'
             assert result.startswith("M"), f"Unexpected translation result: {result!r}"
         except Exception:
