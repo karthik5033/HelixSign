@@ -4,7 +4,12 @@
  * Covers the failure modes that silently broke recovery: off-grid tile sizes, odd crop offsets,
  * and failures reporting the wrong cause.
  */
-import { embedCropResilientTiles, extractCropResilientTiles } from "../lib/universalStego.ts";
+import {
+  embedCropResilientTiles,
+  extractCropResilientTiles,
+  embedEnvelopeStego,
+  universalExtract,
+} from "../lib/universalStego.ts";
 
 function makeCanvas(W: number, H: number, fill?: Uint8ClampedArray) {
   const data = fill ?? new Uint8ClampedArray(W * H * 4);
@@ -99,4 +104,53 @@ await run("tile size stays on the grid the extractor scans", async () => {
   await embedCropResilientTiles(small, { message: "tiny" }, PASS);
   const p = await extractCropResilientTiles(small, PASS);
   if (p.message !== "tiny") throw new Error("wrong msg");
+});
+
+// --- trace events feed the UI simulation: they must reflect the real decode ---
+await run("trace: fold hit, packet, decrypt ok", async () => {
+  const ev: any[] = [];
+  const p = await extractCropResilientTiles(crop(base, 137, 91, 300, 300), PASS, (e) => ev.push(e));
+  const folds = ev.filter((e) => e.kind === "fold");
+  if (p.message !== "hello helix") throw new Error("wrong msg");
+  if (!folds.some((f) => f.magicErr <= 8)) throw new Error("no fold hit traced");
+  if (!ev.some((e) => e.kind === "packet")) throw new Error("no packet traced");
+  if (!ev.some((e) => e.kind === "decrypt" && e.ok)) throw new Error("no decrypt traced");
+});
+await run("trace: wrong passphrase still locks the tile but fails decrypt", async () => {
+  const ev: any[] = [];
+  await extractCropResilientTiles(crop(base, 0, 0, 300, 300), "nope", (e) => ev.push(e)).catch(() => {});
+  if (!ev.some((e) => e.kind === "fold" && e.magicErr <= 8)) throw new Error("tile not locked");
+  if (!ev.some((e) => e.kind === "decrypt" && !e.ok)) throw new Error("decrypt failure not traced");
+});
+
+// --- a lossy carrier must not be blamed for a passphrase the user simply typed wrong ---
+const jpegHead = new Uint8Array(400);
+jpegHead.set([0xff, 0xd8, 0xff, 0xe0], 0);
+
+await run("JPEG envelope, wrong passphrase: blames the passphrase", async () => {
+  const stamped = await embedEnvelopeStego(
+    jpegHead.buffer as ArrayBuffer,
+    { message: "jpeg one" },
+    PASS,
+    "image/jpeg"
+  );
+  const m = await universalExtract(stamped, "nope").then(() => "no throw", (e) => e.message);
+  if (!/passphrase does not match/.test(m)) throw new Error(m);
+});
+
+await run("JPEG envelope, right passphrase: still decodes", async () => {
+  const stamped = await embedEnvelopeStego(
+    jpegHead.buffer as ArrayBuffer,
+    { message: "jpeg one" },
+    PASS,
+    "image/jpeg"
+  );
+  const { payload } = await universalExtract(stamped, PASS);
+  if (payload.message !== "jpeg one") throw new Error("wrong msg");
+});
+
+await run("unstamped JPEG: blames the format", async () => {
+  const plain = new Blob([jpegHead], { type: "image/jpeg" });
+  const m = await universalExtract(plain, PASS).then(() => "no throw", (e) => e.message);
+  if (!/is a JPEG file/.test(m)) throw new Error(m);
 });

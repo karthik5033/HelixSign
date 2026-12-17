@@ -50,6 +50,7 @@ import {
 
 import { RealisticDnaModel } from "@/components/landing/RealisticDnaModel";
 import { LandingSimulation } from "@/components/simulation/LandingSimulation";
+import { LandingDnaSimulation } from "@/components/dna-simulation/LandingDnaSimulation";
 
 function PipelinePreviewGrid() {
   return (
@@ -901,6 +902,9 @@ export default function HelixSignLandingPage() {
  <Link href="/simulation" className="hover:text-[#171717] transition-colors duration-150">
  Simulation
  </Link>
+ <Link href="/dna-simulation" className="hover:text-[#171717] transition-colors duration-150">
+ File to DNA
+ </Link>
  <Link href="/research" className="hover:text-[#171717] transition-colors duration-150">
  Research
  </Link>
@@ -1051,6 +1055,28 @@ export default function HelixSignLandingPage() {
  </div>
  <div className="mt-8">
  <LandingSimulation />
+ </div>
+ </section>
+
+ {/* ========================================================= */}
+ {/* FILE -> NATURAL DNA SIMULATION (3D, lazy-mounted on scroll) */}
+ {/* ========================================================= */}
+ <section id="file-to-dna" className="pt-20 pb-4 px-4 sm:px-6 max-w-7xl mx-auto w-full scroll-mt-20">
+ <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between text-left">
+ <div>
+ <h2 className="text-3xl sm:text-4xl font-[550] tracking-[-0.035em] text-[#171717] leading-[1.15]">
+ Turn any file into DNA that looks natural
+ </h2>
+ <p className="mt-3 text-[#6b7280] text-sm sm:text-base max-w-2xl leading-relaxed">
+ Drop in a file and watch its bytes become a double helix with a real genome&apos;s GC content, CpG depletion and k-mer statistics, then read back exactly.
+ </p>
+ </div>
+ <Link href="/dna-simulation" className="shrink-0 text-sm font-medium text-[#171717] underline decoration-[#f97316] decoration-2 underline-offset-4 hover:text-[#f97316] transition-colors duration-150">
+ Open full screen
+ </Link>
+ </div>
+ <div className="mt-8">
+ <LandingDnaSimulation />
  </div>
  </section>
 

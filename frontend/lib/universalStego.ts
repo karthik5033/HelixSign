@@ -29,6 +29,19 @@ export interface StegoDetectionResult {
   payloadSize?: number;
 }
 
+/** Events the real decoder emits so the UI can replay exactly what happened. */
+export type TraceEvent =
+  | { kind: "load"; w: number; h: number; bytes: number; format: string }
+  | { kind: "lossy"; format: string }
+  | { kind: "envelope"; found: boolean; reason: string }
+  | { kind: "paint"; w: number; h: number; mask: Uint8Array; painted: number }
+  | { kind: "fold"; T: number; copies: number; magicErr: number; sx: number; sy: number; candidates: number; vote: Uint8Array }
+  | { kind: "packet"; T: number; sx: number; sy: number; saltHex: string; ivHex: string; cipherLen: number }
+  | { kind: "decrypt"; ok: boolean; ms: number }
+  | { kind: "lsb"; ok: boolean }
+  | { kind: "done"; ok: boolean; mode: string; error?: string };
+export type TraceFn = (e: TraceEvent) => void;
+
 const MAGIC_ENVELOPE = new Uint8Array([0x48, 0x4C, 0x58, 0x53, 0x54, 0x45, 0x47, 0x31]); // 'HLXSTEG1'
 const FOOTER_SENTINEL = new Uint8Array([0x48, 0x45, 0x4C, 0x49, 0x58, 0x53, 0x49, 0x47]); // 'HELIXSIG'
 const MAGIC_LSB = new Uint8Array([0x48, 0x4C, 0x58, 0x4C, 0x53, 0x42, 0x31]); // 'HLXLSB1' (7 bytes)
@@ -507,7 +520,8 @@ export async function embedCropResilientTiles(
  */
 export async function extractCropResilientTiles(
   canvas: HTMLCanvasElement,
-  password: string = DEFAULT_KEY_PASSPHRASE
+  password: string = DEFAULT_KEY_PASSPHRASE,
+  trace?: TraceFn
 ): Promise<StegoPayload> {
   const ctx = canvas.getContext("2d");
   if (!ctx) throw new Error("Could not acquire 2D canvas context.");
@@ -519,11 +533,28 @@ export async function extractCropResilientTiles(
 
   // Every tile size the embedder can produce (48..96, multiples of 8).
   const candidateSizes = [48, 56, 64, 72, 80, 88, 96];
+  const hex = (b: Uint8Array) => Array.from(b, (x) => x.toString(16).padStart(2, "0")).join("");
+  const paintMask = trace ? new Uint8Array(W * H) : null;
 
-  const tryDecryptPacket = async (candBytes: Uint8Array): Promise<StegoPayload | null> => {
+  const tryDecryptPacket = async (
+    candBytes: Uint8Array,
+    T: number,
+    sx: number,
+    sy: number
+  ): Promise<StegoPayload | null> => {
     if (candBytes.length < 40) return null;
     const cLen = new DataView(candBytes.buffer, 36, 2).getUint16(0, false);
     if (cLen <= 0 || cLen > candBytes.length - 38) return null;
+    trace?.({
+      kind: "packet",
+      T,
+      sx,
+      sy,
+      saltHex: hex(candBytes.slice(8, 24)),
+      ivHex: hex(candBytes.slice(24, 36)),
+      cipherLen: cLen,
+    });
+    const t0 = performance.now();
     try {
       const key = await deriveAesGcmKey(password, candBytes.slice(8, 24));
       const decrypted = await getCrypto().subtle.decrypt(
@@ -531,8 +562,11 @@ export async function extractCropResilientTiles(
         key,
         candBytes.slice(38, 38 + cLen)
       );
-      return JSON.parse(new TextDecoder().decode(decrypted)) as StegoPayload;
+      const out = JSON.parse(new TextDecoder().decode(decrypted)) as StegoPayload;
+      trace?.({ kind: "decrypt", ok: true, ms: performance.now() - t0 });
+      return out;
     } catch {
+      trace?.({ kind: "decrypt", ok: false, ms: performance.now() - t0 });
       return null;
     }
   };
@@ -565,6 +599,7 @@ export async function extractCropResilientTiles(
         ones[(N + p) * 3] += r;
         ones[(N + p) * 3 + 1] += g;
         ones[(N + p) * 3 + 2] += bl;
+        if (paintMask && same >= 2) paintMask[y * W + x] = 1;
         if (same < 2) {
           count[p]++;
           ones[p * 3] += r;
@@ -588,6 +623,7 @@ export async function extractCropResilientTiles(
     };
 
     const candidates: { err: number; sx: number; sy: number }[] = [];
+    let localBest = { err: 56, sx: 0, sy: 0 };
     for (let sy = 0; sy < T; sy++) {
       for (let sx = 0; sx < T; sx++) {
         let err = 0;
@@ -595,17 +631,36 @@ export async function extractCropResilientTiles(
           err += bitAt(i, sx, sy) ^ ((MAGIC_TILE[i >> 3] >> (7 - (i % 8))) & 1);
         }
         if (err < bestMagicErr) bestMagicErr = err;
+        if (err < localBest.err) localBest = { err, sx, sy };
         if (err <= 8) candidates.push({ err, sx, sy });
       }
     }
     candidates.sort((a, b) => a.err - b.err);
+
+    if (trace) {
+      if (paintMask && T === candidateSizes.find((c) => c <= W && c <= H)) {
+        let painted = 0;
+        for (let i = 0; i < paintMask.length; i++) painted += paintMask[i];
+        trace({ kind: "paint", w: W, h: H, mask: paintMask, painted });
+      }
+      trace({
+        kind: "fold",
+        T,
+        copies: Math.floor(W / T) * Math.floor(H / T),
+        magicErr: localBest.err,
+        sx: localBest.sx,
+        sy: localBest.sy,
+        candidates: candidates.length,
+        vote: maj.slice(),
+      });
+    }
 
     for (const { sx, sy } of candidates.slice(0, 8)) {
       const bytes = new Uint8Array(Math.floor((N * 3) / 8));
       for (let i = 0; i < bytes.length * 8; i++) {
         bytes[i >> 3] = (bytes[i >> 3] << 1) | bitAt(i, sx, sy);
       }
-      const decoded = await tryDecryptPacket(bytes);
+      const decoded = await tryDecryptPacket(bytes, T, sx, sy);
       if (decoded) return decoded;
     }
   }
@@ -725,20 +780,55 @@ export async function detectStego(file: File | Blob): Promise<StegoDetectionResu
  */
 export async function universalExtract(
   file: File | Blob,
-  password: string = DEFAULT_KEY_PASSPHRASE
+  password: string = DEFAULT_KEY_PASSPHRASE,
+  trace?: TraceFn
 ): Promise<{ payload: StegoPayload; mode: string }> {
+  try {
+    const res = await universalExtractInner(file, password, trace);
+    trace?.({ kind: "done", ok: true, mode: res.mode });
+    return res;
+  } catch (err: any) {
+    trace?.({ kind: "done", ok: false, mode: "none", error: err?.message });
+    throw err;
+  }
+}
+
+async function universalExtractInner(
+  file: File | Blob,
+  password: string,
+  trace?: TraceFn
+): Promise<{ payload: StegoPayload; mode: string }> {
+  const head = new Uint8Array(await file.slice(0, 16).arrayBuffer());
+  const lossy = lossyImageFormat(head);
+  const format =
+    lossy ?? (head[0] === 0x89 && head[1] === 0x50 ? "PNG" : head[0] === 0x42 && head[1] === 0x4d ? "BMP" : file.type || "binary");
+  trace?.({ kind: "load", w: 0, h: 0, bytes: file.size, format });
+
   // 1. Try envelope container first (instant & covers all non-cropped files, images, PDFs, videos)
+  let envelopeKeyMismatch = false;
   try {
     const buffer = await file.arrayBuffer();
     const payload = await extractEnvelopeStego(buffer, password);
+    trace?.({ kind: "envelope", found: true, reason: "HELIXSIG footer present, MAC verified" });
+    trace?.({ kind: "decrypt", ok: true, ms: 0 });
     return { payload, mode: "Dual-Layer Container (AES-256-GCM)" };
-  } catch (envelopeErr) {
-    // If envelope not present or was stripped by image cropping, try pixel decoding
+  } catch (envelopeErr: any) {
+    // If envelope not present or was stripped by image cropping, try pixel decoding.
+    // Magic header and footer both matched and only AES-GCM failed means the container is intact
+    // and the key is wrong — worth keeping, so a lossy carrier is not blamed for a typo'd passphrase.
+    envelopeKeyMismatch = /^Decryption failed/.test(envelopeErr?.message ?? "");
+    trace?.({ kind: "envelope", found: false, reason: envelopeErr?.message ?? "no footer" });
   }
 
   let imageErr: string | null = null;
-  const lossy = lossyImageFormat(new Uint8Array(await file.slice(0, 16).arrayBuffer()));
   if (lossy) {
+    trace?.({ kind: "lossy", format: lossy });
+    if (envelopeKeyMismatch) {
+      throw new Error(
+        "A HelixSign container was found in this file but could not be decrypted — the passphrase does not " +
+          "match the one used to stamp it."
+      );
+    }
     throw new Error(
       `This carrier is a ${lossy} file. ${lossy} re-encoding rewrites every pixel, which destroys the ` +
         "least-significant-bit watermark. Re-export or re-crop the stamped image as PNG and try again."
@@ -751,8 +841,9 @@ export async function universalExtract(
       const canvas = await imageToPixelExactCanvas(file);
       const ctx = canvas.getContext("2d");
       if (ctx) {
+        trace?.({ kind: "load", w: canvas.width, h: canvas.height, bytes: file.size, format });
         try {
-          const payload = await extractCropResilientTiles(canvas, password);
+          const payload = await extractCropResilientTiles(canvas, password, trace);
           return { payload, mode: "Crop-Resilient Spatial Tiling (Survives Cropping & Edits)" };
         } catch (tileErr: any) {
           imageErr = tileErr?.message ?? null; // fall through to standard LSB
@@ -760,9 +851,10 @@ export async function universalExtract(
 
         try {
           const payload = await extractImageLsb(canvas, password);
+          trace?.({ kind: "lsb", ok: true });
           return { payload, mode: "Pixel-Level LSB Steganography (AES-256-GCM)" };
         } catch (lsbErr) {
-          // Fall through
+          trace?.({ kind: "lsb", ok: false });
         }
       }
     } catch (e) {

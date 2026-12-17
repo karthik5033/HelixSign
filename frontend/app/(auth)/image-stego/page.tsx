@@ -30,7 +30,9 @@ import {
   universalExtract,
   type StegoPayload,
   type StegoDetectionResult,
+  type TraceEvent,
 } from "@/lib/universalStego";
+import { ExtractSimulation } from "@/components/stego/ExtractSimulation";
 
 type EmbedMode = "image_crop_tiles" | "image_lsb" | "envelope";
 type ActiveTab = "embed" | "extract" | "analysis" | "architecture" | "settings";
@@ -137,6 +139,7 @@ function ImageStegoContent() {
   const [extractError, setExtractError] = useState<string | null>(null);
   const [extractedResult, setExtractedResult] = useState<{ payload: StegoPayload; mode: string } | null>(null);
   const [copiedMsg, setCopiedMsg] = useState(false);
+  const [traceEvents, setTraceEvents] = useState<TraceEvent[] | null>(null);
 
   // Pixel & Crop Analysis states
   const diffCanvasRef = useRef<HTMLCanvasElement>(null);
@@ -289,6 +292,7 @@ function ImageStegoContent() {
     setTamperNote(null);
     setExtractError(null);
     setExtractedResult(null);
+    setTraceEvents(null);
     try {
       const det = await detectStego(file);
       setDetectionInfo(det);
@@ -307,6 +311,7 @@ function ImageStegoContent() {
     setExtractPassword(password);
     setExtractError(null);
     setExtractedResult(null);
+    setTraceEvents(null);
     const det = await detectStego(f);
     setDetectionInfo(det);
     switchTab("extract");
@@ -316,6 +321,7 @@ function ImageStegoContent() {
     if (!extractFile || !extractFile.type.startsWith("image/")) return;
     setExtractError(null);
     setExtractedResult(null);
+    setTraceEvents(null);
     const srcCanvas = await fileToCanvas(extractFile);
     const cropX = Math.floor(srcCanvas.width * 0.1);
     const cropY = Math.floor(srcCanvas.height * 0.1);
@@ -368,15 +374,19 @@ function ImageStegoContent() {
     setIsExtracting(true);
     setExtractError(null);
     setExtractedResult(null);
+    setTraceEvents(null);
+    const events: TraceEvent[] = [];
     try {
       const res = await universalExtract(
         extractFile,
-        extractPassword || "HelixSign-QuantumBio-2026-MasterKey"
+        extractPassword || "HelixSign-QuantumBio-2026-MasterKey",
+        (e) => events.push(e)
       );
       setExtractedResult(res);
     } catch (err: any) {
       setExtractError(err?.message || "Extraction failed. Check passphrase or file integrity.");
     } finally {
+      setTraceEvents(events);
       setIsExtracting(false);
     }
   };
@@ -954,7 +964,16 @@ function ImageStegoContent() {
             </CardContent>
           </Card>
 
-          <Card className="lg:col-span-7">
+          <div className="lg:col-span-7 space-y-6">
+          <ExtractSimulation
+            events={traceEvents}
+            running={isExtracting}
+            hasFile={!!extractFile}
+            previewUrl={extractPreviewUrl}
+            fileName={extractFile?.name ?? null}
+            onRun={handleExtract}
+          />
+          <Card>
             <CardHeader className="pb-3 border-b border-[#e5e7eb]">
               <CardTitle className="text-sm">Decrypted Provenance Payload</CardTitle>
             </CardHeader>
@@ -1023,6 +1042,7 @@ function ImageStegoContent() {
               )}
             </CardContent>
           </Card>
+          </div>
         </div>
       )}
 

@@ -92,10 +92,18 @@ function YGrid({
 
 /* ------------------------------------------------------------ journey trace */
 
-export function TraceChart({ nodes }: { nodes: TraceNode[] }) {
-  const height = 300;
-  const top = 44;
-  const bottom = 212;
+export function TraceChart({
+  nodes,
+  activePhase,
+  onSelectPhase,
+}: {
+  nodes: TraceNode[];
+  activePhase?: string;
+  onSelectPhase?: (phase: string) => void;
+}) {
+  const height = 264;
+  const top = 56;
+  const bottom = 192;
   const left = 56;
   const right = W - 52;
   const step = (right - left) / (nodes.length - 1);
@@ -140,11 +148,19 @@ export function TraceChart({ nodes }: { nodes: TraceNode[] }) {
         const hasValue = n.value !== null;
         const y = hasValue ? yAt(n.value as number) : bottom + 0.5;
         const keyOnly = n.decoder === "key-only";
+        const isActive = activePhase === n.phase;
         return (
           <a
             key={n.phase}
             href={`#${n.anchor}`}
+            onClick={(e) => {
+              if (onSelectPhase) {
+                e.preventDefault();
+                onSelectPhase(n.phase);
+              }
+            }}
             aria-label={`Phase ${n.phase}, ${n.short}: ${n.caption}`}
+            aria-current={isActive ? "step" : undefined}
             className="group cursor-pointer"
           >
             <rect
@@ -154,25 +170,43 @@ export function TraceChart({ nodes }: { nodes: TraceNode[] }) {
               height={bottom + 60 - top}
               fill="transparent"
             />
-            <line x1={x} y1={bottom} x2={x} y2={bottom + 10} stroke={RULE} strokeWidth="1" />
+            {isActive && (
+              <rect
+                x={x - 36}
+                y={bottom + 10}
+                width={72}
+                height={48}
+                rx={8}
+                fill="#fff7ed"
+                stroke={CORAL}
+                strokeWidth="1"
+              />
+            )}
+            <line x1={x} y1={bottom} x2={x} y2={bottom + 10} stroke={isActive ? CORAL : RULE} strokeWidth="1" />
             {hasValue && (
               <>
+                {isActive && (
+                  <circle cx={x} cy={y} r="9" fill="none" stroke={CORAL} strokeOpacity="0.35" strokeWidth="2" />
+                )}
                 <circle
                   cx={x}
                   cy={y}
                   r="5"
                   fill={keyOnly ? CORAL : "#ffffff"}
-                  stroke={keyOnly ? "#ffffff" : FAINT}
+                  stroke={keyOnly ? "#ffffff" : isActive ? CORAL : FAINT}
                   strokeWidth={keyOnly ? 2 : 1.5}
                 />
                 <text
                   x={x}
-                  y={y - 14}
+                  y={y - 13}
                   textAnchor="middle"
                   className="font-mono"
                   fontSize="13"
                   fontWeight="600"
-                  fill={keyOnly ? INK : MUTED}
+                  fill={isActive ? CORAL : keyOnly ? INK : MUTED}
+                  stroke="#ffffff"
+                  strokeWidth="4"
+                  paintOrder="stroke"
                 >
                   {(n.value as number).toFixed(1)}%
                 </text>
@@ -185,7 +219,7 @@ export function TraceChart({ nodes }: { nodes: TraceNode[] }) {
               className="font-mono group-hover:fill-[#c2410c]"
               fontSize="13"
               fontWeight="600"
-              fill={INK}
+              fill={isActive ? CORAL : INK}
             >
               {n.phase}
             </text>
@@ -195,7 +229,7 @@ export function TraceChart({ nodes }: { nodes: TraceNode[] }) {
               textAnchor="middle"
               className="group-hover:fill-[#171717]"
               fontSize="12.5"
-              fill={MUTED}
+              fill={isActive ? INK : MUTED}
             >
               {n.short}
             </text>
@@ -204,7 +238,7 @@ export function TraceChart({ nodes }: { nodes: TraceNode[] }) {
       })}
 
       <line x1={left} y1={bottom} x2={right} y2={bottom} stroke={MUTED} strokeWidth="1" />
-      <text x={left} y={24} className="font-mono" fontSize="12" fill={MUTED}>
+      <text x={left} y={18} className="font-mono" fontSize="12" fill={MUTED}>
         CARRIER-BIT RECOVERY @ 0.5% COMBINED INDEL
       </text>
     </Frame>
