@@ -901,6 +901,9 @@ export default function HelixSignLandingPage() {
  <Link href="/simulation" className="hover:text-[#171717] transition-colors duration-150">
  Simulation
  </Link>
+ <Link href="/research" className="hover:text-[#171717] transition-colors duration-150">
+ Research
+ </Link>
  <Link href="/docs" className="hover:text-[#171717] transition-colors duration-150">
  Docs
  </Link>
@@ -972,10 +975,10 @@ export default function HelixSignLandingPage() {
  Explore Products
  </Link>
  <Link
- href="/benchmark"
+ href="/research"
  className="bg-[#ffffff] hover:bg-[#fafafa] border border-[#e5e7eb] text-[#171717] font-medium px-5 py-2.5 rounded-lg transition-colors duration-150 text-sm whitespace-nowrap"
  >
- Steganalysis Benchmark
+ Explore Research
  </Link>
  </div>
 
@@ -2982,6 +2985,7 @@ export default function HelixSignLandingPage() {
  <div><Link href="/registry" className="hover:text-[#171717] transition-colors">Overview</Link></div>
  <div><Link href="/stamp" className="hover:text-[#171717] transition-colors">Stamp Studio</Link></div>
  <div><Link href="/stamp" className="hover:text-[#171717] transition-colors">Steganographic Pipeline</Link></div>
+ <div><Link href="/research" className="hover:text-[#171717] transition-colors">Research Journey</Link></div>
  <div><Link href="/benchmark" className="hover:text-[#171717] transition-colors">Steganalysis Benchmark</Link></div>
  <div><Link href="/stealth" className="hover:text-[#171717] transition-colors">Detector Check</Link></div>
  <div><Link href="/stress" className="hover:text-[#171717] transition-colors">Channel Stress Lab</Link></div>

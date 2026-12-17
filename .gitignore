@@ -60,3 +60,6 @@ ml/artifacts/*.bin
 
 .vercel
 .env*
+
+.impeccable/review
+.impeccable/mocks
