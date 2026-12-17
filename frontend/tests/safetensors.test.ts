@@ -90,6 +90,61 @@ setTensorFloat32(parsedBase, "fc3.bias", fc3b);
 const reparsed = parseSafetensors(serializeSafetensors(parsedBase));
 ok(Math.abs(reparsed.tensors["fc3.bias"].data![0] - fc3b[0]) < 1e-6, "setTensorFloat32 persisted");
 
+// Malformed-header rejection. A parser that accepts any of these reads memory
+// outside the declared tensor, so each one must throw rather than return data.
+{
+  const enc = new TextEncoder();
+  const build = (hdrObj: unknown, dataLen: number, hdrLenOverride?: number): ArrayBuffer => {
+    const hdr = enc.encode(JSON.stringify(hdrObj));
+    const declared = hdrLenOverride === undefined ? hdr.length : hdrLenOverride;
+    const buf = new ArrayBuffer(8 + hdr.length + dataLen);
+    new DataView(buf).setBigUint64(0, BigInt(declared), true);
+    new Uint8Array(buf).set(hdr, 8);
+    return buf;
+  };
+  const f32 = (offsets: number[], shape: number[] = [2, 2]) => ({
+    a: { dtype: "F32", shape, data_offsets: offsets },
+  });
+  const notJson = (() => {
+    const b = new ArrayBuffer(16);
+    new DataView(b).setBigUint64(0, 8n, true);
+    new Uint8Array(b).set(enc.encode("notjson!"), 8);
+    return b;
+  })();
+
+  const malformed: Array<[string, ArrayBuffer]> = [
+    ["offset past end of buffer", build(f32([0, 99999]), 16)],
+    ["negative offset", build(f32([-8, 8]), 16)],
+    ["end before start", build(f32([16, 0]), 16)],
+    [
+      "overlapping tensor ranges",
+      build(
+        {
+          a: { dtype: "F32", shape: [2, 2], data_offsets: [0, 16] },
+          b: { dtype: "F32", shape: [2, 2], data_offsets: [8, 24] },
+        },
+        32,
+      ),
+    ],
+    ["absurd declared header length", build(f32([0, 16]), 16, 2 ** 40)],
+    ["header length beyond buffer", build(f32([0, 16]), 16, 9999)],
+    ["shape inconsistent with byte span", build(f32([0, 16], [9, 9]), 16)],
+    ["header is not JSON", notJson],
+    ["truncated below 8-byte prefix", new ArrayBuffer(4)],
+    ["negative dimension in shape", build(f32([0, 16], [-2, 2]), 16)],
+  ];
+
+  for (const [name, buf] of malformed) {
+    let threw = false;
+    try {
+      parseSafetensors(buf);
+    } catch {
+      threw = true;
+    }
+    ok(threw, `malformed safetensors rejected: ${name}`);
+  }
+}
+
 if (fails > 0) {
   console.error(`${fails} check(s) failed`);
   process.exit(1);
