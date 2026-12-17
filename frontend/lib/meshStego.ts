@@ -11,7 +11,7 @@
  * and WebCrypto (globalThis.crypto.subtle) for SHA-256, HKDF, and HMAC-SHA256.
  */
 
-import { bytesToBits } from "./wobbleStamp.ts";
+import { bitsToBytes, bytesToBits } from "./wobbleStamp.ts";
 import { atomKey, type Mesh, type Structure } from "./structureFormats.ts";
 
 export const MESH_PAYLOAD_BITS = 96;
@@ -347,4 +347,426 @@ export async function embed<T extends Structure | Mesh>(
       repetition,
     },
   };
+}
+
+export type Point3 = [number, number, number];
+
+export interface KabschResult {
+  rotation: [Point3, Point3, Point3];
+  centroidP: Point3;
+  centroidQ: Point3;
+  apply: (x: number, y: number, z: number) => Point3;
+}
+
+/**
+ * Symmetric 3x3 Jacobi eigendecomposition: returns eigenvalues and eigenvectors (columns of V).
+ */
+function jacobiSymmetric3x3(mat: number[][]): { values: [number, number, number]; vectors: number[][] } {
+  const A = [
+    [mat[0][0], mat[0][1], mat[0][2]],
+    [mat[1][0], mat[1][1], mat[1][2]],
+    [mat[2][0], mat[2][1], mat[2][2]],
+  ];
+  const V = [
+    [1, 0, 0],
+    [0, 1, 0],
+    [0, 0, 1],
+  ];
+
+  for (let iter = 0; iter < 50; iter++) {
+    let p = 0;
+    let q = 1;
+    let maxVal = Math.abs(A[0][1]);
+    if (Math.abs(A[0][2]) > maxVal) {
+      p = 0;
+      q = 2;
+      maxVal = Math.abs(A[0][2]);
+    }
+    if (Math.abs(A[1][2]) > maxVal) {
+      p = 1;
+      q = 2;
+      maxVal = Math.abs(A[1][2]);
+    }
+    if (maxVal < 1e-15) break;
+
+    const app = A[p][p];
+    const aqq = A[q][q];
+    const apq = A[p][q];
+    const tau = (aqq - app) / (2 * apq);
+    const t = tau >= 0 ? 1 / (tau + Math.sqrt(1 + tau * tau)) : -1 / (-tau + Math.sqrt(1 + tau * tau));
+    const c = 1 / Math.sqrt(1 + t * t);
+    const s = t * c;
+
+    A[p][p] = app - t * apq;
+    A[q][q] = aqq + t * apq;
+    A[p][q] = 0;
+    A[q][p] = 0;
+
+    for (let r = 0; r < 3; r++) {
+      if (r !== p && r !== q) {
+        const arp = A[r][p];
+        const arq = A[r][q];
+        A[r][p] = c * arp - s * arq;
+        A[p][r] = A[r][p];
+        A[r][q] = s * arp + c * arq;
+        A[q][r] = A[r][q];
+      }
+      const vrp = V[r][p];
+      const vrq = V[r][q];
+      V[r][p] = c * vrp - s * vrq;
+      V[r][q] = s * vrp + c * vrq;
+    }
+  }
+
+  return { values: [A[0][0], A[1][1], A[2][2]], vectors: V };
+}
+
+function det3(m: number[][]): number {
+  return (
+    m[0][0] * (m[1][1] * m[2][2] - m[1][2] * m[2][1]) -
+    m[0][1] * (m[1][0] * m[2][2] - m[1][2] * m[2][0]) +
+    m[0][2] * (m[1][0] * m[2][1] - m[1][1] * m[2][0])
+  );
+}
+
+/**
+ * Kabsch algorithm: finds optimal proper rotation R (det = +1) and translation
+ * mapping point set P onto reference point set Q to minimize RMSD.
+ */
+export function kabsch(P: Point3[], Q: Point3[]): KabschResult {
+  const n = Math.min(P.length, Q.length);
+  if (n < 3) {
+    throw new Error("Kabsch alignment requires at least 3 matched points.");
+  }
+
+  let px = 0, py = 0, pz = 0;
+  let qx = 0, qy = 0, qz = 0;
+  for (let i = 0; i < n; i++) {
+    px += P[i][0]; py += P[i][1]; pz += P[i][2];
+    qx += Q[i][0]; qy += Q[i][1]; qz += Q[i][2];
+  }
+  const centroidP: Point3 = [px / n, py / n, pz / n];
+  const centroidQ: Point3 = [qx / n, qy / n, qz / n];
+
+  // Covariance H = X^T * Y (3x3)
+  const H = [
+    [0, 0, 0],
+    [0, 0, 0],
+    [0, 0, 0],
+  ];
+  for (let i = 0; i < n; i++) {
+    const xi = [P[i][0] - centroidP[0], P[i][1] - centroidP[1], P[i][2] - centroidP[2]];
+    const yi = [Q[i][0] - centroidQ[0], Q[i][1] - centroidQ[1], Q[i][2] - centroidQ[2]];
+    for (let r = 0; r < 3; r++) {
+      for (let c = 0; c < 3; c++) {
+        H[r][c] += xi[r] * yi[c];
+      }
+    }
+  }
+
+  // H^T * H symmetric matrix -> Jacobi eigen-decomposition gives V and sigma^2
+  const HtH = [
+    [0, 0, 0],
+    [0, 0, 0],
+    [0, 0, 0],
+  ];
+  for (let r = 0; r < 3; r++) {
+    for (let c = 0; c < 3; c++) {
+      HtH[r][c] = H[0][r] * H[0][c] + H[1][r] * H[1][c] + H[2][r] * H[2][c];
+    }
+  }
+
+  const { values, vectors: Vraw } = jacobiSymmetric3x3(HtH);
+  // Sort eigenvalues descending
+  const order = [0, 1, 2].sort((a, b) => values[b] - values[a]);
+  const V = [
+    [Vraw[0][order[0]], Vraw[0][order[1]], Vraw[0][order[2]]],
+    [Vraw[1][order[0]], Vraw[1][order[1]], Vraw[1][order[2]]],
+    [Vraw[2][order[0]], Vraw[2][order[1]], Vraw[2][order[2]]],
+  ];
+  const sigmas = order.map((idx) => Math.sqrt(Math.max(0, values[idx])));
+
+  // U_k = (H * V_k) / sigma_k
+  const U = [
+    [0, 0, 0],
+    [0, 0, 0],
+    [0, 0, 0],
+  ];
+  for (let k = 0; k < 2; k++) {
+    if (sigmas[k] > 1e-12) {
+      for (let r = 0; r < 3; r++) {
+        U[r][k] = (H[r][0] * V[0][k] + H[r][1] * V[1][k] + H[r][2] * V[2][k]) / sigmas[k];
+      }
+    } else {
+      U[k][k] = 1;
+    }
+  }
+  // Complete 3rd column via cross product u0 x u1 (or H * v2 / sigma2)
+  if (sigmas[2] > 1e-12) {
+    for (let r = 0; r < 3; r++) {
+      U[r][2] = (H[r][0] * V[0][2] + H[r][1] * V[1][2] + H[r][2] * V[2][2]) / sigmas[2];
+    }
+  } else {
+    U[0][2] = U[1][0] * U[2][1] - U[2][0] * U[1][1];
+    U[1][2] = U[2][0] * U[0][1] - U[0][0] * U[2][1];
+    U[2][2] = U[0][0] * U[1][1] - U[1][0] * U[0][1];
+  }
+
+  // Compute R = V * U^T and fix reflection if det(R) < 0
+  const mulVUt = (sign: number): [Point3, Point3, Point3] => {
+    const out: [Point3, Point3, Point3] = [
+      [0, 0, 0],
+      [0, 0, 0],
+      [0, 0, 0],
+    ];
+    for (let r = 0; r < 3; r++) {
+      for (let c = 0; c < 3; c++) {
+        out[r][c] = V[r][0] * U[c][0] + V[r][1] * U[c][1] + sign * V[r][2] * U[c][2];
+      }
+    }
+    return out;
+  };
+
+  let rotation = mulVUt(1);
+  if (det3(rotation) < 0) {
+    rotation = mulVUt(-1);
+  }
+
+  const apply = (x: number, y: number, z: number): Point3 => {
+    const dx = x - centroidP[0];
+    const dy = y - centroidP[1];
+    const dz = z - centroidP[2];
+    return [
+      rotation[0][0] * dx + rotation[0][1] * dy + rotation[0][2] * dz + centroidQ[0],
+      rotation[1][0] * dx + rotation[1][1] * dy + rotation[1][2] * dz + centroidQ[1],
+      rotation[2][0] * dx + rotation[2][1] * dy + rotation[2][2] * dz + centroidQ[2],
+    ];
+  };
+
+  return { rotation, centroidP, centroidQ, apply };
+}
+
+export function rmsdAfterSuperposition(P: Point3[], Q: Point3[]): number {
+  const n = Math.min(P.length, Q.length);
+  if (n === 0) return 0;
+  const k = kabsch(P, Q);
+  let sumSq = 0;
+  for (let i = 0; i < n; i++) {
+    const [ax, ay, az] = k.apply(P[i][0], P[i][1], P[i][2]);
+    const dx = ax - Q[i][0];
+    const dy = ay - Q[i][1];
+    const dz = az - Q[i][2];
+    sumSq += dx * dx + dy * dy + dz * dz;
+  }
+  return Math.sqrt(sumSq / n);
+}
+
+export interface ExtractOptions {
+  secret: string;
+  delta?: number;
+  reference?: Structure | Mesh;
+  expectedOwner?: string;
+}
+
+export interface ExtractResult {
+  bits: (0 | 1)[];
+  payload: Uint8Array;
+  macValid: boolean;
+  ownerIdMatches: boolean;
+  bitErrorRate: number;
+  confidence: number;
+  carriersFound: number;
+  carriersExpected: number;
+  mode: "blind" | "aligned";
+}
+
+export type VerifyVerdict = "VERIFIED" | "NOT_FOUND" | "TAMPERED";
+
+export interface VerifyResult extends ExtractResult {
+  verdict: VerifyVerdict;
+  reason: string;
+}
+
+function collectEligibleWithCoords(input: Structure | Mesh): {
+  key: string;
+  x: number;
+  y: number;
+  z: number;
+}[] {
+  const list: { key: string; x: number; y: number; z: number }[] = [];
+  if (isStructure(input)) {
+    for (let i = 0; i < input.atoms.length; i++) {
+      const a = input.atoms[i];
+      if (a.element.trim().toUpperCase() === "H") continue;
+      if (a.resName.trim().toUpperCase() === "HOH") continue;
+      list.push({ key: atomKey(a), x: a.x, y: a.y, z: a.z });
+    }
+  } else {
+    const nVerts = Math.floor(input.vertices.length / 3);
+    for (let i = 0; i < nVerts; i++) {
+      const b = i * 3;
+      list.push({ key: String(i), x: input.vertices[b], y: input.vertices[b + 1], z: input.vertices[b + 2] });
+    }
+  }
+  return list;
+}
+
+export async function extract(
+  suspect: Structure | Mesh,
+  options: ExtractOptions,
+): Promise<ExtractResult> {
+  const delta = options.delta ?? DEFAULT_QIM_DELTA;
+  const { selectionKey, directionKey, macKey } = await deriveSubkeys(options.secret);
+
+  const suspectList = collectEligibleWithCoords(suspect);
+  const suspectMap = new Map<string, Point3>();
+  for (const item of suspectList) {
+    suspectMap.set(item.key, [item.x, item.y, item.z]);
+  }
+
+  let mode: "blind" | "aligned" = "blind";
+  let transform: ((x: number, y: number, z: number) => Point3) | null = null;
+  let carrierBasis = suspectList;
+
+  if (options.reference) {
+    mode = "aligned";
+    const refList = collectEligibleWithCoords(options.reference);
+    carrierBasis = refList;
+    const matchedP: Point3[] = [];
+    const matchedQ: Point3[] = [];
+    for (const r of refList) {
+      const sp = suspectMap.get(r.key);
+      if (sp) {
+        matchedP.push(sp);
+        matchedQ.push([r.x, r.y, r.z]);
+      }
+    }
+    if (matchedP.length >= 3) {
+      const k = kabsch(matchedP, matchedQ);
+      transform = k.apply;
+    }
+  }
+
+  const repetition = Math.max(3, Math.floor(carrierBasis.length / MESH_PAYLOAD_BITS));
+  const carriersExpected = MESH_PAYLOAD_BITS * repetition;
+  const sortedKeys = carrierBasis.map((e) => e.key).sort();
+  const fingerprint = await webSha256(utf8(sortedKeys.join("\n")));
+
+  const ranked = await Promise.all(
+    carrierBasis.map(async (item) => {
+      const tag = await webHmac(selectionKey, utf8(item.key));
+      return { ...item, rankHex: bytesToHex(tag.subarray(0, 16)) };
+    }),
+  );
+  ranked.sort((a, b) => (a.rankHex < b.rankHex ? -1 : a.rankHex > b.rankHex ? 1 : a.key < b.key ? -1 : 1));
+  const chosen = ranked.slice(0, carriersExpected);
+
+  const softSum = new Float64Array(MESH_PAYLOAD_BITS);
+  const hardVotes: (0 | 1)[][] = Array.from({ length: MESH_PAYLOAD_BITS }, () => []);
+  let carriersFound = 0;
+  let marginSum = 0;
+
+  for (let c = 0; c < chosen.length; c++) {
+    const item = chosen[c];
+    const rawPt = suspectMap.get(item.key);
+    if (!rawPt) continue; // missing atom/vertex -> erasure
+
+    carriersFound++;
+    const [px, py, pz] = transform ? transform(rawPt[0], rawPt[1], rawPt[2]) : rawPt;
+    const bitIndex = Math.floor(c / repetition);
+    const dirDigest = await webHmac(directionKey, utf8(item.key));
+    const { direction, dither } = directionAndDither(dirDigest, delta);
+
+    const proj = px * direction[0] + py * direction[1] + pz * direction[2];
+    const d0 = Math.abs(proj - (Math.round((proj - dither) / delta) * delta + dither));
+    const off1 = dither + delta / 2;
+    const d1 = Math.abs(proj - (Math.round((proj - off1) / delta) * delta + off1));
+
+    const soft = d0 - d1; // >0 favors 1, <0 favors 0
+    softSum[bitIndex] += soft;
+    hardVotes[bitIndex].push(d1 < d0 ? 1 : 0);
+    marginSum += Math.min(1, Math.abs(soft) / (delta / 2));
+  }
+
+  const bits: (0 | 1)[] = [];
+  let disagreements = 0;
+  for (let b = 0; b < MESH_PAYLOAD_BITS; b++) {
+    const bit: 0 | 1 = softSum[b] > 0 ? 1 : 0;
+    bits.push(bit);
+    for (const v of hardVotes[b]) {
+      if (v !== bit) disagreements++;
+    }
+  }
+
+  const payload = bitsToBytes(bits);
+  const ownerId = payload.subarray(0, 4);
+  const tsBytes = payload.subarray(4, 8);
+  const macTag = payload.subarray(8, 12);
+
+  const expectedMac = (await webHmac(macKey, concatBytes(ownerId, tsBytes, fingerprint))).subarray(0, 4);
+  const macValid =
+    carriersFound > 0 &&
+    macTag[0] === expectedMac[0] &&
+    macTag[1] === expectedMac[1] &&
+    macTag[2] === expectedMac[2] &&
+    macTag[3] === expectedMac[3];
+
+  let ownerIdMatches = false;
+  if (options.expectedOwner !== undefined) {
+    const expOwnerId = (await webSha256(utf8(options.expectedOwner))).subarray(0, 4);
+    ownerIdMatches =
+      ownerId[0] === expOwnerId[0] &&
+      ownerId[1] === expOwnerId[1] &&
+      ownerId[2] === expOwnerId[2] &&
+      ownerId[3] === expOwnerId[3];
+  }
+
+  const bitErrorRate = carriersFound > 0 ? disagreements / carriersFound : 1;
+  const confidence = carriersFound > 0 ? Math.max(0, Math.min(1, marginSum / carriersFound)) : 0;
+
+  return {
+    bits,
+    payload,
+    macValid,
+    ownerIdMatches,
+    bitErrorRate,
+    confidence,
+    carriersFound,
+    carriersExpected,
+    mode,
+  };
+}
+
+export async function verify(
+  suspect: Structure | Mesh,
+  options: { owner: string; secret: string; delta?: number; reference?: Structure | Mesh },
+): Promise<VerifyResult> {
+  const res = await extract(suspect, {
+    secret: options.secret,
+    delta: options.delta,
+    reference: options.reference,
+    expectedOwner: options.owner,
+  });
+
+  let verdict: VerifyVerdict;
+  let reason: string;
+
+  if (res.carriersFound === 0) {
+    verdict = "NOT_FOUND";
+    reason = "No matching carrier coordinates found.";
+  } else if (res.macValid && res.ownerIdMatches) {
+    verdict = "VERIFIED";
+    reason = `HMAC-SHA256 tag and owner ID verified (${res.mode} mode, ${res.carriersFound}/${res.carriersExpected} carriers).`;
+  } else if (res.macValid && !res.ownerIdMatches) {
+    verdict = "TAMPERED";
+    reason = "HMAC-SHA256 tag valid, but embedded owner ID does not match expected owner.";
+  } else if (res.bitErrorRate < 0.18 && res.carriersFound >= MESH_PAYLOAD_BITS) {
+    verdict = "TAMPERED";
+    reason = `QIM lattice detected (${(res.bitErrorRate * 100).toFixed(1)}% BER), but HMAC-SHA256 verification failed.`;
+  } else {
+    verdict = "NOT_FOUND";
+    reason = "No valid watermark found for this secret key.";
+  }
+
+  return { ...res, verdict, reason };
 }
