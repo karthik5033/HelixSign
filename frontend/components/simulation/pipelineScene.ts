@@ -41,7 +41,7 @@ interface View {
 const VIEWS: View[] = [
   { target: [0, 0, 0], fitW: 11.5, fitH: 6.2, yaw: -0.22, elev: 0.14 },
   { target: [16, 0.3, 0], fitW: 10.5, fitH: 6, yaw: 0.18, elev: 0.16 },
-  { target: [32, 0, 0], fitW: 10.5, fitH: 5.6, yaw: -0.16, elev: 0.12 },
+  { target: [31.4, 0, 0], fitW: 11.8, fitH: 5.6, yaw: -0.1, elev: 0.12 },
   { target: [48, 0.2, 0], fitW: 9.6, fitH: 5.4, yaw: 0.24, elev: 0.2 },
   { target: [64, 0, 0], fitW: 12, fitH: 11.4, yaw: 0, elev: 0.04 },
   { target: [84, 0.3, 0], fitW: 21, fitH: 7.4, yaw: 0, elev: 0.08, panX: true },
@@ -206,7 +206,8 @@ export class PipelineScene {
     const tanHalf = Math.tan(THREE.MathUtils.degToRad(this.camera.fov / 2));
     // Narrow canvases frame part of the helix and pan across it instead of shrinking it unreadably.
     const fitW = v.panX ? THREE.MathUtils.clamp(15 * aspect, 9.5, v.fitW) : v.fitW;
-    const dist = Math.max(fitW / (2 * tanHalf * aspect), v.fitH / (2 * tanHalf));
+    // 1.18: breathing room so edge labels and the yawed near corners stay in frame.
+    const dist = 1.18 * Math.max(fitW / (2 * tanHalf * aspect), v.fitH / (2 * tanHalf));
     const target = new THREE.Vector3(...v.target);
     const span = (v.fitW - fitW) / 2;
     if (span > 0) target.x += THREE.MathUtils.lerp(-span, span, easeInOut(ps[this.step]));

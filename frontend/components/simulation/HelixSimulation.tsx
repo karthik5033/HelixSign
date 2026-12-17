@@ -165,7 +165,7 @@ export function HelixSimulation({ variant = "page" }: { variant?: "page" | "embe
   const mountRef = useRef<HTMLDivElement>(null);
   const sceneRef = useRef<PipelineScene | null>(null);
   const [step, setStep] = useState(0);
-  const [playing, setPlaying] = useState(false);
+  const [playing, setPlaying] = useState(true);
   const [webglFailed, setWebglFailed] = useState(false);
   const [reducedMotion, setReducedMotion] = useState(false);
   const stepRef = useRef(step);
@@ -239,11 +239,7 @@ export function HelixSimulation({ variant = "page" }: { variant?: "page" | "embe
 
   useEffect(() => {
     if (!playing) return;
-    if (step >= STEP_COUNT - 1) {
-      setPlaying(false);
-      return;
-    }
-    const id = window.setTimeout(() => setStep((s) => Math.min(s + 1, STEP_COUNT - 1)), AUTOPLAY_MS);
+    const id = window.setTimeout(() => setStep((s) => (s + 1) % STEP_COUNT), AUTOPLAY_MS);
     return () => window.clearTimeout(id);
   }, [playing, step]);
 

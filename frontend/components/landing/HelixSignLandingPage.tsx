@@ -6,19 +6,18 @@ import { Badge } from "@/components/ui/badge";
 import { AppLogo } from "@/components/ui/AppLogo";
 import { useConstruct } from "@/lib/ConstructContext";
 import { getCodonAdaptiveness } from "@/lib/codonMetrics";
-import { InteractiveCodonDegeneracyConsole } from "./InteractiveCodonDegeneracyConsole";
-import { VirtualCursor } from "./VirtualCursor";
+import { PipelineTheatre } from "./PipelineTheatre";
+import { IntegrationTheatre } from "./IntegrationTheatre";
+import { ProvenanceLedger } from "./ProvenanceLedger";
 import {
  Layers,
  Check,
  ChevronDown,
- Terminal,
  Wrench,
  Globe,
  Database,
  Search,
  Bell,
- Copy,
  ChevronRight,
  Lock,
  Boxes,
@@ -48,38 +47,14 @@ import {
  TrendingUp,
 } from "lucide-react";
 
-import { RealisticDnaModel } from "@/components/landing/RealisticDnaModel";
+import { StampSimulation } from "@/components/landing/StampSimulation";
 import { LandingSimulation } from "@/components/simulation/LandingSimulation";
 import { LandingDnaSimulation } from "@/components/dna-simulation/LandingDnaSimulation";
 
 function PipelinePreviewGrid() {
   return (
-    <div className="mt-4 space-y-5">
-      <RealisticDnaModel />
-
-      {/* 4 Product Guarantees */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="p-4 rounded-xl border border-[#e5e7eb] bg-[#fafafa]">
-          <span className="text-xs text-[#6b7280] block">Protein Match</span>
-          <span className="text-2xl font-semibold font-mono text-[#171717] mt-1 block">100.0%</span>
-          <span className="text-xs text-[#6b7280] mt-1 block">Zero functional change</span>
-        </div>
-        <div className="p-4 rounded-xl border border-[#e5e7eb] bg-[#fafafa]">
-          <span className="text-xs text-[#6b7280] block">Error Recovery</span>
-          <span className="text-2xl font-semibold font-mono text-[#171717] mt-1 block">Up to 5%</span>
-          <span className="text-xs text-[#6b7280] mt-1 block">Survives mutations &amp; indels</span>
-        </div>
-        <div className="p-4 rounded-xl border border-[#e5e7eb] bg-[#fafafa]">
-          <span className="text-xs text-[#6b7280] block">Codon Embedding</span>
-          <span className="text-2xl font-semibold font-mono text-[#171717] mt-1 block">DPE + HKDF</span>
-          <span className="text-xs text-[#6b7280] mt-1 block">Matches host codon statistics</span>
-        </div>
-        <div className="p-4 rounded-xl border border-[#e5e7eb] bg-[#fafafa]">
-          <span className="text-xs text-[#6b7280] block">Origin Lookup</span>
-          <span className="text-2xl font-semibold font-mono text-[#171717] mt-1 block">&lt; 1 Second</span>
-          <span className="text-xs text-[#6b7280] mt-1 block">Trace leaked strains</span>
-        </div>
-      </div>
+    <div className="mt-4">
+      <StampSimulation />
     </div>
   );
 }
@@ -129,6 +104,7 @@ const CONSUMERS = [
 const SECURITY_CARDS = [
  {
  title: "Function-Invariant Codon Modulation",
+ href: "/docs?topic=codon-embedding",
  desc: "Synonymous codon substitution preserves primary amino acid sequences across translated peptide reading frames.",
  icon: (
  <svg className="w-4 h-4 text-[#f97316]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
@@ -139,6 +115,7 @@ const SECURITY_CARDS = [
  },
  {
  title: "Reed-Solomon RS(16,8)",
+ href: "/docs?topic=error-correction",
  desc: "Galois Field GF(2⁸) error-correcting code recovers watermark payloads despite up to 4 symbol sequencing mutations.",
  icon: (
  <svg className="w-4 h-4 text-[#f97316]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
@@ -150,6 +127,7 @@ const SECURITY_CARDS = [
  },
  {
  title: "Distribution-Preserving Embedder",
+ href: "/docs?topic=dpe-embedder",
  desc: "Samples carrier codons to match host codon usage statistics while preserving 100% protein identity; audited under an informed-warden model.",
  icon: (
  <svg className="w-4 h-4 text-[#f97316]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
@@ -160,6 +138,7 @@ const SECURITY_CARDS = [
  },
  {
  title: "HKDF-SHA256 Dispersion",
+ href: "/docs?topic=keys-integrity",
  desc: "Cryptographically keyed pseudo-random permutation uniformly disperses carrier codons across the entire reading frame.",
  icon: (
  <svg className="w-4 h-4 text-[#f97316]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
@@ -172,6 +151,7 @@ const SECURITY_CARDS = [
  },
  {
  title: "Host Codon Viability",
+ href: "/docs?topic=codon-viability",
  desc: "Enforces wi ≥ 0.85 relative adaptiveness threshold to protect ribosomal translation elongation kinetics.",
  icon: (
  <svg className="w-4 h-4 text-[#f97316]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
@@ -183,6 +163,7 @@ const SECURITY_CARDS = [
  },
  {
  title: "Twist & IDT Synthesis Pass",
+ href: "/docs?topic=synthesis-constraints",
  desc: "Strictly filters out homopolymer runs >4 bp and limits local ΔGC drift within ±2.0% for 100% synthesis yield.",
  icon: (
  <svg className="w-4 h-4 text-[#f97316]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
@@ -192,6 +173,7 @@ const SECURITY_CARDS = [
  },
  {
  title: "NIST Biosecurity Screening",
+ href: "/docs?topic=threat-model",
  desc: "Complies with international guidance for providers of synthetic double-stranded DNA and gene fragments.",
  icon: (
  <svg className="w-4 h-4 text-[#f97316]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
@@ -202,6 +184,7 @@ const SECURITY_CARDS = [
  },
  {
  title: "Tamper-Evident SHA-256",
+ href: "/docs?topic=data-contracts",
  desc: "Construct headers and payload signatures are registered on-chain / database for irreversible legal IP provenance.",
  icon: (
  <svg className="w-4 h-4 text-[#f97316]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
@@ -383,10 +366,8 @@ const CONSOLE_DEMO_QUERIES = [
 
 export default function HelixSignLandingPage() {
  const { construct, hasActiveConstruct } = useConstruct();
- const [copiedId, setCopiedId] = useState<string | null>(null);
  const [selectedManagedDb, setSelectedManagedDb] = useState<"postgres" | "mysql">("postgres");
- const [activeCategory, setActiveCategory] = useState<"BUILD" | "DEPLOY" | "PROTECT" | "SCALE">("BUILD");
- const [pipelineStep, setPipelineStep] = useState(0);
+
  const [activeTestimonial, setActiveTestimonial] = useState(0);
  const [tdaVisualMode, setTdaVisualMode] = useState<"attractor" | "persistence" | "betti">("attractor");
  const [activeStealthStep, setActiveStealthStep] = useState<number>(0);
@@ -417,208 +398,6 @@ export default function HelixSignLandingPage() {
  st: string;
  } | null>(null);
 
- // Guided Navigation Tour Cursor (continuous loop, jumps on nav click)
- const pipelineTourRef = useRef<HTMLElement>(null);
- const navTourTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
- const navTourSubTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
- const navTourStepRef = useRef<number>(0);
- const [navCursor, setNavCursor] = useState<{
- visible: boolean;
- x: number;
- y: number;
- isClicking: boolean;
- label: string;
- narrative: string;
- }>({
- visible: false,
- x: 300,
- y: 120,
- isClicking: false,
- label: "1. Pick Host & Read DNA",
- narrative: "Checks your DNA has valid start/stop codons and loads E. coli rules so the protein stays identical.",
- });
-
- const clearNavTourTimers = useCallback(() => {
- if (navTourTimerRef.current) clearTimeout(navTourTimerRef.current);
- if (navTourSubTimerRef.current) clearTimeout(navTourSubTimerRef.current);
- }, []);
-
- const NAV_TOUR_STEPS = useMemo(
- () => [
- {
- category: "BUILD" as const,
- target: "ecoli",
- label: "1 / 9 · Choose Host Organism",
- narrative:
- "Selects E. coli K-12 (Table 11) so HelixSign knows which synonymous codons are safe to swap without altering your protein.",
- dwell: 5200,
- },
- {
- category: "BUILD" as const,
- target: "vectors",
- label: "2 / 9 · Map Safe Wobble Sites",
- narrative:
- "Scans the 64 optimal carrier loci (wᵢ ≥ 0.85). Only redundant 3rd-base wobble sites are eligible; Met and Trp stay untouched.",
- dwell: 5200,
- },
- {
- category: "DEPLOY" as const,
- target: "hkdf",
- label: "3 / 9 · Keyed Carrier Permutation",
- narrative:
- "Derives pseudorandom carrier positions via HKDF-SHA256 and your secret key—without the key, no one can locate the watermark.",
- dwell: 5500,
- },
-      {
-        category: "DEPLOY" as const,
-        target: "row_loc14",
-        label: "4 / 9 · Synonymous Codon Swap",
- narrative:
- "Swaps only the 3rd letter (GAG → GAA) at lacZ #14 to store byte 0x7E. Both codons translate to Glutamate (100% same protein).",
- dwell: 5800,
- },
- {
- category: "PROTECT" as const,
- target: "rs",
- label: "5 / 9 · Add Error-Correction Parity",
- narrative:
- "Reed-Solomon RS(16,8) packs your 8-byte ID + MAC with 8 GF(2⁸) parity bytes, repairing up to 4 corrupted symbols per block.",
- dwell: 5500,
- },
- {
- category: "PROTECT" as const,
- target: "tour-viz-rs",
- label: "6 / 9 · Survive Mutations & Indels",
- narrative:
- "At a 5% base mutation rate, 92.9% of raw watermark bits are still recovered before error correction, measured in silico; Reed-Solomon then works on what the voting stage returns.",
- dwell: 5500,
- },
- {
- category: "SCALE" as const,
- target: "mmd",
- label: "7 / 9 · Match Host Codon Usage",
- narrative:
- "Distribution-preserving embedding samples carrier codons to match native E. coli codon frequencies while keeping protein identity at 100%.",
- dwell: 5500,
- },
- {
- category: "SCALE" as const,
- target: "tour-wgan-auc",
- label: "8 / 9 · Informed-Warden Benchmark",
- narrative:
- "Measures detectability against k-mer XGBoost and 1D-CNN detectors trained under the informed-warden threat model; full results live in /benchmark.",
- dwell: 5500,
- },
- {
- category: "SCALE" as const,
- target: "tour-viz-roc",
- label: "9 / 9 · Capacity vs. Stealth Frontier",
- narrative:
- "Shows how informed-warden detectability rises with carrier count — ready for synthesis and sub-second registry provenance.",
- dwell: 5800,
- },
- ],
- []
- );
-
- const runContinuousTourStep = useCallback(
- (stepIdx: number, shouldScroll = false) => {
- clearNavTourTimers();
- const container = pipelineTourRef.current;
- if (!container) {
- navTourTimerRef.current = setTimeout(() => runContinuousTourStep(stepIdx, false), 400);
- return;
- }
-
- const step = NAV_TOUR_STEPS[stepIdx % NAV_TOUR_STEPS.length];
- navTourStepRef.current = stepIdx % NAV_TOUR_STEPS.length;
- setActiveCategory(step.category);
-
- const el = container.querySelector(`[data-tour-target="${step.target}"]`) as HTMLElement | null;
- if (!el) {
- navTourTimerRef.current = setTimeout(
- () => runContinuousTourStep((stepIdx + 1) % NAV_TOUR_STEPS.length, false),
- 500
- );
- return;
- }
-
- const cRect = container.getBoundingClientRect();
- const tRect = el.getBoundingClientRect();
- const x = tRect.left - cRect.left + tRect.width / 2;
- const y = tRect.top - cRect.top + tRect.height / 2;
-
- if (shouldScroll && (tRect.top < 80 || tRect.bottom > window.innerHeight - 40)) {
- const absTop = tRect.top + window.scrollY;
- window.scrollTo({ top: Math.max(0, absTop - window.innerHeight * 0.42), behavior: "smooth" });
- }
-
- setNavCursor({
- visible: true,
- x,
- y,
- isClicking: false,
- label: step.label,
- narrative: step.narrative,
- });
-
- // Click after 1150ms glide completes, then advance to next step continuously
- navTourSubTimerRef.current = setTimeout(() => {
- setNavCursor((prev) => ({ ...prev, isClicking: true }));
- el.click();
- setTimeout(() => {
- setNavCursor((prev) => ({ ...prev, isClicking: false }));
- }, 220);
-
- navTourTimerRef.current = setTimeout(() => {
- runContinuousTourStep((stepIdx + 1) % NAV_TOUR_STEPS.length, false);
- }, step.dwell);
- }, 1150);
- },
- [NAV_TOUR_STEPS, clearNavTourTimers]
- );
-
- // Start continuous tour automatically on mount
- useEffect(() => {
- navTourTimerRef.current = setTimeout(() => {
- runContinuousTourStep(0, false);
- }, 900);
- return () => clearNavTourTimers();
- }, [runContinuousTourStep, clearNavTourTimers]);
-
- const startNavTour = useCallback(
- (category: "BUILD" | "DEPLOY" | "PROTECT" | "SCALE", e?: React.MouseEvent<HTMLButtonElement>) => {
- clearNavTourTimers();
- setActiveCategory(category);
-
- const container = pipelineTourRef.current;
- if (container && e) {
- const cRect = container.getBoundingClientRect();
- const btnRect = e.currentTarget.getBoundingClientRect();
- setNavCursor((prev) => ({
- ...prev,
- visible: true,
- x: btnRect.left - cRect.left + btnRect.width / 2,
- y: btnRect.top - cRect.top + btnRect.height / 2,
- isClicking: false,
- }));
- }
-
- const startIdx = NAV_TOUR_STEPS.findIndex((s) => s.category === category);
- navTourTimerRef.current = setTimeout(() => {
- runContinuousTourStep(startIdx >= 0 ? startIdx : 0, true);
- }, 120);
- },
- [NAV_TOUR_STEPS, clearNavTourTimers, runContinuousTourStep]
- );
-
- useEffect(() => {
- const timer = setInterval(() => {
- setPipelineStep((step) => (step + 1) % 3);
- }, 3200);
- return () => clearInterval(timer);
- }, []);
-
  // Slow, steady simulation loop for DPE & Codon Scanner
  useEffect(() => {
  if (!isStealthStreaming) return;
@@ -635,7 +414,7 @@ export default function HelixSignLandingPage() {
  return () => clearInterval(timer);
  }, [isStealthStreaming]);
 
- const dpeStep = 1428 + stealthTick;
+ const dpeStep = stealthTick;
 
  // Safely extract kmer & cnn probabilities handling direct, nested or partial stealth payloads
  const stealthData = (construct.stealthResult as any)?.data || construct.stealthResult;
@@ -861,13 +640,6 @@ export default function HelixSignLandingPage() {
   return () => clearInterval(timer);
  }, [isConsolePlaying, consoleQueries.length]);
 
-
- const handleCopy = (text: string, key: string) => {
- navigator.clipboard.writeText(text);
- setCopiedId(key);
- setTimeout(() => setCopiedId(null), 2000);
- };
-
  return (
  <div className="min-h-screen bg-[#ffffff] text-[#171717] flex flex-col font-sans selection:bg-[#171717] selection:text-white antialiased overflow-x-hidden">
  
@@ -902,11 +674,11 @@ export default function HelixSignLandingPage() {
  <Link href="/simulation" className="hover:text-[#171717] transition-colors duration-150">
  Simulation
  </Link>
- <Link href="/dna-simulation" className="hover:text-[#171717] transition-colors duration-150">
- File to DNA
- </Link>
  <Link href="/research" className="hover:text-[#171717] transition-colors duration-150">
  Research
+ </Link>
+ <Link href="/paper" className="hover:text-[#171717] transition-colors duration-150">
+ Paper
  </Link>
  <Link href="/docs" className="hover:text-[#171717] transition-colors duration-150">
  Docs
@@ -933,7 +705,7 @@ export default function HelixSignLandingPage() {
  Sign In
  </Link>
  <Link
- href="/login"
+ href="/products"
  className="bg-[#171717] hover:bg-[#262626] text-white text-sm font-medium px-4 py-1.5 rounded-lg transition-colors duration-150"
  >
  Explore Products
@@ -973,7 +745,7 @@ export default function HelixSignLandingPage() {
  {/* Action Buttons */}
  <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
  <Link
- href="/login"
+ href="/products"
  className="bg-[#171717] hover:bg-[#262626] text-white font-medium px-5 py-2.5 rounded-lg transition-colors duration-150 text-sm whitespace-nowrap"
  >
  Explore Products
@@ -1071,7 +843,7 @@ export default function HelixSignLandingPage() {
  Drop in a file and watch its bytes become a double helix with a real genome&apos;s GC content, CpG depletion and k-mer statistics, then read back exactly.
  </p>
  </div>
- <Link href="/dna-simulation" className="shrink-0 text-sm font-medium text-[#171717] underline decoration-[#f97316] decoration-2 underline-offset-4 hover:text-[#f97316] transition-colors duration-150">
+ <Link href="/simulation?mode=file-to-dna" className="shrink-0 text-sm font-medium text-[#171717] underline decoration-[#f97316] decoration-2 underline-offset-4 hover:text-[#f97316] transition-colors duration-150">
  Open full screen
  </Link>
  </div>
@@ -1104,911 +876,27 @@ export default function HelixSignLandingPage() {
  {/* ========================================================= */}
  {/* MODULAR PIPELINE SERVICES */}
  {/* ========================================================= */}
- <section
- id="features"
- ref={pipelineTourRef}
- className="relative py-20 px-4 sm:px-6 max-w-7xl mx-auto w-full text-center scroll-mt-20"
- >
- <VirtualCursor
- visible={navCursor.visible}
- x={navCursor.x}
- y={navCursor.y}
- isClicking={navCursor.isClicking}
- label={navCursor.label}
- narrative={navCursor.narrative}
- />
- <h2 className="text-3xl sm:text-5xl font-bold tracking-tight text-[#171717] leading-tight">
- All the steganographic stages <br />
- in one unified pipeline
- <span className="text-[#f97316]">_</span>
- </h2>
+      <section
+        id="features"
+        className="relative py-20 px-4 sm:px-6 max-w-7xl mx-auto w-full scroll-mt-20"
+      >
+        <div className="text-center">
+          <h2 className="text-3xl sm:text-5xl font-bold tracking-tight text-[#171717] leading-tight">
+            All the steganographic stages <br />
+            in one unified pipeline
+            <span className="text-[#f97316]">_</span>
+          </h2>
+          <p className="mt-4 text-[#6b7280] text-sm sm:text-base max-w-2xl mx-auto">
+            This runs continuously on real constructs: in-frame ingestion, keyed carrier selection,
+            Reed-Solomon coding, synonymous embedding, simulated sequencing noise, and a keyed read-back.
+            Every number below is computed live from the sequence on screen.
+          </p>
+        </div>
 
- <p className="mt-4 text-[#6b7280] text-sm sm:text-base max-w-2xl mx-auto">
- Inspect every step from Open Reading Frame validation to synonymous carrier dispersion, Reed-Solomon coding, and in silico translation proof.
- </p>
-
- {/* Stepper Navigation Bar */}
- <div className="mt-10 inline-flex flex-wrap items-center justify-center gap-2 sm:gap-4 p-2 rounded-full border border-[#e5e7eb] bg-[#ffffff] text-xs">
- <button
- onClick={(e) => startNavTour("BUILD", e)}
- className={`flex items-center gap-2 px-3 py-1.5 rounded-full transition-all cursor-pointer ${
- activeCategory === "BUILD"
- ? "bg-[#f4f4f5] text-[#171717] font-semibold"
- : "text-[#6b7280] hover:text-[#171717]"
- }`}
- >
- <span className="tracking-wider uppercase font-mono text-[11px]">Ingestion</span>
- <div className="flex items-center gap-1 text-[#6b7280]">
- <span className="p-1 rounded-full"><HardDrive className="w-3 h-3" /></span>
- <span className="p-1 rounded-full"><Database className="w-3 h-3" /></span>
- </div>
- </button>
-
- <span className="text-[#6b7280] text-xs">→</span>
-
- <button
- onClick={(e) => startNavTour("DEPLOY", e)}
- className={`flex items-center gap-2 px-3 py-1.5 rounded-full transition-all cursor-pointer ${
- activeCategory === "DEPLOY"
- ? "bg-[#f4f4f5] text-[#171717] font-semibold"
- : "text-[#6b7280] hover:text-[#171717]"
- }`}
- >
- <span className="tracking-wider uppercase font-mono text-[11px]">Dispersion</span>
- <div className="flex items-center gap-1 text-[#6b7280]">
- <span className="p-1 rounded-full"><Layers className="w-3 h-3" /></span>
- </div>
- </button>
-
- <span className="text-[#6b7280] text-xs">→</span>
-
- <button
- onClick={(e) => startNavTour("PROTECT", e)}
- className={`flex items-center gap-2 px-3 py-1.5 rounded-full transition-all cursor-pointer ${
- activeCategory === "PROTECT"
- ? "bg-[#f4f4f5] text-[#171717] font-semibold"
- : "text-[#6b7280] hover:text-[#171717]"
- }`}
- >
- <span className="tracking-wider uppercase font-mono text-[11px]">RS Coding</span>
- <span className="p-1 rounded-full text-[#6b7280]"><Boxes className="w-3 h-3" /></span>
- </button>
-
- <span className="text-[#6b7280] text-xs">→</span>
-
- <button
- onClick={(e) => startNavTour("SCALE", e)}
- className={`flex items-center gap-2 px-3 py-1.5 rounded-full transition-all cursor-pointer ${
- activeCategory === "SCALE"
- ? "bg-[#f4f4f5] text-[#171717] font-semibold"
- : "text-[#6b7280] hover:text-[#171717]"
- }`}
- >
- <span className="tracking-wider uppercase font-mono text-[11px]">Invariance Proof</span>
- <span className="p-1 rounded-full text-[#6b7280]"><Zap className="w-3 h-3" /></span>
- </button>
- </div>
-
- <div className="mt-8 rounded-xl border border-[#e5e7eb] bg-[#fafafa] px-4 py-3 text-left">
- <div className="flex flex-wrap items-center justify-between gap-3">
- <div>
- <span className="text-[10px] font-mono uppercase tracking-[0.16em] text-[#6b7280]">Live construct workflow</span>
- <p className="mt-1 text-xs text-[#171717]">The stamp moves through the same proof sequence on every construct.</p>
- </div>
- <span className="text-[10px] font-mono text-[#6b7280]">RUNNING · PASS {pipelineStep + 1}/3</span>
- </div>
- <div className="relative mt-3 h-1 rounded-full bg-[#f4f4f5] overflow-hidden">
- <div
- className="h-full rounded-full bg-[#f97316] transition-[width] duration-700 ease-out"
- style={{ width: `${((pipelineStep + 1) / 3) * 100}%` }}
- />
- </div>
- <div className="mt-2 grid grid-cols-3 gap-2 text-[10px] font-mono uppercase tracking-wider">
- {["Analyze codons", "Stamp loci", "Verify identity"].map((step, index) => (
- <span
- key={step}
- className={index === pipelineStep ? "text-[#6b7280]" : index < pipelineStep ? "text-[#6b7280]" : "text-[#6b7280]"}
- >
- {String(index + 1).padStart(2, "0")} / {step}
- </span>
- ))}
- </div>
- </div>
-
- {/* ROW 1: EMBEDDING & STORAGE (Interactive Autonomous & User-Controlled Console) */}
- <div className="mt-12">
- <InteractiveCodonDegeneracyConsole />
- </div>
-
- {/* ROW 2: DISTRIBUTION-PRESERVING EMBEDDER & INVARIANCE VISUALIZER */}
- <div className="relative grid grid-cols-1 lg:grid-cols-12 gap-6 mt-6 text-left">
- 
- <div className="absolute -top-16 -left-16 w-[550px] h-[450px] bg-[radial-gradient(ellipse_at_center,rgba(255,85,0,0.10)_0%,rgba(194,65,12,0.03)_55%,transparent_75%)] pointer-events-none -z-10 blur-3xl" />
-
- {/* DPE EMBEDDER CARD */}
- <div className="lg:col-span-5 p-6 rounded-2xl border border-[#e5e7eb] bg-[#ffffff] flex flex-col justify-between group hover:border-[#e5e7eb] transition-all">
- <div>
- <div className="flex items-center gap-2.5 text-[#171717] font-bold text-lg">
- <div className="w-6 h-6 rounded-md bg-[#fff7ed] border border-[#f97316] flex items-center justify-center text-[#f97316] shrink-0">
- <Zap className="w-3.5 h-3.5 fill-current" />
- </div>
- <span>Distribution-Preserving Embedder</span>
- </div>
- <p className="mt-2 text-xs text-[#6b7280] leading-relaxed">
- Samples carrier codons to match host codon statistics with 100% protein identity, and reports corpus-level detectability under an informed-warden threat model.
- </p>
-
- <div className="mt-6 rounded-xl border border-[#e5e7eb] bg-[#ffffff] p-4 space-y-3">
- <div className="flex items-center justify-between text-xs">
- <div className="flex items-center gap-2">
- <span className="font-semibold text-[#171717]">Codon-Context DPE</span>
- <span className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-mono font-semibold ${
- hasActiveConstruct
- ? "bg-[#fff7ed] text-[#f97316] border border-[#f97316] "
- : "bg-secondary text-muted-foreground border border-border"
- }`}>
- {hasActiveConstruct ? `ACTIVE • ${construct.geneName || "Construct"}` : "CORPUS BENCHMARK"}
- </span>
- </div>
- <button
- onClick={() => setIsStealthStreaming(!isStealthStreaming)}
- className="flex items-center gap-1 text-[11px] font-mono text-[#6b7280] hover:text-[#171717] px-2 py-0.5 rounded border border-[#e5e7eb] bg-[#fafafa] transition-colors cursor-pointer"
- >
- {isStealthStreaming ? (
- <>
- <Pause className="w-2.5 h-2.5 text-[#f97316]" />
- <span>Pause</span>
- </>
- ) : (
- <>
- <Play className="w-2.5 h-2.5 text-[#171717]" />
- <span>Resume</span>
- </>
- )}
- </button>
- </div>
- <p className="text-[11px] text-[#6b7280]">
- Measured informed-warden AUCs loaded from <span className="font-mono">/benchmark.json</span>
- </p>
-
- {/* Capacity/Stealth Frontier Bars from benchmark.json */}
- <button
- type="button"
- onClick={() => setSelectedStealthMetric((m) => (m === "frontier" ? null : "frontier"))}
- className="w-full text-left p-2.5 rounded-lg bg-[#fafafa] hover:bg-[#f4f4f5]/70 border border-[#e5e7eb] space-y-1.5 transition-colors cursor-pointer"
- >
- <div className="flex items-center justify-between text-[10px] font-mono text-[#6b7280]">
- <span>Capacity/Stealth Frontier ({frontierPoints.length || 0} levels)</span>
- <span className="text-[#f97316] font-bold">
- {minFrontierPt && maxFrontierPt
-  ? `${minFrontierPt.carrierSites}–${maxFrontierPt.carrierSites} sites`
-  : "Loading..."}
- </span>
- </div>
- <div className="flex items-end justify-between h-7 px-1 pt-1 gap-1.5">
- {(frontierPoints.length > 0
-  ? frontierPoints
-  : [{ carrierSites: 8, informedAuc: 0, slackBits: 0 }]
- ).map((pt) => {
-  const barHeight = Math.max(6, Math.min(24, Math.round(pt.informedAuc * 24)));
-  return (
-  <div
-  key={pt.carrierSites}
-  className="flex-1 bg-gradient-to-t from-[#f97316]/40 to-[#f97316] rounded-t transition-all duration-500"
-  style={{ height: `${barHeight}px` }}
-  title={`${pt.carrierSites} sites: AUC ${pt.informedAuc.toFixed(4)}`}
-  />
-  );
- })}
- </div>
- </button>
-
- {/* Measured Corpus Metrics (from benchmark.json) */}
- <div className="space-y-1.5 pt-1 text-xs font-mono">
- <button
- type="button"
- onClick={() => setSelectedStealthMetric((m) => (m === "dpe" ? null : "dpe"))}
- className={`w-full flex items-center justify-between p-2 rounded border transition-colors cursor-pointer ${
- selectedStealthMetric === "dpe" ? "bg-[#fff7ed] border-[#f97316]" : "bg-[#fafafa] hover:bg-[#f4f4f5]/70 border-[#e5e7eb]"
- }`}
- >
- <span className="text-[#6b7280]">DPE ({minFrontierPt ? `${minFrontierPt.carrierSites} sites` : "low cap"}) k-mer AUC</span>
- <span className="text-[#171717] font-semibold">
- {minFrontierPt ? minFrontierPt.informedAuc.toFixed(4) : "—"}
- </span>
- </button>
- <button
- type="button"
- onClick={() => setSelectedStealthMetric((m) => (m === "kmer" ? null : "kmer"))}
- className={`w-full flex items-center justify-between p-2 rounded border transition-colors cursor-pointer ${
- selectedStealthMetric === "kmer" ? "bg-[#fff7ed] border-[#f97316]" : "bg-[#fafafa] hover:bg-[#f4f4f5]/70 border-[#e5e7eb]"
- }`}
- >
- <span className="text-[#6b7280]">Rank-2 RSCU k-mer AUC</span>
- <span className="text-[#171717] font-bold">
- {helixScheme ? helixScheme.kmer.informedAuc.toFixed(4) : "—"}
- </span>
- </button>
- <button
- type="button"
- data-tour-target="tour-wgan-auc"
- onClick={() => setSelectedStealthMetric((m) => (m === "cnn" ? null : "cnn"))}
- className={`w-full flex items-center justify-between p-2 rounded border transition-colors cursor-pointer ${
- selectedStealthMetric === "cnn" ? "bg-[#fff7ed] border-[#f97316]" : "bg-[#fafafa] hover:bg-[#f4f4f5]/70 border-[#e5e7eb]"
- }`}
- >
- <span className="text-[#6b7280]">Rank-2 RSCU 1D-CNN AUC</span>
- <span className="text-[#f97316] font-bold">
- {helixScheme ? helixScheme.cnn.informedAuc.toFixed(4) : "—"}
- </span>
- </button>
- </div>
-
- {/* Interactive Metric Explanation Popup */}
- {selectedStealthMetric && (
- <div className="p-2.5 rounded-lg border border-[#f97316]/50 bg-[#fff7ed] text-[11px] text-[#171717] space-y-1 animate-in fade-in duration-300">
- <div className="flex items-center justify-between font-mono font-semibold text-[10px] text-[#f97316]">
- <span>
- {selectedStealthMetric === "frontier" && "CAPACITY VS. STEALTH FRONTIER"}
- {selectedStealthMetric === "dpe" && "CODON-CONTEXT DPE"}
- {selectedStealthMetric === "kmer" && "INFORMED k-MER XGBOOST WARDEN"}
- {selectedStealthMetric === "cnn" && "INFORMED 1D-CNN WARDEN"}
- </span>
- <button
- type="button"
- onClick={() => setSelectedStealthMetric(null)}
- className="text-[#6b7280] hover:text-[#171717] cursor-pointer"
- >
- Close ×
- </button>
- </div>
- <p className="text-[11px] text-[#6b7280] leading-relaxed">
- {selectedStealthMetric === "frontier" &&
-  (benchmark?.capacityStealthFrontier?.note || "Detectability rises with carrier sites per gene.")}
- {selectedStealthMetric === "dpe" &&
-  (minFrontierPt
-   ? `At ${minFrontierPt.carrierSites} carrier sites, informed k-mer AUC is ${minFrontierPt.informedAuc.toFixed(4)}; at ${maxFrontierPt?.carrierSites} sites it rises to ${maxFrontierPt?.informedAuc.toFixed(4)}.`
-   : "Carrier codons are sampled to match host codon statistics.")}
- {selectedStealthMetric === "kmer" &&
-  (helixScheme
-   ? `Under the informed-warden model on ${benchmark?.corpus.testGenes} test genes, k-mer XGBoost achieves ${helixScheme.kmer.informedAuc.toFixed(4)} AUC on Rank-2 RSCU.`
-   : "Informed-warden k-mer XGBoost benchmark.")}
- {selectedStealthMetric === "cnn" &&
-  (helixScheme
-   ? `Under the informed-warden model, the 1D-CNN achieves ${helixScheme.cnn.informedAuc.toFixed(4)} AUC on Rank-2 RSCU.`
-   : "Informed-warden 1D-CNN benchmark.")}
- </p>
- </div>
- )}
-
- {/* 4-Step Pipeline Status */}
- <div className="pt-1 text-[10px] font-mono text-[#6b7280] flex items-center justify-between gap-2">
- <span className="text-[#6b7280] shrink-0">Pipeline State:</span>
- <span className="text-[#171717] font-semibold truncate">
- {activeStealthStep === 0 && "1. HKDF carrier locus permutation"}
- {activeStealthStep === 1 && "2. Reed-Solomon GF(256) encoding"}
- {activeStealthStep === 2 && "3. DPE host codon sampling"}
- {activeStealthStep === 3 && "4. 100% protein translation proof"}
- </span>
- </div>
- </div>
- </div>
- </div>
-
- {/* INTERACTIVE INVARIANCE & STEALTH VISUALIZER */}
- <div className="lg:col-span-7 p-6 rounded-2xl border border-[#e5e7eb] bg-[#ffffff] flex flex-col justify-between group hover:border-[#e5e7eb] transition-all">
- <div>
- {/* Header */}
- <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-[#e5e7eb]">
- <div>
- <div className="flex items-center gap-2.5 text-[#171717] font-bold text-lg">
- <div className="w-6 h-6 rounded-md bg-[#fff7ed] border border-[#f97316] flex items-center justify-center text-[#f97316] shrink-0">
- <Globe className="w-3.5 h-3.5" />
- </div>
- <span>Interactive Invariance &amp; Stealth Visualizer</span>
- </div>
- <p className="mt-1 text-xs text-[#6b7280]">
- Real-time biological codon adaptiveness, Reed-Solomon codewords, and informed-warden capacity frontier
- </p>
- </div>
-
- {/* Mode Selector Tabs */}
- <div className="flex items-center gap-1 p-1 rounded-lg bg-[#fafafa] border border-[#e5e7eb] self-start sm:self-auto">
- <button
- onClick={() => setTdaVisualMode("attractor")}
- className={`px-2.5 py-1 rounded-md text-[11px] font-medium transition-colors cursor-pointer ${
- tdaVisualMode === "attractor"
- ? "bg-[#171717] text-white shadow-sm"
- : "text-[#6b7280] hover:text-[#171717]"
- }`}
- >
- Codon Adaptiveness
- </button>
- <button
- data-tour-target="tour-viz-rs"
- onClick={() => setTdaVisualMode("persistence")}
- className={`px-2.5 py-1 rounded-md text-[11px] font-medium transition-colors cursor-pointer ${
- tdaVisualMode === "persistence"
- ? "bg-[#171717] text-white shadow-sm"
- : "text-[#6b7280] hover:text-[#171717]"
- }`}
- >
- RS Codewords
- </button>
- <button
- data-tour-target="tour-viz-roc"
- onClick={() => setTdaVisualMode("betti")}
- className={`px-2.5 py-1 rounded-md text-[11px] font-medium transition-colors cursor-pointer ${
- tdaVisualMode === "betti"
- ? "bg-[#171717] text-white shadow-sm"
- : "text-[#6b7280] hover:text-[#171717]"
- }`}
- >
- Capacity vs. Stealth
- </button>
- </div>
- </div>
-
- {/* Viewport: Dynamic Inline Visualizations */}
- <div className="mt-4 p-4 rounded-xl border border-[#e5e7eb] bg-[#fafafa] min-h-[220px] flex flex-col justify-center">
- {tdaVisualMode === "attractor" && (
- adaptivenessPoints.length === 0 ? (
- <div className="py-8 px-4 text-center border border-dashed border-[#e5e7eb] rounded-xl bg-[#fafafa] space-y-3">
- <div className="w-10 h-10 rounded-xl bg-[#fff7ed] border border-[#f97316] flex items-center justify-center mx-auto text-[#f97316]">
- <Activity className="w-5 h-5" />
- </div>
- <div className="space-y-1 max-w-md mx-auto">
- <h4 className="text-sm font-bold text-[#171717]">Awaiting Construct Sequence</h4>
- <p className="text-xs text-[#6b7280]">
- No active construct sequence loaded. Input or stamp a sequence in Sequence Input Studio to view its empirical codon adaptiveness (w_i) curve and carrier loci.
- </p>
- </div>
- <div className="pt-2 flex items-center justify-center gap-3">
- <Link href="/stamp">
- <button className="bg-[#171717] hover:bg-[#262626] text-white px-3.5 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 cursor-pointer shadow-none">
- <Sparkles className="w-3.5 h-3.5" />
- Input Sequence in Studio
- </button>
- </Link>
- </div>
- </div>
- ) : (
- <div className="space-y-3">
- <div className="flex items-center justify-between text-xs font-mono">
- <span className="text-[#171717] font-semibold flex items-center gap-1.5">
- <Activity className="w-3.5 h-3.5 text-[#f97316]" />
- {construct.geneName || "Construct"} Codon Relative Adaptiveness (w_i) Scanner
- </span>
- <span className="text-[#6b7280] font-semibold">w_min = 0.85 Enforced</span>
- </div>
-
- <div className="relative">
- <svg viewBox="0 0 540 120" className="w-full h-28 overflow-visible select-none">
- <defs>
- <linearGradient id="caiGlow" x1="0" y1="0" x2="0" y2="1">
- <stop offset="0%" stopColor="#f97316" stopOpacity="0.25" />
- <stop offset="100%" stopColor="#f97316" stopOpacity="0.0" />
- </linearGradient>
- </defs>
-
- <line x1="20" y1="95" x2="520" y2="95" stroke="#e5e7eb" strokeWidth="1" />
- <line x1="20" y1="20" x2="520" y2="20" stroke="#e5e7eb" strokeWidth="1" strokeDasharray="3 3" />
- <line x1="20" y1="56" x2="520" y2="56" stroke="#6b7280" strokeWidth="1.2" strokeDasharray="4 4" />
- <text x="25" y="52" fill="#6b7280" fontSize="9" fontFamily="monospace">Safety Threshold w_i = 0.85</text>
- 
- {/* Shaded Area under Trajectory */}
- <path d={caiAreaPath} fill="url(#caiGlow)" />
-
- {/* Dynamic Codon Adaptiveness Trajectory */}
- <path
- d={adaptivenessPath}
- fill="none"
- stroke="#f97316"
- strokeWidth="2.2"
- />
- 
- {/* Continuous Traveling Scanner Laser */}
- {adaptivenessPoints.length > 0 && (() => {
- const safeIdx = activeScanIdx % adaptivenessPoints.length;
- const pt = adaptivenessPoints[safeIdx];
- return pt ? (
- <g className="transition-all duration-700 ease-out">
- <line
- x1={pt.x}
- y1="18"
- x2={pt.x}
- y2="98"
- stroke="#f97316"
- strokeWidth="1.5"
- strokeDasharray="2 2"
- opacity="0.85"
- />
- <circle
- cx={pt.x}
- cy={pt.y}
- r="5"
- fill="#f97316"
- stroke="#FFFFFF"
- strokeWidth="1.5"
- />
- </g>
- ) : null;
- })()}
-
- {/* Carrier highlight points (hover + click to pin popup) */}
- {adaptivenessPoints.filter(p => p.isCarrier).map((pt, i) => (
- <g key={i} className="cursor-pointer">
- <circle
- cx={pt.x}
- cy={pt.y}
- r="5"
- fill="#f97316"
- stroke="#fff"
- strokeWidth="1.5"
- onMouseEnter={() => setHoveredLocus(pt)}
- onMouseLeave={() => setHoveredLocus(null)}
- onClick={() => setPinnedLocus((cur) => (cur?.locus === pt.locus ? null : pt))}
- />
- {(hoveredLocus?.locus === pt.locus || pinnedLocus?.locus === pt.locus) && (
- <circle cx={pt.x} cy={pt.y} r="8.5" fill="none" stroke="#171717" strokeWidth="1.2" />
- )}
- </g>
- ))}
- </svg>
-
- {(pinnedLocus || hoveredLocus) && (() => {
- const activeTip = pinnedLocus || hoveredLocus!;
- return (
- <div
- className="absolute z-20 bg-[#ffffff] border border-[#f97316] p-2.5 rounded-lg shadow-md text-[10px] font-mono max-w-[210px] animate-in fade-in duration-200"
- style={{
- left: `${Math.min(68, Math.max(8, (activeTip.x / 540) * 100))}%`,
- top: `${Math.max(0, (activeTip.y / 120) * 100 - 38)}%`,
- }}
- >
- <div className="flex items-center justify-between gap-2">
- <span className="text-[#171717] font-bold">Locus #{activeTip.locus}</span>
- {pinnedLocus && (
- <button
- type="button"
- onClick={() => setPinnedLocus(null)}
- className="text-[#6b7280] hover:text-[#171717] cursor-pointer"
- >
- ×
- </button>
- )}
- </div>
- <div className="text-[#f97316] font-semibold mt-0.5">{activeTip.wt} → {activeTip.st}</div>
- <div className="text-[#6b7280]">w_i = {activeTip.wi.toFixed(3)} · 3rd wobble edit</div>
- <div className="text-[9px] text-[#6b7280] mt-1 font-sans">
- Synonymous swap preserves amino acid &amp; host tRNA pool.
- </div>
- </div>
- );
- })()}
- </div>
-
- <div className="flex items-center justify-between text-[10px] font-mono text-[#6b7280] bg-[#ffffff] p-2 rounded border border-[#e5e7eb]">
- {(() => {
- const safeIdx = adaptivenessPoints.length > 0 ? activeScanIdx % adaptivenessPoints.length : 0;
- const scanPt = adaptivenessPoints[safeIdx];
- return (
- <>
- <span className="flex items-center gap-1.5">
- <span className="w-1.5 h-1.5 rounded-full bg-[#f97316]" />
- Scanning: Codon #{scanPt?.locus ?? 0}
- </span>
- <span className="text-[#6b7280] font-medium">
- {scanPt?.isCarrier
- ? `Carrier: ${scanPt.wt} → ${scanPt.st} (RS Protected)`
- : "Wildtype Invariant Codon"}
- </span>
- <span className="text-[#6b7280] font-semibold">
- w_i = {scanPt?.wi.toFixed(3) ?? "0.988"}
- </span>
- </>
- );
- })()}
- </div>
- </div>
- )
- )}
-
- {tdaVisualMode === "persistence" && (
- <div className="space-y-3">
- <div className="flex items-center justify-between text-xs font-mono">
- <span className="text-[#171717] font-semibold flex items-center gap-1.5">
- <Cpu className="w-3.5 h-3.5 text-primary" />
- Galois Field GF(2⁸) Reed-Solomon RS(16,8) Codeword Stream
- </span>
- <span className="text-primary font-bold">t = 4 Symbol Correction</span>
- </div>
-
- <div className="grid grid-cols-4 sm:grid-cols-8 gap-2 pt-1">
- {Array.from({ length: 16 }).map((_, idx) => {
- const isWaveActive = (dpeStep % 16) === idx;
- const isParity = idx >= 8;
- const isSelected = selectedRsByte === idx;
-
- return (
- <div
- key={idx}
- onClick={() => setSelectedRsByte(idx)}
- className={`px-2 py-2 rounded-lg border text-center font-mono text-[10px] transition-colors cursor-pointer ${
- isSelected
- ? "border-[#f97316] bg-[#fff7ed] text-[#171717] ring-1 ring-[#f97316]/40"
- : isWaveActive
- ? "border-[#171717]/40 bg-[#ffffff] text-[#171717] shadow-xs"
- : !isParity
- ? "border-[#f97316]/60 bg-[#fff7ed] text-[#171717] font-bold"
- : "border-[#e5e7eb] bg-[#ffffff] text-[#6b7280]"
- }`}
- >
- <div className="text-[9px] text-[#6b7280]">{!isParity ? `D${idx + 1}` : `P${idx - 7}`}</div>
- <div className="font-bold mt-0.5">0x{(0x3a + idx * 7).toString(16).toUpperCase()}</div>
- </div>
- );
- })}
- </div>
-
- <div className="flex flex-wrap items-center justify-between text-[10px] font-mono text-[#6b7280] pt-2 border-t border-[#e5e7eb]">
- <span className="text-primary">■ 8 Data Symbols (64-bit Nonce + Digest)</span>
- <span className="text-[#6b7280]">■ 8 Parity Symbols (Syndrome Evaluator)</span>
- <span className="text-[#6b7280] font-semibold">Syndrome S(x) = 0x00 (Valid)</span>
- </div>
- </div>
- )}
-
- {tdaVisualMode === "betti" && (
- <div className="space-y-3">
- <div className="flex items-center justify-between text-xs font-mono">
- <span className="text-[#171717] font-semibold flex items-center gap-1.5">
- <TrendingUp className="w-3.5 h-3.5 text-[#f97316]" />
- DPE Capacity vs. Stealth Frontier (/benchmark.json)
- </span>
- <Link href="/benchmark" className="text-[#f97316] font-semibold hover:underline">
- Full Benchmark &rarr;
- </Link>
- </div>
-
- <svg viewBox="0 0 540 120" className="w-full h-28 overflow-visible select-none">
- <line x1="60" y1="105" x2="480" y2="105" stroke="#e5e7eb" strokeWidth="1" />
- <line x1="60" y1="15" x2="60" y2="105" stroke="#e5e7eb" strokeWidth="1" />
- {/* Coin flip line at 0.5 */}
- <line x1="60" y1="90" x2="480" y2="90" stroke="#f97316" strokeWidth="1" strokeDasharray="3 3" />
- <text x="64" y="86" fill="#f97316" fontSize="8" fontFamily="monospace">coin flip</text>
-
- {frontierSvgPath && (
- <path d={frontierSvgPath} fill="none" stroke="#171717" strokeWidth="2.2" />
- )}
- {frontierSvgPoints.map((pt) => (
- <g key={pt.carrierSites}>
- <circle cx={pt.x} cy={pt.y} r="4" fill="#f97316" stroke="#FFFFFF" strokeWidth="1.5" />
- <text x={pt.x} y={116} textAnchor="middle" fill="#6b7280" fontSize="8" fontFamily="monospace">
- {pt.carrierSites}
- </text>
- <text x={pt.x} y={pt.y - 7} textAnchor="middle" fill="#171717" fontSize="8" fontFamily="monospace">
- {pt.informedAuc.toFixed(2)}
- </text>
- </g>
- ))}
- </svg>
-
- <div className="flex items-center justify-between text-[10px] font-mono text-[#6b7280]">
- <span>x: carrierSites</span>
- <span>y: informedAuc (0.4 – 1.0)</span>
- <span className="text-[#f97316]">--- coin flip</span>
- </div>
- </div>
- )}
- </div>
- </div>
-
- {/* Bottom Info Bar */}
- <div className="mt-4 pt-3 border-t border-[#e5e7eb] flex items-center justify-between text-xs text-[#6b7280]">
- <span className="font-mono text-[11px]">Table 11 Codec &bull; Galois Field GF(256) &bull; DPE + HKDF</span>
- <Link href="/benchmark" className="text-[#171717] hover:text-[#171717] font-medium flex items-center gap-1 group">
- <span>View Steganalysis Benchmark</span>
- <span className="group-hover:translate-x-0.5 transition-transform">&rarr;</span>
- </Link>
- </div>
- </div>
- </div>
-
- {/* ========================================================= */}
- {/* THE INFORMED-WARDEN STEGANALYSIS STORY */}
- {/* ========================================================= */}
- <div className="mt-6 p-6 rounded-2xl border border-[#e5e7eb] bg-[#ffffff] text-left">
- <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-4 border-b border-[#e5e7eb]">
- <div className="flex items-center gap-3">
- <div className="w-8 h-8 rounded-lg bg-[#fff7ed] border border-[#f97316]/40 flex items-center justify-center text-[#f97316] shrink-0">
- <BookOpen className="w-4 h-4" />
- </div>
- <div>
- <h3 className="text-[#171717] font-bold text-base">The Informed-Warden Steganalysis Story</h3>
- <p className="text-xs text-[#6b7280]">How detectability depends on the threat model, carrier count, and host codon statistics.</p>
- </div>
- </div>
- </div>
-
- {/* 3-Step Visual Story Progress Strip */}
- <div className="grid grid-cols-3 gap-2 pt-4">
- {[
- { id: 0, step: "STAGE 01", label: "Naive Codon Control", badge: naiveScheme ? `AUC ${naiveScheme.kmer.informedAuc.toFixed(4)}` : "Control" },
- { id: 1, step: "STAGE 02", label: "Rank-2 RSCU vs. DPE", badge: helixScheme ? `AUC ${helixScheme.kmer.informedAuc.toFixed(4)}` : "Codon DPE" },
- { id: 2, step: "STAGE 03", label: "Capacity vs. Stealth", badge: minFrontierPt ? `AUC ${minFrontierPt.informedAuc.toFixed(4)}` : "Frontier" },
- ].map((item) => {
- const active = selectedStoryChapter === item.id;
- return (
- <button
- key={item.id}
- type="button"
- onClick={() => setSelectedStoryChapter(item.id)}
- className={`p-2.5 rounded-xl border text-left transition-all duration-300 cursor-pointer ${
- active
- ? "border-[#f97316] bg-[#fff7ed]/70"
- : "border-[#e5e7eb] bg-[#fafafa] hover:bg-[#ffffff]"
- }`}
- >
- <div className="flex items-center justify-between gap-2 text-[10px] font-mono">
- <span className={active ? "text-[#f97316] font-bold" : "text-[#6b7280]"}>{item.step}</span>
- <span className="px-1.5 py-0.5 rounded bg-[#ffffff] border border-[#e5e7eb] text-[#171717] whitespace-nowrap">
- {item.badge}
- </span>
- </div>
- <div className="text-xs font-semibold text-[#171717] mt-1 truncate">{item.label}</div>
- </button>
- );
- })}
- </div>
-
- {/* Chapter Body */}
- <div
- key={selectedStoryChapter}
- className="pt-5 grid grid-cols-1 lg:grid-cols-12 gap-6 text-xs leading-relaxed animate-in fade-in slide-in-from-bottom-1 duration-500"
- >
- {selectedStoryChapter === 0 && (
- <>
- <div className="lg:col-span-7 space-y-2.5 flex flex-col justify-center">
- <span className="text-[11px] font-mono uppercase tracking-wider text-[#f97316] font-bold flex items-center gap-1.5">
- <AlertTriangle className="w-3.5 h-3.5" /> Chapter 1: Naive Codon Replacement
- </span>
- <p className="text-[#171717]">
- Always picking the rarest synonymous codon creates a strong statistical shift that both <strong className="text-[#171717]">k-mer XGBoost and 1D-CNN detectors</strong> identify almost perfectly on disjoint <em className="italic">E. coli</em> K-12 test genes.
- </p>
- <p className="text-[#6b7280]">
- Notably, a detector trained on a different scheme (mis-specified warden) scores near random guessing even on this naive control — showing why evaluating against an informed warden trained on the actual scheme is essential.
- </p>
- </div>
- <div className="lg:col-span-5 p-4 rounded-xl border border-[#f97316]/40 bg-[#fff7ed]/50 font-mono text-[11px] space-y-3 flex flex-col justify-center">
- <div className="flex items-center justify-between">
- <span className="text-[#6b7280]">Informed k-mer AUC</span>
- <span className="px-2 py-0.5 rounded bg-[#ffffff] border border-[#f97316] text-[#f97316] font-bold">
- {naiveScheme ? naiveScheme.kmer.informedAuc.toFixed(4) : "—"}
- </span>
- </div>
- <div className="flex items-center justify-between">
- <span className="text-[#6b7280]">Informed 1D-CNN AUC</span>
- <span className="text-[#171717] font-bold">
- {naiveScheme ? naiveScheme.cnn.informedAuc.toFixed(4) : "—"}
- </span>
- </div>
- <div className="flex justify-between text-[#6b7280] pt-1 border-t border-[#e5e7eb]">
- <span>Mis-specified k-mer AUC</span>
- <span className="text-[#171717] font-bold">
- {naiveScheme ? naiveScheme.kmer.uninformedAucBest.toFixed(4) : "—"}
- </span>
- </div>
- </div>
- </>
- )}
-
- {selectedStoryChapter === 1 && (
- <>
- <div className="lg:col-span-7 space-y-2.5 flex flex-col justify-center">
- <span className="text-[11px] font-mono uppercase tracking-wider text-[#f97316] font-bold flex items-center gap-1.5">
- <Sparkles className="w-3.5 h-3.5" /> Chapter 2: Rank-2 RSCU vs. Distribution-Preserving DPE
- </span>
- <p className="text-[#171717]">
- Mapping bit 0 to the most frequent synonymous codon and bit 1 to the second most frequent lowers 1D-CNN detectability relative to naive encoding, but an informed k-mer warden still detects the scheme reliably.
- </p>
- <p className="text-[#6b7280]">
- The <strong className="text-[#171717]">distribution-preserving embedder (DPE)</strong> replaces deterministic rank-2 mapping with sampling conditioned on host codon frequencies, while keyed HKDF selection and Reed-Solomon RS(16,8) over GF(256) protect the payload.
- </p>
- </div>
- <div className="lg:col-span-5 p-4 rounded-xl border border-[#e5e7eb] bg-[#fafafa] font-mono text-[11px] space-y-3 flex flex-col justify-center">
- <div className="flex items-center justify-between">
- <span className="text-[#6b7280]">Rank-2 Informed k-mer AUC</span>
- <span className="px-2 py-0.5 rounded bg-[#ffffff] border border-[#e5e7eb] text-[#171717] font-bold">
- {helixScheme ? helixScheme.kmer.informedAuc.toFixed(4) : "—"}
- </span>
- </div>
- <div className="flex items-center justify-between">
- <span className="text-[#6b7280]">Rank-2 Informed CNN AUC</span>
- <span className="text-[#171717] font-bold">
- {helixScheme ? helixScheme.cnn.informedAuc.toFixed(4) : "—"}
- </span>
- </div>
- <div className="flex justify-between text-[#6b7280] pt-1 border-t border-[#e5e7eb]">
- <span>Protein Identity</span>
- <span className="text-[#171717] font-bold">100.0% Invariant</span>
- </div>
- </div>
- </>
- )}
-
- {selectedStoryChapter === 2 && (
- <>
- <div className="lg:col-span-7 space-y-2.5 flex flex-col justify-center">
- <span className="text-[11px] font-mono uppercase tracking-wider text-[#f97316] font-bold flex items-center gap-1.5">
- <ShieldCheck className="w-3.5 h-3.5" /> Chapter 3: The Capacity / Stealth Frontier
- </span>
- <p className="text-[#171717]">
- Against the codon-context DPE, detectability scales directly with the number of carrier sites embedded per gene. Low carrier counts remain near coin-flip AUC, while larger payloads become increasingly detectable.
- </p>
- <p className="text-[#6b7280]">
- Explore the full measured frontier and methodological caveats on the{" "}
- <Link href="/benchmark" className="text-[#f97316] font-medium underline">
- Steganalysis benchmark
- </Link>{" "}
- page.
- </p>
- </div>
- <div className="lg:col-span-5 p-4 rounded-xl border border-[#e5e7eb] bg-[#fafafa] font-mono text-[11px] space-y-3 flex flex-col justify-center">
- <div className="flex items-center justify-between">
- <span className="text-[#6b7280]">
- {minFrontierPt ? `${minFrontierPt.carrierSites} Carrier Sites` : "Low Capacity"}
- </span>
- <span className="px-2 py-0.5 rounded bg-[#fff7ed] border border-[#f97316] text-[#f97316] font-bold">
- {minFrontierPt ? `AUC ${minFrontierPt.informedAuc.toFixed(4)}` : "—"}
- </span>
- </div>
- <div className="flex items-center justify-between">
- <span className="text-[#6b7280]">
- {maxFrontierPt ? `${maxFrontierPt.carrierSites} Carrier Sites` : "High Capacity"}
- </span>
- <span className="text-[#171717] font-bold">
- {maxFrontierPt ? `AUC ${maxFrontierPt.informedAuc.toFixed(4)}` : "—"}
- </span>
- </div>
- <div className="flex justify-between text-[#6b7280] pt-1 border-t border-[#e5e7eb]">
- <span>Throughput</span>
- <span className="text-[#171717] font-bold">
- ~{benchmark?.capacityStealthFrontier?.bitsPerSiteApprox ?? "—"} bits/site
- </span>
- </div>
- </div>
- </>
- )}
- </div>
- </div>
-
- {/* ROW 3: ALERTS + SYNTHESIS PASS + SEQUENCING RECOVERY */}
- <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mt-6 text-left">
- {/* SYNTHESIS SCREENING DISPATCHER */}
- <div className="p-6 rounded-2xl border border-[#e5e7eb] bg-[#ffffff] flex flex-col justify-between gap-5">
- <div>
- <div className="flex items-center justify-between gap-2">
- <div className="w-9 h-9 rounded-lg bg-[#fff7ed] border border-[#f97316]/30 flex items-center justify-center text-[#f97316] shrink-0">
- <ShieldCheck className="w-4 h-4" />
- </div>
- <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-[#fafafa] border border-[#e5e7eb] text-[#6b7280]">
- FOUNDRY READY
- </span>
- </div>
- <h4 className="mt-3 text-[#171717] font-bold text-base">Biosecurity Screening Dispatcher</h4>
- <p className="mt-1.5 text-xs text-[#6b7280] leading-relaxed">
- Automated provenance dispatch to gene synthesis providers and international screening registries with tamper-evident digests.
- </p>
- </div>
-
- <div className="rounded-xl border border-[#e5e7eb] bg-[#fafafa] p-3.5 space-y-2.5 font-mono text-xs">
- <div className="flex items-center justify-between text-[11px]">
- <span className="text-[#171717] font-semibold">Synthesis screening verified</span>
- <span className="w-2 h-2 rounded-full bg-[#f97316]" />
- </div>
- <div className="flex flex-wrap gap-1.5">
- {["Twist", "IDT", "GenScript"].map((vendor) => (
- <span
- key={vendor}
- className="px-2 py-0.5 rounded bg-[#ffffff] border border-[#e5e7eb] text-[10px] text-[#171717]"
- >
- ✓ {vendor}
- </span>
- ))}
- </div>
- <div className="pt-2 border-t border-[#e5e7eb] space-y-1 text-[11px]">
- <div className="flex items-center justify-between">
- <span className="text-[#6b7280]">NIST Guidelines</span>
- <span className="text-[#171717] font-semibold">100% Pass</span>
- </div>
- <div className="flex items-center justify-between">
- <span className="text-[#6b7280]">SHA-256 Seal</span>
- <span className="text-[#f97316] font-semibold">0x8F3A...19C4</span>
- </div>
- </div>
- </div>
- </div>
-
- {/* HOMOPOLYMER & GC GUARD */}
- <div className="p-6 rounded-2xl border border-[#e5e7eb] bg-[#ffffff] flex flex-col justify-between gap-5">
- <div>
- <div className="flex items-center justify-between gap-2">
- <div className="w-9 h-9 rounded-lg bg-[#f4f4f5] border border-[#e5e7eb] flex items-center justify-center text-[#171717] shrink-0">
- <Dna className="w-4 h-4" />
- </div>
- <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-[#fafafa] border border-[#e5e7eb] text-[#6b7280]">
- BIOPHYSICAL GUARD
- </span>
- </div>
- <h4 className="mt-3 text-[#171717] font-bold text-base">Homopolymer &amp; GC Guard</h4>
- <p className="mt-1.5 text-xs text-[#6b7280] leading-relaxed">
- Strict biophysical filtering eliminates homopolymers longer than 4 bp and keeps local GC content within ±2.0% of host wildtype.
- </p>
- </div>
-
- <div className="rounded-xl border border-[#e5e7eb] bg-[#fafafa] p-3.5 space-y-3 font-mono text-xs">
- <div className="space-y-1">
- <div className="flex items-center justify-between text-[11px]">
- <span className="text-[#6b7280]">Local ΔGC Window</span>
- <span className="text-[#f97316] font-bold">+0.14% (Safe)</span>
- </div>
- <div className="relative h-2 rounded-full bg-[#ffffff] border border-[#e5e7eb]">
- <div className="absolute left-1/2 top-0 bottom-0 w-px bg-[#d4d4d8]" />
- <div className="absolute top-1/2 -translate-y-1/2 w-2.5 h-2.5 rounded-full bg-[#f97316] border border-[#ffffff]" style={{ left: "53%" }} />
- </div>
- <div className="flex justify-between text-[9px] text-[#6b7280]">
- <span>-2.0%</span>
- <span>0.0%</span>
- <span>+2.0%</span>
- </div>
- </div>
- <div className="pt-2 border-t border-[#e5e7eb] flex items-center justify-between text-[11px]">
- <span className="text-[#6b7280]">Max Homopolymer Run</span>
- <span className="text-[#171717] font-semibold">≤ 4 bp (Zero Stutter)</span>
- </div>
- </div>
- </div>
-
- {/* SEQUENCING READ RECOVERY */}
- <div className="p-6 rounded-2xl border border-[#e5e7eb] bg-[#ffffff] flex flex-col justify-between gap-5">
- <div>
- <div className="flex items-center justify-between gap-2">
- <div className="w-9 h-9 rounded-lg bg-[#f4f4f5] border border-[#e5e7eb] flex items-center justify-center text-[#171717] shrink-0">
- <Cpu className="w-4 h-4" />
- </div>
- <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-[#fafafa] border border-[#e5e7eb] text-[#6b7280]">
- RS(16,8) DECODE
- </span>
- </div>
- <h4 className="mt-3 text-[#171717] font-bold text-base">Sequencing Read Recovery</h4>
- <p className="mt-1.5 text-xs text-[#6b7280] leading-relaxed">
- Berlekamp-Massey Reed-Solomon decoding recovers provenance seals directly from Illumina and Oxford Nanopore FASTQ runs.
- </p>
- </div>
-
- <div className="rounded-xl border border-[#e5e7eb] bg-[#fafafa] p-3.5 space-y-2.5 font-mono text-xs">
- <div className="flex items-center justify-between text-[10px] text-[#6b7280] gap-1">
- <span className="px-1.5 py-0.5 rounded bg-[#ffffff] border border-[#e5e7eb] text-[#171717]">FASTQ</span>
- <span>→</span>
- <span className="px-1.5 py-0.5 rounded bg-[#ffffff] border border-[#e5e7eb] text-[#171717]">Loci</span>
- <span>→</span>
- <span className="px-1.5 py-0.5 rounded bg-[#fff7ed] border border-[#f97316]/40 text-[#f97316] font-semibold">RS(16,8)</span>
- </div>
- <div className="pt-2 border-t border-[#e5e7eb] space-y-1 text-[11px]">
- <div className="flex items-center justify-between">
- <span className="text-[#6b7280]">Nanopore 5% Indel</span>
- <span className="text-[#171717] font-semibold">100% Recovery</span>
- </div>
- <div className="flex items-center justify-between">
- <span className="text-[#6b7280]">Decoding Latency</span>
- <span className="text-[#f97316] font-bold">&lt; 12 ms</span>
- </div>
- </div>
- </div>
- </div>
- </div>
- </section>
+        <div className="mt-10">
+          <PipelineTheatre />
+        </div>
+      </section>
 
  {/* ========================================================= */}
  {/* ENGINEERS SECTION */}
@@ -2373,43 +1261,19 @@ export default function HelixSignLandingPage() {
  </div>
  </div>
 
- {/* Terminal CLI Integration */}
- <div className="mt-20 sm:mt-28 text-center">
- <h3 className="text-xl sm:text-2xl font-[550] tracking-[-0.02em] text-[#171717]">
- Instant terminal &amp; bioinformatic pipeline integration
- </h3>
-
- <div className="mt-6 max-w-xl mx-auto rounded-xl border border-[#e5e7eb] bg-[#fafafa] p-4 text-left font-mono text-xs text-[#171717]">
- <div className="flex items-center justify-between pb-2 mb-2 border-b border-[#e5e7eb] text-[10px] text-[#6b7280]">
- <span>BASH / TERMINAL</span>
- <button
- onClick={() => handleCopy("pip install helixsign-bio && helixsign stamp --input ./puc19_lacz.fasta --owner 'ApexBio' --ecc rs16_8", "cli")}
- className="hover:text-[#171717] flex items-center gap-1"
- >
- <Copy className="w-3 h-3" />
- <span>{copiedId === "cli" ? "Copied" : "Copy"}</span>
- </button>
- </div>
- <p className="text-[#6b7280]">$ pip install helixsign-bio</p>
- <p className="text-[#f97316] mt-1">$ helixsign stamp --input ./puc19_lacz.fasta --owner &quot;ApexBio&quot; --ecc rs16_8</p>
- <p className="text-[#171717] mt-2 font-medium">✓ In silico translation verified: 1,025 / 1,025 codons match primary sequence</p>
- <p className="text-[#6b7280]">✓ 64 synonymous carrier codons embedded (100% protein identity)</p>
- </div>
-
- <div className="mt-8 flex flex-wrap items-center justify-center gap-6 text-[#6b7280]">
- <span className="font-mono text-xs flex items-center gap-1.5"><PythonLogo className="w-3.5 h-3.5" /> Python 3.11+</span>
- <span className="font-mono text-xs flex items-center gap-1.5"><PyTorchLogo className="w-3.5 h-3.5" /> PyTorch (1D-CNN)</span>
- <span className="font-mono text-xs flex items-center gap-1.5"><BiopythonLogo className="w-3.5 h-3.5" /> Biopython SeqIO</span>
- <span className="font-mono text-xs flex items-center gap-1.5"><ReedSoloLogo className="w-3.5 h-3.5" /> reedsolo GF(2⁸)</span>
- <span className="font-mono text-xs flex items-center gap-1.5"><NumPyLogo className="w-3.5 h-3.5" /> NumPy</span>
- <span className="font-mono text-xs flex items-center gap-1.5"><FastApiLogo className="w-3.5 h-3.5" /> FastAPI</span>
- <span className="font-mono text-xs flex items-center gap-1.5"><NextJsLogo className="w-3.5 h-3.5" /> Next.js 15</span>
- <span className="text-[11px] text-[#6b7280] font-mono font-medium">
- +4 Codecs
- </span>
- </div>
- </div>
-
+        {/* Live API session + keyed carrier registry */}
+        <div className="mt-20 sm:mt-28">
+          <h3 className="text-center text-xl sm:text-2xl font-[550] tracking-[-0.02em] text-[#171717]">
+            Call it from your pipeline
+          </h3>
+          <p className="mx-auto mt-3 max-w-2xl text-center text-sm text-[#6b7280]">
+            The routes below are the ones this project serves. Each response is computed live in your browser from the
+            same core the API runs, on the construct named in the header.
+          </p>
+          <div className="mt-8 text-left">
+            <IntegrationTheatre />
+          </div>
+        </div>
  {/* Model Benchmark Arena Table (loaded from /benchmark.json) */}
  <div className="mt-20 rounded-2xl border border-[#e5e7eb] bg-[#ffffff] p-6 text-left">
  <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-6 border-b border-[#e5e7eb]">
@@ -2517,7 +1381,7 @@ export default function HelixSignLandingPage() {
  </span>
 
  <Link
- href="/registry"
+ href="/datasets#lacz"
  className="text-xs text-[#6b7280] hover:text-[#171717] transition-colors flex items-center gap-1 font-medium group"
  >
  <span>Read dataset specification</span>
@@ -2564,7 +1428,7 @@ export default function HelixSignLandingPage() {
  </span>
 
  <Link
- href="/registry"
+ href="/datasets#sfgfp"
  className="text-xs text-[#6b7280] hover:text-[#171717] transition-colors flex items-center gap-1 font-medium group"
  >
  <span>Read dataset specification</span>
@@ -2610,10 +1474,10 @@ export default function HelixSignLandingPage() {
  </span>
 
  <Link
- href="/docs"
+ href="/datasets#spcas9"
  className="text-xs text-[#6b7280] hover:text-[#171717] transition-colors flex items-center gap-1 font-medium group"
  >
- <span>Read synopsis</span>
+ <span>Read dataset specification</span>
  <span className="group-hover:translate-x-0.5 transition-transform">→</span>
  </Link>
  </div>
@@ -2643,20 +1507,21 @@ export default function HelixSignLandingPage() {
 
  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mt-12 text-left">
  {SECURITY_CARDS.map((card, idx) => (
- <div
+ <Link
  key={idx}
- className="p-6 rounded-2xl border border-[#e5e7eb] bg-[#ffffff] hover:border-[#e5e7eb] transition-all"
+ href={card.href}
+ className="block p-6 rounded-2xl border border-[#e5e7eb] bg-[#ffffff] hover:border-[#f97316]/60 hover:shadow-sm transition-all group"
  >
  <div className="w-8 h-8 rounded-lg bg-[#f4f4f5] border border-[#e5e7eb] flex items-center justify-center mb-4">
  {card.icon}
  </div>
- <h3 className="text-sm sm:text-[15px] font-semibold text-[#171717] tracking-tight mb-2">
+ <h3 className="text-sm sm:text-[15px] font-semibold text-[#171717] group-hover:text-[#f97316] transition-colors tracking-tight mb-2">
  {card.title}
  </h3>
  <p className="text-xs text-[#6b7280] leading-relaxed">
  {card.desc}
  </p>
- </div>
+ </Link>
  ))}
  </div>
  </section>
@@ -2690,111 +1555,7 @@ export default function HelixSignLandingPage() {
  </div>
  </div>
 
- <div className="mt-12 w-full max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-2 gap-6 text-left">
- 
- {/* Card 1: HelixSign MCP Execution Log */}
- <div className="rounded-2xl border border-[#e5e7eb] bg-[#fafafa] p-6 sm:p-7 shadow-none flex flex-col justify-between">
- <div>
- <div className="flex items-start justify-between">
- <div className="flex items-center gap-3">
- <div className="w-8 h-8 rounded-lg bg-[#ffffff] border border-[#e5e7eb] flex items-center justify-center text-[#6b7280]">
- <Terminal className="w-4 h-4 text-[#171717]" />
- </div>
- <div>
- <div className="flex items-center gap-2">
- <span className="font-semibold text-[#171717] text-sm">HelixSign MCP</span>
- <span className="text-[11px] font-medium text-[#171717]">Connected</span>
- </div>
- <span className="text-[11px] font-mono text-[#6b7280]">mcp.helixsign.bio</span>
- </div>
- </div>
- </div>
-
- <div className="mt-2.5 flex items-center gap-1.5 text-[11px] text-[#6b7280]">
- <Check className="w-3.5 h-3.5 text-[#6b7280]" />
- <span>Authenticated with Cryptographic Lab Key</span>
- </div>
-
- <div className="mt-6 flex justify-end">
- <div className="bg-[#ffffff] border border-[#e5e7eb] rounded-2xl px-4 py-2.5 text-xs text-[#171717] max-w-sm text-left shadow-sm">
- Verify pUC19-lacZ construct for function-invariant ownership seal.
- </div>
- </div>
-
- <div className="mt-6 space-y-3 font-sans text-xs">
- <div className="flex items-center justify-between py-1 text-[#6b7280]">
- <div className="flex items-center gap-3">
- <Wrench className="w-3.5 h-3.5 text-[#6b7280]" />
- <span className="text-[#6b7280] font-medium">Using skill</span>
- <span className="text-[#171717] font-mono text-[11px]">helixsign.stampConstruct</span>
- </div>
- <Check className="w-4 h-4 text-[#6b7280]" />
- </div>
-
- <div className="flex items-center justify-between py-1 text-[#6b7280]">
- <div className="flex items-center gap-3">
- <Terminal className="w-3.5 h-3.5 text-[#6b7280]" />
- <span className="text-[#6b7280] font-medium">Ran MCP</span>
- <span className="text-[#171717] font-mono text-[11px]">steganography.verifyInvariance</span>
- </div>
- <Check className="w-4 h-4 text-[#6b7280]" />
- </div>
- </div>
-
- <p className="mt-6 text-xs text-[#171717] leading-relaxed font-sans">
- 64 carrier codon substitutions mapped across 1,025 codons. Primary amino acid translation verified 100.0% invariant. Reed-Solomon RS(16,8) parity symbols locked.
- </p>
- </div>
- </div>
-
- {/* Card 2: Registered Constructs */}
- <div className="rounded-2xl border border-[#e5e7eb] bg-[#fafafa] p-6 sm:p-7 shadow-none flex flex-col justify-between">
- <div>
- <div className="inline-block px-2.5 py-1 rounded-md bg-[#ffffff] text-[#171717] font-mono text-xs font-semibold">
- Constructs
- </div>
-
- <div className="mt-4">
- <h4 className="text-[#171717] font-semibold text-sm">active_provenance_registry</h4>
- <p className="text-[#6b7280] text-xs mt-0.5">Verified engineered sequences on file</p>
- </div>
-
- <div className="mt-4 px-3.5 py-2.5 rounded-lg bg-[#ffffff] border border-[#e5e7eb] font-mono text-xs text-[#171717] select-all">
- <span className="text-[#6b7280]">SELECT * FROM watermark_registry WHERE protein_identity = 1.0</span>
- </div>
-
- <div className="mt-4 space-y-1">
- {[
- { initials: "LZ", name: "lacZ β-Galactosidase (E. coli K-12)", detail: "3,075 bp • 64 Carrier Loci • RS(16,8)", status: "Verified", isVerified: true },
- { initials: "GF", name: "sfGFP Superfolder Fluorophore", detail: "717 bp • 32 Carrier Loci • RS(16,8)", status: "Verified", isVerified: true },
- { initials: "C9", name: "SpCas9 CRISPR Endonuclease", detail: "4,104 bp • 128 Carrier Loci • RS(16,8)", status: "Pending", isVerified: false },
- ].map((row, idx) => (
- <div key={idx} className="flex items-center justify-between py-2.5 px-2 hover:bg-[#ffffff] rounded-lg transition-colors">
- <div className="flex items-center gap-3">
- <div className="w-7 h-7 rounded-full bg-[#f4f4f5] border border-[#e5e7eb] flex items-center justify-center text-[10px] font-mono font-medium text-[#171717]">
- {row.initials}
- </div>
- <div>
- <div className="text-[#171717] text-xs font-medium">{row.name}</div>
- <div className="text-[#6b7280] text-[11px] font-mono">{row.detail}</div>
- </div>
- </div>
- <span
- className={`text-[11px] font-medium px-2 py-0.5 rounded-full ${
- row.isVerified
- ? "bg-[#fafafa] text-[#171717] border border-[#e5e7eb]"
- : "bg-[#fafafa] text-[#6b7280] border border-[#e5e7eb]"
- }`}
- >
- {row.status}
- </span>
- </div>
- ))}
- </div>
- </div>
- </div>
-
- </div>
+        <ProvenanceLedger />
  </section>
 
  {/* ========================================================= */}
@@ -2905,7 +1666,7 @@ export default function HelixSignLandingPage() {
  </div>
 
  <div className="pt-8">
- <Link href="/docs?topic=takens-embedding" className="w-full block">
+ <Link href="/docs?topic=eval-results" className="w-full block">
  <button className="w-full py-2.5 rounded-lg text-xs font-medium bg-[#ffffff] hover:bg-[#f4f4f5] border border-[#e5e7eb] text-[#171717] hover:text-[#171717] transition-colors cursor-pointer">
  Explore research
  </button>
@@ -2936,7 +1697,7 @@ export default function HelixSignLandingPage() {
  </div>
 
  <div className="pt-8">
- <Link href="/docs" className="w-full block">
+ <Link href="/docs?topic=http-cli" className="w-full block">
  <button className="w-full py-2.5 rounded-lg text-xs font-semibold bg-[#171717] hover:bg-[#262626] text-white transition-all cursor-pointer">
  Read our docs
  </button>
@@ -2962,7 +1723,7 @@ export default function HelixSignLandingPage() {
  </div>
 
  <div className="pt-8">
- <Link href="/docs?topic=ndt-compliance" className="w-full block">
+ <Link href="/docs?topic=threat-model" className="w-full block">
  <button className="w-full py-2.5 rounded-lg text-xs font-medium bg-[#ffffff] hover:bg-[#f4f4f5] border border-[#e5e7eb] text-[#171717] hover:text-[#171717] transition-colors cursor-pointer">
  View compliance docs
  </button>
@@ -3015,8 +1776,8 @@ export default function HelixSignLandingPage() {
  <div><Link href="/benchmark" className="hover:text-[#171717] transition-colors">Steganalysis Benchmark</Link></div>
  <div><Link href="/stealth" className="hover:text-[#171717] transition-colors">Detector Check</Link></div>
  <div><Link href="/stress" className="hover:text-[#171717] transition-colors">Channel Stress Lab</Link></div>
- <div><Link href="/registry" className="hover:text-[#171717] transition-colors">Genomic CDS Datasets</Link></div>
- <div><Link href="/verify" className="hover:text-[#171717] transition-colors">Provenance Registry</Link></div>
+ <div><Link href="/datasets" className="hover:text-[#171717] transition-colors">Genomic CDS Datasets</Link></div>
+ <div><Link href="/registry" className="hover:text-[#171717] transition-colors">Provenance Registry</Link></div>
  <div><Link href="/settings" className="hover:text-[#171717] transition-colors">Codec Settings</Link></div>
  </div>
  </div>
@@ -3027,12 +1788,12 @@ export default function HelixSignLandingPage() {
  </span>
  <div className="space-y-2 text-[#6b7280]">
  <div><Link href="/docs" className="hover:text-[#171717] transition-colors">Abstract &amp; PRD</Link></div>
- <div><Link href="/docs" className="hover:text-[#171717] transition-colors">Synonymous Codon Manifold</Link></div>
- <div><Link href="/docs" className="hover:text-[#171717] transition-colors">Reed-Solomon RS(16,8)</Link></div>
+ <div><Link href="/docs?topic=codon-embedding" className="hover:text-[#171717] transition-colors">Synonymous Codon Manifold</Link></div>
+ <div><Link href="/docs?topic=error-correction" className="hover:text-[#171717] transition-colors">Reed-Solomon RS(16,8)</Link></div>
  <div><Link href="/docs?topic=dpe-embedder" className="hover:text-[#171717] transition-colors">Distribution-Preserving DPE</Link></div>
- <div><Link href="/docs" className="hover:text-[#171717] transition-colors">HKDF-SHA256 Dispersion</Link></div>
+ <div><Link href="/docs?topic=keys-integrity" className="hover:text-[#171717] transition-colors">HKDF-SHA256 Dispersion</Link></div>
  <div><Link href="/benchmark" className="hover:text-[#171717] transition-colors">Informed-Warden AUC</Link></div>
- <div><Link href="/docs" className="hover:text-[#171717] transition-colors">In Silico Peptide Invariance</Link></div>
+ <div><Link href="/docs?topic=codon-viability" className="hover:text-[#171717] transition-colors">In Silico Peptide Invariance</Link></div>
  </div>
  </div>
 
@@ -3043,8 +1804,8 @@ export default function HelixSignLandingPage() {
  <div className="space-y-2 text-[#6b7280]">
  <div><Link href="/docs/data-contracts" className="hover:text-[#171717] transition-colors">Data Contracts</Link></div>
  <div><Link href="/docs/system-design" className="hover:text-[#171717] transition-colors">System Architecture</Link></div>
- <div><Link href="/docs" className="hover:text-[#171717] transition-colors">API Documentation</Link></div>
- <div><Link href="/verify" className="hover:text-[#171717] transition-colors">NIST Screening Guidelines</Link></div>
+ <div><Link href="/docs?topic=api-reference" className="hover:text-[#171717] transition-colors">API Documentation</Link></div>
+ <div><Link href="/docs?topic=threat-model" className="hover:text-[#171717] transition-colors">NIST Screening Guidelines</Link></div>
  <div><Link href="/settings" className="hover:text-[#171717] transition-colors">Host Codec Calibration</Link></div>
  </div>
  </div>
