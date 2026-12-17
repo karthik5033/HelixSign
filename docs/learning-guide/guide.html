@@ -2050,16 +2050,23 @@ and erasure-aware
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mtext mathvariant="normal">RS</mtext><mo stretchy="false" form="prefix">(</mo><mn>16</mn><mo>,</mo><mn>8</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\text{RS}(16,8)</annotation></semantics></math>
 raise
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.5</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">0.5\%</annotation></semantics></math>
-combined-indel recovery from
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>16.8</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">16.8\%</annotation></semantics></math>
-(baseline) to <strong>93.51% bit / 80.67% post-RS</strong>, and
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.1</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">0.1\%</annotation></semantics></math>
-indel to <strong>98.61% bit / 94.00% post-RS</strong>. A parity-balanced
+combined-indel recovery from 2.0% post-RS (HKDF index-permutation
+baseline, key-only) to <strong>68.67% post-RS</strong> (89.48% bit), and
+0.1% indel from 34.0% to <strong>93.33% post-RS</strong> (97.93% bit).
+These are <em>blind</em> figures: <code>decode_hedges_cds_blind</code>
+re-derives the reading frame and carrier identity from the sequenced DNA
+and the key alone, with no reference sequence and no carrier list, and the
+baseline receives exactly the same information (600 trials per arm,
+<code>c1_blind_benchmark.json</code>). A reference-assisted oracle given the
+unmutated amino-acid sequence and the true carrier positions reaches 72.0%
+and 93.33% post-RS at the same two rates, so blind verification costs at
+most 3.3 points. Recovery is not usable at 2% indel (10.67% post-RS). A parity-balanced
 distribution-preserving variant (<strong>DP-HEDGES</strong>) with sparse
 carriers
 (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>M</mi><mo>=</mo><mn>160</mn></mrow><annotation encoding="application/x-tex">M=160</annotation></semantics></math>,
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mtext mathvariant="normal">min_gap</mtext><mo>=</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">\text{min\_gap}=2</annotation></semantics></math>)
-achieves <strong>94.44%</strong> post-RS recovery at
+achieves <strong>94.44%</strong> post-RS recovery (reference-assisted
+decoder; no blind DP-HEDGES run exists yet) at
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.1</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">0.1\%</annotation></semantics></math>
 indel while lowering informed 1D-CNN AUC to
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0.6716</mn><annotation encoding="application/x-tex">0.6716</annotation></semantics></math>

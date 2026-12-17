@@ -1,24 +1,39 @@
 # HelixSign — Consolidated Log of Recent Work (`all_try.md`)
 
-**Active Git Branch:** `exp/research-iterations` (`main` untouched at `fe03abb`; all changes uncommitted, zero pushes).  
+**Active Git Branch:** `exp/research-iterations` (`main` untouched at `fe03abb`; committed locally through `aaa9e0e`, zero pushes).  
 **Last Verified Test State:**
-- **ML (`pytest`):** `103 passed` (1 third-party `StarletteDeprecationWarning`)
+- **ML (`pytest`):** `108 passed` (1 third-party `StarletteDeprecationWarning`)
 - **Backend (`tsc --noEmit` & `vitest`):** `tsc --noEmit` clean; `7 passed (7)` / `42 passed (42)` (`tests/integration.test.ts` excluded as it requires a live FastAPI server on `:8000`)
 - **Frontend (`tsc --noEmit`):** clean (`npm run lint` requires `eslint` installed in `frontend/node_modules`)
 
 ---
 
-> **AUDIT FINDING (2026-12-17): the C1 / Phase 1 recovery numbers below are INVALID as a robustness claim.**
+> **AUDIT FINDING (2026-12-17): the C1 / Phase 1 recovery numbers below were measured with a
+> reference-assisted decoder. RESOLVED 2026-12-17 — quote the blind numbers instead.**
 > A read-only audit of `sync_hedges.py`, `benchmark_c1.py` and `test_sync_hedges.py` found that
 > `decode_hedges_cds(noisy, ref_aas, carriers, ...)` is passed `ref_aas = _aa_sequence(seq)` — the
 > amino-acid sequence of the *unmutated* gene, which supplies the reading frame — and `carriers`,
 > the encoder's *true* carrier positions (`benchmark_c1.py:68-69`). A real verifier holds only the
-> key and the sequenced DNA. Furthermore `decode_hedges_cds` never calls
-> `select_content_anchored_carriers` (`sync_hedges.py:253`), and `encode_hedges_cds` skips it under
-> the benchmark's default arguments, so content-anchored resynchronisation is not exercised at all.
-> The 16.8% -> 72%/93% comparison is therefore not like-for-like: the baseline received only the
-> mutated sequence. Do not quote these figures until the decoder re-derives carriers from the noisy
-> sequence using the key alone, and the baseline is given the same information.
+> key and the sequenced DNA, so the `16.8% -> 72%/93%` comparison was not like-for-like: the
+> baseline received only the mutated sequence.
+>
+> **Resolution.** `decode_hedges_cds_blind` (`sync_hedges.py`) now recovers the reading frame and
+> carrier identity from the noisy sequence and key alone, and `benchmark_c1_blind.py` runs all three
+> arms on the same information footing (`ml/artifacts/c1_blind_benchmark.json`, 5 held-out genes
+> × 30 trials × 4 rates = 600 trials/arm). Post-RS payload recovery:
+>
+> | Indel rate | `index_baseline` (key-only) | `content_anchored_blind` (key-only) | `reference_assisted` (oracle) |
+> |---|---|---|---|
+> | `0.1%` | `34.00%` | **`93.33%`** | `93.33%` |
+> | `0.5%` | `2.00%` | **`68.67%`** | `72.00%` |
+> | `1.0%` | `0.67%` | **`40.00%`** | `45.33%` |
+> | `2.0%` | `0.00%` | **`10.67%`** | `12.00%` |
+>
+> The headline claim survives blind verification within 3.3 points of the oracle, and the
+> HKDF index-permutation baseline collapses to chance bit recovery (`~50%`) at every rate
+> `>= 0.5%` because permuting over *noisy* indices desynchronises on the first indel. Figures
+> at `2.0%` indel are not a usable robustness claim for either arm; stop the claim at `~1%`.
+> `reference_assisted` is an oracle upper bound, not a robustness result — always label it.
 
 ## 1. Consistency, Deployment & Dev Environment Fixes (Prior Chats)
 
@@ -52,10 +67,11 @@ Full tables and raw JSON outputs live in [`ml/artifacts/EXPERIMENT_REPORT.md`](m
 
 ### Phase 1 (Iter 1–8): C1 — Synchronization-Robust Codon Watermarking (`sync_hedges.py`)
 - Built content-anchored carrier selection (HMAC-SHA256 over 5-AA local windows) + HEDGES convolutional keystream + beam-search indel decoder + erasure-aware GF(256) `RS(16,8)` outer code.
-- **Results (5 held-out genes × 30 trials = 150 trials/point):**
+- **Results (5 held-out genes × 30 trials = 150 trials/point).** The `Iter 3`/`Iter 5` figures
+  below are **reference-assisted (oracle)** — see the audit note above for the blind numbers.
   - Baseline unaligned extraction @ `0.5%` indel (`noise_benchmark.json`): `16.8%` raw recovery.
-  - Tuned C1 (`beam=128, indel=1.35, sub=1.05` + erasure RS) @ `0.5%` indel (`Iter 3`): **`93.51%` bit recovery / `80.67%` (`121/150`) post-RS recovery**.
-  - Tuned C1 @ `0.1%` indel (`Iter 5`): **`98.61%` bit / `94.00%` (`141/150`) post-RS**.
+  - Tuned C1 (`beam=128, indel=1.35, sub=1.05` + erasure RS) @ `0.5%` indel (`Iter 3`, oracle): **`93.51%` bit recovery / `80.67%` (`121/150`) post-RS recovery**; blind equivalent `89.48%` bit / `68.67%` post-RS.
+  - Tuned C1 @ `0.1%` indel (`Iter 5`, oracle): **`98.61%` bit / `94.00%` (`141/150`) post-RS**; blind equivalent `97.93%` bit / `93.33%` post-RS.
   - Combined channel (`1.0%` sub + `0.5%` indel, `Iter 6`): `80.52%` bit / `40.00%` (`60/150`) post-RS.
   - 5-AA content-anchored carrier Jaccard under `1%` base noise (`Iter 8`): `mean_jaccard = 0.9280`.
 
@@ -73,7 +89,7 @@ Full tables and raw JSON outputs live in [`ml/artifacts/EXPERIMENT_REPORT.md`](m
 
 ### Phase 5 (Iter 26–50): `DP-HEDGES`, Combined C3+C4 Stealth, Codon-Optimization Attack & Block-Size Sweep (`run_phase5_experiments.py`, `rerun_phase5_fast.py`)
 - **Phase 5A (`DP-HEDGES`, `Iter 26–30`):** Introduced `encode_dp_hedges_cds` (sampling within RSCU parity sets $S_0, S_1$ proportionally to host codon frequencies while keeping exact parity decodability for `decode_hedges_cds(..., dp_mode=True)`) and `±3 bp` codon-level indel hypotheses:
-  - `DP-HEDGES` (`M=160, min_gap=2`) @ `0.1%` indel (`Iter 29`): **`97.17%` bit / `94.44%` (`85/90`) post-RS**, informed `CNNDetector` AUC = **`0.6716`** (`KmerXGBoost` `0.9480`).
+  - `DP-HEDGES` (`M=160, min_gap=2`) @ `0.1%` indel (`Iter 29`, **reference-assisted oracle** — `run_phase5_experiments.py:107-112` passes `ref_aas` and the true `carriers`; no blind DP-HEDGES run exists yet): **`97.17%` bit / `94.44%` (`85/90`) post-RS**, informed `CNNDetector` AUC = **`0.6716`** (`KmerXGBoost` `0.9480`).
   - `DP-HEDGES` (`M=160, min_gap=2, pos>=15`) @ `0.5%` indel (`Iter 30`): `79.13%` bit / `50.00%` (`45/90`) post-RS, `KmerXGBoost` AUC = **`0.9192`**, `CNNDetector` AUC = `0.7270`.
 - **Phase 5B (Combined C3+C4 Stealth, `Iter 31–35`, `M=64`):**
   - `dpe_context` (`slack=3, min_gap=3, pos>=15, hp_retry=4, avoid_motifs=True`, `Iter 33`): **`CNNDetector` AUC = `0.5370`**, `KmerXGBoost` AUC = `0.7450`.

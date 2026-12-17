@@ -34,5 +34,7 @@
       "mean_bit_recovery_pct": 76.16,
       "post_rs_payload_recovery_pct": 12.67
     }
-  }
+  },
+  "decoder": "reference_assisted_oracle",
+  "note": "ORACLE UPPER BOUND, NOT A BLIND ROBUSTNESS RESULT: decode_hedges_cds was given the unmutated reference amino-acid sequence (ref_aas) and the encoder's true carrier indices. For key-only figures see c1_blind_benchmark.json (content_anchored_blind arm), which reproduces this arm and adds two blind arms."
 }
