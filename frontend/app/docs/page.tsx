@@ -185,7 +185,7 @@ ${currentArticle.content.overviewText}`;
  Architecture
  </Button>
  </Link>
- <Link href="/dashboard">
+ <Link href="/stamp">
  <Button
  size="sm"
  className="bg-[#171717] hover:bg-[#262626] text-white text-xs font-medium h-8 px-3.5 rounded-lg transition-all cursor-pointer gap-1.5"

@@ -356,7 +356,7 @@ export default function SettingsPage() {
  {/* Header */}
  <div className="border-b border-border/60 pb-5">
  <div className="flex items-center gap-2 text-xs font-mono text-muted-foreground uppercase tracking-wider">
- <Link href="/dashboard" className="hover:text-foreground transition-colors">Console</Link>
+ <Link href="/stamp" className="hover:text-foreground transition-colors">Console</Link>
  <span>/</span>
  <span className="text-primary font-bold">Cryptographic &amp; Bio Settings</span>
  </div>
