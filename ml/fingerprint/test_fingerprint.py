@@ -16,7 +16,8 @@ from ml.fingerprint.safetensors_io import (
     loads_safetensors,
     save_safetensors,
 )
-from ml.fingerprint.train_tiny import train_baseline
+from ml.fingerprint.fingerprint import DEFAULT_MARGIN, embed_weights, extract_weights
+from ml.fingerprint.train_tiny import evaluate_accuracy, load_digits_split, train_baseline
 
 
 def test_safetensors_roundtrip_bit_exact() -> None:
@@ -65,8 +66,27 @@ def test_training_reproducible_with_seed() -> None:
         assert np.array_equal(w1[k].view(np.uint32), w2[k].view(np.uint32))
 
 
+def test_fingerprint_embed_extract_and_wrong_key() -> None:
+    weights, acc_before = train_baseline(seed=42, epochs=120, out_dir=None)
+    _, _, X_test, y_test = load_digits_split(seed=42)
+
+    emb = embed_weights(weights, owner="Acme Bio", secret="test-fp-secret", margin=DEFAULT_MARGIN)
+    acc_after = evaluate_accuracy(X_test, y_test, emb.weights)
+    drop_pp = (acc_before - acc_after) * 100.0
+    assert drop_pp < 0.5, f"Accuracy dropped by {drop_pp:.3f} pp (>= 0.5 pp)"
+
+    ok_res = extract_weights(emb.weights, secret="test-fp-secret", expected_owner="Acme Bio")
+    assert ok_res.verdict == "VERIFIED", f"Expected VERIFIED, got {ok_res.verdict}"
+    assert ok_res.mac_valid
+    assert ok_res.ber == 0.0
+
+    bad_res = extract_weights(emb.weights, secret="wrong-secret", expected_owner="Acme Bio")
+    assert bad_res.verdict == "NOT_FOUND", f"Expected NOT_FOUND, got {bad_res.verdict}"
+
+
 if __name__ == "__main__":
     test_safetensors_roundtrip_bit_exact()
     test_bf16_conversion_and_roundtrip()
     test_training_reproducible_with_seed()
+    test_fingerprint_embed_extract_and_wrong_key()
     print("test_fingerprint.py: all checks passed")

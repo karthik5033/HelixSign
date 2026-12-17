@@ -1,0 +1,189 @@
+{
+  "schema": "HelixSign-ModelFP-Results-v1",
+  "dataset": "sklearn.load_digits",
+  "architecture": "64-64-32-10",
+  "owner": "Acme Bio",
+  "selectedTensors": [
+    "fc1.weight",
+    "fc2.weight",
+    "fc3.weight"
+  ],
+  "weightCount": 6464,
+  "payloadBits": 64,
+  "sparseK": 1024,
+  "margin": 0.06,
+  "accuracyBefore": 0.969444,
+  "accuracyAfter": 0.969444,
+  "accuracyDropPctPts": 0.0,
+  "maxAbsDelta": 0.154993,
+  "relL2Change": 0.134469,
+  "iterations": 60,
+  "cleanVerdict": "VERIFIED",
+  "attacks": [
+    {
+      "attack": "clean",
+      "params": "none",
+      "accuracy": 0.969444,
+      "payloadBer": 0.0,
+      "projectionBer": 0.0,
+      "macValid": true,
+      "ownerMatches": true,
+      "verdict": "VERIFIED",
+      "meanAbsMargin": 0.150916
+    },
+    {
+      "attack": "fp16_cast",
+      "params": "float16 -> float32",
+      "accuracy": 0.969444,
+      "payloadBer": 0.0,
+      "projectionBer": 0.0,
+      "macValid": true,
+      "ownerMatches": true,
+      "verdict": "VERIFIED",
+      "meanAbsMargin": 0.150919
+    },
+    {
+      "attack": "bf16_cast",
+      "params": "bfloat16 -> float32",
+      "accuracy": 0.969444,
+      "payloadBer": 0.0,
+      "projectionBer": 0.0,
+      "macValid": true,
+      "ownerMatches": true,
+      "verdict": "VERIFIED",
+      "meanAbsMargin": 0.150903
+    },
+    {
+      "attack": "int8_quantize",
+      "params": "symmetric per-tensor",
+      "accuracy": 0.969444,
+      "payloadBer": 0.0,
+      "projectionBer": 0.0,
+      "macValid": true,
+      "ownerMatches": true,
+      "verdict": "VERIFIED",
+      "meanAbsMargin": 0.150748
+    },
+    {
+      "attack": "prune_magnitude",
+      "params": "fraction=0.10",
+      "accuracy": 0.969444,
+      "payloadBer": 0.0,
+      "projectionBer": 0.0,
+      "macValid": true,
+      "ownerMatches": true,
+      "verdict": "VERIFIED",
+      "meanAbsMargin": 0.150704
+    },
+    {
+      "attack": "prune_magnitude",
+      "params": "fraction=0.30",
+      "accuracy": 0.958333,
+      "payloadBer": 0.0,
+      "projectionBer": 0.010417,
+      "macValid": true,
+      "ownerMatches": true,
+      "verdict": "VERIFIED",
+      "meanAbsMargin": 0.143931
+    },
+    {
+      "attack": "prune_magnitude",
+      "params": "fraction=0.50",
+      "accuracy": 0.936111,
+      "payloadBer": 0.046875,
+      "projectionBer": 0.119792,
+      "macValid": false,
+      "ownerMatches": false,
+      "verdict": "TAMPERED",
+      "meanAbsMargin": 0.130463
+    },
+    {
+      "attack": "gaussian_noise",
+      "params": "sigma=0.1*std",
+      "accuracy": 0.966667,
+      "payloadBer": 0.0,
+      "projectionBer": 0.005208,
+      "macValid": true,
+      "ownerMatches": true,
+      "verdict": "VERIFIED",
+      "meanAbsMargin": 0.15067
+    },
+    {
+      "attack": "gaussian_noise",
+      "params": "sigma=0.5*std",
+      "accuracy": 0.738889,
+      "payloadBer": 0.109375,
+      "projectionBer": 0.151042,
+      "macValid": false,
+      "ownerMatches": false,
+      "verdict": "NOT_FOUND",
+      "meanAbsMargin": 0.155504
+    },
+    {
+      "attack": "gaussian_noise",
+      "params": "sigma=1.0*std",
+      "accuracy": 0.3,
+      "payloadBer": 0.171875,
+      "projectionBer": 0.213542,
+      "macValid": false,
+      "ownerMatches": false,
+      "verdict": "NOT_FOUND",
+      "meanAbsMargin": 0.184912
+    },
+    {
+      "attack": "fine_tune",
+      "params": "steps=50",
+      "accuracy": 0.969444,
+      "payloadBer": 0.0,
+      "projectionBer": 0.0,
+      "macValid": true,
+      "ownerMatches": true,
+      "verdict": "VERIFIED",
+      "meanAbsMargin": 0.149768
+    },
+    {
+      "attack": "fine_tune",
+      "params": "steps=200",
+      "accuracy": 0.972222,
+      "payloadBer": 0.0,
+      "projectionBer": 0.0,
+      "macValid": true,
+      "ownerMatches": true,
+      "verdict": "VERIFIED",
+      "meanAbsMargin": 0.148647
+    },
+    {
+      "attack": "fine_tune",
+      "params": "steps=1000",
+      "accuracy": 0.969444,
+      "payloadBer": 0.0,
+      "projectionBer": 0.03125,
+      "macValid": true,
+      "ownerMatches": true,
+      "verdict": "VERIFIED",
+      "meanAbsMargin": 0.147072
+    },
+    {
+      "attack": "rename_reorder",
+      "params": "renamed + reversed keys",
+      "accuracy": 0.969444,
+      "payloadBer": 0.0,
+      "projectionBer": 0.0,
+      "macValid": true,
+      "ownerMatches": true,
+      "verdict": "VERIFIED",
+      "meanAbsMargin": 0.150916
+    },
+    {
+      "attack": "wrong_key",
+      "params": "secret=wrong-key",
+      "accuracy": 0.969444,
+      "payloadBer": 0.5,
+      "projectionBer": 0.255208,
+      "macValid": false,
+      "ownerMatches": false,
+      "verdict": "NOT_FOUND",
+      "meanAbsMargin": 0.129221
+    }
+  ]
+}
