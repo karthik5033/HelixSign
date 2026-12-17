@@ -300,3 +300,27 @@ def extract_weights(
         verdict=verdict,
         mean_abs_margin=mean_abs_margin,
     )
+
+
+if __name__ == "__main__":
+    import json
+    import sys
+    from .safetensors_io import load_safetensors
+
+    if len(sys.argv) >= 4 and sys.argv[1] == "extract":
+        fpath = sys.argv[2]
+        sec = sys.argv[3]
+        exp_owner = sys.argv[4] if len(sys.argv) >= 5 else None
+        w, _ = load_safetensors(fpath)
+        rep = extract_weights(w, secret=sec, expected_owner=exp_owner)
+        print(
+            json.dumps(
+                {
+                    "verdict": rep.verdict,
+                    "macValid": rep.mac_valid,
+                    "ber": rep.ber,
+                    "ownerIdHex": rep.payload[:4].hex(),
+                    "payloadHex": rep.payload.hex(),
+                }
+            )
+        )
