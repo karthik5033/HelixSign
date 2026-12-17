@@ -2,6 +2,9 @@
  * Round-trip and format tests for lib/structureFormats.ts.
  * Run: npm run test:structure
  */
+import { readFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
 import {
   atomKey,
   detectFormat,
@@ -14,6 +17,7 @@ import {
   writePdb,
   writeStlAscii,
 } from "../lib/structureFormats.ts";
+import { SAMPLE_STRUCTURES } from "../lib/sampleStructures.ts";
 
 let fails = 0;
 const ok = (cond: boolean, msg: string) => {
@@ -110,6 +114,30 @@ ok(
   Array.from(stlReparsed.vertices).every((v, idx) => Math.abs(v - stlMesh.vertices[idx]) < 1e-9),
   "STL vertex coordinate round-trip",
 );
+
+// 6. Real RCSB & procedural sample files on disk
+const __testDir = dirname(fileURLToPath(import.meta.url));
+const PUBLIC_DIR = join(__testDir, "..", "public");
+for (const sample of SAMPLE_STRUCTURES) {
+  const rel = sample.file.replace(/^\//, "");
+  const text = readFileSync(join(PUBLIC_DIR, rel), "utf8");
+  ok(detectFormat(sample.file, text) === sample.format, `detectFormat ${sample.id}`);
+  if (sample.format === "pdb") {
+    const s = parsePdb(text);
+    ok(s.atoms.length === sample.atomOrVertexCount, `${sample.id} atom count`);
+    ok(writePdb(s) === text, `${sample.id} exact PDB round-trip`);
+  } else if (sample.format === "mmcif") {
+    const s = parseMmcif(text);
+    ok(s.atoms.length === sample.atomOrVertexCount, `${sample.id} atom count`);
+  } else if (sample.format === "obj") {
+    const m = parseObj(text);
+    ok(m.vertices.length / 3 === sample.atomOrVertexCount, `${sample.id} vertex count`);
+    ok(writeObj(m) === text, `${sample.id} exact OBJ round-trip`);
+  } else if (sample.format === "stl") {
+    const m = parseStlAscii(text);
+    ok(m.vertices.length / 3 === sample.atomOrVertexCount, `${sample.id} vertex count`);
+  }
+}
 
 if (fails > 0) {
   console.error(`${fails} check(s) failed`);
