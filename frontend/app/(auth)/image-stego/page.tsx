@@ -33,6 +33,15 @@ import {
   type TraceEvent,
 } from "@/lib/universalStego";
 import { ExtractSimulation } from "@/components/stego/ExtractSimulation";
+import { PipelineStages, type PipelineStage, type PipelineState } from "@/components/shared/PipelineStages";
+
+const IMAGE_EMBED_STAGES: Array<{ key: string; label: string; hint: string }> = [
+  { key: "prepare", label: "Serialize payload & key", hint: "Packs owner metadata and message into a JSON payload." },
+  { key: "carrier", label: "Decode carrier baseline", hint: "Loads pixel canvas or binary container and measures baseline size." },
+  { key: "embed", label: "Encrypt & embed watermark", hint: "Runs AES-256-GCM + spatial tiling / LSB / polyglot container." },
+  { key: "hash", label: "Hash output & ATGC stream", hint: "Computes output SHA-256 and maps payload bytes to DNA bases." },
+  { key: "verify", label: "Round-trip decode check", hint: "Re-extracts from the output file to confirm exact recovery." },
+];
 
 type EmbedMode = "image_crop_tiles" | "image_lsb" | "envelope";
 type ActiveTab = "embed" | "extract" | "analysis" | "architecture" | "settings";
@@ -112,6 +121,9 @@ function ImageStegoContent() {
   const [attachedFile, setAttachedFile] = useState<{ name: string; type: string; base64: string } | null>(null);
   const [isEmbedding, setIsEmbedding] = useState(false);
   const [embedError, setEmbedError] = useState<string | null>(null);
+  const [embedStageIdx, setEmbedStageIdx] = useState(0);
+  const [embedStageState, setEmbedStageState] = useState<PipelineState>("idle");
+  const [embedStageResults, setEmbedStageResults] = useState<Record<string, string>>({});
   const [embedResult, setEmbedResult] = useState<{
     blob: Blob;
     url: string;
@@ -166,6 +178,8 @@ function ImageStegoContent() {
     setCarrierFile(file);
     setEmbedError(null);
     setEmbedResult(null);
+    setEmbedStageState("idle");
+    setEmbedStageResults({});
     setPixelMetrics(null);
     setCropTestResult(null);
 
@@ -207,6 +221,12 @@ function ImageStegoContent() {
     setIsEmbedding(true);
     setEmbedError(null);
     setEmbedResult(null);
+    setEmbedStageState("running");
+    setEmbedStageIdx(0);
+    setEmbedStageResults({});
+
+    const pauseTick = () => new Promise<void>((r) => setTimeout(r, 90));
+    let currentIdx = 0;
 
     try {
       const payload: StegoPayload = {
@@ -218,48 +238,77 @@ function ImageStegoContent() {
         secretFileDataBase64: attachedFile?.base64,
       };
       const pass = password || "HelixSign-QuantumBio-2026-MasterKey";
+      const payloadRaw = new TextEncoder().encode(JSON.stringify(payload));
+      setEmbedStageResults((prev) => ({ ...prev, prepare: `${payloadRaw.length} B payload` }));
+      currentIdx = 1;
+      setEmbedStageIdx(1);
+      await pauseTick();
 
       let outBlob: Blob;
       let outName = carrierFile.name;
       let usedMode = "";
       let baselinePngSize: number | null = null;
+      let canvasRef: HTMLCanvasElement | null = null;
+      let containerBuf: ArrayBuffer | null = null;
       const inputExt = (carrierFile.type.split("/")[1] || carrierFile.name.split(".").pop() || "FILE")
         .toUpperCase()
         .replace("JPEG", "JPEG");
 
-      if (embedMode === "image_crop_tiles") {
+      if (embedMode === "image_crop_tiles" || embedMode === "image_lsb") {
         if (!carrierFile.type.startsWith("image/")) {
-          throw new Error("Crop-Resilient Tiling requires an image carrier.");
+          throw new Error(
+            embedMode === "image_crop_tiles"
+              ? "Crop-Resilient Tiling requires an image carrier."
+              : "Pixel LSB mode requires an image carrier.",
+          );
         }
-        const canvas = await fileToCanvas(carrierFile);
-        const pngBase = await new Promise<Blob | null>((res) => canvas.toBlob(res, "image/png"));
+        canvasRef = await fileToCanvas(carrierFile);
+        const pngBase = await new Promise<Blob | null>((res) => canvasRef!.toBlob(res, "image/png"));
         baselinePngSize = pngBase ? pngBase.size : null;
-        outBlob = await embedCropResilientTiles(canvas, payload, pass);
+        setEmbedStageResults((prev) => ({
+          ...prev,
+          carrier: `${canvasRef!.width}×${canvasRef!.height} (${formatBytes(baselinePngSize ?? carrierFile.size)})`,
+        }));
+      } else {
+        containerBuf = await carrierFile.arrayBuffer();
+        setEmbedStageResults((prev) => ({
+          ...prev,
+          carrier: `${formatBytes(containerBuf!.byteLength)} container`,
+        }));
+      }
+
+      currentIdx = 2;
+      setEmbedStageIdx(2);
+      await pauseTick();
+
+      if (embedMode === "image_crop_tiles") {
+        outBlob = await embedCropResilientTiles(canvasRef!, payload, pass);
         outName = `${carrierFile.name.replace(/\.[^.]+$/, "")}_tiled.png`;
         usedMode = "Crop-Resilient Spatial Tiling";
       } else if (embedMode === "image_lsb") {
-        if (!carrierFile.type.startsWith("image/")) {
-          throw new Error("Pixel LSB mode requires an image carrier.");
-        }
-        const canvas = await fileToCanvas(carrierFile);
-        const pngBase = await new Promise<Blob | null>((res) => canvas.toBlob(res, "image/png"));
-        baselinePngSize = pngBase ? pngBase.size : null;
-        outBlob = await embedImageLsb(canvas, payload, pass);
+        outBlob = await embedImageLsb(canvasRef!, payload, pass);
         outName = `${carrierFile.name.replace(/\.[^.]+$/, "")}_lsb.png`;
         usedMode = "Pixel-Level LSB (AES-256-GCM)";
       } else {
-        const buf = await carrierFile.arrayBuffer();
-        outBlob = await embedEnvelopeStego(buf, payload, pass, carrierFile.type);
+        outBlob = await embedEnvelopeStego(containerBuf!, payload, pass, carrierFile.type);
         outName = `watermarked_${carrierFile.name}`;
         usedMode = "Universal Polyglot Container";
       }
+      setEmbedStageResults((prev) => ({ ...prev, embed: formatBytes(outBlob.size) }));
+
+      currentIdx = 3;
+      setEmbedStageIdx(3);
+      await pauseTick();
 
       const outBuf = await outBlob.arrayBuffer();
       const sha256 = await computeSha256(outBuf);
-
       // Encode payload bytes to ATGC bases (00->A, 01->C, 10->G, 11->T)
-      const payloadRaw = new TextEncoder().encode(JSON.stringify(payload));
       const atgcFull = bytesToAtgc(payloadRaw);
+      setEmbedStageResults((prev) => ({ ...prev, hash: `${atgcFull.length.toLocaleString()} bp` }));
+
+      currentIdx = 4;
+      setEmbedStageIdx(4);
+      await pauseTick();
 
       // Automatic round-trip decode verification on the watermarked output
       const verifyFile = new File([outBlob], outName, { type: outBlob.type || "image/png" });
@@ -275,6 +324,11 @@ function ImageStegoContent() {
       } catch {
         roundTripVerified = false;
       }
+      setEmbedStageResults((prev) => ({
+        ...prev,
+        verify: roundTripVerified ? "Verified ✓" : "Decode mismatch",
+      }));
+      setEmbedStageState("done");
 
       setEmbedResult({
         blob: outBlob,
@@ -293,6 +347,8 @@ function ImageStegoContent() {
         roundTripMessage,
       });
     } catch (err: any) {
+      setEmbedStageIdx(currentIdx);
+      setEmbedStageState("error");
       setEmbedError(err?.message || "Failed to embed watermark.");
     } finally {
       setIsEmbedding(false);
@@ -765,6 +821,23 @@ function ImageStegoContent() {
                   {isEmbedding ? "Encrypting..." : "Embed Watermark"}
                 </Button>
               </div>
+
+              {embedStageState !== "idle" && (
+                <div className="p-3.5 rounded-lg border border-[#e5e7eb] bg-[#ffffff] space-y-2">
+                  <div className="text-[11px] font-mono uppercase tracking-wider text-[#6b7280]">
+                    {embedStageState === "running" ? "Embedding Pipeline (Live)" : "Embedding Pipeline"}
+                  </div>
+                  <PipelineStages
+                    stages={IMAGE_EMBED_STAGES.map((st): PipelineStage => ({
+                      ...st,
+                      result: embedStageResults[st.key],
+                    }))}
+                    activeIndex={embedStageIdx}
+                    state={embedStageState}
+                    error={embedError}
+                  />
+                </div>
+              )}
 
               {embedError && (
                 <div className="p-3 rounded-lg border border-[#f97316] bg-[#fff7ed] text-xs text-[#171717]">
