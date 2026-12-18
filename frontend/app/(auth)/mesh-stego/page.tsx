@@ -26,6 +26,7 @@ import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { MetricCard } from "@/components/shared/MetricCard";
 import { EmptyState } from "@/components/shared/EmptyState";
+import { PipelineStages, type PipelineStage, type PipelineState } from "@/components/shared/PipelineStages";
 import { StructureViewer, type ViewerMode } from "@/components/mesh-stego/StructureViewer";
 import { MeshAnalysisTab } from "@/components/mesh-stego/MeshAnalysisTab";
 import {
@@ -93,6 +94,17 @@ function serializeByFormat(data: Structure | Mesh, fmt: Exclude<StructureFormat,
   return fmt === "stl" ? writeStlAscii(data) : writeObj(data);
 }
 
+const EMBED_STAGES: Array<{ key: string; label: string; hint: string }> = [
+  { key: "keys", label: "Derive subkeys", hint: "HKDF-SHA256 over the secret: selection, direction and MAC keys." },
+  { key: "eligible", label: "Collect eligible carriers", hint: "Every atom or vertex allowed to move under the current exclusions." },
+  { key: "fingerprint", label: "Fingerprint the structure", hint: "SHA-256 over the sorted carrier keys, binding the payload to this geometry." },
+  { key: "payload", label: "Build the payload", hint: "96 bits: owner ID, timestamp and a truncated HMAC tag." },
+  { key: "carriers", label: "Rank and select carriers", hint: "Keyed HMAC ranking picks which carriers hold which bit." },
+  { key: "displace", label: "Quantise coordinates", hint: "QIM shifts each carrier along its own keyed unit direction." },
+  { key: "fitness", label: "Measure structural fitness", hint: "Kabsch superposition, then RMSD, dihedrals and clash counts." },
+  { key: "verdict", label: "Score the verdict", hint: "Checks the measured distortion against the publication thresholds." },
+];
+
 function MeshStegoContent() {
   const searchParams = useSearchParams();
   const router = useRouter();
@@ -133,6 +145,9 @@ function MeshStegoContent() {
 
   // Embed output state (retained for Extract & Analysis tabs)
   const [isEmbedding, setIsEmbedding] = useState<boolean>(false);
+  const [stageIndex, setStageIndex] = useState<number>(0);
+  const [stageResults, setStageResults] = useState<Record<string, string>>({});
+  const [pipelineState, setPipelineState] = useState<PipelineState>("idle");
   const [embedError, setEmbedError] = useState<string | null>(null);
   const [embedResult, setEmbedResult] = useState<EmbedResult<Structure | Mesh> | null>(null);
   const [fitness, setFitness] = useState<FitnessMetrics | null>(null);
@@ -262,6 +277,16 @@ function MeshStegoContent() {
     }
     setIsEmbedding(true);
     setEmbedError(null);
+    setPipelineState("running");
+    setStageIndex(0);
+    setStageResults({});
+    // Each phase reports the figure it produced, then yields a frame so the
+    // step can paint before the next one starts.
+    const mark = async (key: string, detail: string) => {
+      setStageResults((prev) => ({ ...prev, [key]: detail }));
+      setStageIndex((i) => i + 1);
+      await new Promise((resolve) => requestAnimationFrame(() => resolve(null)));
+    };
     try {
       const res = await embed(originalData, {
         owner: owner.trim(),
@@ -270,9 +295,15 @@ function MeshStegoContent() {
         repetition: repetitionSetting === "auto" ? undefined : repetitionSetting,
         excludeHydrogens,
         excludeWaters,
+        onPhase: mark,
       });
       const fit = compare(originalData, res.stamped);
+      await mark(
+        "fitness",
+        `RMSD ${(fit.kind === "protein" ? fit.rmsdAll : fit.vertexRmsd).toFixed(5)} A`,
+      );
       const v = fitnessVerdict(fit);
+      await mark("verdict", v.pass ? "PASS" : "CHECK");
       const fp = await computeFingerprintHex(originalData);
       setEmbedResult(res);
       setFitness(fit);
@@ -284,8 +315,10 @@ function MeshStegoContent() {
       setExtractOwner(owner.trim());
       setExtractSecret(secret);
       setVerifyResult(null);
+      setPipelineState("done");
     } catch (err) {
       setEmbedError(err instanceof Error ? err.message : "Embedding failed.");
+      setPipelineState("error");
     } finally {
       setIsEmbedding(false);
     }
@@ -425,6 +458,14 @@ function MeshStegoContent() {
 
   const carrierKeys = useMemo(
     () => (embedResult ? new Set(embedResult.carriers.map((c: CarrierRecord) => c.key)) : undefined),
+    [embedResult],
+  );
+
+  const carrierBits = useMemo(
+    () =>
+      embedResult
+        ? new Map<string, 0 | 1>(embedResult.carriers.map((c: CarrierRecord) => [c.key, c.bit]))
+        : undefined,
     [embedResult],
   );
 
@@ -646,6 +687,7 @@ function MeshStegoContent() {
               }
               comparison={embedResult?.stamped ?? null}
               carrierKeys={carrierKeys}
+              carrierBits={carrierBits}
               perAtomDisplacement={perItemDisp}
               mode={viewerMode}
               onModeChange={setViewerMode}
@@ -782,11 +824,29 @@ function MeshStegoContent() {
                 </div>
               </>
             ) : (
-              <EmptyState
-                title="No watermark embedded yet"
-                description="Choose a structure or mesh on the left, enter an owner and secret key, then click Embed watermark to inspect displacement and fitness metrics."
-                icon={<Layers className="w-6 h-6" />}
-              />
+              <Card className="border-[#e5e7eb] bg-white">
+                <CardContent className="p-5 space-y-4">
+                  <div>
+                    <h3 className="text-sm font-semibold text-[#171717]">Embedding pipeline</h3>
+                    <p className="mt-1 text-xs leading-5 text-[#6b7280]">
+                      {pipelineState === "running"
+                        ? "Running in your browser — every figure below comes from the step that just finished."
+                        : pipelineState === "error"
+                          ? "The run stopped. Nothing was written to the structure."
+                          : "Eight steps run in your browser when you click Embed watermark. No coordinates leave this page."}
+                    </p>
+                  </div>
+                  <PipelineStages
+                    stages={EMBED_STAGES.map((st): PipelineStage => ({
+                      ...st,
+                      result: stageResults[st.key],
+                    }))}
+                    activeIndex={stageIndex}
+                    state={pipelineState}
+                    error={embedError}
+                  />
+                </CardContent>
+              </Card>
             )}
           </div>
         </div>

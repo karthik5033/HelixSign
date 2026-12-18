@@ -40,6 +40,18 @@ export function assertDeltaSafe(delta: number): void {
 
 const HKDF_SALT = new TextEncoder().encode("HelixSign-Mesh-v1");
 
+/**
+ * Points in embed() where a real phase of work has just finished. The UI awaits
+ * the callback, which also yields a frame so progress can paint.
+ */
+export type EmbedPhase =
+  | "keys"
+  | "eligible"
+  | "fingerprint"
+  | "payload"
+  | "carriers"
+  | "displace";
+
 export interface EmbedOptions {
   owner: string;
   secret: string;
@@ -48,6 +60,8 @@ export interface EmbedOptions {
   repetition?: number;
   excludeHydrogens?: boolean;
   excludeWaters?: boolean;
+  /** Called after each phase completes, with the figure that phase produced. */
+  onPhase?: (phase: EmbedPhase, detail: string) => void | Promise<void>;
 }
 
 export interface CarrierRecord {
@@ -233,6 +247,7 @@ export async function embed<T extends Structure | Mesh>(
   assertDeltaSafe(delta);
 
   const { selectionKey, directionKey, macKey } = await deriveSubkeys(options.secret);
+  await options.onPhase?.("keys", "3 subkeys");
 
   const excludeH = options.excludeHydrogens ?? true;
   const excludeW = options.excludeWaters ?? true;
@@ -258,6 +273,7 @@ export async function embed<T extends Structure | Mesh>(
       ? Math.floor(options.repetition)
       : Math.max(3, Math.floor(eligible.length / MESH_PAYLOAD_BITS));
   const carrierCount = MESH_PAYLOAD_BITS * repetition;
+  await options.onPhase?.("eligible", `${eligible.length} eligible`);
   if (eligible.length < carrierCount) {
     throw new Error(
       `Insufficient eligible carriers (${eligible.length}) for ${MESH_PAYLOAD_BITS} bits at R=${repetition} (need ${carrierCount}).`,
@@ -267,6 +283,7 @@ export async function embed<T extends Structure | Mesh>(
   // Structure fingerprint = SHA-256 of sorted carrier keys
   const sortedKeys = eligible.map((e) => e.key).sort();
   const fingerprint = await webSha256(utf8(sortedKeys.join("\n")));
+  await options.onPhase?.("fingerprint", `0x${bytesToHex(fingerprint.subarray(0, 4))}`);
 
   // 96-bit payload: [ownerId:32][timestampMin:32][macTag:32]
   const ownerHash = await webSha256(utf8(options.owner));
@@ -277,6 +294,7 @@ export async function embed<T extends Structure | Mesh>(
   const macTag = macFull.subarray(0, 4);
   const payload = concatBytes(ownerId, tsBytes, macTag);
   const payloadBits = bytesToBits(payload); // length 96
+  await options.onPhase?.("payload", `${payloadBits.length} bits`);
 
   // Keyed carrier ranking by HMAC(selectionKey, key)
   const ranked = await Promise.all(
@@ -287,6 +305,7 @@ export async function embed<T extends Structure | Mesh>(
   );
   ranked.sort((a, b) => (a.rankHex < b.rankHex ? -1 : a.rankHex > b.rankHex ? 1 : a.key < b.key ? -1 : 1));
   const chosen = ranked.slice(0, carrierCount);
+  await options.onPhase?.("carriers", `${chosen.length} carriers, R=${repetition}`);
 
   // Clone input structure or mesh
   let stamped: Structure | Mesh;
@@ -363,6 +382,7 @@ export async function embed<T extends Structure | Mesh>(
 
   const totalCount = isStructure(stamped) ? stamped.atoms.length : Math.floor(stamped.vertices.length / 3);
   const rmsd = totalCount > 0 ? Math.sqrt(sumSqDist / totalCount) : 0;
+  await options.onPhase?.("displace", `max ${maxDisplacement.toFixed(4)} A`);
 
   return {
     stamped: stamped as T,

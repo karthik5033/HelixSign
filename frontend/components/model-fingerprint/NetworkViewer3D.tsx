@@ -92,6 +92,10 @@ export function NetworkViewer3D({
   const cameraRef = useRef<THREE.PerspectiveCamera | null>(null);
   const lineSegRef = useRef<THREE.LineSegments | null>(null);
   const autoRotateRef = useRef<boolean>(false);
+  const fitRef = useRef<{ center: THREE.Vector3; dist: number }>({
+    center: new THREE.Vector3(),
+    dist: 11.5,
+  });
 
   const [autoRotate, setAutoRotate] = useState(false);
   const [amplification, setAmplification] = useState(25);
@@ -184,9 +188,35 @@ export function NetworkViewer3D({
 
     const width = container.clientWidth || 640;
     const height = container.clientHeight || 380;
-    const camera = new THREE.PerspectiveCamera(45, width / height, 0.1, 200);
-    camera.position.set(0, 2.5, 11.5);
+    const camera = new THREE.PerspectiveCamera(45, width / height, 0.1, 500);
     cameraRef.current = camera;
+
+    // Frame the whole network: layer count and width both vary per checkpoint,
+    // so a fixed camera distance crops wide models into an unreadable tangle.
+    const bounds = new THREE.Box3();
+    const tmpV = new THREE.Vector3();
+    for (const [x, y, z] of networkData.neurons) bounds.expandByPoint(tmpV.set(x, y, z));
+    const center = bounds.getCenter(new THREE.Vector3());
+    const size = bounds.getSize(new THREE.Vector3());
+    const vFov = THREE.MathUtils.degToRad(camera.fov);
+    const hFov = 2 * Math.atan(Math.tan(vFov / 2) * camera.aspect);
+    // A network is long in x and thin in y/z, and the canvas is far wider than
+    // it is tall. A bounding-sphere fit obeys the larger radius on both axes and
+    // leaves the graph a speck, so fit each axis to its own field of view.
+    const fitDist = Math.max(
+      3,
+      (Math.max(
+        size.y / 2 / Math.tan(vFov / 2),
+        size.x / 2 / Math.tan(hFov / 2),
+      ) +
+        size.z / 2) *
+        1.05,
+    );
+    fitRef.current = { center: center.clone(), dist: fitDist };
+    // Three-quarter view: straight down -z the layer planes sit edge-on and the
+    // graph reads as a flat tangle.
+    const VIEW_DIR = new THREE.Vector3(0.34, 0.3, 0.89).normalize();
+    camera.position.copy(center).addScaledVector(VIEW_DIR, fitDist);
 
     const renderer = new THREE.WebGLRenderer({ antialias: true });
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
@@ -196,8 +226,11 @@ export function NetworkViewer3D({
     const controls = new OrbitControls(camera, renderer.domElement);
     controls.enableDamping = true;
     controls.dampingFactor = 0.08;
-    controls.target.set(0, 0, 0);
+    controls.target.copy(center);
+    controls.update();
     controlsRef.current = controls;
+
+    scene.fog = new THREE.Fog(scene.background as THREE.Color, fitDist * 0.75, fitDist * 2.1);
 
     scene.add(new THREE.AmbientLight(0xffffff, 0.85));
     const dir = new THREE.DirectionalLight(0xffffff, 0.7);
@@ -321,12 +354,27 @@ export function NetworkViewer3D({
     const arr = colorAttr.array as Float32Array;
     const color = new THREE.Color();
 
+    // The edge set is sampled top-|w| first, so without a fade every line is
+    // drawn at full strength and the graph reads as one flat tangle. Lerping
+    // weak edges toward the background is per-edge alpha that LineBasicMaterial
+    // cannot express through a vec3 colour attribute.
+    const bg = new THREE.Color(isDark ? 0x0b0f17 : 0xf9fafb);
+    let wMax = 0;
+    let dMax = 0;
+    for (const e of networkData.edges) {
+      const a = Math.abs(e.w);
+      if (a > wMax) wMax = a;
+      const d = Math.abs(e.deltaW);
+      if (d > dMax) dMax = d;
+    }
+    if (wMax === 0) wMax = 1;
+    if (dMax === 0) dMax = 1;
+
     for (let i = 0; i < networkData.edges.length; i++) {
       const e = networkData.edges[i];
       if (mode === "weights") {
-        const mag = Math.min(1, Math.abs(e.w) * 2.2);
-        if (e.w >= 0) color.setRGB(0.15, 0.4 + 0.4 * mag, 0.85);
-        else color.setRGB(0.95, 0.35 * (1 - mag * 0.5), 0.15);
+        // Diverging blue / orange on the product palette, not a pastel wash.
+        color.setHex(e.w >= 0 ? 0x2563eb : 0xf97316);
       } else if (mode === "carriers") {
         if (touchedIndices?.has(e.flatIdx)) {
           color.setHex(0xf97316);
@@ -337,6 +385,20 @@ export function NetworkViewer3D({
         const scaled = Math.min(1, Math.abs(e.deltaW) * amplification * 8);
         if (scaled < 0.02) color.setHex(isDark ? 0x1e293b : 0xe5e7eb);
         else color.setRGB(0.98, 0.45 * (1 - scaled * 0.7), 0.09);
+      }
+
+      if (mode === "weights") {
+        color.lerp(bg, 0.7 * (1 - Math.abs(e.w) / wMax));
+      } else if (mode === "delta") {
+        color.lerp(bg, 0.75 * (1 - Math.min(1, Math.abs(e.deltaW) * amplification * 8)));
+      } else if (!touchedIndices?.has(e.flatIdx)) {
+        color.lerp(bg, 0.55);
+      } else {
+        // Every weight in a 2-D tensor ends up a carrier, so a flat orange says
+        // nothing. Shade by how much each one actually moved.
+        // sqrt ramp: the per-weight shift is long-tailed, so a linear fade
+        // leaves all but a handful of edges washed out.
+        color.lerp(bg, 0.85 * (1 - Math.sqrt(Math.abs(e.deltaW) / dMax)));
       }
 
       arr[i * 6] = color.r;
@@ -405,8 +467,11 @@ export function NetworkViewer3D({
             type="button"
             onClick={() => {
               if (cameraRef.current && controlsRef.current) {
-                cameraRef.current.position.set(0, 2.5, 11.5);
-                controlsRef.current.target.set(0, 0, 0);
+                const { center, dist } = fitRef.current;
+                cameraRef.current.position
+                  .copy(center)
+                  .addScaledVector(new THREE.Vector3(0.34, 0.3, 0.89).normalize(), dist);
+                controlsRef.current.target.copy(center);
                 controlsRef.current.update();
               }
             }}

@@ -16,6 +16,8 @@ export interface StructureViewerProps {
   carrierKeys?: Set<string> | string[];
   missingCarrierKeys?: Set<string> | string[];
   carrierFoundColor?: string;
+  /** Which payload bit each carrier holds, so the carriers view shows the bits. */
+  carrierBits?: Map<string, 0 | 1>;
   perAtomDisplacement?: Float32Array | null;
   mode?: ViewerMode;
   onModeChange?: (mode: ViewerMode) => void;
@@ -109,6 +111,7 @@ export function StructureViewer({
   carrierKeys,
   missingCarrierKeys,
   carrierFoundColor,
+  carrierBits,
   perAtomDisplacement,
   mode: controlledMode,
   onModeChange,
@@ -252,7 +255,7 @@ export function StructureViewer({
         itemLabels.push({ key, disp, isCarrier: isCar });
 
         const [px, py, pz] = positions[i];
-        const s = mode === "carriers" && isCar ? 1.35 : 1.0;
+        const s = mode === "carriers" ? (isCar ? 1.3 : 0.55) : 1.0;
         tmpPos.set(px, py, pz);
         tmpScale.set(s, s, s);
         tmpQuat.identity();
@@ -260,14 +263,18 @@ export function StructureViewer({
         atomMesh.setMatrixAt(i, tmpMat);
 
         if (mode === "carriers") {
+          const bit = carrierBits?.get(key);
           tmpColor.set(
             missingSet.has(key)
               ? "#ef4444"
               : isCar
-              ? (carrierFoundColor ?? "#f97316")
-              : isDark
-              ? "#334155"
-              : "#d4d4d8",
+                ? (carrierFoundColor ??
+                  // Nearly every heavy atom is a carrier, so one flat colour
+                  // says nothing; split them by the bit each one holds.
+                  (bit === undefined ? "#f97316" : bit === 1 ? "#f97316" : "#2563eb"))
+                : isDark
+                  ? "#334155"
+                  : "#d4d4d8",
           );
         } else if (mode === "displacement heatmap") {
           heatmapColor(disp / maxDisp, tmpColor);
@@ -336,10 +343,17 @@ export function StructureViewer({
           const curve = new THREE.CatmullRomCurve3(pts);
           const tubeGeo = new THREE.TubeGeometry(curve, Math.min(600, pts.length * 3), 0.18, 8, false);
           const tubeMat = new THREE.MeshStandardMaterial({
-            color: CHAIN_COLORS[cIdx % CHAIN_COLORS.length],
+            // The chain palette starts on the carrier orange, which would hide
+            // the highlighted atoms in the modes that use it.
+            color:
+              mode === "carriers" || mode === "displacement heatmap"
+                ? isDark
+                  ? "#475569"
+                  : "#94a3b8"
+                : CHAIN_COLORS[cIdx % CHAIN_COLORS.length],
             roughness: 0.45,
             transparent: mode === "carriers" || mode === "displacement heatmap",
-            opacity: mode === "carriers" || mode === "displacement heatmap" ? 0.3 : 0.85,
+            opacity: mode === "carriers" || mode === "displacement heatmap" ? 0.6 : 0.85,
           });
           root.add(new THREE.Mesh(tubeGeo, tubeMat));
         }
@@ -437,12 +451,22 @@ export function StructureViewer({
 
     // Fit camera to bounding sphere
     if (!bounds.isEmpty()) {
-      const sphere = bounds.getBoundingSphere(new THREE.Sphere());
-      const fovRad = THREE.MathUtils.degToRad(camera.fov);
-      const fitDist = Math.max(2, (sphere.radius / Math.sin(fovRad / 2)) * 1.15);
-      fitRef.current = { center: sphere.center.clone(), dist: fitDist };
-      camera.position.set(sphere.center.x, sphere.center.y, sphere.center.z + fitDist);
-      controls.target.copy(sphere.center);
+      // Fit the box per axis. getBoundingSphere circumscribes the box, so its
+      // radius is up to sqrt(3) times the half-extent that actually has to fit
+      // and the structure ends up a speck in the middle of the canvas.
+      const center = bounds.getCenter(new THREE.Vector3());
+      const size = bounds.getSize(new THREE.Vector3());
+      const vFov = THREE.MathUtils.degToRad(camera.fov);
+      const hFov = 2 * Math.atan(Math.tan(vFov / 2) * camera.aspect);
+      const fitDist = Math.max(
+        2,
+        (Math.max(size.y / 2 / Math.tan(vFov / 2), size.x / 2 / Math.tan(hFov / 2)) +
+          size.z / 2) *
+          1.08,
+      );
+      fitRef.current = { center: center.clone(), dist: fitDist };
+      camera.position.set(center.x, center.y, center.z + fitDist);
+      controls.target.copy(center);
       controls.update();
     }
 
@@ -516,7 +540,7 @@ export function StructureViewer({
         container.removeChild(renderer.domElement);
       }
     };
-  }, [structure, mesh, comparison, carrierSet, missingSet, carrierFoundColor, perAtomDisplacement, mode, amplification, wireframe, isDark, maxDisp]);
+  }, [structure, mesh, comparison, carrierSet, missingSet, carrierFoundColor, carrierBits, perAtomDisplacement, mode, amplification, wireframe, isDark, maxDisp]);
 
   return (
     <div
@@ -598,6 +622,28 @@ export function StructureViewer({
             />
             <span>×5000</span>
           </label>
+        </div>
+      )}
+
+      {mode === "carriers" && carrierBits && carrierBits.size > 0 && (
+        <div
+          className={`flex flex-wrap items-center gap-4 px-3 py-1.5 border-b text-[11px] ${
+            isDark ? "border-[#1e293b]" : "border-[#e5e7eb] bg-white"
+          }`}
+        >
+          <span className="inline-flex items-center gap-1.5">
+            <span className="h-2 w-2 rounded-full bg-[#f97316]" />
+            carrier holding a 1
+          </span>
+          <span className="inline-flex items-center gap-1.5">
+            <span className="h-2 w-2 rounded-full bg-[#2563eb]" />
+            carrier holding a 0
+          </span>
+          <span className="inline-flex items-center gap-1.5 text-[#6b7280]">
+            <span className="h-1.5 w-1.5 rounded-full bg-[#d4d4d8]" />
+            not a carrier
+          </span>
+          <span className="ml-auto font-mono text-[#6b7280]">{carrierBits.size} carriers</span>
         </div>
       )}
 
