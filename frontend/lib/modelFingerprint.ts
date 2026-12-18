@@ -11,9 +11,9 @@ import {
 } from "./safetensors.ts";
 
 export const MODEL_PAYLOAD_BITS = 64;
-export const MODEL_REPETITION = 3;
+export const MODEL_REPETITION = 1;
 export const MODEL_TOTAL_PROJECTIONS = MODEL_PAYLOAD_BITS * MODEL_REPETITION;
-export const MODEL_SPARSE_K = 1024;
+export const MODEL_SPARSE_K = 64;
 export const MODEL_DEFAULT_MARGIN = 0.06;
 /**
  * Margins are compared with this slack so an exactly-met constraint counts as
@@ -210,6 +210,128 @@ export interface ExtractFingerprintResult {
   meanAbsMargin: number;
 }
 
+/**
+ * Solve symmetric PSD normal equations G * lam = rhs via Gaussian elimination with
+ * partial pivoting, falling back to Jacobi eigendecomposition pseudoinverse if
+ * near-singular (matching numpy.linalg.lstsq(G, rhs, rcond=None)).
+ */
+function solveNormalEquations(gram: Float64Array, rhs: Float64Array, m: number): Float64Array {
+  const a = new Float64Array(gram);
+  const b = new Float64Array(rhs);
+
+  for (let col = 0; col < m; col++) {
+    let pivotRow = col;
+    let pivotVal = Math.abs(a[col * m + col]);
+    for (let r = col + 1; r < m; r++) {
+      const v = Math.abs(a[r * m + col]);
+      if (v > pivotVal) {
+        pivotVal = v;
+        pivotRow = r;
+      }
+    }
+    if (pivotVal < 1e-12) {
+      return solveNormalEquationsJacobi(gram, rhs, m);
+    }
+    if (pivotRow !== col) {
+      for (let c = col; c < m; c++) {
+        const tmp = a[col * m + c];
+        a[col * m + c] = a[pivotRow * m + c];
+        a[pivotRow * m + c] = tmp;
+      }
+      const tmpB = b[col];
+      b[col] = b[pivotRow];
+      b[pivotRow] = tmpB;
+    }
+    const diag = a[col * m + col];
+    for (let r = col + 1; r < m; r++) {
+      const factor = a[r * m + col] / diag;
+      if (factor === 0) continue;
+      for (let c = col; c < m; c++) {
+        a[r * m + c] -= factor * a[col * m + c];
+      }
+      b[r] -= factor * b[col];
+    }
+  }
+
+  const x = new Float64Array(m);
+  for (let r = m - 1; r >= 0; r--) {
+    let sum = b[r];
+    for (let c = r + 1; c < m; c++) {
+      sum -= a[r * m + c] * x[c];
+    }
+    x[r] = sum / a[r * m + r];
+  }
+  return x;
+}
+
+function solveNormalEquationsJacobi(gram: Float64Array, rhs: Float64Array, m: number): Float64Array {
+  const mat = new Float64Array(gram);
+  const vecs = new Float64Array(m * m);
+  for (let i = 0; i < m; i++) vecs[i * m + i] = 1;
+
+  for (let sweep = 0; sweep < 50; sweep++) {
+    let maxOff = 0;
+    let p = 0;
+    let q = 1;
+    for (let i = 0; i < m; i++) {
+      for (let j = i + 1; j < m; j++) {
+        const v = Math.abs(mat[i * m + j]);
+        if (v > maxOff) {
+          maxOff = v;
+          p = i;
+          q = j;
+        }
+      }
+    }
+    if (maxOff < 1e-15) break;
+
+    const app = mat[p * m + p];
+    const aqq = mat[q * m + q];
+    const apq = mat[p * m + q];
+    const tau = (aqq - app) / (2 * apq);
+    const t = tau >= 0 ? 1 / (tau + Math.sqrt(1 + tau * tau)) : -1 / (-tau + Math.sqrt(1 + tau * tau));
+    const c = 1 / Math.sqrt(1 + t * t);
+    const s = t * c;
+
+    mat[p * m + p] = app - t * apq;
+    mat[q * m + q] = aqq + t * apq;
+    mat[p * m + q] = 0;
+    mat[q * m + p] = 0;
+
+    for (let r = 0; r < m; r++) {
+      if (r !== p && r !== q) {
+        const arp = mat[r * m + p];
+        const arq = mat[r * m + q];
+        mat[r * m + p] = c * arp - s * arq;
+        mat[p * m + r] = mat[r * m + p];
+        mat[r * m + q] = s * arp + c * arq;
+        mat[q * m + r] = mat[r * m + q];
+      }
+      const vrp = vecs[r * m + p];
+      const vrq = vecs[r * m + q];
+      vecs[r * m + p] = c * vrp - s * vrq;
+      vecs[r * m + q] = s * vrp + c * vrq;
+    }
+  }
+
+  let maxEig = 0;
+  for (let i = 0; i < m; i++) {
+    const ev = Math.abs(mat[i * m + i]);
+    if (ev > maxEig) maxEig = ev;
+  }
+  const tol = Number.EPSILON * m * maxEig;
+  const x = new Float64Array(m);
+  for (let i = 0; i < m; i++) {
+    const eig = mat[i * m + i];
+    if (eig <= tol) continue;
+    let vtRhs = 0;
+    for (let r = 0; r < m; r++) vtRhs += vecs[r * m + i] * rhs[r];
+    const scale = vtRhs / eig;
+    for (let r = 0; r < m; r++) x[r] += scale * vecs[r * m + i];
+  }
+  return x;
+}
+
 export async function embedFingerprint(
   inputFile: SafetensorsFile,
   options: {
@@ -258,13 +380,16 @@ export async function embedFingerprint(
   const targets = Array.from({ length: MODEL_TOTAL_PROJECTIONS }, (_, j) =>
     payloadBits[Math.floor(j / MODEL_REPETITION)] === 1 ? 1.0 : -1.0,
   );
-  await options.onPhase?.("projections", `${MODEL_TOTAL_PROJECTIONS} x k=${MODEL_SPARSE_K}`);
+  await options.onPhase?.("projections", `${MODEL_TOTAL_PROJECTIONS} x k=${Math.min(totalN, MODEL_SPARSE_K)}`);
 
   const w = new Float64Array(wOrig);
+  const scratch = new Float64Array(totalN);
+  const activeSet: number[] = [];
+  const activeSeen = new Set<number>();
   let iterations = 0;
+
   for (let it = 1; it <= maxIters; it++) {
-    iterations = it;
-    let violations = 0;
+    const violated: number[] = [];
     for (let j = 0; j < MODEL_TOTAL_PROJECTIONS; j++) {
       const { indices, values } = projections[j];
       const bJ = targets[j];
@@ -273,16 +398,70 @@ export async function embedFingerprint(
         proj += w[indices[m]] * values[m];
       }
       if (bJ * proj < margin - MODEL_MARGIN_TOL) {
-        violations++;
-        const step = bJ * margin - proj;
-        for (let m = 0; m < indices.length; m++) {
-          w[indices[m]] += step * values[m];
-        }
+        violated.push(j);
       }
     }
-    if (violations === 0) break;
+    if (violated.length === 0) break;
+
+    let added = false;
+    for (const j of violated) {
+      if (!activeSeen.has(j)) {
+        activeSeen.add(j);
+        activeSet.push(j);
+        added = true;
+      }
+    }
+    if (!added) break;
+
+    iterations = it;
+    const mAct = activeSet.length;
+    const gram = new Float64Array(mAct * mAct);
+    const rhs = new Float64Array(mAct);
+
+    for (let rA = 0; rA < mAct; rA++) {
+      const jA = activeSet[rA];
+      const { indices: idxA, values: valA } = projections[jA];
+      const bA = targets[jA];
+      let origProj = 0;
+      for (let p = 0; p < idxA.length; p++) {
+        const wIdx = idxA[p];
+        const sVal = bA * valA[p];
+        scratch[wIdx] = sVal;
+        origProj += wOrig[wIdx] * sVal;
+      }
+      rhs[rA] = margin - origProj;
+
+      for (let rB = rA; rB < mAct; rB++) {
+        const jB = activeSet[rB];
+        const { indices: idxB, values: valB } = projections[jB];
+        const bB = targets[jB];
+        let dot = 0;
+        for (let p = 0; p < idxB.length; p++) {
+          dot += scratch[idxB[p]] * (bB * valB[p]);
+        }
+        gram[rA * mAct + rB] = dot;
+        gram[rB * mAct + rA] = dot;
+      }
+
+      for (let p = 0; p < idxA.length; p++) {
+        scratch[idxA[p]] = 0;
+      }
+    }
+
+    const lam = solveNormalEquations(gram, rhs, mAct);
+    w.set(wOrig);
+    for (let r = 0; r < mAct; r++) {
+      const lVal = lam[r];
+      if (lVal === 0) continue;
+      const j = activeSet[r];
+      const { indices, values } = projections[j];
+      const scale = lVal * targets[j];
+      for (let p = 0; p < indices.length; p++) {
+        w[indices[p]] += scale * values[p];
+      }
+    }
   }
-  await options.onPhase?.("solve", `${iterations} iteration${iterations === 1 ? "" : "s"}`);
+  await options.onPhase?.("solve", `${iterations} active-set iter${iterations === 1 ? "" : "s"}`);
 
   let changedWeights = 0;
   let maxAbsDelta = 0;
@@ -441,7 +620,7 @@ export async function extractFingerprint(
     verdict = "VERIFIED";
   } else if (macValid && !ownerMatches) {
     verdict = "TAMPERED";
-  } else if (ber < 0.15 && meanAbsMargin > 0.05) {
+  } else if (MODEL_REPETITION > 1 && ber < 0.15 && meanAbsMargin > 0.05) {
     verdict = "TAMPERED";
   } else {
     verdict = "NOT_FOUND";

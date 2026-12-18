@@ -10,125 +10,125 @@
   ],
   "weightCount": 6464,
   "payloadBits": 64,
-  "sparseK": 1024,
+  "sparseK": 64,
   "margin": 0.06,
   "accuracyBefore": 0.969444,
-  "accuracyAfter": 0.969444,
-  "accuracyDropPctPts": 0.0,
-  "maxAbsDelta": 0.154993,
-  "relL2Change": 0.134469,
-  "iterations": 8,
+  "accuracyAfter": 0.975,
+  "accuracyDropPctPts": -0.5556,
+  "maxAbsDelta": 0.20234,
+  "relL2Change": 0.094447,
+  "iterations": 2,
   "cleanVerdict": "VERIFIED",
   "attacks": [
     {
       "attack": "clean",
       "params": "none",
-      "accuracy": 0.969444,
+      "accuracy": 0.975,
       "payloadBer": 0.0,
       "projectionBer": 0.0,
       "macValid": true,
       "ownerMatches": true,
       "verdict": "VERIFIED",
-      "meanAbsMargin": 0.150916
+      "meanAbsMargin": 0.14937
     },
     {
       "attack": "fp16_cast",
       "params": "float16 -> float32",
-      "accuracy": 0.969444,
+      "accuracy": 0.975,
       "payloadBer": 0.0,
       "projectionBer": 0.0,
       "macValid": true,
       "ownerMatches": true,
       "verdict": "VERIFIED",
-      "meanAbsMargin": 0.150919
+      "meanAbsMargin": 0.149357
     },
     {
       "attack": "bf16_cast",
       "params": "bfloat16 -> float32",
-      "accuracy": 0.969444,
+      "accuracy": 0.975,
       "payloadBer": 0.0,
       "projectionBer": 0.0,
       "macValid": true,
       "ownerMatches": true,
       "verdict": "VERIFIED",
-      "meanAbsMargin": 0.150903
+      "meanAbsMargin": 0.149485
     },
     {
       "attack": "int8_quantize",
       "params": "symmetric per-tensor",
-      "accuracy": 0.969444,
+      "accuracy": 0.977778,
       "payloadBer": 0.0,
       "projectionBer": 0.0,
       "macValid": true,
       "ownerMatches": true,
       "verdict": "VERIFIED",
-      "meanAbsMargin": 0.150748
+      "meanAbsMargin": 0.149025
     },
     {
       "attack": "prune_magnitude",
       "params": "fraction=0.10",
-      "accuracy": 0.969444,
+      "accuracy": 0.975,
       "payloadBer": 0.0,
       "projectionBer": 0.0,
       "macValid": true,
       "ownerMatches": true,
       "verdict": "VERIFIED",
-      "meanAbsMargin": 0.150704
+      "meanAbsMargin": 0.149599
     },
     {
       "attack": "prune_magnitude",
       "params": "fraction=0.30",
-      "accuracy": 0.958333,
+      "accuracy": 0.963889,
       "payloadBer": 0.0,
-      "projectionBer": 0.010417,
+      "projectionBer": 0.0,
       "macValid": true,
       "ownerMatches": true,
       "verdict": "VERIFIED",
-      "meanAbsMargin": 0.143931
+      "meanAbsMargin": 0.152702
     },
     {
       "attack": "prune_magnitude",
       "params": "fraction=0.50",
-      "accuracy": 0.936111,
-      "payloadBer": 0.046875,
-      "projectionBer": 0.119792,
+      "accuracy": 0.95,
+      "payloadBer": 0.125,
+      "projectionBer": 0.0,
       "macValid": false,
       "ownerMatches": false,
-      "verdict": "TAMPERED",
-      "meanAbsMargin": 0.130463
+      "verdict": "NOT_FOUND",
+      "meanAbsMargin": 0.13914
     },
     {
       "attack": "gaussian_noise",
       "params": "sigma=0.1*std",
-      "accuracy": 0.966667,
+      "accuracy": 0.975,
       "payloadBer": 0.0,
-      "projectionBer": 0.005208,
+      "projectionBer": 0.0,
       "macValid": true,
       "ownerMatches": true,
       "verdict": "VERIFIED",
-      "meanAbsMargin": 0.15067
+      "meanAbsMargin": 0.147511
     },
     {
       "attack": "gaussian_noise",
       "params": "sigma=0.5*std",
-      "accuracy": 0.738889,
-      "payloadBer": 0.109375,
-      "projectionBer": 0.151042,
+      "accuracy": 0.813889,
+      "payloadBer": 0.28125,
+      "projectionBer": 0.0,
       "macValid": false,
       "ownerMatches": false,
       "verdict": "NOT_FOUND",
-      "meanAbsMargin": 0.155504
+      "meanAbsMargin": 0.195855
     },
     {
       "attack": "gaussian_noise",
       "params": "sigma=1.0*std",
-      "accuracy": 0.3,
-      "payloadBer": 0.171875,
-      "projectionBer": 0.213542,
+      "accuracy": 0.369444,
+      "payloadBer": 0.34375,
+      "projectionBer": 0.0,
       "macValid": false,
       "ownerMatches": false,
       "verdict": "NOT_FOUND",
-      "meanAbsMargin": 0.184912
+      "meanAbsMargin": 0.294027
     },
     {
       "attack": "fine_tune",
@@ -139,51 +139,51 @@
       "macValid": true,
       "ownerMatches": true,
       "verdict": "VERIFIED",
-      "meanAbsMargin": 0.149768
+      "meanAbsMargin": 0.147598
     },
     {
       "attack": "fine_tune",
       "params": "steps=200",
-      "accuracy": 0.972222,
+      "accuracy": 0.969444,
       "payloadBer": 0.0,
       "projectionBer": 0.0,
       "macValid": true,
       "ownerMatches": true,
       "verdict": "VERIFIED",
-      "meanAbsMargin": 0.148647
+      "meanAbsMargin": 0.147198
     },
     {
       "attack": "fine_tune",
       "params": "steps=1000",
-      "accuracy": 0.969444,
-      "payloadBer": 0.0,
-      "projectionBer": 0.03125,
-      "macValid": true,
-      "ownerMatches": true,
-      "verdict": "VERIFIED",
-      "meanAbsMargin": 0.147072
+      "accuracy": 0.972222,
+      "payloadBer": 0.0625,
+      "projectionBer": 0.0,
+      "macValid": false,
+      "ownerMatches": false,
+      "verdict": "NOT_FOUND",
+      "meanAbsMargin": 0.150229
     },
     {
       "attack": "rename_reorder",
       "params": "renamed + reversed keys",
-      "accuracy": 0.969444,
+      "accuracy": 0.975,
       "payloadBer": 0.0,
       "projectionBer": 0.0,
       "macValid": true,
       "ownerMatches": true,
       "verdict": "VERIFIED",
-      "meanAbsMargin": 0.150916
+      "meanAbsMargin": 0.14937
     },
     {
       "attack": "wrong_key",
       "params": "secret=wrong-key",
-      "accuracy": 0.969444,
-      "payloadBer": 0.5,
-      "projectionBer": 0.255208,
+      "accuracy": 0.975,
+      "payloadBer": 0.5625,
+      "projectionBer": 0.0,
       "macValid": false,
       "ownerMatches": false,
       "verdict": "NOT_FOUND",
-      "meanAbsMargin": 0.129221
+      "meanAbsMargin": 0.207505
     }
   ]
 }

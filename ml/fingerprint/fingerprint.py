@@ -14,7 +14,7 @@ Bit-exact specification for TypeScript parity:
    - Each 32-byte block is unpacked as 8 big-endian uint32 values:
      struct.unpack(">8I", block).
 3. Sparse Projection Vector X_j (length n = total 2-D weight count):
-   - k = min(n, 1024) unique coordinates sampled without replacement:
+   - k = min(n, 64) unique coordinates sampled without replacement:
      draw uint32 u_idx -> idx = u_idx % n; if idx not yet chosen, add idx and
      draw uint32 u_sgn -> val = (+1.0 if (u_sgn & 1) == 0 else -1.0) / sqrt(k).
      Note: ||X_j||_2^2 = 1.0 exactly.
@@ -22,7 +22,7 @@ Bit-exact specification for TypeScript parity:
    - owner_id = SHA-256(UTF-8(owner))[:4]
    - mac_tag  = HMAC-SHA256(key=mac_key, msg=owner_id)[:4]
    - payload  = owner_id + mac_tag  (8 bytes = 64 bits)
-   - Protected by R=3 repetition code (192 projections), decoded by majority vote.
+   - Protected by R=1 (64 projections, one per payload bit).
 """
 
 from __future__ import annotations
@@ -37,9 +37,9 @@ from typing import Dict, List, Mapping, Optional, Tuple
 import numpy as np
 
 PAYLOAD_BITS = 64
-REPETITION = 3
+REPETITION = 1
 TOTAL_PROJECTIONS = PAYLOAD_BITS * REPETITION
-SPARSE_K = 1024
+SPARSE_K = 64
 DEFAULT_MARGIN = 0.06
 # Margins are compared with this slack so an exactly-met constraint counts as met.
 MARGIN_TOL = 1e-9
@@ -172,6 +172,9 @@ def embed_weights(
     secret: str,
     margin: float = DEFAULT_MARGIN,
     max_iters: int = 60,
+    sparse_k: int = SPARSE_K,
+    repetition: int = REPETITION,
+    solver: str = "lstsq",
 ) -> EmbedReport:
     """Embed a 64-bit keyed spread-spectrum watermark into 2-D weight matrices."""
     proj_key, mac_key = derive_subkeys(secret)
@@ -186,25 +189,64 @@ def embed_weights(
     payload = owner_id + mac_tag
     bits = bytes_to_bits(payload)
 
-    projections = [build_projection_vector(proj_key, j, n) for j in range(TOTAL_PROJECTIONS)]
-    targets = [1.0 if bits[j // REPETITION] == 1 else -1.0 for j in range(TOTAL_PROJECTIONS)]
+    total_projs = PAYLOAD_BITS * repetition
+    projections = [build_projection_vector(proj_key, j, n, k=sparse_k) for j in range(total_projs)]
+    targets = [1.0 if bits[j // repetition] == 1 else -1.0 for j in range(total_projs)]
 
     w = w_orig.copy()
     iters = 0
-    for it in range(1, max_iters + 1):
-        iters = it
-        violations = 0
-        for j, (idx, vals) in enumerate(projections):
-            b_j = targets[j]
-            proj = float(np.dot(w[idx], vals.astype(np.float64)))
-            # Tolerance: a margin met exactly still fails a bare `<` once float
-            # error creeps in, so the loop spins to max_iters taking zero-size steps.
-            if b_j * proj < margin - MARGIN_TOL:
-                violations += 1
-                step = (b_j * margin - proj)  # ||X_j||^2 == 1.0
-                w[idx] += step * vals.astype(np.float64)
-        if violations == 0:
-            break
+    if solver == "greedy":
+        for it in range(1, max_iters + 1):
+            iters = it
+            violations = 0
+            for j, (idx, vals) in enumerate(projections):
+                b_j = targets[j]
+                proj = float(np.dot(w[idx], vals.astype(np.float64)))
+                # Tolerance: a margin met exactly still fails a bare `<` once float
+                # error creeps in, so the loop spins to max_iters taking zero-size steps.
+                if b_j * proj < margin - MARGIN_TOL:
+                    violations += 1
+                    step = (b_j * margin - proj)  # ||X_j||^2 == 1.0
+                    w[idx] += step * vals.astype(np.float64)
+            if violations == 0:
+                break
+    elif solver == "lstsq":
+        # Pre-compute dense signed constraint matrix S (total_projs x n) or build rows on demand.
+        # Active-set joint least squares: min ||w - w_orig||^2 s.t. t_j (X_j^T w) >= margin.
+        active_set: List[int] = []
+        active_seen = set()
+        for it in range(1, max_iters + 1):
+            violated: List[int] = []
+            for j, (idx, vals) in enumerate(projections):
+                b_j = targets[j]
+                proj = float(np.dot(w[idx], vals.astype(np.float64)))
+                if b_j * proj < margin - MARGIN_TOL:
+                    violated.append(j)
+            if not violated:
+                break
+            added = False
+            for j in violated:
+                if j not in active_seen:
+                    active_seen.add(j)
+                    active_set.append(j)
+                    added = True
+            if not added:
+                break
+            iters = it
+            m_act = len(active_set)
+            X_act = np.zeros((m_act, n), dtype=np.float64)
+            rhs = np.empty(m_act, dtype=np.float64)
+            for row_i, j in enumerate(active_set):
+                idx, vals = projections[j]
+                b_j = targets[j]
+                X_act[row_i, idx] = b_j * vals.astype(np.float64)
+                rhs[row_i] = margin - b_j * float(np.dot(w_orig[idx], vals.astype(np.float64)))
+            # Normal equations: (X_act @ X_act.T) @ lam = rhs, delta = X_act.T @ lam
+            gram = X_act @ X_act.T
+            lam, _, _, _ = np.linalg.lstsq(gram, rhs, rcond=None)
+            w = w_orig + X_act.T @ lam
+    else:
+        raise ValueError(f"Unknown solver: {solver}")
 
     min_margin = min(
         targets[j] * float(np.dot(w[idx], vals.astype(np.float64)))
@@ -234,6 +276,8 @@ def extract_weights(
     weights: Mapping[str, np.ndarray],
     secret: str,
     expected_owner: Optional[str] = None,
+    sparse_k: int = SPARSE_K,
+    repetition: int = REPETITION,
 ) -> ExtractReport:
     """Extract and verify the 64-bit spread-spectrum watermark from 2-D weight matrices."""
     proj_key, mac_key = derive_subkeys(secret)
@@ -252,18 +296,19 @@ def extract_weights(
             mean_abs_margin=0.0,
         )
 
+    total_projs = PAYLOAD_BITS * repetition
     raw_projs: List[float] = []
-    for j in range(TOTAL_PROJECTIONS):
-        idx, vals = build_projection_vector(proj_key, j, n)
+    for j in range(total_projs):
+        idx, vals = build_projection_vector(proj_key, j, n, k=sparse_k)
         raw_projs.append(float(np.dot(w[idx], vals.astype(np.float64))))
 
     decoded_bits: List[int] = []
     bit_margins: List[float] = []
     disagreements = 0
     for b_idx in range(PAYLOAD_BITS):
-        group = raw_projs[b_idx * REPETITION : (b_idx + 1) * REPETITION]
+        group = raw_projs[b_idx * repetition : (b_idx + 1) * repetition]
         votes_one = sum(1 for p in group if p >= 0.0)
-        bit = 1 if votes_one > REPETITION / 2 else 0
+        bit = 1 if votes_one > repetition / 2 else 0
         decoded_bits.append(bit)
         sgn = 1.0 if bit == 1 else -1.0
         bit_margins.append(float(np.mean([sgn * p for p in group])))
@@ -282,14 +327,14 @@ def extract_weights(
         exp_id = hashlib.sha256(expected_owner.encode("utf-8")).digest()[:4]
         owner_matches = hmac.compare_digest(owner_id, exp_id)
 
-    ber = disagreements / TOTAL_PROJECTIONS
+    ber = disagreements / total_projs
     mean_abs_margin = float(np.mean(np.abs(bit_margins)))
 
     if mac_valid and (expected_owner is None or owner_matches):
         verdict = "VERIFIED"
     elif mac_valid and not owner_matches:
         verdict = "TAMPERED"
-    elif ber < 0.15 and mean_abs_margin > 0.05:
+    elif repetition > 1 and ber < 0.15 and mean_abs_margin > 0.05:
         verdict = "TAMPERED"
     else:
         verdict = "NOT_FOUND"
