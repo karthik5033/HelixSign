@@ -12,6 +12,58 @@ const HELD_OUT_GENES = [
   { locus: "b0568", gene: "nfrA", lengthBp: 2973, codons: 991, split: "test" },
 ];
 
+const REFERENCE_FASTAS = [
+  { gene: "lacZ", organism: "E. coli K-12", lengthBp: 3075, codons: 1025, file: "01_pUC19_lacZ_beta_galactosidase.fasta" },
+  { gene: "sfGFP", organism: "A. victoria / E. coli K-12", lengthBp: 717, codons: 239, file: "02_pGLO_sfGFP_superfolder.fasta" },
+  { gene: "SpCas9", organism: "S. pyogenes", lengthBp: 4107, codons: 1369, file: "03_px458_SpCas9_endonuclease.fasta" },
+  { gene: "bla (ampR)", organism: "E. coli", lengthBp: 861, codons: 287, file: "04_pUC19_ampR_beta_lactamase.fasta" },
+  { gene: "mCherry", organism: "Discosoma sp.", lengthBp: 711, codons: 237, file: "05_mCherry_red_fluorescent_protein.fasta" },
+  { gene: "T7RNAP", organism: "Phage T7", lengthBp: 2652, codons: 884, file: "06_T7_RNA_polymerase.fasta" },
+  { gene: "luc2", organism: "P. pyralis", lengthBp: 1653, codons: 551, file: "07_firefly_luciferase_luc2.fasta" },
+  { gene: "aph3", organism: "Tn5 / E. coli", lengthBp: 795, codons: 265, file: "08_kanamycin_resistance_aph3.fasta" },
+  { gene: "cat", organism: "Tn9 / E. coli", lengthBp: 660, codons: 220, file: "09_chloramphenicol_acetyltransferase_cat.fasta" },
+  { gene: "cre", organism: "Phage P1", lengthBp: 1032, codons: 344, file: "10_cre_recombinase_bacteriophage_p1.fasta" },
+  { gene: "dCas9", organism: "S. pyogenes (D10A/H840A)", lengthBp: 4107, codons: 1369, file: "11_dCas9_catalytically_dead.fasta" },
+  { gene: "tetR", organism: "Tn10 / E. coli", lengthBp: 624, codons: 208, file: "12_tetR_tetracycline_repressor.fasta" },
+];
+
+const PROTEIN_STRUCTURES = [
+  { pdbId: "1CRN", format: "PDB", totalAtoms: 327, heavyAtoms: 327, kb: "48.3 KB" },
+  { pdbId: "1UBQ", format: "PDB", totalAtoms: 660, heavyAtoms: 602, kb: "76.7 KB" },
+  { pdbId: "1UBQ", format: "mmCIF", totalAtoms: 660, heavyAtoms: 602, kb: "100.8 KB" },
+  { pdbId: "1VII", format: "PDB", totalAtoms: 596, heavyAtoms: 295, kb: "61.2 KB" },
+  { pdbId: "1L2Y", format: "PDB", totalAtoms: 11552, heavyAtoms: 5852, kb: "936.7 KB" },
+  { pdbId: "2GB1", format: "PDB", totalAtoms: 855, heavyAtoms: 436, kb: "84.1 KB" },
+  { pdbId: "1MBN", format: "PDB", totalAtoms: 1260, heavyAtoms: 1260, kb: "144.0 KB" },
+  { pdbId: "1LYZ", format: "PDB", totalAtoms: 1102, heavyAtoms: 1001, kb: "142.5 KB" },
+  { pdbId: "1LYZ", format: "mmCIF", totalAtoms: 1102, heavyAtoms: 1001, kb: "239.7 KB" },
+  { pdbId: "4HHB", format: "PDB", totalAtoms: 4779, heavyAtoms: 4558, kb: "462.7 KB" },
+  { pdbId: "1EMA", format: "PDB", totalAtoms: 1866, heavyAtoms: 1771, kb: "185.7 KB" },
+  { pdbId: "1BPI", format: "PDB", totalAtoms: 637, heavyAtoms: 470, kb: "79.4 KB" },
+  { pdbId: "1CSP", format: "PDB", totalAtoms: 545, heavyAtoms: 505, kb: "69.2 KB" },
+  { pdbId: "1SHG", format: "PDB", totalAtoms: 472, heavyAtoms: 472, kb: "60.2 KB" },
+  { pdbId: "1TRZ", format: "PDB", totalAtoms: 926, heavyAtoms: 803, kb: "127.5 KB" },
+  { pdbId: "3RN3", format: "PDB", totalAtoms: 1069, heavyAtoms: 962, kb: "120.2 KB" },
+  { pdbId: "1ENH", format: "PDB", totalAtoms: 499, heavyAtoms: 466, kb: "61.5 KB" },
+];
+
+const MODEL_CHECKPOINTS = [
+  { file: "digits_mlp_64_32_f32.safetensors", dataset: "load_digits", arch: "64-64-32-10", dtype: "F32", params: "6,570", acc: "95.00%", fp: "Clean" },
+  { file: "digits_mlp_128_64_f32.safetensors", dataset: "load_digits", arch: "64-128-64-10", dtype: "F32", params: "17,226", acc: "99.17%", fp: "Clean" },
+  { file: "digits_mlp_256_128_f32.safetensors", dataset: "load_digits", arch: "64-256-128-10", dtype: "F32", params: "50,826", acc: "97.22%", fp: "Clean" },
+  { file: "digits_mlp_32_16_f32.safetensors", dataset: "load_digits", arch: "64-32-16-10", dtype: "F32", params: "2,778", acc: "95.56%", fp: "Clean" },
+  { file: "digits_mlp_64_32_f16.safetensors", dataset: "load_digits", arch: "64-64-32-10", dtype: "F16", params: "6,570", acc: "95.00%", fp: "Clean" },
+  { file: "digits_mlp_64_32_bf16.safetensors", dataset: "load_digits", arch: "64-64-32-10", dtype: "BF16", params: "6,570", acc: "95.00%", fp: "Clean" },
+  { file: "digits_mlp_64_32_fp_acme.safetensors", dataset: "load_digits", arch: "64-64-32-10", dtype: "F32", params: "6,570", acc: "95.00%", fp: "Fingerprinted" },
+  { file: "iris_mlp_32_16_f32.safetensors", dataset: "load_iris", arch: "4-32-16-3", dtype: "F32", params: "739", acc: "96.67%", fp: "Clean" },
+  { file: "iris_mlp_64_32_f16.safetensors", dataset: "load_iris", arch: "4-64-32-3", dtype: "F16", params: "2,499", acc: "93.33%", fp: "Clean" },
+  { file: "wine_mlp_48_24_f32.safetensors", dataset: "load_wine", arch: "13-48-24-3", dtype: "F32", params: "1,923", acc: "94.44%", fp: "Clean" },
+  { file: "wine_mlp_64_32_bf16.safetensors", dataset: "load_wine", arch: "13-64-32-3", dtype: "BF16", params: "3,075", acc: "100.00%", fp: "Clean" },
+  { file: "cancer_mlp_64_32_f32.safetensors", dataset: "load_breast_cancer", arch: "30-64-32-2", dtype: "F32", params: "4,130", acc: "99.12%", fp: "Clean" },
+  { file: "cancer_mlp_128_64_f16.safetensors", dataset: "load_breast_cancer", arch: "30-128-64-2", dtype: "F16", params: "12,354", acc: "99.12%", fp: "Clean" },
+  { file: "cancer_mlp_64_32_fp_helix.safetensors", dataset: "load_breast_cancer", arch: "30-64-32-2", dtype: "F32", params: "4,130", acc: "99.12%", fp: "Fingerprinted" },
+];
+
 const REPORTER_CONSTRUCTS = [
   {
     id: "lacz",
@@ -220,6 +272,116 @@ export default function DatasetsPage() {
                       <td className="py-2.5 px-4 font-mono text-[13px] text-[#171717]">{g.gene}</td>
                       <td className="py-2.5 px-4 text-right font-mono tabular-nums text-[13px] text-[#171717]">{g.lengthBp} bp</td>
                       <td className="py-2.5 px-4 text-right font-mono tabular-nums text-[13px] text-[#6b7280]">{g.codons}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        {/* Reference FASTA Construct Suite */}
+        <section>
+          <div className="mb-4">
+            <h2 className="text-xl sm:text-2xl font-semibold tracking-[-0.02em] text-[#171717]">
+              12 Reference Coding Sequences (<code className="font-mono text-base">test_sequences/</code>)
+            </h2>
+            <p className="mt-1 text-sm text-[#4b5563]">
+              Full-length reporter, resistance, and CRISPR coding sequences from{" "}
+              <code className="font-mono text-xs text-[#171717]">test_sequences/manifest.json</code>.
+            </p>
+          </div>
+          <div className="overflow-x-auto rounded-xl border border-[#e5e7eb] bg-white">
+            <table className="w-full text-left border-collapse">
+              <thead>
+                <tr className="border-b border-[#e5e7eb] bg-[#fafafa]">
+                  <th className="py-2.5 px-4 text-[11px] font-mono uppercase tracking-[0.08em] text-[#6b7280]">Gene</th>
+                  <th className="py-2.5 px-4 text-[11px] font-mono uppercase tracking-[0.08em] text-[#6b7280]">Organism / Source</th>
+                  <th className="py-2.5 px-4 text-right text-[11px] font-mono uppercase tracking-[0.08em] text-[#6b7280]">Length</th>
+                  <th className="py-2.5 px-4 text-right text-[11px] font-mono uppercase tracking-[0.08em] text-[#6b7280]">Codons</th>
+                  <th className="py-2.5 px-4 text-[11px] font-mono uppercase tracking-[0.08em] text-[#6b7280]">FASTA File</th>
+                </tr>
+              </thead>
+              <tbody>
+                {REFERENCE_FASTAS.map((f) => (
+                  <tr key={f.file} className="border-b border-[#f3f4f6] last:border-b-0">
+                    <td className="py-2.5 px-4 font-mono text-[13px] font-medium text-[#f97316]">{f.gene}</td>
+                    <td className="py-2.5 px-4 text-[13px] text-[#4b5563]">{f.organism}</td>
+                    <td className="py-2.5 px-4 text-right font-mono tabular-nums text-[13px] text-[#171717]">{f.lengthBp.toLocaleString()} bp</td>
+                    <td className="py-2.5 px-4 text-right font-mono tabular-nums text-[13px] text-[#6b7280]">{f.codons.toLocaleString()}</td>
+                    <td className="py-2.5 px-4 font-mono text-[12px] text-[#6b7280]">{f.file}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        {/* 3D Protein & Model Checkpoint Test Datasets */}
+        <section className="grid grid-cols-1 lg:grid-cols-2 gap-8 items-start">
+          <div className="min-w-0">
+            <h2 className="text-xl sm:text-2xl font-semibold tracking-[-0.02em] text-[#171717]">
+              17 RCSB Protein Structures (<code className="font-mono text-base">test_dataset/proteins/</code>)
+            </h2>
+            <p className="mt-1 text-sm text-[#4b5563]">
+              Real experimental PDB &amp; mmCIF entries for <Link href="/mesh-stego" className="text-[#f97316] hover:underline">/mesh-stego</Link>.
+            </p>
+            <div className="mt-4 overflow-x-auto rounded-xl border border-[#e5e7eb] bg-white">
+              <table className="w-full text-left border-collapse">
+                <thead>
+                  <tr className="border-b border-[#e5e7eb] bg-[#fafafa]">
+                    <th className="py-2.5 px-3 text-[11px] font-mono uppercase tracking-[0.08em] text-[#6b7280]">PDB ID</th>
+                    <th className="py-2.5 px-3 text-[11px] font-mono uppercase tracking-[0.08em] text-[#6b7280]">Format</th>
+                    <th className="py-2.5 px-3 text-right text-[11px] font-mono uppercase tracking-[0.08em] text-[#6b7280]">Total Atoms</th>
+                    <th className="py-2.5 px-3 text-right text-[11px] font-mono uppercase tracking-[0.08em] text-[#6b7280]">Heavy</th>
+                    <th className="py-2.5 px-3 text-right text-[11px] font-mono uppercase tracking-[0.08em] text-[#6b7280]">Size</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {PROTEIN_STRUCTURES.map((p) => (
+                    <tr key={`${p.pdbId}-${p.format}`} className="border-b border-[#f3f4f6] last:border-b-0">
+                      <td className="py-2 px-3 font-mono text-[12.5px] font-medium text-[#171717]">{p.pdbId}</td>
+                      <td className="py-2 px-3 font-mono text-[12px] text-[#6b7280]">{p.format}</td>
+                      <td className="py-2 px-3 text-right font-mono tabular-nums text-[12.5px] text-[#171717]">{p.totalAtoms.toLocaleString()}</td>
+                      <td className="py-2 px-3 text-right font-mono tabular-nums text-[12.5px] text-[#4b5563]">{p.heavyAtoms.toLocaleString()}</td>
+                      <td className="py-2 px-3 text-right font-mono tabular-nums text-[12px] text-[#6b7280]">{p.kb}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div className="min-w-0">
+            <h2 className="text-xl sm:text-2xl font-semibold tracking-[-0.02em] text-[#171717]">
+              14 Model Checkpoints (<code className="font-mono text-base">test_dataset/models/</code>)
+            </h2>
+            <p className="mt-1 text-sm text-[#4b5563]">
+              Trained <code className="font-mono text-xs text-[#171717]">.safetensors</code> MLPs for <Link href="/model-fingerprint" className="text-[#f97316] hover:underline">/model-fingerprint</Link>.
+            </p>
+            <div className="mt-4 overflow-x-auto rounded-xl border border-[#e5e7eb] bg-white">
+              <table className="w-full text-left border-collapse">
+                <thead>
+                  <tr className="border-b border-[#e5e7eb] bg-[#fafafa]">
+                    <th className="py-2.5 px-3 text-[11px] font-mono uppercase tracking-[0.08em] text-[#6b7280]">Checkpoint</th>
+                    <th className="py-2.5 px-3 text-[11px] font-mono uppercase tracking-[0.08em] text-[#6b7280]">Arch</th>
+                    <th className="py-2.5 px-3 text-[11px] font-mono uppercase tracking-[0.08em] text-[#6b7280]">Dtype</th>
+                    <th className="py-2.5 px-3 text-right text-[11px] font-mono uppercase tracking-[0.08em] text-[#6b7280]">Acc</th>
+                    <th className="py-2.5 px-3 text-[11px] font-mono uppercase tracking-[0.08em] text-[#6b7280]">State</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {MODEL_CHECKPOINTS.map((m) => (
+                    <tr key={m.file} className="border-b border-[#f3f4f6] last:border-b-0">
+                      <td className="py-2 px-3 font-mono text-[11.5px] text-[#171717]">{m.file}</td>
+                      <td className="py-2 px-3 font-mono text-[11.5px] text-[#6b7280] whitespace-nowrap">{m.arch}</td>
+                      <td className="py-2 px-3 font-mono text-[11.5px] text-[#6b7280]">{m.dtype}</td>
+                      <td className="py-2 px-3 text-right font-mono tabular-nums text-[12px] text-[#171717]">{m.acc}</td>
+                      <td className="py-2 px-3 font-mono text-[11.5px]">
+                        <span className={m.fp === "Fingerprinted" ? "text-[#f97316] font-medium" : "text-[#6b7280]"}>
+                          {m.fp}
+                        </span>
+                      </td>
                     </tr>
                   ))}
                 </tbody>
