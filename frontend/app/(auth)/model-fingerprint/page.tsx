@@ -24,6 +24,7 @@ import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { MetricCard } from "@/components/shared/MetricCard";
 import { EmptyState } from "@/components/shared/EmptyState";
+import { PipelineStages, type PipelineStage, type PipelineState } from "@/components/shared/PipelineStages";
 import { NetworkViewer3D, type NetworkViewerMode } from "@/components/model-fingerprint/NetworkViewer3D";
 import { TensorHeatmap } from "@/components/model-fingerprint/TensorHeatmap";
 import { MarginHistogram } from "@/components/model-fingerprint/MarginHistogram";
@@ -172,6 +173,17 @@ function ModelAttackSvgChart({
   );
 }
 
+const FINGERPRINT_STAGES: Array<{ key: string; label: string; hint: string }> = [
+  { key: "tensors", label: "Select weight matrices", hint: "Every 2-D float tensor in the checkpoint; biases are left alone." },
+  { key: "keys", label: "Derive subkeys", hint: "HKDF-SHA256 over the secret: a projection key and a MAC key." },
+  { key: "payload", label: "Build the payload", hint: "64 bits: owner ID and a truncated HMAC tag." },
+  { key: "projections", label: "Build projection carriers", hint: "Keyed sparse +/-1 vectors, one per bit repetition." },
+  { key: "solve", label: "Embed to the margin", hint: "Minimum-L2 steps until every projection clears the target margin." },
+  { key: "write", label: "Write back as float32", hint: "Round-trips each tensor and measures the distortion it cost." },
+  { key: "carriers", label: "Map touched weights", hint: "Replays the projection indices so the 3D view can show them." },
+  { key: "eval", label: "Re-run the test set", hint: "Scores the fingerprinted model on the bundled digits split." },
+];
+
 function ModelFingerprintContent() {
   const searchParams = useSearchParams();
   const router = useRouter();
@@ -233,6 +245,9 @@ function ModelFingerprintContent() {
   const [showSecret, setShowSecret] = useState<boolean>(false);
 
   const [isEmbedding, setIsEmbedding] = useState<boolean>(false);
+  const [stageIndex, setStageIndex] = useState<number>(0);
+  const [stageResults, setStageResults] = useState<Record<string, string>>({});
+  const [pipelineState, setPipelineState] = useState<PipelineState>("idle");
   const [embedError, setEmbedError] = useState<string | null>(null);
   const [embedResult, setEmbedResult] = useState<EmbedFingerprintResult | null>(null);
   const [touchedIndices, setTouchedIndices] = useState<Set<number>>(new Set());
@@ -333,11 +348,23 @@ function ModelFingerprintContent() {
     }
     setIsEmbedding(true);
     setEmbedError(null);
+    setPipelineState("running");
+    setStageIndex(0);
+    setStageResults({});
+    // Each phase reports the figure it produced, then yields a frame so the
+    // step can paint before the next one starts.
+    const mark = async (key: string, detail: string) => {
+      setStageResults((prev) => ({ ...prev, [key]: detail }));
+      setStageIndex((i) => i + 1);
+      await new Promise((resolve) => requestAnimationFrame(() => resolve(null)));
+    };
     try {
-      const res = await embedFingerprint(baselineFile, { owner: owner.trim(), secret, margin });
-      setEmbedResult(res);
-      setViewerMode("carriers");
-
+      const res = await embedFingerprint(baselineFile, {
+        owner: owner.trim(),
+        secret,
+        margin,
+        onPhase: mark,
+      });
       const { projKey } = await deriveModelSubkeys(secret);
       const set = new Set<number>();
       for (let j = 0; j < MODEL_TOTAL_PROJECTIONS; j++) {
@@ -345,20 +372,30 @@ function ModelFingerprintContent() {
         for (let m = 0; m < indices.length; m++) set.add(indices[m]);
       }
       setTouchedIndices(set);
+      await mark("carriers", `${set.size.toLocaleString()} weights touched`);
 
       if (isBundledModel && digitsTest) {
-        setEvalAfter(evaluate(res.file, digitsTest));
+        const after = evaluate(res.file, digitsTest);
+        setEvalAfter(after);
+        await mark("eval", `${(after.accuracy * 100).toFixed(2)}% accuracy`);
       } else {
         setEvalAfter(null);
+        await mark("eval", "no bundled test set");
       }
+
+      // Last, so the pipeline readout stays up for its own final steps.
+      setEmbedResult(res);
+      setViewerMode("carriers");
 
       setSuspectFile(res.file);
       setSuspectName(`${modelName.replace(/\s*\(.*\)/, "").replace(/\.safetensors$/, "")}.fingerprinted.safetensors`);
       setVerifyOwner(owner.trim());
       setVerifySecret(secret);
       setVerifyResult(null);
+      setPipelineState("done");
     } catch (err) {
       setEmbedError(err instanceof Error ? err.message : "Fingerprinting failed.");
+      setPipelineState("error");
     } finally {
       setIsEmbedding(false);
     }
@@ -713,6 +750,32 @@ function ModelFingerprintContent() {
               mode={viewerMode}
               onModeChange={setViewerMode}
             />
+
+            {!embedResult && (
+              <Card className="border-[#e5e7eb] bg-white">
+                <CardContent className="p-5 space-y-4">
+                  <div>
+                    <h3 className="text-sm font-semibold text-[#171717]">Fingerprinting pipeline</h3>
+                    <p className="mt-1 text-xs leading-5 text-[#6b7280]">
+                      {pipelineState === "running"
+                        ? "Running in your browser — every figure below comes from the step that just finished."
+                        : pipelineState === "error"
+                          ? "The run stopped. The checkpoint was not modified."
+                          : "Eight steps run in your browser when you click Fingerprint weights. No weights leave this page."}
+                    </p>
+                  </div>
+                  <PipelineStages
+                    stages={FINGERPRINT_STAGES.map((st): PipelineStage => ({
+                      ...st,
+                      result: stageResults[st.key],
+                    }))}
+                    activeIndex={stageIndex}
+                    state={pipelineState}
+                    error={embedError}
+                  />
+                </CardContent>
+              </Card>
+            )}
 
             {embedResult && (
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">

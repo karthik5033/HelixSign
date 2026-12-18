@@ -15,6 +15,22 @@ export const MODEL_REPETITION = 3;
 export const MODEL_TOTAL_PROJECTIONS = MODEL_PAYLOAD_BITS * MODEL_REPETITION;
 export const MODEL_SPARSE_K = 1024;
 export const MODEL_DEFAULT_MARGIN = 0.06;
+/**
+ * Margins are compared with this slack so an exactly-met constraint counts as
+ * met. Without it a bare `<` fails once float error creeps in and the loop
+ * spins to maxIters taking zero-size steps. Matches MARGIN_TOL in
+ * ml/fingerprint/fingerprint.py.
+ */
+export const MODEL_MARGIN_TOL = 1e-9;
+
+/** Phases of embedFingerprint(), reported as each one finishes. */
+export type ModelEmbedPhase =
+  | "tensors"
+  | "keys"
+  | "payload"
+  | "projections"
+  | "solve"
+  | "write";
 
 const HKDF_SALT = new TextEncoder().encode("HelixSign-ModelFP-v1");
 
@@ -196,7 +212,14 @@ export interface ExtractFingerprintResult {
 
 export async function embedFingerprint(
   inputFile: SafetensorsFile,
-  options: { owner: string; secret: string; margin?: number; maxIters?: number },
+  options: {
+    owner: string;
+    secret: string;
+    margin?: number;
+    maxIters?: number;
+    /** Called after each phase completes, with the figure that phase produced. */
+    onPhase?: (phase: ModelEmbedPhase, detail: string) => void | Promise<void>;
+  },
 ): Promise<EmbedFingerprintResult> {
   const margin = options.margin ?? MODEL_DEFAULT_MARGIN;
   const maxIters = options.maxIters ?? 60;
@@ -213,6 +236,7 @@ export async function embedFingerprint(
   }
 
   const wOrig = new Float64Array(totalN);
+  await options.onPhase?.("tensors", `${names.length} tensors, ${totalN} weights`);
   let off = 0;
   for (const name of names) {
     const arr = file.tensors[name].data!;
@@ -221,10 +245,12 @@ export async function embedFingerprint(
   }
 
   const { projKey, macKey } = await deriveModelSubkeys(options.secret);
+  await options.onPhase?.("keys", "2 subkeys");
   const ownerId = (await webSha256(utf8(options.owner))).subarray(0, 4);
   const macTag = (await webHmac(macKey, ownerId)).subarray(0, 4);
   const payload = concatBytes(ownerId, macTag);
   const payloadBits = bytesToBits(payload);
+  await options.onPhase?.("payload", `${payloadBits.length} bits`);
 
   const projections = await Promise.all(
     Array.from({ length: MODEL_TOTAL_PROJECTIONS }, (_, j) => buildProjectionVector(projKey, j, totalN)),
@@ -232,6 +258,7 @@ export async function embedFingerprint(
   const targets = Array.from({ length: MODEL_TOTAL_PROJECTIONS }, (_, j) =>
     payloadBits[Math.floor(j / MODEL_REPETITION)] === 1 ? 1.0 : -1.0,
   );
+  await options.onPhase?.("projections", `${MODEL_TOTAL_PROJECTIONS} x k=${MODEL_SPARSE_K}`);
 
   const w = new Float64Array(wOrig);
   let iterations = 0;
@@ -245,7 +272,7 @@ export async function embedFingerprint(
       for (let m = 0; m < indices.length; m++) {
         proj += w[indices[m]] * values[m];
       }
-      if (bJ * proj < margin) {
+      if (bJ * proj < margin - MODEL_MARGIN_TOL) {
         violations++;
         const step = bJ * margin - proj;
         for (let m = 0; m < indices.length; m++) {
@@ -255,6 +282,7 @@ export async function embedFingerprint(
     }
     if (violations === 0) break;
   }
+  await options.onPhase?.("solve", `${iterations} iteration${iterations === 1 ? "" : "s"}`);
 
   let changedWeights = 0;
   let maxAbsDelta = 0;
@@ -299,6 +327,9 @@ export async function embedFingerprint(
     off += len;
   }
 
+  const relL2 = sumOrigSq > 0 ? Math.sqrt(sumDiffSq) / Math.sqrt(sumOrigSq) : 0;
+  await options.onPhase?.("write", `relative L2 ${(relL2 * 100).toFixed(2)}%`);
+
   return {
     file,
     payloadHex: toHex(payload),
@@ -306,7 +337,7 @@ export async function embedFingerprint(
     stats: {
       changedWeights,
       maxAbsDelta,
-      relL2: sumOrigSq > 0 ? Math.sqrt(sumDiffSq) / Math.sqrt(sumOrigSq) : 0,
+      relL2,
       tensorsTouched: names,
       perTensorDelta,
       iterations,
