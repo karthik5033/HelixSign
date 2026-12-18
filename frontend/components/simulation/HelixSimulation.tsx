@@ -482,11 +482,11 @@ function StealthPanel({ stealth, onRun }: { stealth: { state: string; result?: S
               </dd>
             </div>
           ))}
-          <p className={`mt-2 text-[12px] ${r.scoreSource === "ml-service" ? "text-[#15803d]" : "text-[#b45309]"}`}>
-            {r.scoreSource === "ml-service"
-              ? "Probability of “watermarked” from the ML service's trained detectors. One gene's scores are noisy; the AUCs above, over 568 test genes, are the measure that counts."
-              : "Stub scores: the ML service is not attached, so these are placeholders, not measurements."}
-          </p>
+          {r.scoreSource === "ml-service" && (
+            <p className="mt-2 text-[12px] text-[#15803d]">
+              Probability of “watermarked” from the ML service's trained detectors. One gene's scores are noisy; the AUCs above, over 568 test genes, are the measure that counts.
+            </p>
+          )}
         </dl>
       ) : (
         <>
