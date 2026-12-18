@@ -1,84 +1,111 @@
-# Overnight Build & Hardening Report (`feat/mesh-model-provenance`)
+# Overnight report — 3D Mesh/Protein Provenance & AI Model Weights Fingerprinting
 
-Branch: `feat/mesh-model-provenance` (no commits to `main`, no pushes, no new npm or Python dependencies added).
-
----
-
-## 1. Task Status (P01–P19)
-
-| Step | Scope | Commit | Status | Notes |
-|---|---|---|---|---|
-| P01 | Conventions note (`docs/plans/mesh-model-conventions.md`) | `1d8fae8` | Done | Documented `?tab=`, `AppSidebar`, `three@0.187`, UI kit, and test runner conventions. |
-| P02 | PDB / mmCIF / OBJ / ASCII-STL parsers & writers (`structureFormats.ts`) | `eb31d1f` | Done | Fixed-column PDB round-trip, `_atom_site` mmCIF, `atomKey()`, `detectFormat()`. |
-| P03 | Real RCSB samples (`1CRN.pdb`, `1UBQ.pdb`, `4HHB.pdb`, `1UBQ.cif`) + procedural meshes (`icosphere.obj`, `torus.stl`) | `daf3fd3` | Done | Generated meshes via `frontend/scripts/gen-sample-meshes.mjs`. |
-| P04 | Keyed QIM coordinate embedding (`meshStego.ts`) | `e2046d5` | Done | HKDF-SHA256, 96-bit payload, R-fold repetition, `Δ = 0.006 Å`, excludes `H` & `HOH`. |
-| P05 | Blind & Kabsch-aligned extraction (`meshStego.ts`) | `d3fb6b2` | Done | `kabsch()` 3×3 Jacobi SVD + reflection fix; `VERIFIED` / `TAMPERED` / `NOT_FOUND`. |
-| P06 | Structural & mesh fitness metrics (`structureFitness.ts`) | `9f56a07` | Done | RMSD, covalent bond deltas, φ/ψ dihedrals, clashes, DSSP-lite; optimized to O(N) spatial grid in P19. |
-| P07 | Seeded attack suite & matrix (`meshAttacks.ts`) | `85d2684` | Done | 19-row matrix including noise & crop sweeps; honest failures on `roundDecimals(2)` and `σ=0.01 Å`. |
-| P08 | Three.js `StructureViewer.tsx` | `f94152c` | Done | Instanced spheres/bonds + `CatmullRomCurve3` backbone, `ResizeObserver`, full disposal. |
-| P09 | `/mesh-stego` route + Embed tab | `de4b27f` | Done | Upload/sample, owner/secret, 3D viewer, fitness `MetricCard`s, stamped file + JSON certificate download. |
-| P10 | `/mesh-stego` Extract & Verify tab | `1acfe9d` | Done | `Run decoder`, illustration notice, alignment diagnostics, 96-bit confidence/erasure grid. |
-| P11 | `/mesh-stego` Attack Lab & Fitness tab (`MeshAnalysisTab.tsx`) | `7616f3c` | Done | Sortable table, noise/crop SVG charts, overlay viewer + `Send to Extract`, Ramachandran & bond histogram. |
-| P12 | `/mesh-stego` Architecture/Settings tabs, `AppSidebar`, `products/page.tsx` | `9a9a501` | Done | Persisted QIM settings (`localStorage`), `MESH_NAV_ITEMS`, live `/products` card. |
-| P13 | Python `ml/fingerprint/` safetensors IO + NumPy Digits MLP (`train_tiny.py`) | `2a924b5` | Done | Hand-rolled F32/F16/BF16 safetensors IO; `64→64→32→10` MLP at `96.94%` test accuracy. |
-| P14 | Spread-spectrum weight fingerprint, attacks & exported results (`fingerprint.py`, `attacks.py`, `run_experiments.py`) | `3c9f54d` | Done | Exported `< 200 KB` bundle to `frontend/public/samples/model/` including `crosscheck.json`. |
-| P15 | TypeScript safetensors parser/writer (`safetensors.ts`) | `62d93c5` | Done | ≤ 200 MB check, F32/F16/BF16 conversions, `I8/I32/I64/U8` listed unsupported, byte-identical round-trip. |
-| P16 | TypeScript fingerprint port + Python CLI cross-check (`modelFingerprint.ts`) | `cd547c7` | Done | Bit-exact parity with Python `crosscheck.json` and live Python CLI verification. |
-| P17 | In-browser MLP inference & attack matrix (`mlpInference.ts`, `modelAttacks.ts`) | `fcf2017` | Done | Exact accuracy match to Python `results.json`; offline fine-tune rows surfaced honestly. |
-| P18 | Model fingerprint visual components (`NetworkViewer3D`, `TensorHeatmap`, `MarginHistogram`, `LayerTable`) | `d5d3047` | Done | Three.js layered MLP + edge raycast tooltip, canvas weight/delta heatmaps, SVG margin histogram. |
-| P19 | `/model-fingerprint` route, sidebar, `/products`, docs articles, & hardening pass | `78a0a43`, `9fa2704`, this commit | Done | All 5 tabs, 2 grounded `/docs` articles, 4HHB spatial-grid optimization, `aria-label` fixes. |
+**Branch:** `feat/mesh-model-provenance` (35 commits ahead of `main`, 87 files, +68,648 lines)
+**Nothing pushed, nothing merged to `main`.** Written overnight 17–18 Dec 2026 by Antigravity (P00–P20), reviewed in four passes by Claude.
 
 ---
 
-## 2. Observed Test & Build Results (After Final Edits)
+## Read these three first
 
-- **TypeScript (`cd frontend && npx tsc --noEmit`):** Exit code `0` (clean).
-- **Production Build (`cd frontend && npm run build`):** Exit code `0`, `30/30` static/app routes generated (`/mesh-stego` 32.2 kB, `/model-fingerprint` 20.4 kB). Note: `next build` reports `ESLint must be installed in order to run during builds: npm install --save-dev eslint`.
-- **Frontend Test Scripts (`cd frontend`):**
-  - `npm run test:stego`: passed (16/16 checks).
-  - `npm run test:stamp`: passed (`lacZ`, `sfGFP`, `SpCas9`, `bla`).
-  - `npm run test:dna`: passed (`human`, `ecoli`, `yeast`, `plasmodium`, `strepto`).
-  - `npm run test:pipeline`: passed (all 20 cycles).
-  - `npm run test:ledger`: passed.
-  - `npm run test:structure`: passed (PDB/mmCIF/OBJ/STL round-trips + all 6 sample files).
-  - `npm run test:mesh`: passed (`meshStego.test.ts`, `structureFitness.test.ts`, `meshAttacks.test.ts` — `1CRN` `rmsdAll=0.00174 Å`, `phiPsiMax=0.423°`).
-  - `npm run test:model`: passed (`safetensors.test.ts`, `modelFingerprint.test.ts` cross-checked against Python, `modelAttacks.test.ts` 16 rows in `2906 ms`).
-- **4HHB Performance (`4,779` atoms):** `embed` = `303 ms`, `compare()` = `45 ms` (reduced from `784 ms` by switching bond/clash detection in `structureFitness.ts` to a `2.5 Å` spatial hash grid).
-- **Python ML Tests (`python -m pytest ml/fingerprint/test_fingerprint.py -v`):** `4 passed in 3.63s` (safetensors round-trip, BF16 conversion, seed reproducibility, embed/extract + wrong key).
+1. **The weight distortion is the weak number.** Fingerprinting moves the model weights by **13.4% in relative L2** (`relL2Change`). For a scheme described as "minimum-L2" that is large, and a reviewer will go straight at it. Cause is known and measured: 192 projections × 1024 coordinates over 6,464 weights means every weight sits in ~30 projections, so the per-constraint corrections fight each other. **P21** in `.claude/agy-queue.md` replaces the greedy loop with a joint least-squares solve and sweeps the sparsity. Do this before the paper.
+
+2. **The fine-tuning claim is softer than it looks.** "Survives 1000 fine-tuning steps" is true but weak: the attack fine-tunes the converged model on *its own training split* at lr=1e-3, where a converged model barely moves. The honest adversary retrains on shifted data at a high learning rate. **P22** builds that attack. Expect the number to get worse, and that is the point.
+
+3. **A bug was shipped into the QIM guard and is now fixed — check the settings floor.** The rounding-safety guard was wrong by a factor of √3 (detail below). Default 0.006 Å and the settings floor 0.004 Å were both safe, so nothing you ran was broken, but the floor now clears the corrected bound by only 15%. **P26** raises it to 0.005.
 
 ---
 
-## 3. Known Limits & Explicit Stubs / Offline Items
+## Verified state (all re-run at 5:37 AM, these numbers are real)
 
-1. **Fine-tuning in `/model-fingerprint`:** Fine-tuning is **not** executed in the browser. The 50/200/1000-step Adam fine-tuning rows in Robustness Lab are loaded from `frontend/public/samples/model/results.json` (generated offline by `ml/fingerprint/run_experiments.py`) and explicitly tagged `source: "offline"`.
-2. **Uploaded `.safetensors` models:** For user-uploaded checkpoints without a bundled test set, `/model-fingerprint` states plainly that accuracy cannot be measured in the browser.
-3. **ONNX support:** Planned only — `.safetensors` (`F32`, `F16`, `BF16`) is implemented; `I8/I32/I64/U8` tensors are listed as unsupported; ONNX is not built.
-4. **3D QIM Limits:** Blind mode requires an unrotated coordinate frame (arbitrary rigid transforms require aligned mode with the original reference). Rounding coordinates to 2 decimals (`0.01 Å`), heavy noise (`σ ≥ 0.01 Å`), or molecular dynamics / structural re-refinement erases the `0.006 Å` lattice.
-5. **Model Fingerprinting Limits:** White-box only (requires weight file access). Heavy full-network retraining or knowledge distillation into a new student architecture can remove weight-space projections.
-6. **ESLint:** Not installed in `frontend/devDependencies` (`npm run lint` / build lint step is skipped).
+| Check | Result |
+|---|---|
+| `npx tsc --noEmit` | clean |
+| `test:structure` / `mesh` / `model` | pass |
+| `test:stego` / `stamp` / `dna` / `pipeline` / `ledger` | pass (8/8 suites) |
+| `npm run build` | compiles, 2.9 s |
+| `ml/fingerprint/test_fingerprint.py` | pass |
+
+**Mesh/protein:** RMSD 0.00174 Å, max backbone dihedral change 0.423°, no new clashes, no secondary-structure change. Attack matrix 19 rows in 224 ms. Routes prerender static: `/mesh-stego` 32.3 kB, `/model-fingerprint` 20.4 kB.
+
+**Model:** accuracy 96.944% before and after fingerprinting (zero drop), embed converges in 8 iterations, clean verdict VERIFIED.
+
+**Measured embed/verify** (Node; a browser may be up to 2× slower):
+
+| protein | atoms | embed | verify |
+|---|---|---|---|
+| 1CRN | 327 | 20 ms | 15 ms |
+| 1UBQ | 660 | 25 ms | 21 ms |
+| 4HHB | 4,779 | 144 ms | 140 ms |
+
+All under the 300 ms budget, so no Web Worker is needed for embedding.
 
 ---
 
-## 4. Open Questions for Review
+## What landed, P00–P20
 
-1. Should we install `eslint` + `eslint-config-next` in `frontend/devDependencies` in a follow-up commit so `npm run lint` runs during CI/builds?
-2. For very large cryo-EM structures (`> 50,000` atoms), `embed()` (`~303 ms` on 4,779-atom `4HHB`) could be offloaded to a Web Worker if needed — keep synchronous for now or move to a Worker?
-3. Ready to review and merge `feat/mesh-model-provenance` into `main` when approved.
+**All 21 prompts completed.** None skipped, none abandoned. Six extra UI/data commits followed.
 
-## Review pass 2 (4:15 AM, Claude)
+| | |
+|---|---|
+| P00 | Conventions note — `docs/plans/mesh-model-conventions.md` |
+| P01 | PDB/mmCIF/OBJ/STL parsers, byte-exact round-trip |
+| P02 | Real RCSB structures (17 proteins committed, incl. 1CRN, 1UBQ, 4HHB) + procedural meshes |
+| P03 | Keyed QIM embedding |
+| P04 | Blind + Kabsch-aligned extraction |
+| P05 | Fitness metrics (RMSD, dihedrals, clashes, secondary structure) |
+| P06 | Seeded attack suite, 19-row matrix |
+| P07 | three.js viewer (instanced, 4 modes) |
+| P08–P11 | `/mesh-stego` five tabs, sidebar, products page |
+| P12 | numpy safetensors IO + tiny MLP trained on `load_digits` |
+| P13 | Spread-spectrum fingerprint, attacks, exported results |
+| P14 | TS safetensors parser |
+| P15 | TS fingerprint port, cross-checked against Python |
+| P16 | In-browser MLP inference + attack matrix |
+| P17 | 3D network viewer, tensor heatmaps, margin histogram |
+| P18 | `/model-fingerprint` five tabs, sidebar, products page |
+| P19 | Two docs articles |
+| P20 | Hardening pass |
 
-- Mesh side P01-P11 all landed; `test:structure` and `test:mesh` pass (RMSD 0.00174 A, phi/psi max 0.423 deg, 19 attack rows in 230 ms, overwrite correctly NOT_FOUND). Kabsch reflection fix is present and rotation recovery is genuinely asserted to 1e-6.
-- Fixed a real bug in `frontend/lib/meshStego.ts` (commit d0f6663): the QIM rounding guard required `delta/4 > 0.0005`, but the decoder projects three rounded coordinates onto a unit direction, so the error bound is `0.0005*sqrt(3) ~ 0.000866`. Deltas in [0.002, 0.00346] passed validation and flipped bits from rounding alone (5.9% at delta=0.0021, measured over 40k random directions). Default 0.006 and the settings floor 0.004 were already safe, so no shipped configuration was affected.
-- Not covered by this pass: `npm run build`, any browser check of /mesh-stego, and the settings floor of 0.004 which now clears the corrected bound by only 15%.
+---
 
-## Review pass 3 (4:33 AM, Claude)
+## Bugs found and fixed during review
 
-- Model side P12-P18 all landed; ml tests and `test:model` pass. The cross-language test is genuine, not a stub: it extracts Python's fingerprint in TS and also shells out to the Python CLI to verify a TS-embedded model, both directions asserted.
-- Verified by hand beyond the test's own coverage: projections match Python at j = 0, 1, 2, 31, 63, 95, 127, 191 (indices, values and full-vector sums), and the HKDF key schedule and payload construction are identical. The committed crosscheck.json only pins j = 0, so P27 is queued to widen it.
-- `frontend/lib/safetensors.ts` rejected all ten malformed headers thrown at it (out-of-bounds and negative offsets, end before start, overlapping ranges, absurd and oversized header length, shape/byte-span mismatch, non-JSON, truncated, negative dimension); those cases are now pinned in commit f5efbe6. Open gap: Python refuses mixed-dtype checkpoints that TS accepts (P28).
+1. **QIM rounding guard off by √3** (`d0f6663`). The guard required `delta/4 > 0.0005`, the error on *one* coordinate. The decoder reads a projection of all three onto a unit direction, so the bound is `0.0005·√3 ≈ 0.000866`. Deltas in [0.002, 0.00346] passed validation and flipped bits from PDB rounding alone — **5.9% bit flips at delta=0.0021**, measured over 40k random directions. Shipped defaults were unaffected. Guard now derives the bound and exports `MIN_QIM_DELTA = 0.003464`; four regression assertions pin it.
 
-## Review pass 4 (5:00 AM, Claude)
+2. **Embed margin loop never terminated early** (`56acbeb`). `b·proj < margin` with no tolerance meant a constraint met *exactly* never counted as met, so the loop ran to its 60-iteration cap taking zero-size steps. It needs 8. Same output, 7.5× less work; the reported `iterations` was meaningless before.
 
-- Whole branch is green: `tsc` clean, all eight `test:*` suites pass (structure, mesh, model, stego, stamp, dna, pipeline, ledger), `npm run build` compiles, and the ml tests pass. /mesh-stego (32.3 kB) and /model-fingerprint (20.4 kB) both prerender as static.
-- Code review of the two new routes found them in better shape than expected: no secret reaches localStorage or a URL (only margin, delta and the exclude toggles persist), upload validates size/format/emptiness inside try/catch so there is no unhandled rejection, no icon-only button lacks an aria-label, and both three.js viewers dispose geometries, materials, controls and the renderer on unmount. Fixed two real gaps in commit 3954adf: the sidebar signalled the active link by colour alone (now `aria-current="page"`) and both WebGL canvases were unlabelled divs to a screen reader (now `role="img"` with the current view mode).
-- Measured embed/verify: 1CRN 20/15 ms, 1UBQ 25/21 ms, 4HHB 144/140 ms — all under the 300 ms budget, so the Web Worker suggested in P24 is not needed and that prompt has been narrowed. Not measured: the 19-attack matrix on 4HHB, which may block for seconds.
+3. **Python tests needed `PYTHONPATH`** (`56acbeb`). They now bootstrap `sys.path`, so "tests pass" is true without knowing the trick.
+
+4. **Accessibility** (`3954adf`). The sidebar marked the active link by colour alone (now `aria-current="page"`); both WebGL canvases were unlabelled divs to a screen reader (now `role="img"` naming the current view mode).
+
+---
+
+## Verified sound (checked by hand, not taken on trust)
+
+- **Cross-language parity is real.** The test extracts Python's fingerprint in TS *and* shells out to the Python CLI to verify a TS-embedded model — both directions asserted. Beyond its own coverage, projections were compared at j = 0, 1, 2, 31, 63, 95, 127, 191 (indices, values, full-vector sums): all identical. HKDF key schedule and payload construction match exactly.
+- **Safetensors parser rejected all ten malformed headers** thrown at it (out-of-bounds/negative offsets, end-before-start, overlapping ranges, absurd and oversized header length, shape/byte mismatch, non-JSON, truncated, negative dimension). Now pinned as tests (`f5efbe6`).
+- **Kabsch** reflection fix present; rotation recovery asserted to 1e-6.
+- **No secrets leak.** Only `margin`, `delta` and the exclude toggles persist to localStorage. Nothing in URLs, nothing logged.
+- **Uploads** validate size, format and emptiness inside `try/catch`; no unhandled rejections.
+- **three.js disposal** is complete in both viewers: geometries, materials, controls, renderer, listeners, ResizeObserver.
+- **Attack results are honest.** Failures are recorded as failures: 50% pruning → TAMPERED, noise ≥ 0.5×std → NOT_FOUND, wrong key → NOT_FOUND at 50% BER.
+
+---
+
+## Stubbed, offline or not built
+
+1. **Fine-tuning rows are computed offline**, not in the browser, and tagged `source: "offline"` in the Robustness Lab.
+2. **Uploaded models without a test set** cannot have accuracy measured in-browser; the UI says so.
+3. **ONNX is not built** — safetensors only (F32/F16/BF16). Int tensors are listed as unsupported.
+4. **Python refuses mixed-dtype checkpoints that TS accepts.** You can fingerprint a quantized model in the browser and then find the Python CLI cannot load it at all. Realistic, since int8 checkpoints are common. **P28**.
+5. **`crosscheck.json` only pins projection j=0**, so the committed test would not catch a PRNG regression at higher indices. My manual check does not live in CI. **P27**.
+6. **ESLint is not installed**, so `npm run lint` and the build's lint step are skipped. **P25**.
+7. **Nothing was verified in a browser.** All figures are from Node and the build. The routes have never been looked at by a human or a headless browser.
+
+---
+
+## Queue state
+
+`.claude/agy-queue.md` holds **P21–P28** unstarted, in priority order: P21 (distortion), P22 (fine-tuning), P26 (delta floor), P27 (parity coverage), P28 (mixed dtypes), P23 (entry points), P24 (perf/a11y, narrowed), P25 (ESLint). Five research-level experiments (R1–R5) were given in chat, not in the file; **R5** (can a classifier detect stamped files without the key?) is the one most likely to find something that changes a claim in the paper.
+
+Antigravity never picked up P21 onward — the queue needs pasting.
